@@ -1176,13 +1176,14 @@ body.dark .brand img{filter:brightness(0) invert(1)}
   $("prPw").addEventListener("click", function(){
     var u = auth.currentUser; if (!u || !u.email) return;
     var msg = $("prMsg"); msg.textContent = "";
-    auth.sendPasswordResetEmail(u.email).then(function(){
-      msg.style.color = "var(--green)";
-      msg.textContent = lang === "ar" ? "بعتنالك لينك على إيميلك." : "Reset link sent to your email.";
-    }).catch(function(){
-      msg.style.color = "var(--red)";
-      msg.textContent = lang === "ar" ? "تعذر الإرسال. جرب تاني." : "Could not send. Try again.";
-    });
+    function okMsg(){ msg.style.color = "var(--green)"; msg.textContent = lang === "ar" ? "بعتنالك لينك على إيميلك." : "Reset link sent to your email."; }
+    function badMsg(){ msg.style.color = "var(--red)"; msg.textContent = lang === "ar" ? "تعذر الإرسال. جرب تاني." : "Could not send. Try again."; }
+    function plain(){ auth.sendPasswordResetEmail(u.email).then(okMsg).catch(badMsg); }
+    /* branded Sarmad email from the Worker; the plain Firebase email is only a fallback if the Worker is unreachable */
+    fetch(OTPW + "/pwreset", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: u.email }) })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (j && j.ok) okMsg(); else if (j && j.why === "limit") badMsg(); else plain(); })
+      .catch(plain);
   });
 
   /* ---- login flow ---- */
