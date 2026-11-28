@@ -870,7 +870,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
   /* ---- tabs ---- */
   var TAB = "home";
   function goTab(v){
-    TAB = v;
+    TAB = v; try { document.getElementById("app").setAttribute("data-tab", v); } catch(e){}
     try { localStorage.setItem("sl_tab", v); } catch(e){}
     ["home","cat","paths","disc","courses","labs","ai","ach","search","lesson","plans","aid","gift"].forEach(function(k){
       $("v-" + k).classList.toggle("hidden", k !== v);
@@ -1007,7 +1007,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     if (a === "giftc"){ var gid = b.getAttribute("data-c"), gc = COURSES[gid]; if (gc) plCheckout({ title:tt("ساعد غيرك: كورس " + gc.ar, "Help someone: course " + gc.en), amount:gc.price, kind:"sadaqa", giftCourse:gid }); return; }
     if (a === "course"){ var cid = b.getAttribute("data-c"), c = COURSES[cid]; if (c) plCheckout({ title:(lang === "ar" ? c.ar : c.en), amount:c.price, courseId:cid }); return; }
   });
-  document.addEventListener("click", function(e){ if (e.target && e.target.id === "plMail"){ var mo = $("plModal") && $("plModal")._o; if (mo){ var pb = e.target; pb.disabled = true; plNotify("sub_payment_request", null, { plan:mo.plan || undefined, courseId:mo.courseId || undefined }).then(function(r){ if (r && r.ok) lvToast(tt("بعتنا التعليمات على بريدك", "Sent to your email")); else { pb.disabled = false; lvToast(r && r.status === 429 ? tt("طلبت كتير. استنى شوية وجرّب تاني.", "Too many requests. Wait a bit and try again.") : tt("تعذر إرسال الإيميل. جرّب تاني بعد شوية.", "Could not send the email. Try again shortly.")); } }); } } if (e.target && e.target.id === "plSend") plSend(); var q = e.target.closest && e.target.closest("[data-v2]"); if (q) goTab(q.getAttribute("data-v2")); });
+  document.addEventListener("click", function(e){ if (e.target && e.target.id === "plMail"){ var mo = $("plModal") && $("plModal")._o; if (mo){ var pb = e.target; pb.disabled = true; plNotify("sub_payment_request", null, { plan:mo.plan || mo.giftPlan || undefined, courseId:mo.courseId || mo.giftCourse || undefined, gift:(mo.giftPlan || mo.giftCourse) ? true : undefined }).then(function(r){ if (r && r.ok) lvToast(tt("بعتنا التعليمات على بريدك", "Sent to your email")); else { pb.disabled = false; lvToast(r && r.status === 429 ? tt("طلبت كتير. استنى شوية وجرّب تاني.", "Too many requests. Wait a bit and try again.") : tt("تعذر إرسال الإيميل. جرّب تاني بعد شوية.", "Could not send the email. Try again shortly.")); } }); } } if (e.target && e.target.id === "plSend") plSend(); var q = e.target.closest && e.target.closest("[data-v2]"); if (q) goTab(q.getAttribute("data-v2")); });
   document.addEventListener("click", function(e){ if (e.target && e.target.classList && e.target.classList.contains("pl-back")) plClose(); });
 
 
@@ -2135,7 +2135,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
   }
   function showLessonView(){
     ["home","cat","paths","disc","courses","labs","ai","ach","search","plans","aid","gift"].forEach(function(k){ $("v-" + k).classList.add("hidden"); });
-    $("v-lesson").classList.remove("hidden");
+    $("v-lesson").classList.remove("hidden"); try { document.getElementById("app").setAttribute("data-tab", "lesson"); } catch(e){}
     Array.prototype.forEach.call(document.querySelectorAll("#lnav button"), function(b){ b.classList.remove("on"); });
   }
   function openLesson(cid, lid, step){
@@ -2846,5 +2846,39 @@ var tm=0;function sched(){clearTimeout(tm);tm=setTimeout(scan,150)}
 new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});sched();
 setInterval(function(){document.querySelectorAll('.rv:not(.rv-in)').forEach(function(el){var r=el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)el.classList.add('rv-in')})},1500);
 })();</script>
+<style id="redesign21">
+/* v21 layout pass: compact hero off-home, consistent page headers, tidier tiles */
+#app[data-tab]:not([data-tab="home"]) .hero{padding:14px 20px;border-radius:18px}
+#app[data-tab]:not([data-tab="home"]) .hero .stats,#app[data-tab]:not([data-tab="home"]) .hero p{display:none}
+#app[data-tab]:not([data-tab="home"]) .hero h1{font-size:19px;margin:0}
+#app[data-tab="lesson"] .hero{display:none}
+#v-plans,#v-gift,#v-aid{margin-top:26px}
+#v-plans>.lv-wrap,#v-gift>.lv-wrap,#v-aid>.lv-wrap{max-width:none!important;margin:0}
+#v-plans h2,#v-gift h2,#v-aid h2{font-size:18px;font-weight:500;display:flex;align-items:center;gap:9px;margin:0 0 8px!important}
+#v-plans h2:before,#v-gift h2:before,#v-aid h2:before{content:"";width:4px;height:18px;border-radius:4px;background:var(--green2);display:inline-block}
+#v-plans h3,#v-gift h3,#v-aid h3{font-weight:500;font-size:16px}
+.stat{display:flex;flex-direction:column;justify-content:space-between;gap:2px}
+#stSub .n{font-size:17px;line-height:1.5;font-weight:700}
+@media(max-width:640px){
+  .lwrap{padding:16px 14px 60px}
+  #app[data-tab="home"] .hero,#app:not([data-tab]) .hero{padding:20px 18px 18px}
+  .hero h1{font-size:22px}
+  .stats{gap:10px;margin-top:14px}
+  .stat{padding:12px 14px;border-radius:16px}
+  .stat .n{font-size:22px}
+  .sec{margin-top:22px}
+  #v-plans,#v-gift,#v-aid{margin-top:20px}
+}
+.pl-card .chip2{justify-self:start;padding:3px 12px;font-size:12px}
+body.dark .chip2{background:#223329;color:#9fd2b0}
+body.dark .chip2.gold{background:#3a3220;color:#e0c47a}
+body.dark .chip2.grey{background:#2a2c28;color:#b9b6ab}
+@media(max-width:480px){
+  .lh-in>#q{flex:1 1 56px;min-width:56px}
+  .lh-in>.lgo img{max-width:92px;height:auto}
+  .lh-in>.ghost,.lh-in .lact .ghost{padding:6px 8px!important}
+  .lh-in{overflow:hidden}
+}
+</style>
 </body>
 </html>
