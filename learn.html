@@ -1930,6 +1930,8 @@ body.dark .cp .cp-play{color:#0f1310}
   function labTicks(cid, lid, i){ try { var a = JSON.parse(localStorage.getItem("sl_lab_" + cid + "_" + lid + "_" + i) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
   function stepHtml(cid, l, s, i, P){
     var sq = P.sq || {}, ans = sq[i], m = STYPE[s.type] || STYPE.text;
+    /* reveal the right answer and explanation only when correct or attempts are used up */
+    var rev = !!ans && (ans.ok || qFin(s, P, i) || !!(P.steps || {})[i]);
     var head = '<div class="lv-kind">' + m[0] + " " + tt(m[1], m[2]) + " · " + tt("المهمة", "Task") + " " + (i + 1) + "/" + l.steps.length + '</div><h2 class="lv-st">' + esc(Lx(s.t)) + "</h2>";
     if (s.type === "text") return head + '<div class="lv-prose">' + lvBlocks(Lx(s.body)) + "</div>";
     if (s.type === "article") return head + '<article class="lv-prose">' + (s.min ? '<div class="lv-mut">' + s.min + " " + tt("د قراءة", "min read") + "</div>" : "") + lvBlocks(Lx(s.body)) + "</article>";
@@ -1939,13 +1941,13 @@ body.dark .cp .cp-play{color:#0f1310}
     if (s.type === "choose"){
       var ord = permute(s.o.length, cid + l.id + i);
       return head + '<p class="lv-q">' + esc(Lx(s.q)) + '</p><div class="lv-opts">' + ord.map(function(k){
-        var cls = ans ? (k === s.a ? "good" : (ans.v === k ? "bad" : "")) : "";
-        return '<button class="lv-opt ' + cls + '" ' + (ans ? "disabled" : "") + ' data-lv="pick" data-v="' + k + '">' + (ans ? (k === s.a ? "✓ " : (ans.v === k ? "✗ " : "")) : "") + esc(Lx(s.o[k])) + "</button>";
-      }).join("") + "</div>" + (ans ? '<div class="lv-callout">' + (ans.ok ? tt("إجابة صحيحة.", "Correct.") : tt("إجابة غير صحيحة.", "Not correct.")) + " " + (s.x ? esc(Lx(s.x)) : "") + "</div>" + retryBtn(s, P, i, ans) + '<p class="lv-mut">' + triesHint(s, P, i) + "</p>" : '<p class="lv-mut">' + triesHint(s, P, i) + "</p>");
+        var cls = ans ? ((k === s.a && rev) ? "good" : (ans.v === k && !ans.ok ? "bad" : "")) : "";
+        return '<button class="lv-opt ' + cls + '" ' + (ans ? "disabled" : "") + ' data-lv="pick" data-v="' + k + '">' + (ans ? ((k === s.a && rev) ? "✓ " : (ans.v === k && !ans.ok ? "✗ " : "")) : "") + esc(Lx(s.o[k])) + "</button>";
+      }).join("") + "</div>" + (ans ? '<div class="lv-callout">' + (ans.ok ? tt("إجابة صحيحة.", "Correct.") : tt("إجابة غير صحيحة.", "Not correct.")) + " " + (rev && s.x ? esc(Lx(s.x)) : "") + "</div>" + retryBtn(s, P, i, ans) + '<p class="lv-mut">' + triesHint(s, P, i) + "</p>" : '<p class="lv-mut">' + triesHint(s, P, i) + "</p>");
     }
     if (s.type === "complete"){
       var parts = esc(Lx(s.q)).split("___"), inp = '<input id="lvIn" class="lv-blank ' + (ans ? (ans.ok ? "good" : "bad") : "") + '" ' + (ans ? "readonly" : "") + ' value="' + esc(ans ? ans.txt : "") + '" dir="ltr" autocomplete="off">';
-      return head + '<p class="lv-q" style="line-height:2.4">' + parts.join(inp) + "</p>" + (ans ? '<div class="lv-callout">' + (ans.ok ? tt("إجابة صحيحة.", "Correct.") : tt("الإجابة الصحيحة: ", "Correct answer: ") + '<b dir="ltr">' + esc((s.ans || [""])[0]) + "</b>") + " " + (s.x ? esc(Lx(s.x)) : "") + "</div>" + retryBtn(s, P, i, ans) : '<button class="lv-btn pri" data-lv="check">' + tt("تحقق", "Check") + "</button>") + '<p class="lv-mut">' + triesHint(s, P, i) + "</p>";
+      return head + '<p class="lv-q" style="line-height:2.4">' + parts.join(inp) + "</p>" + (ans ? '<div class="lv-callout">' + (ans.ok ? tt("إجابة صحيحة.", "Correct.") : (rev ? tt("الإجابة الصحيحة: ", "Correct answer: ") + '<b dir="ltr">' + esc((s.ans || [""])[0]) + "</b>" : tt("إجابة غير صحيحة.", "Not correct."))) + " " + (rev && s.x ? esc(Lx(s.x)) : "") + "</div>" + retryBtn(s, P, i, ans) : '<button class="lv-btn pri" data-lv="check">' + tt("تحقق", "Check") + "</button>") + '<p class="lv-mut">' + triesHint(s, P, i) + "</p>";
     }
     if (s.type === "lab"){
       var tk = labTicks(cid, l.id, i), tasks = Lx(s.tasks) || [];
