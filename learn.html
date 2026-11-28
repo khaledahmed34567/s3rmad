@@ -348,6 +348,14 @@ body.dark .cp .cp-play{color:#0f1310}
 .amsw{margin:12px 0 0;text-align:center}.amsw .linkbtn{font-size:13.5px}
 .is-up #pwToggle,.is-up .divider{display:none}
 </style>
+<style id="learn-stucard">
+.stc-st{display:inline-block;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--line);color:var(--ink2)}
+.stc-approved{background:var(--green3);color:var(--green)}.stc-rejected{background:#f6dcd8;color:#a1281f}.stc-pending{background:#f4ecd2;color:#7a5a08}
+body.dark .stc-rejected{background:#3a1b18;color:#f0a8a0}body.dark .stc-pending{background:#3a3016;color:#e8cf86}
+.stc-img{display:block;max-width:240px;width:100%;border-radius:12px;border:1px solid var(--line);margin-top:10px}
+.stc-msg{font-size:13px;color:var(--ink2);min-height:16px;margin-top:6px}
+body.dark .brand img{filter:brightness(0) invert(1)}
+</style>
 </head>
 <body>
 
@@ -469,6 +477,7 @@ body.dark .cp .cp-play{color:#0f1310}
         <div style="margin-top:10px"><button class="ghost" id="prSave">حفظ الاسم</button> <button class="ghost" id="prPw">تغيير كلمة السر</button> <span id="prMsg" style="font-size:13px;color:var(--green)"></span></div>
         <div style="font-size:12.5px;color:var(--ink2);margin-top:10px" id="prMail"></div>
       </div>
+      <div class="card2" id="stuCard" style="margin-top:12px"></div>
     </div>
     <div class="sec">
       <h2 id="hGo">روح على</h2>
@@ -908,6 +917,7 @@ body.dark .cp .cp-play{color:#0f1310}
     var sub = DATA && DATA.sub, pend = {};
     ((DATA && DATA.orders) || []).forEach(function(o){ if (o.status === "pending" && o.plan) pend[o.plan] = 1; });
     var h = '<div class="lv-wrap" style="display:block;max-width:980px"><h2 style="margin:0 0 6px">' + tt("الباقات", "Plans") + '</h2><p style="color:var(--ink2);margin:0 0 18px;line-height:1.9">' + tt("اشترِ باقة وافتح كل الدورات المفتوحة. بتحوّل المبلغ وترفع صورة الإيصال، ويتفعّل الاشتراك بعد ما الفريق يتأكد من الدفع.", "Buy a plan to open every open course. You transfer the amount and upload the receipt, and the plan activates once the team confirms the payment.") + '</p><div class="pl-grid">';
+    if (STU50) h += '<div class="lv-callout" style="margin-bottom:14px">' + tt("خصم الطالب " + STU50 + "% مفعّل على حسابك. بيتطبق تلقائيًا عند الدفع.", "Your " + STU50 + "% student discount is active. It is applied automatically at checkout.") + "</div>";
     PLANS.forEach(function(p, i){
       var act = sub && sub.plan === p.id;
       h += '<div class="pl-card' + (i === 1 ? " hl" : "") + '"><span class="chip2' + (i === 1 ? "" : " grey") + '">' + esc(tt(p.ar, p.en)) + '</span><div class="pl-price">' + p.price + ' <small>' + plCur() + '</small></div><div style="color:var(--ink2);font-size:13px">' + esc(tt(p.per[0], p.per[1])) + '</div><ul class="pl-f">'
@@ -957,11 +967,13 @@ body.dark .cp .cp-play{color:#0f1310}
   function plClose(){ var m = $("plModal"); if (m) m.remove(); }
   function plCheckout(o){
     plClose();
+    if (STU50 && !o.kind && !o._d && o.amount > 0){ o._d = 1; o.base = o.amount; o.amount = Math.round(o.base * (100 - STU50)) / 100; o.coupon = "STU50-" + uid; o.discount = Math.round((o.base - o.amount) * 100) / 100; }
     var bk = plBank(), cur = plCur();
     var m = el("div", "pl-back"); m.id = "plModal";
     var row = function(k, v){ return '<div class="pl-bk"><span>' + esc(k) + '</span><b dir="ltr">' + esc(v || "") + '</b></div>'; };
     m.innerHTML = '<div class="pl-box" role="dialog"><div class="pl-h"><b>' + tt("الدفع بالتحويل", "Pay by transfer") + '</b><button type="button" data-pl="close" aria-label="close">×</button></div>'
       + '<div class="pl-sum"><span>' + esc(o.title) + "</span><b>" + o.amount + " " + cur + "</b></div>"
+      + (o.coupon ? '<p style="margin:4px 0 8px;font-size:13px;color:var(--green)">' + tt("خصم الطالب 50% اتطبّق. السعر الأصلي ", "Student 50% discount applied. Original price ") + o.base + " " + cur + "</p>" : "")
       + (o.kind === "sadaqa" ? '<div class="gift-to" style="background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0"><b style="font-size:14px">' + tt("لمين الهدية؟", "Who is it for?") + '</b><p style="margin:6px 0;font-size:13px;color:var(--ink2);line-height:1.8">' + tt("الاشتراك مش هيتفعّل على حسابك. بيروح لاشتراكات «نساعد بعض». لو عايز تختار حد، اكتب إيميله (اختياري)، ولو سبته فاضي الفريق يختار المستحق.", "The plan is never activated on your own account. It goes to the «We help each other» pool. To pick someone, type their email (optional); leave it empty and the team picks who needs it.") + '</p><input id="plGiftTo" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg,#fff);color:var(--ink)"></div>' : "")
       + "<h4>" + tt("١) حوّل المبلغ", "1) Transfer the amount") + "</h4>" + row(tt("البنك", "Bank"), bk.bank) + row(tt("اسم المستفيد", "Beneficiary"), bk.name) + row("IBAN", bk.iban)
       + "<h4>" + tt("٢) ارفع صورة الإيصال", "2) Upload the receipt") + '</h4><label class="pl-drop" for="plFile"><span id="plFname">' + tt("اختر صورة الإيصال", "Choose the receipt image") + '</span></label><input id="plFile" type="file" accept="image/*" hidden>'
@@ -981,7 +993,7 @@ body.dark .cp .cp-play{color:#0f1310}
     fetch("https://api.imgbb.com/1/upload?key=" + PL_U(PL_IK), { method:"POST", body:fd }).then(function(r){ return r.json(); }).then(function(j){
       if (!j.success) throw new Error("up");
       var db = firebase.firestore(learnApp), ref = db.collection("orders").doc();
-      var data = { userId:uid, ref:"TAM-" + Date.now().toString(36).toUpperCase(), coupon:null, payLink:null, discount:0, baseAmount:o.amount, title:o.title, courseId:o.courseId || null, plan:o.plan || null, kind:o.kind || null, giftPlan:o.giftPlan || null, giftCourse:o.giftCourse || null, giftTo:giftTo, receipt:j.data.url, amount:o.amount, currency:"EGP", status:"pending", at:firebase.firestore.FieldValue.serverTimestamp() };
+      var data = { userId:uid, ref:"TAM-" + Date.now().toString(36).toUpperCase(), coupon:o.coupon || null, payLink:null, discount:o.discount || 0, baseAmount:o.base || o.amount, title:o.title, courseId:o.courseId || null, plan:o.plan || null, kind:o.kind || null, giftPlan:o.giftPlan || null, giftCourse:o.giftCourse || null, giftTo:giftTo, receipt:j.data.url, amount:o.amount, currency:"EGP", status:"pending", at:firebase.firestore.FieldValue.serverTimestamp() };
       return ref.set(data).then(function(){ window.__plLastOrder = ref.id; plNotify("sub_requested", ref.id); if (DATA){ DATA.orders.push(Object.assign({ id:ref.id }, data)); } m.querySelector(".pl-box").innerHTML = '<div style="text-align:center;padding:18px 6px"><div style="font-size:34px;color:var(--green)">✓</div><h3>' + tt("تم استلام طلبك", "Order received") + '</h3><p style="color:var(--ink2);line-height:1.9">' + tt("رقم المرجع: ", "Reference: ") + "<b dir=ltr>" + esc(data.ref) + "</b><br>" + (data.kind === "sadaqa" ? tt("بعد ما الفريق يتأكد من الدفع، الهدية بتتحوّل لاشتراكات «نساعد بعض» وتتسلّم للمستلم. مش بتتفعّل على حسابك.", "Once the team confirms the payment, the gift goes to the «We help each other» pool and is delivered to the recipient. It is not activated on your account.") : tt("هنفعّل الاشتراك بعد ما الفريق يتأكد من الدفع.", "We will activate it once the team confirms the payment.")) + '</p><button class="lv-btn pri" data-pl="close" type="button">' + tt("تمام", "Done") + "</button></div>"; renderPlans(); });
     }).catch(function(){ btn.disabled = false; btn.textContent = tt("إرسال الإيصال وتأكيد الطلب", "Send receipt and place order"); err.textContent = tt("تعذر الإرسال، جرّب تاني.", "Could not send. Try again."); });
   }
@@ -1347,7 +1359,8 @@ body.dark .cp .cp-play{color:#0f1310}
       db.collection("labs").where("on","==",true).get().catch(function(){ return null; }),
       uref.collection("labs").get().catch(function(){ return null; }),
       db.collection("aitasks").get().catch(function(){ return null; }),
-      uref.collection("aitasks").get().catch(function(){ return null; })
+      uref.collection("aitasks").get().catch(function(){ return null; }),
+      db.collection("coupons").doc("STU50-" + u.uid).get().catch(function(){ return null; })
     ]).then(function(r){
       var d = (r[0] && r[0].exists) ? r[0].data() : {};
       var enr = {}, prog = {}, orders = [], certs = [], labs = [], myLabs = {}, tasks = [], myTasks = {};
@@ -1359,6 +1372,7 @@ body.dark .cp .cp-play{color:#0f1310}
       if (r[6]) r[6].forEach(function(x){ myLabs[x.id] = x.data(); });
       if (r[7]) r[7].forEach(function(x){ tasks.push(Object.assign({ id:x.id }, x.data())); });
       if (r[8]) r[8].forEach(function(x){ myTasks[x.id] = x.data(); });
+      STU50 = 0; try { if (r[9] && r[9].exists){ var cd = r[9].data(); if (cd.active !== false && cd.uid === u.uid && +cd.percent > 0 && +cd.percent <= 90) STU50 = +cd.percent; } } catch(e){}
 
       var sub = null;
       orders.forEach(function(o){
@@ -1376,6 +1390,7 @@ body.dark .cp .cp-play{color:#0f1310}
       /*TESTHOOK*/ applySubEnr();
       render();
       try { if (r[0]) profileGate(u, d, r[0].exists); } catch(e){}
+      try { stuCardInit(); } catch(e){}
       fillDiscSelect(); loadDisc($("diSel").value);
     }).catch(function(){
       $("homeCourses").innerHTML = '<div class="empty">' + esc(t("loadErr")) + '</div>';
@@ -1439,6 +1454,51 @@ body.dark .cp .cp-play{color:#0f1310}
         var dn = $("dName"); if (dn && !v2) dn.textContent = t("hi") + name;
         ov.remove(); lvToast(tt("اتحفظت بياناتك ✓", "Details saved ✓"));
       }).catch(function(){ $("stuSave").disabled = false; er.textContent = tt("تعذر الحفظ. جرّب تاني.", "Could not save. Try again."); });
+    });
+  }
+
+  /* ---- student ID card: optional upload, admin approves, then 50% off paid plans/courses (not gifts) ---- */
+  var STU50 = 0;
+  function stuCardRef(){ return firebase.firestore(learnApp).collection("users").doc(uid).collection("studentCard").doc("card"); }
+  function stuCardCompress(file){
+    return new Promise(function(res, rej){
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function(){
+        var w = im.naturalWidth, h = im.naturalHeight, mx = 1000, k = Math.min(1, mx / Math.max(w, h)), c = document.createElement("canvas");
+        c.width = Math.round(w * k); c.height = Math.round(h * k);
+        var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        var q = 0.72, d = c.toDataURL("image/jpeg", q);
+        while (d.length > 650000 && q > 0.35){ q -= 0.1; d = c.toDataURL("image/jpeg", q); }
+        if (d.length > 900000) rej(new Error("big")); else res(d);
+      };
+      im.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("img")); };
+      im.src = url;
+    });
+  }
+  function stuCardInit(){
+    var box = $("stuCard"); if (!box || !uid) return;
+    stuCardRef().get().then(function(s){ return s.exists ? s.data() : null; }).catch(function(){ return null; }).then(function(c){
+      var st = STU50 ? "approved" : (c ? (c.status === "rejected" ? "rejected" : "pending") : "none");
+      var lbl = { none: tt("لسه ما رفعتش كارنيه", "No card uploaded yet"), pending: tt("بانتظار مراجعة الإدارة", "Waiting for staff review"), approved: tt("تمت الموافقة: خصم 50% شغّال", "Approved: 50% discount is active"), rejected: tt("اترفض. ارفع صورة أوضح", "Rejected. Upload a clearer photo") }[st];
+      box.innerHTML = '<h3 style="margin:0 0 6px;font-size:16px">' + tt("كارنيه الطالب: خصم 50%", "Student ID: 50% discount") + "</h3>" +
+        '<p style="margin:0 0 8px;color:var(--ink2);font-size:13.5px;line-height:1.8">' + tt("لو إنت طالب جامعي، ارفع صورة الكارنيه. بعد موافقة الإدارة بياخد كل الباقات والكورسات المدفوعة خصم 50% (ما عدا هدايا «ساعد غيرك»).", "If you are a university student, upload a photo of your student ID. After staff approval all paid plans and courses are 50% off (except Help someone gifts).") + "</p>" +
+        '<div class="stc-st stc-' + st + '">' + esc(lbl) + "</div>" +
+        (c && c.img ? '<img class="stc-img" alt="" draggable="false" src="' + esc(c.img) + '">' : "") +
+        (st === "approved" ? "" : '<div style="margin-top:10px"><label class="lv-btn" style="cursor:pointer;display:inline-block">' + tt("اختر أو صوّر الكارنيه", "Choose or take a photo") + '<input id="stcFile" type="file" accept="image/*" style="display:none"></label></div>') +
+        (c ? '<div style="margin-top:8px"><button class="ghost" id="stcDel">' + tt("احذف الصورة", "Delete photo") + "</button></div>" : "") +
+        '<div class="stc-msg" id="stcMsg" role="status"></div><p style="margin:8px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.7">' + tt("الصورة بتتحفظ في حسابك وبتظهر ليك وللإدارة بس، ومش بتتنشر لأي حد. تقدر تحذفها في أي وقت.", "The photo is stored in your account and visible only to you and Sarmad staff. It is never public. You can delete it any time.") + "</p>";
+      var f = $("stcFile"), msg = $("stcMsg");
+      if (f) f.addEventListener("change", function(){
+        var file = f.files && f.files[0]; if (!file) return;
+        if (!/^image\//.test(file.type)){ msg.textContent = tt("لازم يكون ملف صورة.", "It must be an image file."); return; }
+        msg.textContent = tt("جارٍ الضغط والرفع…", "Compressing and uploading…");
+        stuCardCompress(file).then(function(d){ return stuCardRef().set({ img: d, status: "pending", at: firebase.firestore.FieldValue.serverTimestamp() }); })
+          .then(function(){ lvToast(tt("اترفع الكارنيه. بانتظار المراجعة", "Card uploaded. Waiting for review")); stuCardInit(); })
+          .catch(function(){ msg.textContent = tt("تعذر الرفع. جرّب صورة أصغر.", "Upload failed. Try a smaller photo."); });
+      });
+      var dl = $("stcDel");
+      if (dl) dl.addEventListener("click", function(){ stuCardRef().delete().then(function(){ lvToast(tt("اتحذفت الصورة", "Photo deleted")); stuCardInit(); }).catch(function(){ msg.textContent = tt("تعذر الحذف.", "Could not delete."); }); });
     });
   }
 
