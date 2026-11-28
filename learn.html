@@ -1951,7 +1951,7 @@ body.dark .cp .cp-play{color:#0f1310}
     }
     if (s.type === "lab"){
       var tk = labTicks(cid, l.id, i), tasks = Lx(s.tasks) || [];
-      return head + (s.goal && Lx(s.goal) ? '<div class="lv-callout"><b>' + tt("الهدف", "Goal") + "</b><br>" + esc(Lx(s.goal)) + "</div>" : "") + '<div class="lv-opts">' + tasks.map(function(x, k){ return '<button class="lv-opt ' + (tk[k] ? "good" : "") + '" data-lv="tick" data-k="' + k + '">' + (tk[k] ? "✓" : (k + 1)) + " " + esc(x) + "</button>"; }).join("") + "</div>";
+      return head + (s.goal && Lx(s.goal) ? '<div class="lv-callout"><b>' + tt("الهدف", "Goal") + "</b><br>" + esc(Lx(s.goal)) + "</div>" : "") + '<p class="lv-mut" style="margin:10px 0 6px">' + tt("اضغط على كل خطوة لتعليمها كمنجزة.", "Tap each step to mark it done.") + '</p><div class="lv-opts">' + tasks.map(function(x, k){ return '<button class="lv-opt ' + (tk[k] ? "good" : "") + '" data-lv="tick" data-k="' + k + '">' + (tk[k] ? "✓" : "○") + " " + esc(x) + "</button>"; }).join("") + "</div>";
     }
     return head;
   }
@@ -2017,7 +2017,7 @@ body.dark .cp .cp-play{color:#0f1310}
       main = '<div class="lv-crumb"><a href="#" data-lv="home">' + tt("سرمد ليرننج", "Sarmad Learning") + "</a> › <a href=\"#\" data-lv=\"course\">" + esc(courseTitle(cid)) + "</a> › " + tt("محاضرة ", "Lecture ") + (idx + 1) + "/" + ls.length + "</div>" +
         '<h1 class="lv-h1">' + esc(Lx(l.t)) + "</h1>" +
         '<div class="lv-bar"><div class="lv-row"><span>' + doneN + "/" + l.steps.length + " " + tt("مهمة مكتملة", "tasks done") + "</span><span>" + pct + '%</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><div class="lv-pills">' + pills + "</div></div>" +
-        '<div class="lv-step">' + stepHtml(cid, l, s, i, P) + (sd[i] ? '<p class="lv-tag">✓ ' + tt("تمت هذه المهمة", "Task completed") + "</p>" : (canDone ? '<button class="lv-btn acc" data-lv="done">✓ ' + tt("إتمام المهمة", "Complete task") + "</button>" : "")) + result + "</div>" +
+        '<div class="lv-step">' + stepHtml(cid, l, s, i, P) + (sd[i] ? '<p class="lv-tag">✓ ' + tt("تمت هذه المهمة", "Task completed") + "</p>" : (canDone ? '<button class="lv-btn acc" data-lv="done">✓ ' + tt("إتمام المهمة", "Complete task") + "</button>" : (s.type === "lab" ? (function(){ var n = (Lx(s.tasks) || []).length, d = labTicks(cid, l.id, i).filter(Boolean).length; return '<button class="lv-btn acc" disabled style="opacity:.55">✓ ' + tt("إتمام المهمة", "Complete task") + '</button><p class="lv-mut" style="margin-top:8px">' + tt("علّم كل خطوة بعد ما تنفذها (", "Tick each step once you have done it (") + d + "/" + n + tt(") ليتفعل زر الإتمام.", ") to enable the complete button.") + "</p>"; })() : ""))) + result + "</div>" +
         '<div class="lv-nav"><button class="lv-btn" data-lv="prev" ' + (i === 0 ? "disabled" : "") + ">" + tt("السابق", "Previous") + '</button><div class="lv-row">' + (!answered ? '<span class="lv-mut">' + tt("أتمم المهمة لتتابع", "Complete the task to continue") + "</span>" : "") + '<button class="lv-btn pri" data-lv="next" ' + (answered ? "" : "disabled") + ">" + (last ? tt("إنهاء المحاضرة", "Finish lecture") : tt("التالي", "Next")) + "</button></div></div>";
     }
     v.innerHTML = '<div class="lv-wrap">' + side + '<div class="lv-main">' + main + "</div></div>";
