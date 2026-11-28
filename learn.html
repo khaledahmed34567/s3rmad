@@ -302,6 +302,13 @@ html,body{overflow-x:clip}
   .item:has(> .btn ~ .btn) > a{flex:1 1 100%;width:auto;text-align:center;padding:11px 12px}
 }
 </style>
+<style id="learn-covers">
+/* course and path cover images: full width, natural ratio, never cropped */
+img.cov{display:block;width:100%;max-width:100%;height:auto;border-radius:12px;margin:0 0 12px;background:var(--green3,#e8efe7)}
+.item.hascov{flex-wrap:wrap}
+.item.hascov>img.cov{flex:0 0 100%;order:-1;margin:0 0 4px}
+.card2>img.cov,.pathcard>img.cov{margin-bottom:10px}
+</style>
 </head>
 <body>
 
@@ -731,7 +738,7 @@ html,body{overflow-x:clip}
     (rt || []).forEach(function(x){
       if (x.hidden) return;
       var tt = x.t || {};
-      trs.push({ id: x.id, level: x.level || "beginner", ar: tt.ar || tt.en || x.id, en: tt.en || tt.ar || x.id, courses: (x.courses || []).slice() });
+      trs.push({ id: x.id, level: x.level || "beginner", ar: tt.ar || tt.en || x.id, en: tt.en || tt.ar || x.id, courses: (x.courses || []).slice(), cover: x.cover || "" });
     });
     TRACKS = trs.filter(function(tr){
       tr.courses = tr.courses.filter(function(cid){ return !!COURSES[cid]; });
@@ -753,6 +760,7 @@ html,body{overflow-x:clip}
     return CATALOG_P;
   }
 
+  function covEl(url){ var i = document.createElement("img"); i.className = "cov"; i.src = url; i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.onerror = function(){ i.remove(); }; return i; }
   function courseTitle(id){ var c = COURSES[id]; return c ? (lang === "ar" ? c.ar : c.en) : id; }
   function fmtDate(ms){ try { return new Date(ms).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", { day:"numeric", month:"long", year:"numeric" }); } catch(e){ return ""; } }
   function el(tag, cls, html){ var d = document.createElement(tag); if (cls) d.className = cls; if (html != null) d.innerHTML = html; return d; }
@@ -1409,6 +1417,7 @@ html,body{overflow-x:clip}
       var pct = total ? Math.min(100, Math.round(n / total * 100)) : Math.min(100, n * 10);
       var row = el("div","card2");
       row.style.marginBottom = "10px";
+      if (COURSES[id] && COURSES[id].cover) row.appendChild(covEl(COURSES[id].cover));
       row.appendChild(el("b", null, esc(courseTitle(id))));
       row.appendChild(el("div","", '<span style="font-size:12.5px;color:var(--ink2)">' + n + " " + esc(t("lessonsDone")) + (total ? " · " + total + " " + esc(t("lessonsAll")) + " · " + pct + '%' : "") + '</span>'));
       row.appendChild(el("div","bar", '<i style="width:' + pct + '%"></i>'));
@@ -1475,6 +1484,7 @@ html,body{overflow-x:clip}
     cids.forEach(function(id){
       var c = COURSES[id], mine = !!D.enr[id], n = D.prog[id] || 0;
       var row = el("div","item");
+      if (c.cover){ row.classList.add("hascov"); row.appendChild(covEl(c.cover)); }
       row.appendChild(el("div","ic", mine ? "▶" : "◆"));
       var tt = el("div","tt");
       tt.appendChild(el("b", null, esc(lang === "ar" ? c.ar : c.en)));
@@ -1514,7 +1524,7 @@ html,body{overflow-x:clip}
     TRACKS.forEach(function(tr){
       var joined = 0, done = 0, trAll = 0;
       tr.courses.forEach(function(cid){ if (D.enr[cid]) joined++; done += (D.prog[cid] || 0); trAll += courseLessons(cid).length; });
-      var card = el("div","pathcard");
+      var card = el("div","pathcard"); if (tr.cover) card.appendChild(covEl(tr.cover));
       var head = el("div","pathhead");
       head.appendChild(el("b", null, esc(lang === "ar" ? tr.ar : tr.en)));
       head.appendChild(el("span", null, '<span class="chip2' + (tr.level === "intermediate" ? " gold" : "") + '">' + esc(t(tr.level === "intermediate" ? "inter" : "beginner")) + '</span><span class="chip2 grey">' + tr.courses.length + " " + esc(t("trackCourses")) + '</span>' + (tr.courses.every(function(cid){ var tt2 = courseLessons(cid).length; return tt2 > 0 && (D.prog[cid] || 0) >= tt2; }) ? '<span class="chip2">' + esc(t("trackDone")) + '</span>' : '')));
@@ -1720,7 +1730,7 @@ html,body{overflow-x:clip}
     try { localStorage.setItem("sl_last", cid); } catch(e){}
     var det = (typeof CDET !== "undefined" && CDET[cid]) || null;
     var D = DATA || {};
-    var h = '<h3>' + esc(lang === "ar" ? c.ar : c.en) + '</h3>';
+    var h = (c.cover ? '<img class="cov" src="' + esc(c.cover) + '" alt="" decoding="async" onerror="this.remove()">' : '') + '<h3>' + esc(lang === "ar" ? c.ar : c.en) + '</h3>';
     h += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'
       + '<span class="chip2' + (c.level === "intermediate" ? " gold" : "") + '">' + esc(t(c.level === "intermediate" ? "inter" : "beginner")) + '</span>'
       + '<span class="chip2 grey">' + c.hours + ' ' + esc(t("hoursU")) + '</span>'
