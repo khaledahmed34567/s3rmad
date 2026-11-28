@@ -1528,6 +1528,7 @@ const DB = {
     await cred.user.updateProfile({ displayName: name.trim() });
     await udoc(cred.user.uid).set({ name: name.trim(), email: email.trim().toLowerCase(), phone: phone || '', profile: profile || {}, links: DEFAULT_LINKS, created: tsNow(), ...(/^SRM-[A-Z2-9]{8}$/.test(ls.get('ref', '')) ? { refBy: ls.get('ref', '') } : {}) });
     try { await otpSend('email'); } catch (e) { }
+    try { sendReceipt('welcome'); } catch (e) { }
     return this.me();
   },
   async login({ id, password }) {
