@@ -1347,7 +1347,7 @@ body.dark .cp .cp-play{color:#0f1310}
                ids:ids, lessons:lessons, labsDone:labsDone, aiDone:aiDone, sub:sub };
       /*TESTHOOK*/ applySubEnr();
       render();
-      try { profileGate(u, d, !!(r[0] && r[0].exists)); } catch(e){}
+      try { if (r[0]) profileGate(u, d, r[0].exists); } catch(e){}
       fillDiscSelect(); loadDisc($("diSel").value);
     }).catch(function(){
       $("homeCourses").innerHTML = '<div class="empty">' + esc(t("loadErr")) + '</div>';
@@ -1989,7 +1989,7 @@ body.dark .cp .cp-play{color:#0f1310}
     });
   }
   var STYPE = { text:["📖","نص","Text"], article:["📖","مقال","Article"], video:["🎬","فيديو","Video"], audio:["🎧","صوت","Audio"], pdf:["📄","PDF","PDF"], choose:["❓","اختر","Choose"], complete:["✏️","أكمل","Complete"], lab:["🧪","معمل","Lab"] };
-  function labTicks(cid, lid, i){ try { var a = JSON.parse(localStorage.getItem("sl_lab_" + cid + "_" + lid + "_" + i) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function labTicks(cid, lid, i){ var rm = ((lp(cid, lid) || {}).lab || {})[i]; if (Array.isArray(rm)) return rm; try { var a = JSON.parse(localStorage.getItem("sl_lab_" + cid + "_" + lid + "_" + i) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
   function stepHtml(cid, l, s, i, P){
     var sq = P.sq || {}, ans = sq[i], m = STYPE[s.type] || STYPE.text;
     /* reveal the right answer and explanation only when correct or attempts are used up */
@@ -2003,8 +2003,8 @@ body.dark .cp .cp-play{color:#0f1310}
     if (s.type === "choose"){
       var ord = permute(s.o.length, cid + l.id + i);
       return head + '<p class="lv-q">' + esc(Lx(s.q)) + '</p><div class="lv-opts">' + ord.map(function(k){
-        var cls = ans ? ((k === s.a && rev) ? "good" : (ans.v === k && !ans.ok ? "bad" : "")) : "";
-        return '<button class="lv-opt ' + cls + '" ' + (ans ? "disabled" : "") + ' data-lv="pick" data-v="' + k + '">' + (ans ? ((k === s.a && rev) ? "✓ " : (ans.v === k && !ans.ok ? "✗ " : "")) : "") + esc(Lx(s.o[k])) + "</button>";
+        var cls = ans ? ((k === s.a && rev) ? "good" : (ans.v === k && !ans.ok && rev ? "bad" : "")) : "";
+        return '<button class="lv-opt ' + cls + '" ' + (ans ? "disabled" : "") + ' data-lv="pick" data-v="' + k + '">' + (ans ? ((k === s.a && rev) ? "✓ " : (ans.v === k && !ans.ok && rev ? "✗ " : "")) : "") + esc(Lx(s.o[k])) + "</button>";
       }).join("") + "</div>" + (ans ? '<div class="lv-callout">' + (ans.ok ? tt("إجابة صحيحة.", "Correct.") : tt("إجابة غير صحيحة.", "Not correct.")) + " " + (rev && s.x ? esc(Lx(s.x)) : "") + "</div>" + retryBtn(s, P, i, ans) + '<p class="lv-mut">' + triesHint(s, P, i) + "</p>" : '<p class="lv-mut">' + triesHint(s, P, i) + "</p>");
     }
     if (s.type === "complete"){
@@ -2109,7 +2109,7 @@ body.dark .cp .cp-play{color:#0f1310}
     if (a === "pick"){ var v = +btn.getAttribute("data-v"); if ((P.sq || {})[i]){ LVBUSY = false; return; } saveStep(cid, LV.lid, function(n){ var kk = (n.tr[i] || 0) + 1; n.tr[i] = kk; n.sq[i] = { v: v, ok: v === s.a, n: kk }; }).then(done, fail); return; }
     if (a === "check"){ var inp = $("lvIn"), txt = ((inp && inp.value) || "").trim(); if (!txt){ LVBUSY = false; lvToast(tt("اكتب إجابتك أولًا", "Type your answer first")); return; } var ok = (s.ans || []).some(function(x){ return String(x).toLowerCase() === txt.toLowerCase(); }); if ((P.sq || {})[i]){ LVBUSY = false; return; } saveStep(cid, LV.lid, function(n){ var kk = (n.tr[i] || 0) + 1; n.tr[i] = kk; n.sq[i] = { txt: txt, ok: ok, n: kk }; }).then(done, fail); return; }
     if (a === "retry"){ var aa = (P.sq || {})[i]; if (!aa || aa.ok || usedOf(P, i) >= triesOf(s) || (P.steps || {})[i]){ LVBUSY = false; return; } saveStep(cid, LV.lid, function(n){ delete n.sq[i]; }).then(done, fail); return; }
-    if (a === "tick"){ var kt = +btn.getAttribute("data-k"), tk = labTicks(cid, LV.lid, i).slice(); tk[kt] = !tk[kt]; try { localStorage.setItem("sl_lab_" + cid + "_" + LV.lid + "_" + i, JSON.stringify(tk)); } catch(e){} LVBUSY = false; renderLesson(); return; }
+    if (a === "tick"){ var kt = +btn.getAttribute("data-k"), tk = labTicks(cid, LV.lid, i).slice(); tk[kt] = !tk[kt]; try { localStorage.setItem("sl_lab_" + cid + "_" + LV.lid + "_" + i, JSON.stringify(tk)); } catch(e){} var cur = lp(cid, LV.lid), lab = Object.assign({}, cur.lab || {}), nv; for (var q = 0; q < tk.length; q++) tk[q] = !!tk[q]; lab[i] = tk; nv = Object.assign({}, cur, { lab: lab }); PRG[cid] = PRG[cid] || {}; PRG[cid][LV.lid] = nv; writePrg(cid, LV.lid, nv).catch(function(){}); LVBUSY = false; renderLesson(); return; }
     if (a === "done"){
       if (isQ(s) && !qFin(s, P, i)){ LVBUSY = false; lvToast(tt("أجب عن السؤال أولًا.", "Answer the question first.")); return; }
       saveStep(cid, LV.lid, function(n){ n.steps[i] = true; }).then(function(){ lvToast(tt("تم إتمام المهمة ✓", "Task completed ✓")); done(); }, fail); return;
