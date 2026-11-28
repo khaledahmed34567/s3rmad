@@ -331,6 +331,16 @@ body.dark .cp .cp-play{color:#0f1310}
 @media(max-width:600px){.cp{gap:6px;padding:8px}.cp .cp-back{display:none}.cp-t,.cp-d{min-width:30px;font-size:12px}}
 .lv-media,.lv-media *,#v-lesson img,.cov{-webkit-user-drag:none;-webkit-touch-callout:none}
 </style>
+<style id="learn-student">
+.stu-ov{position:fixed;inset:0;z-index:9000;background:rgba(18,32,24,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 12px}
+.stu-box{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:20px;max-width:460px;width:100%;padding:22px 20px;display:grid;gap:6px;box-shadow:0 20px 50px rgba(0,0,0,.25);margin:auto}
+.stu-box h2{margin:0;font-size:21px}.stu-p{margin:0 0 6px;color:var(--ink2);font-size:14px;line-height:1.7}
+.stu-box label{font-size:13.5px;color:var(--ink2);margin-top:6px}
+.stu-box input,.stu-box select{font-family:inherit;font-size:16px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);width:100%;box-sizing:border-box}
+.stu-box input:focus,.stu-box select:focus{outline:2px solid var(--green);outline-offset:1px}
+.stu-priv{font-size:12.5px;color:var(--ink2);margin:8px 0 0;line-height:1.7}.stu-err{color:#b3261e;font-size:13.5px;min-height:18px}
+.stu-act{display:flex;gap:10px;flex-wrap:wrap}
+</style>
 </head>
 <body>
 
@@ -1179,7 +1189,7 @@ body.dark .cp .cp-play{color:#0f1310}
     var ref = firebase.firestore(learnApp).collection("users").doc(u.uid);
     return ref.get().then(function(snap){
       if (snap.exists) return null;
-      return ref.set({ email: u.email || "", learnOnly: true, plan: null,
+      return ref.set({ email: u.email || "", learnOnly: true, plan: null, needProfile: true,
         created: firebase.firestore.FieldValue.serverTimestamp() });
     }).catch(function(){ return null; });
   }
@@ -1337,9 +1347,61 @@ body.dark .cp .cp-play{color:#0f1310}
                ids:ids, lessons:lessons, labsDone:labsDone, aiDone:aiDone, sub:sub };
       /*TESTHOOK*/ applySubEnr();
       render();
+      try { profileGate(u, d, !!(r[0] && r[0].exists)); } catch(e){}
       fillDiscSelect(); loadDisc($("diSel").value);
     }).catch(function(){
       $("homeCourses").innerHTML = '<div class="empty">' + esc(t("loadErr")) + '</div>';
+    });
+  }
+
+  /* ---- student profile: required for new Learning accounts, one-time optional prompt for existing ones ---- */
+  var GOVS = ["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","كفر الشيخ","البحيرة","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
+  var STAGES = [["prep","إعدادي","Middle school"],["sec","ثانوي","High school"],["uni","جامعي","University"],["grad","خريج","Graduate"],["other","أخرى","Other"]];
+  var HEARD = [["","— اختياري —","— optional —"],["friend","صديق","A friend"],["social","السوشيال ميديا","Social media"],["telegram","تليجرام","Telegram"],["search","بحث جوجل","Web search"],["other","أخرى","Other"]];
+  function profileGate(u, d, existed){
+    if (!u || (d && d.student)) return;
+    var mandatory = !existed || d.needProfile === true;
+    var skipKey = "sl_prof_skip_" + u.uid;
+    if (!mandatory){ try { if (localStorage.getItem(skipKey)) return; } catch(e){} }
+    if ($("stuGate")) return;
+    var ov = el("div"); ov.id = "stuGate"; ov.className = "stu-ov";
+    var opt = function(a, sel){ return a.map(function(x){ return '<option value="' + esc(x[0]) + '">' + esc(lang === "ar" ? x[1] : x[2]) + "</option>"; }).join(""); };
+    var govs = '<option value="">' + tt("اختر المحافظة", "Choose governorate") + "</option>" + GOVS.map(function(g){ return '<option value="' + g + '">' + g + "</option>"; }).join("") + '<option value="__out">' + tt("خارج مصر", "Outside Egypt") + "</option>";
+    ov.innerHTML = '<form class="stu-box" id="stuForm" novalidate><h2>' + tt("بيانات الطالب", "Student details") + "</h2><p class=\"stu-p\">" + (mandatory ? tt("محتاجين بياناتك قبل ما تبدأ أول كورس.", "We need your details before you start your first course.") : tt("كمّل بياناتك مرة واحدة. مش هتتقفل عنك أي حاجة.", "Complete your details once. Nothing is blocked for you.")) + "</p>" +
+      '<label>' + tt("الاسم بالكامل", "Full name") + '</label><input name="name" maxlength="80" autocomplete="name">' +
+      '<label>' + tt("رقم الواتساب", "WhatsApp number") + '</label><input name="whatsapp" inputmode="tel" dir="ltr" maxlength="20" placeholder="+20 10 0000 0000" autocomplete="tel">' +
+      '<label>' + tt("المحافظة", "Governorate") + '</label><select name="city">' + govs + "</select>" +
+      '<div id="stuCtryW" style="display:none"><label>' + tt("الدولة", "Country") + '</label><input name="country" maxlength="40"></div>' +
+      '<label>' + tt("سنة الميلاد", "Birth year") + '</label><input name="birthYear" inputmode="numeric" dir="ltr" maxlength="4" placeholder="2005">' +
+      '<label>' + tt("المرحلة الدراسية", "Education level") + '</label><select name="stage"><option value="">' + tt("اختر", "Choose") + "</option>" + opt(STAGES) + "</select>" +
+      '<label>' + tt("الجامعة أو المدرسة", "University or school") + '</label><input name="institution" maxlength="80">' +
+      '<label>' + tt("عرفت المنصة منين؟", "How did you hear about us?") + '</label><select name="heard">' + opt(HEARD) + "</select>" +
+      '<p class="stu-priv">' + tt("بياناتك بتظهر ليك ولإدارة سرمد بس، ومش بتتنشر لأي حد.", "Your details are visible only to you and Sarmad staff. Nothing is public.") + '</p><div class="stu-err" id="stuErr" role="alert"></div>' +
+      '<div class="stu-act"><button type="submit" class="lv-btn pri" id="stuSave">' + tt("حفظ ومتابعة", "Save and continue") + "</button>" + (mandatory ? "" : '<button type="button" class="lv-btn" id="stuLater">' + tt("لاحقًا", "Later") + "</button>") + "</div></form>";
+    document.body.appendChild(ov);
+    var f = $("stuForm"); f.elements.name.value = (d && d.name) || "";
+    f.elements.city.addEventListener("change", function(){ $("stuCtryW").style.display = f.elements.city.value === "__out" ? "" : "none"; });
+    if ($("stuLater")) $("stuLater").addEventListener("click", function(){ try { localStorage.setItem(skipKey, "1"); } catch(e){} ov.remove(); });
+    f.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var g = function(n){ return String(f.elements[n].value || "").trim(); }, er = $("stuErr"), yr = new Date().getFullYear();
+      var name = g("name").replace(/\s+/g, " "), ph = g("whatsapp").replace(/[\s\-()]/g, ""), by = +g("birthYear");
+      var bad = null;
+      if (name.split(" ").length < 2 || name.length < 5) bad = tt("اكتب اسمك بالكامل (اسمين على الأقل).", "Enter your full name (at least two words).");
+      else if (!/^\+?\d{10,15}$/.test(ph)) bad = tt("اكتب رقم واتساب صحيح (10 إلى 15 رقم).", "Enter a valid WhatsApp number (10 to 15 digits).");
+      else if (!g("city")) bad = tt("اختر المحافظة.", "Choose your governorate.");
+      else if (g("city") === "__out" && g("country").length < 2) bad = tt("اكتب الدولة.", "Enter your country.");
+      else if (!(by >= 1940 && by <= yr - 5) || g("birthYear").length !== 4) bad = tt("اكتب سنة ميلاد صحيحة من 4 أرقام.", "Enter a valid 4-digit birth year.");
+      else if (!g("stage")) bad = tt("اختر المرحلة الدراسية.", "Choose your education level.");
+      else if (g("institution").length < 2) bad = tt("اكتب اسم الجامعة أو المدرسة.", "Enter your university or school.");
+      if (bad){ er.textContent = bad; return; }
+      er.textContent = ""; $("stuSave").disabled = true;
+      var rec = { name: name, whatsapp: ph, city: g("city") === "__out" ? g("country") : g("city"), outsideEgypt: g("city") === "__out", birthYear: by, study: { stage: g("stage"), institution: g("institution") }, heard: g("heard"), student: true, needProfile: false, studentAt: firebase.firestore.FieldValue.serverTimestamp() };
+      firebase.firestore(learnApp).collection("users").doc(u.uid).set(rec, { merge: true }).then(function(){
+        if (DATA && DATA.d){ DATA.d.name = name; DATA.d.student = true; }
+        var dn = $("dName"); if (dn) dn.textContent = t("hi") + name;
+        ov.remove(); lvToast(tt("اتحفظت بياناتك ✓", "Details saved ✓"));
+      }).catch(function(){ $("stuSave").disabled = false; er.textContent = tt("تعذر الحفظ. جرّب تاني.", "Could not save. Try again."); });
     });
   }
 
