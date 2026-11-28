@@ -284,6 +284,14 @@ html,body{overflow-x:clip}
 @media(max-width:600px){.lnav button{padding:7px 10px;font-size:13.5px}.lh-in>.lnav{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);padding-inline:14px}}
 @media(max-width:600px){.lh-in{gap:4px}.lh-in>.ghost,.lh-in .lact .ghost{padding:6px 8px!important;font-size:12px!important}.lh-in>#q{flex:1 1 56px;padding:7px 10px;font-size:13px}.lh-in>.lgo img{height:30px;width:auto}}
 </style>
+<style id="learn-nav-fix">
+/* desktop/tablet: all tabs visible. Nav wraps on its own row instead of being clipped (11 tabs did not fit) */
+@media(min-width:601px){
+  .lh-in{flex-wrap:wrap;row-gap:4px}
+  .lh-in>.lnav{order:5;flex:1 0 100%;min-width:0;flex-wrap:wrap;overflow:visible;gap:2px}
+  .lnav button{padding:7px 12px}
+}
+</style>
 </head>
 <body>
 
@@ -2565,7 +2573,7 @@ body.dark .stat,body.dark .card2,body.dark .pl-card{box-shadow:0 1px 0 rgba(255,
 </style>
 <script id="learn-tilt-js">(function(){var fine=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches,rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;if(!fine||rm)return;var cur=null,raf=0;
 function off(){if(cur){cur.style.transform='';cur.classList.remove('tilt-on');cur=null}}
-document.addEventListener('pointermove',function(e){if(e.pointerType&&e.pointerType!=='mouse')return;var c=e.target.closest&&e.target.closest('.card2,.pl-card,.stat');if(c&&(c.closest('.modal,form,.cnm-box')||c.offsetWidth>560||c.offsetHeight>520||c.querySelector('input,textarea,select')))c=null;if(cur&&cur!==c)off();if(!c)return;cur=c;var x=e.clientX,y=e.clientY;cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){var r=c.getBoundingClientRect(),px=(x-r.left)/r.width-.5,py=(y-r.top)/r.height-.5;c.classList.add('tilt-on');c.style.transform='perspective(900px) rotateX('+(-py*3.5).toFixed(2)+'deg) rotateY('+(px*3.5).toFixed(2)+'deg) translateY(-3px)'})},{passive:true});
+document.addEventListener('pointermove',function(e){if(e.pointerType&&e.pointerType!=='mouse')return;var c=e.target.closest&&e.target.closest('.card2,.pl-card,.stat');if(c&&(c.closest('.modal,form,.cnm-box')||c.offsetWidth>560||c.offsetHeight>520||c.querySelector('input,textarea,select,button,a')))c=null;if(cur&&cur!==c)off();if(!c)return;cur=c;var x=e.clientX,y=e.clientY;cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){var r=c.getBoundingClientRect(),px=(x-r.left)/r.width-.5,py=(y-r.top)/r.height-.5;c.classList.add('tilt-on');c.style.transform='perspective(900px) rotateX('+(-py*3.5).toFixed(2)+'deg) rotateY('+(px*3.5).toFixed(2)+'deg) translateY(-3px)'})},{passive:true});
 document.addEventListener('pointerleave',off,true)})();</script>
 <style id="learn-motion">
 .rv{opacity:0;transform:translateY(14px);transition:opacity .5s cubic-bezier(.2,.7,.2,1),transform .5s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--rvd,0)*60ms)}
