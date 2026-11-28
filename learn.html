@@ -292,6 +292,16 @@ html,body{overflow-x:clip}
   .lnav button{padding:7px 12px}
 }
 </style>
+<style id="learn-card-fix">
+/* phone: course cards had 4 buttons in one nowrap row, so the start button was pushed off screen */
+@media(max-width:600px){
+  .item:has(> .btn ~ .btn){flex-wrap:wrap;row-gap:10px}
+  .item:has(> .btn ~ .btn) > .tt{flex:1 1 calc(100% - 56px);min-width:0}
+  .item:has(> .btn ~ .btn) > .tt b{white-space:normal}
+  .item:has(> .btn ~ .btn) > .btn{flex:1 1 0;min-width:0;width:auto;margin-inline:0!important;padding:10px 6px;text-align:center}
+  .item:has(> .btn ~ .btn) > a{flex:1 1 100%;width:auto;text-align:center;padding:11px 12px}
+}
+</style>
 </head>
 <body>
 
@@ -1985,7 +1995,21 @@ html,body{overflow-x:clip}
     LVBUSY = false;
   }
   $("v-lesson").addEventListener("click", function(e){ var b = e.target.closest("[data-lv]"); if (!b) return; e.preventDefault(); lvAct(b); });
-  function lessonFromHash(h){ var m = /^learn-([^-]+)-([^-]+)(?:-(\d+))?$/.exec(h || ""); return m ? { cid: m[1], lid: m[2], step: m[3] ? +m[3] : null } : null; }
+  function lessonFromHash(h){
+    h = h || "";
+    /* course ids can contain hyphens (cybersec-intro): match known ids first, longest first */
+    if (h.indexOf("learn-") === 0){
+      var rest = h.slice(6), ids = Object.keys(COURSES || {}).sort(function(x, y){ return y.length - x.length; });
+      for (var i = 0; i < ids.length; i++){
+        if (rest.indexOf(ids[i] + "-") === 0){
+          var r = /^(.+?)(?:-(\d+))?$/.exec(rest.slice(ids[i].length + 1));
+          if (r) return { cid: ids[i], lid: r[1], step: r[2] ? +r[2] : null };
+        }
+      }
+    }
+    var m2 = /^learn-(.+)-(l\d+)(?:-(\d+))?$/.exec(h); if (m2) return { cid: m2[1], lid: m2[2], step: m2[3] ? +m2[3] : null };
+    var m = /^learn-([^-]+)-([^-]+)(?:-(\d+))?$/.exec(h); return m ? { cid: m[1], lid: m[2], step: m[3] ? +m[3] : null } : null;
+  }
 
   function closeCourse(){ $("courseModal").classList.add("hidden"); try { if (/^#course-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); } catch(e){} }
 
