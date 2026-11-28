@@ -770,7 +770,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       if (x.hidden) return;
       var tt = x.t || {}, fb = BUILTIN_CDET[x.id] || null;
       out[x.id] = { ar: tt.ar || tt.en || x.id, en: tt.en || tt.ar || x.id, level: x.level || "beginner",
-                    hours: Number(x.hours) || 0, price: Number(x.price) || 0, status: x.status || "open", cover: x.cover || "" };
+                    hours: Number(x.hours) || 0, price: Number(x.price) || 0, status: x.status || "open", cover: x.cover || "", autoCert: x.autoCert === true };
       det[x.id] = { d: x.d || (fb && fb.d) || null,
                     outcomes: x.outcomes || (fb && fb.outcomes) || { ar: [], en: [] },
                     modules: (x.modules && x.modules.length) ? mapModules(x.modules) : ((fb && fb.modules) || []) };
@@ -1803,7 +1803,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     /* certs */
     var ce = $("certList"); ce.innerHTML = "";
     var elig = Object.keys(COURSES).filter(function(id){ var tot = courseLessons(id).length, n = (D.prog || {})[id] || 0, has = false; D.certs.forEach(function(x){ if (x.courseId === id) has = true; }); return tot > 0 && n >= tot && !has; });
-    elig.forEach(function(id){ var r = el("div", "cert"); r.innerHTML = '<div class="ic">❖</div><div class="tt" style="flex:1"><b>' + esc(courseTitle(id)) + '</b><div class="code">' + esc(tt("خلصت الكورس. تقدر تطلب شهادتك.", "Course finished. You can request your certificate.")) + '</div></div><button class="btn done" type="button" data-reqcert="' + esc(id) + '">' + esc(tt("اطلب الشهادة", "Request certificate")) + '</button>'; ce.appendChild(r); });
+    elig.forEach(function(id){ var r = el("div", "cert"); r.innerHTML = '<div class="ic">❖</div><div class="tt" style="flex:1"><b>' + esc(courseTitle(id)) + '</b><div class="code">' + esc(COURSES[id].autoCert ? tt("خلصت الكورس. شهادتك بتتصدر تلقائيًا.", "Course finished. Your certificate is issued automatically.") : tt("خلصت الكورس. تقدر تطلب شهادتك.", "Course finished. You can request your certificate.")) + '</div></div><button class="btn done" type="button" data-reqcert="' + esc(id) + '">' + esc(COURSES[id].autoCert ? tt("استلم الشهادة", "Get certificate") : tt("اطلب الشهادة", "Request certificate")) + '</button>'; ce.appendChild(r); });
     if (!D.certs.length && !elig.length){ ce.appendChild(el("div","empty", esc(t("noCert")))); }
     D.certs.forEach(function(c){
       var row = el("div","cert");
@@ -1851,15 +1851,27 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     $("cnmNo").addEventListener("click", function(){ m.remove(); });
     $("cnmOk").addEventListener("click", function(){ var v = $("cnmIn").value.replace(/\s+/g, " ").trim(); if (!certNameOk(v)){ $("cnmErr").textContent = tt("اكتب الاسم بحروف إنجليزية، كلمتين على الأقل.", "Use English letters, at least two words."); return; } $("cnmOk").disabled = true; cb(v, m); });
   }
+  function certPoll(code, n){
+    if (n >= 6) return;
+    setTimeout(function(){
+      firebase.firestore(learnApp).collection("certs").doc(code).get().then(function(d){
+        var v = d.exists ? d.data() : null;
+        if (v && v.status && v.status !== "pending"){
+          DATA.certs.forEach(function(x, i){ if (x.id === code) DATA.certs[i] = Object.assign({ id:code }, v); });
+          render(); lvToast(v.status === "approved" ? tt("شهادتك جاهزة ✓", "Your certificate is ready ✓") : tt("لم يتم اعتماد الشهادة", "Certificate was not approved"));
+        } else certPoll(code, n + 1);
+      }).catch(function(){ certPoll(code, n + 1); });
+    }, n ? 3000 : 1500);
+  }
   function reqCert(cid){
     var D = DATA, c = COURSES[cid]; if (!D || !c) return;
     var has = false; D.certs.forEach(function(x){ if (x.courseId === cid) has = true; }); if (has) return;
     askEnName(slEnGuess(D.d.nameEn || "") || slEnGuess(D.d.name || ""), function(nameEn, m){
       var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", code = "CRT-" + Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(10)), function(x){ return A[x % A.length]; }).join("");
-      var data = { userId:uid, name:D.d.name || "", nameAr:D.d.name || "", nameEn:nameEn, sid:D.d.sid || "", courseId:cid, courseAr:c.ar, courseEn:c.en || c.ar, hours:c.hours || 0, status:"pending", revoked:false, at:firebase.firestore.FieldValue.serverTimestamp() };
-      var done = function(){ D.certs.push(Object.assign({ id:code }, data, { at:{ seconds:Math.floor(Date.now() / 1000) } })); m.remove(); lvToast(tt("وصل طلب الشهادة، هيتراجع من الفريق", "Certificate request sent for review")); render(); };
+      var data = { userId:uid, name:D.d.name || "", nameAr:D.d.name || "", nameEn:nameEn, sid:D.d.sid || "", courseId:cid, courseAr:c.ar, courseEn:c.en || c.ar, hours:c.hours || 0, status:"pending", revoked:false, auto:!!c.autoCert, at:firebase.firestore.FieldValue.serverTimestamp() };
+      var done = function(){ D.certs.push(Object.assign({ id:code }, data, { at:{ seconds:Math.floor(Date.now() / 1000) } })); m.remove(); lvToast(data.auto ? tt("بنجهّز شهادتك، ثواني.", "Issuing your certificate, a few seconds.") : tt("وصل طلب الشهادة، هيتراجع من الفريق", "Certificate request sent for review")); render(); if (data.auto && !window.__TESTCERT) certPoll(code, 0); };
       if (window.__TESTCERT){ done(); return; }
-      firebase.firestore(learnApp).collection("certs").doc(code).set(data).then(function(){ plNotify("cert"); done(); }).catch(function(){ $("cnmOk").disabled = false; $("cnmErr").textContent = tt("تعذر الإرسال، جرّب تاني.", "Could not send. Try again."); });
+      firebase.firestore(learnApp).collection("certs").doc(code).set(data).then(function(){ plNotify("cert", null, { certId:code }); done(); }).catch(function(){ $("cnmOk").disabled = false; $("cnmErr").textContent = tt("تعذر الإرسال، جرّب تاني.", "Could not send. Try again."); });
     });
   }
   document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-reqcert]"); if (b) reqCert(b.getAttribute("data-reqcert")); });
@@ -1875,7 +1887,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     var dAr = ""; var dEn = ""; try { dAr = new Date(when).toLocaleDateString("ar-EG", { day:"numeric", month:"long", year:"numeric" }); dEn = new Date(when).toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" }); } catch(e){}
     var cAr = c.courseAr || courseTitle(c.courseId) || "", cEn = c.courseEn || c.courseAr || courseTitle(c.courseId) || "";
     if (c.status !== "approved" || c.revoked){
-      var msg = c.revoked || c.status === "revoked" ? tt("هذه الشهادة ملغاة.", "This certificate was revoked.") : c.status === "rejected" ? tt("لم يتم اعتماد طلب الشهادة. تواصل مع الدعم لو محتاج توضيح.", "The certificate request was not approved. Contact support if you need details.") : tt("طلبك قيد المراجعة. هتظهر شهادتك هنا بعد اعتماد الفريق.", "Your request is under review. Your certificate will appear here once the team approves it.");
+      var msg = c.revoked || c.status === "revoked" ? tt("هذه الشهادة ملغاة.", "This certificate was revoked.") : c.status === "rejected" ? tt("لم يتم اعتماد طلب الشهادة. تواصل مع الدعم لو محتاج توضيح.", "The certificate request was not approved. Contact support if you need details.") : (c.auto ? tt("بنجهّز شهادتك. حدّث الصفحة بعد لحظات.", "Your certificate is being issued. Refresh in a moment.") : tt("طلبك قيد المراجعة. هتظهر شهادتك هنا بعد اعتماد الفريق.", "Your request is under review. Your certificate will appear here once the team approves it."));
       $("certBody").innerHTML = '<div class="certpaper"><div class="clogo">SARMAD LEARNING</div><div class="cname" style="font-size:20px">' + esc(cAr) + '</div><p style="color:var(--ink2);line-height:1.9">' + msg + '</p><div class="cmeta"><span>' + esc(t("certCode")) + ': ' + esc(c.id) + '</span></div></div>';
       $("certModal").classList.remove("hidden"); return;
     }
