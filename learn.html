@@ -962,7 +962,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     h += '<p style="color:var(--ink2);font-size:13px;margin-top:22px;line-height:1.9">' + tt("بعد التحويل ورفع الإيصال، الفريق بيتأكد من الدفع وبيفتح الاشتراك للطالب، وبتوصلك رسالة تأكيد على إيميلك.", "After the transfer and receipt upload, the team confirms the payment and opens it for the student, and you get a confirmation email.") + "</p></div>";
     v.innerHTML = h;
   }
-  function plNotify(kind, orderId, extra){ try { auth.currentUser.getIdToken().then(function(t){ return fetch(OTPW + "/receipt", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify(Object.assign({ t:t, kind:kind, orderId:orderId || undefined }, extra || {})) }); }).catch(function(){}); } catch(e){} }
+  function plNotify(kind, orderId, extra){ try { return auth.currentUser.getIdToken().then(function(t){ return fetch(OTPW + "/receipt", { method:"POST", headers:{ "content-type":"application/json" }, body:JSON.stringify(Object.assign({ t:t, kind:kind, orderId:orderId || undefined }, extra || {})) }); }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return { ok:!!(r.ok && j && j.ok !== false), status:r.status, j:j }; }); }).catch(function(){ return { ok:false, status:0 }; }); } catch(e){ return Promise.resolve({ ok:false, status:0 }); } }
   function plBank(){ try { return JSON.parse(PL_U(PL_PAY)); } catch(e){ return {}; } }
   function plClose(){ var m = $("plModal"); if (m) m.remove(); }
   function plCheckout(o){
@@ -1007,7 +1007,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     if (a === "giftc"){ var gid = b.getAttribute("data-c"), gc = COURSES[gid]; if (gc) plCheckout({ title:tt("ساعد غيرك: كورس " + gc.ar, "Help someone: course " + gc.en), amount:gc.price, kind:"sadaqa", giftCourse:gid }); return; }
     if (a === "course"){ var cid = b.getAttribute("data-c"), c = COURSES[cid]; if (c) plCheckout({ title:(lang === "ar" ? c.ar : c.en), amount:c.price, courseId:cid }); return; }
   });
-  document.addEventListener("click", function(e){ if (e.target && e.target.id === "plMail"){ var mo = $("plModal") && $("plModal")._o; if (mo){ plNotify("sub_payment_request", null, { plan:mo.plan || undefined, courseId:mo.courseId || undefined }); e.target.disabled = true; lvToast(tt("بعتنا التعليمات على بريدك", "Sent to your email")); } } if (e.target && e.target.id === "plSend") plSend(); var q = e.target.closest && e.target.closest("[data-v2]"); if (q) goTab(q.getAttribute("data-v2")); });
+  document.addEventListener("click", function(e){ if (e.target && e.target.id === "plMail"){ var mo = $("plModal") && $("plModal")._o; if (mo){ var pb = e.target; pb.disabled = true; plNotify("sub_payment_request", null, { plan:mo.plan || undefined, courseId:mo.courseId || undefined }).then(function(r){ if (r && r.ok) lvToast(tt("بعتنا التعليمات على بريدك", "Sent to your email")); else { pb.disabled = false; lvToast(r && r.status === 429 ? tt("طلبت كتير. استنى شوية وجرّب تاني.", "Too many requests. Wait a bit and try again.") : tt("تعذر إرسال الإيميل. جرّب تاني بعد شوية.", "Could not send the email. Try again shortly.")); } }); } } if (e.target && e.target.id === "plSend") plSend(); var q = e.target.closest && e.target.closest("[data-v2]"); if (q) goTab(q.getAttribute("data-v2")); });
   document.addEventListener("click", function(e){ if (e.target && e.target.classList && e.target.classList.contains("pl-back")) plClose(); });
 
 
