@@ -2966,7 +2966,10 @@ function openCards(cid){var txt="";try{txt=localStorage.getItem("sl_note_"+cid)|
 var cards=parseCards(txt);
 if(!cards.length){alert(T("اكتب ملاحظاتك الأول وبعدها راجعها هنا. كل سطر فيه نقطتين (مصطلح: شرح) أو سؤال وجواب يتحول لبطاقة.","Write your notes first, then review them here. Lines with a colon (term: definition) or question/answer pairs become cards."));return}
 var ov=document.createElement("div");ov.id="slCardsOv";
+var hard=[];try{hard=JSON.parse(localStorage.getItem("sl_hard_"+cid)||"[]");if(!Array.isArray(hard))hard=[]}catch(e){hard=[]}
+function saveHard(){try{localStorage.setItem("sl_hard_"+cid,JSON.stringify(hard.slice(0,150)))}catch(e){}}
 var idx=0,flip=false,order=cards.map(function(_,i){return i}),known={},done=0;
+order.sort(function(a,b){var ha=hard.indexOf(cards[a][0])>-1?0:1,hb=hard.indexOf(cards[b][0])>-1?0:1;return ha-hb});
 ov.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+T("مراجعة بالبطاقات","Flashcard review")+'</b><button type="button" id="slCX" style="border:0;background:none;font-size:20px;cursor:pointer">×</button></div>'
 +'<div class="card" id="slCC"></div>'
 +'<div style="font-size:12.5px;color:#6a7a6e" id="slCN" dir="ltr"></div>'
@@ -2979,7 +2982,8 @@ ov.innerHTML='<div class="box"><div style="display:flex;justify-content:space-be
 document.body.appendChild(ov);
 function draw(){var j=$("slJudge");
 if(!order.length){$("slCC").className="card";$("slCC").textContent=T("خلصت المراجعة! عرفت ","Review done! You knew ")+knownCount()+" "+T("من","of")+" "+cards.length; $("slCN").textContent=""; if(j)j.style.display="none";return}
-var c=cards[order[idx]];var el=$("slCC");el.className="card"+(flip?" back":"");el.textContent=flip?(c[1]||"—"):c[0];$("slCN").textContent=(idx+1)+" / "+order.length;
+var c=cards[order[idx]];var el=$("slCC");el.className="card"+(flip?" back":"");el.textContent=flip?(c[1]||"—"):c[0];var hc=0;order.forEach(function(oi){if(hard.indexOf(cards[oi][0])>-1)hc++});
+$("slCN").textContent=(idx+1)+" / "+order.length+(hc>0?" · "+T("صعبة","hard")+" "+hc:"");
 if(j)j.style.display=flip?"flex":"none"}
 function knownCount(){var n=0;for(var k in known)n++;return n}
 function close(){ov.remove();document.removeEventListener("keydown",keys)}
@@ -2990,8 +2994,12 @@ $("slFlip").onclick=function(){flip=!flip;draw()};
 $("slPrev").onclick=function(){flip=false;idx=(idx-1+order.length)%order.length;draw()};
 $("slNext").onclick=function(){flip=false;idx=(idx+1)%order.length;draw()};
 $("slShuf").onclick=function(){for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=order[i];order[i]=order[j];order[j]=t}idx=0;flip=false;draw()};
-$("slKnown").onclick=function(){known[order[idx]]=1;order.splice(idx,1);flip=false;if(idx>=order.length)idx=0;draw()};
-$("slAgain").onclick=function(){var c=order.splice(idx,1)[0];order.push(c);flip=false;if(idx>=order.length)idx=0;draw()};
+$("slKnown").onclick=function(){var ci=order[idx];known[ci]=1;order.splice(idx,1);
+try{var t1=cards[ci][0],hi=hard.indexOf(t1);if(hi>-1){hard.splice(hi,1);saveHard()}}catch(e){}
+flip=false;if(idx>=order.length)idx=0;draw()};
+$("slAgain").onclick=function(){var c=order.splice(idx,1)[0];order.push(c);
+try{var t0=cards[c][0];if(hard.indexOf(t0)<0){hard.push(t0);saveHard()}}catch(e){}
+flip=false;if(idx>=order.length)idx=0;draw()};
 document.addEventListener("keydown",keys);draw()}
 window.__slOpenCards=openCards;
 /* add the review button next to the note-save button whenever the course modal renders */
@@ -3127,6 +3135,55 @@ upsert();
 new MutationObserver(upsert).observe(document.body,{childList:true,subtree:true});
 upsert();
 })()}catch(e){if(window.console)console.warn("feat-round6-sarmad",e)}
+</script>
+<script id="feat-round8-js">
+/* feat-round8-sarmad: bookmark lessons (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function load(){try{var b=JSON.parse(localStorage.getItem("sl_bmarks")||"[]");return Array.isArray(b)?b:[]}catch(e){return[]}}
+function save(b){try{localStorage.setItem("sl_bmarks",JSON.stringify(b.slice(0,20)))}catch(e){}}
+function cur(){var h=location.hash||"";return h.indexOf("#learn-")==0?h:""}
+function tagBtn(){try{
+var lv=$("v-lesson");if(!lv||lv.classList.contains("hidden"))return;
+var h1=lv.querySelector(".lv-h1");if(!h1)return;
+if($("slBmBtn")){syncBtn();return}
+var b=document.createElement("button");b.type="button";b.id="slBmBtn";b.className="btn";b.style.cssText="margin:6px 0;font-size:13px;padding:6px 14px";
+b.onclick=function(){try{
+var h=cur();if(!h)return;
+var list=load();var i=list.findIndex(function(x){return x.h==h});
+if(i>-1){list.splice(i,1)}
+else{var c="";try{var a2=lv.querySelector(".lv-crumb a[data-lv=course]");if(a2)c=a2.textContent.trim()}catch(e){}
+list.unshift({h:h,t:h1.textContent.trim(),c:c})}
+save(list);syncBtn();card();
+}catch(e){}};
+h1.parentNode.insertBefore(b,h1.nextSibling);
+syncBtn();
+}catch(e){}}
+function syncBtn(){try{var b=$("slBmBtn");if(!b)return;var h=cur();var on=h&&load().some(function(x){return x.h==h});
+var t=on?(ar()?"محفوظ ✓ - اضغط للإزالة":"Saved ✓ - tap to remove"):(ar()?"احفظ الدرس":"Bookmark this lesson");
+if(b.textContent!=t)b.textContent=t}catch(e){}}
+var lastCard="";
+function card(){try{
+var v=$("v-home");if(!v)return;
+var list=load();
+var key=JSON.stringify(list);
+var sec=$("slBm");
+if(!list.length){if(sec){sec.remove();lastCard=""}return}
+if(key==lastCard&&sec)return;
+lastCard=key;
+if(!sec){sec=document.createElement("div");sec.className="sec";sec.id="slBm";
+var anchor=$("slAllRev");v.insertBefore(sec,anchor||(v.children[1]||null))}
+var html='<div class="card2"><b style="font-size:15.5px">'+(ar()?"دروسك المحفوظة":"Your bookmarked lessons")+'</b><div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">';
+list.slice(0,4).forEach(function(x,i){html+='<button type="button" data-bm="'+i+'" style="text-align:start;font-size:13px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font:inherit">'+(x.t||x.h)+(x.c?' <span style="color:var(--ink2);font-size:12px">· '+x.c+'</span>':'')+'</button>'});
+html+='</div></div>';
+sec.innerHTML=html;
+sec.querySelectorAll("[data-bm]").forEach(function(b){b.onclick=function(){try{var l=load()[+b.getAttribute("data-bm")];if(l)location.hash=l.h}catch(e){}}});
+}catch(e){}}
+addEventListener("hashchange",function(){syncBtn();tagBtn()});
+new MutationObserver(function(){tagBtn();card()}).observe(document.body,{childList:true,subtree:true});
+tagBtn();card();
+})()}catch(e){if(window.console)console.warn("feat-round8-sarmad",e)}
 </script>
 </body>
 </html>
