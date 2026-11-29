@@ -3083,7 +3083,7 @@ if(window.__slOpenCards)window.__slOpenCards("__all__")}catch(e){}};
 $("slAllDlBtn").onclick=function(){try{
 var out="";
 for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0){var n=(localStorage.getItem(k)||"").trim();if(!n)continue;
-var cid=k.slice(8),name=cid;try{if(window.CDET&&CDET[cid])name=(CDET[cid].title&&CDET[cid].title.ar)||CDET[cid].title||cid}catch(e){}
+var cid=k.slice(8),name=cid;try{if(typeof CDET!=="undefined"&&CDET[cid])name=(CDET[cid].title&&CDET[cid].title.ar)||CDET[cid].title||cid}catch(e){}
 out+="=== "+name+" ("+cid+") ===\n"+n+"\n\n"}}
 if(!out.trim()){alert(ar()?"لسه مفيش ملاحظات محفوظة.":"No saved notes yet.");return}
 var bl=new Blob([out],{type:"text/plain;charset=utf-8"});var u=URL.createObjectURL(bl);var l=document.createElement("a");l.href=u;l.download="sarmad-all-notes.txt";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
@@ -3091,6 +3091,42 @@ var bl=new Blob([out],{type:"text/plain;charset=utf-8"});var u=URL.createObjectU
 new MutationObserver(addHomeCard).observe(document.body,{childList:true,subtree:true});
 addHomeCard();
 })()}catch(e){if(window.console)console.warn("feat-round4-sarmad",e)}
+</script>
+<script id="feat-round6-js">
+/* feat-round6-sarmad: resume where you stopped (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function courseName(cid){try{var c=(typeof COURSES!=="undefined")&&COURSES[cid];if(c)return (ar()?c.ar:c.en)||c.ar||c.en||cid}catch(e){}try{var d=(typeof CDET!=="undefined")&&CDET[cid];if(d&&d.title)return (d.title.ar&&ar())?d.title.ar:(d.title.en||d.title.ar||(typeof d.title=="string"?d.title:cid))}catch(e){}return cid}
+function saved(){try{return localStorage.getItem("sl_last_lesson")||""}catch(e){return""}}
+function cidOf(h){var r=h.replace("#","");if(r.indexOf("learn-")!=0)return"";var rest=r.slice(6);try{var ids=Object.keys((typeof COURSES!=="undefined")?COURSES:{}).sort(function(x,y){return y.length-x.length});for(var i=0;i<ids.length;i++){if(rest.indexOf(ids[i]+"-")==0)return ids[i]}}catch(e){}
+var m=/^([A-Za-z0-9_]+)-/.exec(rest);return m?m[1]:""}
+function upsert(){try{
+var v=$("v-home");if(!v)return;
+var h=saved();
+var sec=$("slResume");
+if(!h){if(sec){sec.remove()}return}
+if(sec&&sec.getAttribute("data-h")==h)return;
+var cid=cidOf(h);
+if(!sec){sec=document.createElement("div");sec.className="sec";sec.id="slResume";
+sec.innerHTML='<div class="card2" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b style="font-size:15.5px" id="slResumeT"></b><div style="font-size:12.5px;color:var(--ink2)" id="slResumeS"></div></div><button type="button" class="btn done" id="slResumeBtn"></button></div>';
+var anchor=$("slAllRev");v.insertBefore(sec,anchor||(v.children[1]||null));
+$("slResumeBtn").onclick=function(){try{var hh=saved();if(hh)location.hash=hh}catch(e){}}}
+$("slResumeT").textContent=ar()?"كمّل من حيث وقفت":"Resume where you stopped";
+var nm="";try{nm=localStorage.getItem("sl_last_lesson_name")||""}catch(e){}
+$("slResumeS").textContent=(ar()?"آخر درس فتحته في ":"Last lesson you opened in ")+(nm||courseName(cid));
+sec.setAttribute("data-h",h);
+$("slResumeBtn").textContent=ar()?"تابع الدرس":"Resume lesson";
+}catch(e){}}
+addEventListener("hashchange",function(){try{
+var h=(location.hash||"");
+if(h.indexOf("#learn-")==0){try{localStorage.setItem("sl_last_lesson",h)}catch(e){}
+setTimeout(function(){try{var a=document.querySelector("#v-lesson .lv-crumb a[data-lv=course]");if(a&&a.textContent.trim())localStorage.setItem("sl_last_lesson_name",a.textContent.trim())}catch(e){}},700)}
+upsert();
+}catch(e){}});
+new MutationObserver(upsert).observe(document.body,{childList:true,subtree:true});
+upsert();
+})()}catch(e){if(window.console)console.warn("feat-round6-sarmad",e)}
 </script>
 </body>
 </html>
