@@ -2793,6 +2793,17 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     if (e.key === "Escape"){ closeCourse(); }
     if (e.key === "/" && ["INPUT","TEXTAREA"].indexOf((document.activeElement || {}).tagName) < 0){ e.preventDefault(); try { $("q").focus(); } catch(err){} }
   });
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    var lvv = $("v-lesson"); if (!lvv || lvv.classList.contains("hidden") || !lvv.offsetParent) return;
+    var ae = document.activeElement || {}; if (["INPUT","TEXTAREA","SELECT"].indexOf(ae.tagName) > -1 || ae.isContentEditable) return;
+    if (document.querySelector(".stu-ov") || ["certModal","courseModal"].some(function(id){ var m = $(id); return m && !m.classList.contains("hidden"); })) return;
+    var rtl = getComputedStyle(document.documentElement).direction === "rtl";
+    var nextKey = rtl ? "ArrowLeft" : "ArrowRight";
+    var b = lvv.querySelector('.lv-nav [data-lv="' + (e.key === nextKey ? "next" : "prev") + '"]');
+    if (b && !b.disabled){ e.preventDefault(); b.click(); }
+  });
   $("certClose").addEventListener("click", closeCert);
   $("certPrint").addEventListener("click", function(){ window.print(); });
 
