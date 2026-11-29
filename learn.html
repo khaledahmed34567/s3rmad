@@ -2975,6 +2975,7 @@ ov.innerHTML='<div class="box"><div style="display:flex;justify-content:space-be
 +'<div style="font-size:12.5px;color:#6a7a6e" id="slCN" dir="ltr"></div>'
 +'<div class="row" id="slJudge" style="display:none;margin-bottom:8px"><button type="button" class="btn done" id="slKnown">'+T("عرفتها","Got it")+'</button>'
 +'<button type="button" class="btn done" id="slAgain">'+T("راجعها تاني","Review again")+'</button></div>'
++'<div class="row" style="margin-bottom:8px"><button type="button" class="btn" id="slHardOnly" style="display:none">'+T("الصعب بس","Hard only")+'</button></div>'
 +'<div class="row"><button type="button" class="btn done" id="slPrev">'+T("السابق","Prev")+'</button>'
 +'<button type="button" class="btn done" id="slFlip">'+T("اقلب","Flip")+'</button>'
 +'<button type="button" class="btn done" id="slNext">'+T("التالي","Next")+'</button>'
@@ -2984,6 +2985,7 @@ function draw(){var j=$("slJudge");
 if(!order.length){$("slCC").className="card";$("slCC").textContent=T("خلصت المراجعة! عرفت ","Review done! You knew ")+knownCount()+" "+T("من","of")+" "+cards.length; $("slCN").textContent=""; if(j)j.style.display="none";return}
 var c=cards[order[idx]];var el=$("slCC");el.className="card"+(flip?" back":"");el.textContent=flip?(c[1]||"—"):c[0];var hc=0;order.forEach(function(oi){if(hard.indexOf(cards[oi][0])>-1)hc++});
 $("slCN").textContent=(idx+1)+" / "+order.length+(hc>0?" · "+T("صعبة","hard")+" "+hc:"");
+try{syncHO()}catch(e){}
 if(j)j.style.display=flip?"flex":"none"}
 function knownCount(){var n=0;for(var k in known)n++;return n}
 function close(){ov.remove();document.removeEventListener("keydown",keys)}
@@ -2994,6 +2996,9 @@ $("slFlip").onclick=function(){flip=!flip;draw()};
 $("slPrev").onclick=function(){flip=false;idx=(idx-1+order.length)%order.length;draw()};
 $("slNext").onclick=function(){flip=false;idx=(idx+1)%order.length;draw()};
 $("slShuf").onclick=function(){for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=order[i];order[i]=order[j];order[j]=t}idx=0;flip=false;draw()};
+var ho=$("slHardOnly");
+function syncHO(){try{if(!ho)return;var hc=0;order.forEach(function(oi){if(hard.indexOf(cards[oi][0])>-1)hc++});var t=T("الصعب بس","Hard only")+" ("+hc+")";if(ho.textContent!=t)ho.textContent=t;var d=(hc>0&&hc<order.length)?"":"none";if(ho.style.display!=d)ho.style.display=d}catch(e){}}
+if(ho)ho.onclick=function(){try{order=order.filter(function(oi){return hard.indexOf(cards[oi][0])>-1});idx=0;flip=false;draw()}catch(e){}};
 $("slKnown").onclick=function(){var ci=order[idx];known[ci]=1;order.splice(idx,1);
 try{var t1=cards[ci][0],hi=hard.indexOf(t1);if(hi>-1){hard.splice(hi,1);saveHard()}}catch(e){}
 flip=false;if(idx>=order.length)idx=0;draw()};
@@ -3184,6 +3189,64 @@ addEventListener("hashchange",function(){syncBtn();tagBtn()});
 new MutationObserver(function(){tagBtn();card()}).observe(document.body,{childList:true,subtree:true});
 tagBtn();card();
 })()}catch(e){if(window.console)console.warn("feat-round8-sarmad",e)}
+</script>
+<script id="feat-round9-js">
+/* feat-round9-sarmad: listen to the lesson (text-to-speech) (Nov 30 build) */
+try{(function(){
+if(!("speechSynthesis" in window))return;
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+var speaking=false;
+function stop(){try{speechSynthesis.cancel()}catch(e){}speaking=false;sync()}
+function sync(){try{var b=$("slTTS");if(!b)return;var t=speaking?(ar()?"إيقاف الاستماع":"Stop listening"):(ar()?"اسمع الدرس":"Listen to the lesson");if(b.textContent!=t)b.textContent=t}catch(e){}}
+function tag(){try{
+var lv=$("v-lesson");if(!lv||lv.classList.contains("hidden"))return;
+var h1=lv.querySelector(".lv-h1");if(!h1)return;
+if($("slTTS"))return;
+var b=document.createElement("button");b.type="button";b.id="slTTS";b.className="btn";b.style.cssText="margin:6px 8px 6px 0;font-size:13px;padding:6px 14px";
+b.onclick=function(){try{
+if(speaking){stop();return}
+var main=lv.querySelector(".lv-main");
+var txt=((main||lv).innerText||"").replace(/\s+/g," ").trim();
+if(txt.length>3500)txt=txt.slice(0,3500);
+if(!txt)return;
+var u=new SpeechSynthesisUtterance(txt);
+u.lang=ar()?"ar-EG":"en-US";u.rate=1;
+u.onend=function(){speaking=false;sync()};
+u.onerror=function(){speaking=false;sync()};
+speechSynthesis.cancel();speechSynthesis.speak(u);
+speaking=true;sync();
+}catch(e){}};
+var bm=$("slBmBtn");
+h1.parentNode.insertBefore(b,bm?bm.nextSibling:h1.nextSibling);
+sync();
+}catch(e){}}
+new MutationObserver(function(){tag()}).observe(document.body,{childList:true,subtree:true});
+tag();
+})()}catch(e){if(window.console)console.warn("feat-round9-sarmad",e)}
+</script>
+<script id="feat-round10-js">
+/* feat-round10-sarmad: copy a shareable link to the lesson (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function cp10(u){function done(){try{var b=$("slShare");if(b){b.textContent=ar()?"اتنسخ الرابط ✓":"Link copied ✓";setTimeout(function(){var b2=$("slShare");if(b2)b2.textContent=ar()?"شارك الدرس":"Share lesson"},1600)}}catch(e){}}
+function fb(){try{var t=document.createElement("textarea");t.value=u;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();done()}catch(e){}}
+try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,fb);return}}catch(e){}
+fb()}
+function tag(){try{
+var lv=$("v-lesson");if(!lv||lv.classList.contains("hidden"))return;
+var h1=lv.querySelector(".lv-h1");if(!h1)return;
+if($("slShare"))return;
+var b=document.createElement("button");b.type="button";b.id="slShare";b.className="btn";b.style.cssText="margin:6px 8px 6px 0;font-size:13px;padding:6px 14px";
+b.textContent=ar()?"شارك الدرس":"Share lesson";
+b.onclick=function(){try{var h=location.hash||"";if(h.indexOf("#learn-")!=0)return;cp10(location.origin+location.pathname+h)}catch(e){}};
+var t9=$("slTTS");
+h1.parentNode.insertBefore(b,t9?t9.nextSibling:h1.nextSibling);
+}catch(e){}}
+new MutationObserver(function(){tag()}).observe(document.body,{childList:true,subtree:true});
+tag();
+})()}catch(e){if(window.console)console.warn("feat-round10-sarmad",e)}
 </script>
 </body>
 </html>
