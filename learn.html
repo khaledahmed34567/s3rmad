@@ -2895,5 +2895,108 @@ body.dark .chip2.grey{background:#2a2c28;color:#b9b6ab}
   .lh-in{overflow:hidden}
 }
 </style>
+
+<style id="feat-round1-style">
+.sl3d-wrap{position:absolute;inset-inline-end:8px;top:0;bottom:0;width:46%;pointer-events:none;overflow:hidden;border-radius:22px;opacity:.55;z-index:0}
+.hero>*:not(.sl3d-wrap){position:relative;z-index:1}
+.sl3d-wrap canvas{width:100%;height:100%;display:block}
+@media(max-width:680px){.sl3d-wrap{display:none}}
+.hero{position:relative}
+#slProg{position:fixed;top:0;inset-inline-start:0;height:4px;width:0;background:linear-gradient(90deg,var(--green,#2f7d4f),var(--gold,#c9a227));z-index:9999;border-radius:0 4px 4px 0;transition:width .1s linear;display:none}
+#slCardsOv{position:fixed;inset:0;background:rgba(15,25,18,.72);z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px}
+#slCardsOv .box{background:var(--cream,#faf6ec);border-radius:20px;max-width:520px;width:100%;padding:22px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center}
+#slCardsOv .card{min-height:170px;display:flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid var(--green,#2f7d4f);border-radius:16px;padding:20px;font-size:17px;line-height:1.9;cursor:pointer;user-select:none;margin:14px 0}
+#slCardsOv .back{border-style:dashed;color:var(--green,#1f5c3a)}
+#slCardsOv .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#slCardsOv button{font-family:inherit}
+</style>
+
+<script id="feat-round1-js">
+/* feat-round1-sarmad: 3D hero, notes flashcards, lesson reading progress (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function T(a,e){return ar()?a:e}
+
+/* ---- 3D hero (three.js, lazy CDN) ----
+   Decorative geometric shape in the home hero. No images/icons chosen:
+   pure code geometry in the site palette. */
+var sl3dStarted=false;
+function start3d(){if(sl3dStarted)return;var hero=document.querySelector("#app .hero")||document.querySelector(".hero");if(!hero)return;
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+if(!window.THREE){if(start3d._ld)return;start3d._ld=1;var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js";sc.onload=function(){start3d()};document.head.appendChild(sc);return}
+sl3dStarted=true;try{
+var wrap=document.createElement("div");wrap.className="sl3d-wrap";hero.appendChild(wrap);
+var W=wrap.clientWidth||300,H=wrap.clientHeight||180;
+var rn=new THREE.WebGLRenderer({alpha:true,antialias:true});rn.setSize(W,H);rn.setPixelRatio(Math.min(devicePixelRatio||1,2));wrap.appendChild(rn.domElement);
+var scn=new THREE.Scene();
+var cam=new THREE.PerspectiveCamera(45,W/H,.1,100);cam.position.z=6;
+var grp=new THREE.Group();scn.add(grp);
+var mat=new THREE.MeshBasicMaterial({color:0xdff2e4,wireframe:true,transparent:true,opacity:.5});
+var knot=new THREE.Mesh(new THREE.TorusKnotGeometry(1.15,.34,90,12),mat);grp.add(knot);
+var gmat=new THREE.MeshBasicMaterial({color:0xf3d27a,wireframe:true,transparent:true,opacity:.35});
+var orb=new THREE.Mesh(new THREE.IcosahedronGeometry(2.1,1),gmat);grp.add(orb);
+var mx=0,my=0;
+addEventListener("pointermove",function(e){mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5)},{passive:true});
+addEventListener("resize",function(){var w2=wrap.clientWidth||300,h2=wrap.clientHeight||180;cam.aspect=w2/h2;cam.updateProjectionMatrix();rn.setSize(w2,h2)});
+(function loop(){requestAnimationFrame(loop);if(document.hidden)return;knot.rotation.y+=.004;knot.rotation.x+=.0015;orb.rotation.y-=.0016;grp.rotation.y+= (mx*.6-grp.rotation.y)*.04;grp.rotation.x+=(my*.4-grp.rotation.x)*.04;rn.render(scn,cam)})();
+}catch(e){}}
+if(document.readyState=="loading")addEventListener("DOMContentLoaded",function(){setTimeout(start3d,400)});else setTimeout(start3d,400);
+
+/* ---- lesson reading progress bar ----
+   Fixed top bar while the lesson view (#v-lesson) is on screen. */
+var bar=document.createElement("div");bar.id="slProg";document.body.appendChild(bar);
+function lessonOn(){var v=$("v-lesson");return v&&!v.classList.contains("hidden")}
+function tick(){if(!lessonOn()){bar.style.display="none";return}
+bar.style.display="block";
+var h=document.documentElement,sc=h.scrollTop||document.body.scrollTop,mx=Math.max(1,(h.scrollHeight-innerHeight));
+bar.style.width=Math.min(100,Math.max(0,sc/mx*100))+"%"}
+addEventListener("scroll",tick,{passive:true});addEventListener("hashchange",function(){setTimeout(tick,300)});setInterval(tick,700);
+
+/* ---- notes -> flashcards review ----
+   Turns the saved course note (localStorage sl_note_<cid>) into flip cards.
+   Pairs: "front : back" lines, or "question ؟/answer on next line", else line pairs. */
+function parseCards(txt){var lines=String(txt||"").split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
+var cards=[],i;
+for(i=0;i<lines.length;i++){var l=lines[i],m=l.match(/^(.{2,120}?)\s*[:：-]\s*(.{2,})$/);if(m){cards.push([m[1],m[2]]);continue}
+if(/[؟?]$/.test(l)&&lines[i+1]){cards.push([l,lines[i+1]]);i++;continue}}
+if(!cards.length){for(i=0;i+1<lines.length;i+=2)cards.push([lines[i],lines[i+1]]);if(lines.length%2)cards.push([lines[lines.length-1],""])}
+return cards.slice(0,60)}
+function openCards(cid){var txt="";try{txt=localStorage.getItem("sl_note_"+cid)||""}catch(e){}
+var cards=parseCards(txt);
+if(!cards.length){alert(T("اكتب ملاحظاتك الأول وبعدها راجعها هنا. كل سطر فيه نقطتين (مصطلح: شرح) أو سؤال وجواب يتحول لبطاقة.","Write your notes first, then review them here. Lines with a colon (term: definition) or question/answer pairs become cards."));return}
+var ov=document.createElement("div");ov.id="slCardsOv";
+var idx=0,flip=false,order=cards.map(function(_,i){return i});
+ov.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+T("مراجعة بالبطاقات","Flashcard review")+'</b><button type="button" id="slCX" style="border:0;background:none;font-size:20px;cursor:pointer">×</button></div>'
++'<div class="card" id="slCC"></div>'
++'<div style="font-size:12.5px;color:#6a7a6e" id="slCN" dir="ltr"></div>'
++'<div class="row"><button type="button" class="btn done" id="slPrev">'+T("السابق","Prev")+'</button>'
++'<button type="button" class="btn done" id="slFlip">'+T("اقلب","Flip")+'</button>'
++'<button type="button" class="btn done" id="slNext">'+T("التالي","Next")+'</button>'
++'<button type="button" class="btn done" id="slShuf">'+T("خلط","Shuffle")+'</button></div></div>';
+document.body.appendChild(ov);
+function draw(){var c=cards[order[idx]];var el=$("slCC");el.className="card"+(flip?" back":"");el.textContent=flip?(c[1]||"—"):c[0];$("slCN").textContent=(idx+1)+" / "+order.length}
+function close(){ov.remove();document.removeEventListener("keydown",keys)}
+function keys(e){if(e.key=="Escape")close();if(e.key=="ArrowLeft"||e.key=="ArrowRight"){e.preventDefault();flip=false;idx=(idx+(e.key=="ArrowLeft"?(ar()?1:-1):(ar()?-1:1))+order.length)%order.length;draw()}if(e.key==" "){e.preventDefault();flip=!flip;draw()}}
+$("slCX").onclick=close;ov.addEventListener("click",function(e){if(e.target==ov)close()});
+$("slCC").onclick=function(){flip=!flip;draw()};
+$("slFlip").onclick=function(){flip=!flip;draw()};
+$("slPrev").onclick=function(){flip=false;idx=(idx-1+order.length)%order.length;draw()};
+$("slNext").onclick=function(){flip=false;idx=(idx+1)%order.length;draw()};
+$("slShuf").onclick=function(){for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=order[i];order[i]=order[j];order[j]=t}idx=0;flip=false;draw()};
+document.addEventListener("keydown",keys);draw()}
+/* add the review button next to the note-save button whenever the course modal renders */
+new MutationObserver(function(){var sv=$("cmNoteSave");if(!sv||$("slCardsBtn"))return;
+var cid="";try{var m=(location.hash||"").match(/learn-([A-Za-z0-9_-]+)/);var tx=sv.closest("[id]")}catch(e){}
+try{var ta=$("cmNote");var keys=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0)keys.push(k.slice(8))}}catch(e){}
+/* the modal is per-course; recover cid from the open lesson/course link inside the modal */
+try{var a=sv.parentNode.parentNode.parentNode.querySelector('a[href*="#learn-"],a[href*="#course-"]');if(a){var mm=a.getAttribute("href").match(/#(?:learn|course)-([A-Za-z0-9_-]+)/);if(mm)cid=mm[1]}}catch(e){}
+var b=document.createElement("button");b.type="button";b.className="btn done";b.id="slCardsBtn";b.textContent=T("راجع بالبطاقات","Review as flashcards");
+b.style.marginInlineStart="8px";
+b.onclick=function(){var c=cid;if(!c){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0&&(localStorage.getItem(k)||"").trim()){c=k.slice(8);break}}}catch(e){}}
+if(!c)c=prompt(T("اسم الكورس؟","Course id?"))||"";if(c)openCards(c)};
+sv.parentNode.appendChild(b)}).observe(document.body,{childList:true,subtree:true});
+})()}catch(e){if(window.console)console.warn("feat-round1-sarmad",e)}
+</script>
 </body>
 </html>
