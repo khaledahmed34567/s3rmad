@@ -2966,16 +2966,22 @@ function openCards(cid){var txt="";try{txt=localStorage.getItem("sl_note_"+cid)|
 var cards=parseCards(txt);
 if(!cards.length){alert(T("اكتب ملاحظاتك الأول وبعدها راجعها هنا. كل سطر فيه نقطتين (مصطلح: شرح) أو سؤال وجواب يتحول لبطاقة.","Write your notes first, then review them here. Lines with a colon (term: definition) or question/answer pairs become cards."));return}
 var ov=document.createElement("div");ov.id="slCardsOv";
-var idx=0,flip=false,order=cards.map(function(_,i){return i});
+var idx=0,flip=false,order=cards.map(function(_,i){return i}),known={},done=0;
 ov.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+T("مراجعة بالبطاقات","Flashcard review")+'</b><button type="button" id="slCX" style="border:0;background:none;font-size:20px;cursor:pointer">×</button></div>'
 +'<div class="card" id="slCC"></div>'
 +'<div style="font-size:12.5px;color:#6a7a6e" id="slCN" dir="ltr"></div>'
++'<div class="row" id="slJudge" style="display:none;margin-bottom:8px"><button type="button" class="btn done" id="slKnown">'+T("عرفتها","Got it")+'</button>'
++'<button type="button" class="btn done" id="slAgain">'+T("راجعها تاني","Review again")+'</button></div>'
 +'<div class="row"><button type="button" class="btn done" id="slPrev">'+T("السابق","Prev")+'</button>'
 +'<button type="button" class="btn done" id="slFlip">'+T("اقلب","Flip")+'</button>'
 +'<button type="button" class="btn done" id="slNext">'+T("التالي","Next")+'</button>'
 +'<button type="button" class="btn done" id="slShuf">'+T("خلط","Shuffle")+'</button></div></div>';
 document.body.appendChild(ov);
-function draw(){var c=cards[order[idx]];var el=$("slCC");el.className="card"+(flip?" back":"");el.textContent=flip?(c[1]||"—"):c[0];$("slCN").textContent=(idx+1)+" / "+order.length}
+function draw(){var j=$("slJudge");
+if(!order.length){$("slCC").className="card";$("slCC").textContent=T("خلصت المراجعة! عرفت ","Review done! You knew ")+knownCount()+" "+T("من","of")+" "+cards.length; $("slCN").textContent=""; if(j)j.style.display="none";return}
+var c=cards[order[idx]];var el=$("slCC");el.className="card"+(flip?" back":"");el.textContent=flip?(c[1]||"—"):c[0];$("slCN").textContent=(idx+1)+" / "+order.length;
+if(j)j.style.display=flip?"flex":"none"}
+function knownCount(){var n=0;for(var k in known)n++;return n}
 function close(){ov.remove();document.removeEventListener("keydown",keys)}
 function keys(e){if(e.key=="Escape")close();if(e.key=="ArrowLeft"||e.key=="ArrowRight"){e.preventDefault();flip=false;idx=(idx+(e.key=="ArrowLeft"?(ar()?1:-1):(ar()?-1:1))+order.length)%order.length;draw()}if(e.key==" "){e.preventDefault();flip=!flip;draw()}}
 $("slCX").onclick=close;ov.addEventListener("click",function(e){if(e.target==ov)close()});
@@ -2984,6 +2990,8 @@ $("slFlip").onclick=function(){flip=!flip;draw()};
 $("slPrev").onclick=function(){flip=false;idx=(idx-1+order.length)%order.length;draw()};
 $("slNext").onclick=function(){flip=false;idx=(idx+1)%order.length;draw()};
 $("slShuf").onclick=function(){for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=order[i];order[i]=order[j];order[j]=t}idx=0;flip=false;draw()};
+$("slKnown").onclick=function(){known[order[idx]]=1;order.splice(idx,1);flip=false;if(idx>=order.length)idx=0;draw()};
+$("slAgain").onclick=function(){var c=order.splice(idx,1)[0];order.push(c);flip=false;if(idx>=order.length)idx=0;draw()};
 document.addEventListener("keydown",keys);draw()}
 /* add the review button next to the note-save button whenever the course modal renders */
 new MutationObserver(function(){var sv=$("cmNoteSave");if(!sv||$("slCardsBtn"))return;
@@ -3037,5 +3045,19 @@ $("slFR").onclick=function(){run=false;left=25*60;draw()};
 #slFocus button{border:0;border-radius:999px;padding:4px 10px;font-family:inherit;font-weight:600;cursor:pointer;background:#ffffff2e;color:#fff}
 #slFT{direction:ltr;min-width:44px;text-align:center}
 </style>
+
+<script id="feat-round3-js">
+/* feat-round3-sarmad: note word count (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+new MutationObserver(function(){var ta=$("cmNote");if(!ta||$("slNoteStats"))return;
+var sp=document.createElement("div");sp.id="slNoteStats";sp.style.cssText="font-size:12px;color:#6a7a6e;margin-top:4px";
+function up(){var v=ta.value||"";var w=(v.trim().match(/\S+/g)||[]).length;
+sp.textContent=ar()?("الكلمات: "+w+" • الحروف: "+v.length+" / 4000"):("Words: "+w+" • Chars: "+v.length+" / 4000")}
+ta.addEventListener("input",up);up();
+ta.parentNode.insertBefore(sp,ta.nextSibling)}).observe(document.body,{childList:true,subtree:true});
+})()}catch(e){if(window.console)console.warn("feat-round3-sarmad",e)}
+</script>
 </body>
 </html>
