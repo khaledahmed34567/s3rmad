@@ -3071,14 +3071,23 @@ var sec=document.createElement("div");sec.className="sec";sec.id="slAllRev";
 sec.innerHTML='<div class="card2" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b style="font-size:15.5px">'
 +(ar()?"راجع كل ملاحظاتك":"Review all your notes")+'</b><div style="font-size:12.5px;color:var(--ink2)">'
 +(ar()?"بطاقات مراجعة واحدة لكل ملاحظاتك في كل الكورسات.":"One flashcard review across your notes from every course.")+'</div></div>'
-+'<button type="button" class="btn done" id="slAllRevBtn">'+(ar()?"ابدأ المراجعة":"Start review")+'</button></div>';
++'<button type="button" class="btn done" id="slAllRevBtn">'+(ar()?"ابدأ المراجعة":"Start review")+'</button>'
++'<button type="button" class="btn" id="slAllDlBtn" style="margin-inline-start:6px">'+(ar()?"نزّل كل الملاحظات":"Download all notes")+'</button></div>';
 v.insertBefore(sec,v.children[1]||null);
 $("slAllRevBtn").onclick=function(){try{
 var all="";
 for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0){var n=(localStorage.getItem(k)||"").trim();if(n)all+=n+"\n"}}
 if(!all.trim()){alert(ar()?"لسه مفيش ملاحظات محفوظة. افتح أي كورس واكتب ملاحظتك الأول.":"No saved notes yet. Open any course and write your first note.");return}
 localStorage.setItem("sl_note___all__",all);
-if(window.__slOpenCards)window.__slOpenCards("__all__")}catch(e){}}}
+if(window.__slOpenCards)window.__slOpenCards("__all__")}catch(e){}};
+$("slAllDlBtn").onclick=function(){try{
+var out="";
+for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0){var n=(localStorage.getItem(k)||"").trim();if(!n)continue;
+var cid=k.slice(8),name=cid;try{if(window.CDET&&CDET[cid])name=(CDET[cid].title&&CDET[cid].title.ar)||CDET[cid].title||cid}catch(e){}
+out+="=== "+name+" ("+cid+") ===\n"+n+"\n\n"}}
+if(!out.trim()){alert(ar()?"لسه مفيش ملاحظات محفوظة.":"No saved notes yet.");return}
+var bl=new Blob([out],{type:"text/plain;charset=utf-8"});var u=URL.createObjectURL(bl);var l=document.createElement("a");l.href=u;l.download="sarmad-all-notes.txt";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);
+}catch(e){}}}
 new MutationObserver(addHomeCard).observe(document.body,{childList:true,subtree:true});
 addHomeCard();
 })()}catch(e){if(window.console)console.warn("feat-round4-sarmad",e)}
