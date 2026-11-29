@@ -4840,7 +4840,16 @@ function submit(){
   if (TP.busy) return; var d = TP.d, n = nidInfo(d.nid);
   if (!n.ok || !nameOk(d.name)) { TP.step = 1; tpRender(); return; }
   if (TP.flags.id && (!TP.img.front || !TP.img.back)) { TP.step = 2; tpRender(); return; }
-  needActive(T('أكّد الكود اللي هيوصلك على بريدك لإرسال بياناتك.', 'Confirm the code sent to your email to send your details.'), function(){ doSubmit(n); });
+  var b = document.querySelector('[data-tp=submit]'), lab = b ? b.textContent : '', late = false;
+  var rest = function(){ if (b && b.isConnected){ b.disabled = false; b.textContent = lab; } };
+  if (b){ b.disabled = true; b.textContent = T('جارٍ التحقق...', 'Checking...'); }
+  err('sub', T('جارٍ التحقق من حسابك...', 'Checking your account...'));
+  var timer = setTimeout(function(){ late = true; rest(); err('sub', T('الاتصال بطيء. اضغط تأكيد مرة تانية.', 'Slow connection. Press Confirm again.')); }, 9000);
+  needActive(T('أكّد الكود اللي هيوصلك على بريدك لإرسال بياناتك.', 'Confirm the code sent to your email to send your details.'), function(){ doSubmit(n); }).then(function(ok){
+    clearTimeout(timer); if (late) return; rest();
+    if (ok === true) { err('sub', ''); doSubmit(n); }
+    else err('sub', T('أدخل الكود في النافذة المفتوحة لإرسال بياناتك.', 'Enter the code in the window that opened to send your details.'));
+  }).catch(function(){ clearTimeout(timer); rest(); err('sub', T('حصلت مشكلة. حاول تاني.', 'Something went wrong. Try again.')); });
 }
 function doSubmit(n){
   TP.busy = true; tpRender(); var d = TP.d, uid = S.user.id;
