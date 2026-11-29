@@ -4596,6 +4596,229 @@ html[data-theme="dark"] #lab-frame,html.dark #lab-frame{background:#fff}
 })();
 </script>
 <style id="legal-sel-css">.legal-nocopy ::selection,.legal-nocopy::selection{background:#0f6b56;color:#fff}.legal-nocopy,.legal-nocopy *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:none}html[data-theme=dark] .legal-nocopy ::selection{background:#d9ae55;color:#1d1604}</style>
+<script id="tam-portal-js">
+(function(){
+'use strict';
+/* ---- Tam portal: personal data + ID card capture + code check. Both switches default OFF (settings/site.tamPortal / tamId). ---- */
+var GOV = {"01":["القاهرة","Cairo"],"02":["الإسكندرية","Alexandria"],"03":["بورسعيد","Port Said"],"04":["السويس","Suez"],"11":["دمياط","Damietta"],"12":["الدقهلية","Dakahlia"],"13":["الشرقية","Sharqia"],"14":["القليوبية","Qalyubia"],"15":["كفر الشيخ","Kafr El Sheikh"],"16":["الغربية","Gharbia"],"17":["المنوفية","Monufia"],"18":["البحيرة","Beheira"],"19":["الإسماعيلية","Ismailia"],"21":["الجيزة","Giza"],"22":["بني سويف","Beni Suef"],"23":["الفيوم","Fayoum"],"24":["المنيا","Minya"],"25":["أسيوط","Assiut"],"26":["سوهاج","Sohag"],"27":["قنا","Qena"],"28":["أسوان","Aswan"],"29":["الأقصر","Luxor"],"31":["البحر الأحمر","Red Sea"],"32":["الوادي الجديد","New Valley"],"33":["مطروح","Matrouh"],"34":["شمال سيناء","North Sinai"],"35":["جنوب سيناء","South Sinai"],"88":["مولود بالخارج","Born abroad"]};
+var TP = { step: 0, d: {}, img: { front: null, back: null }, flags: { portal: false, id: false }, status: null, approved: false, busy: false, loaded: false };
+var TPX = {};
+function el(){ return document.getElementById('tp-root'); }
+function digits(s){ return String(s || '').replace(/[\u0660-\u0669]/g, function(c){ return String(c.charCodeAt(0) - 1632); }).replace(/[\u06F0-\u06F9]/g, function(c){ return String(c.charCodeAt(0) - 1776); }); }
+function nidInfo(raw){
+  var v = digits(raw).replace(/\s+/g, '');
+  if (!/^\d{14}$/.test(v)) return { ok: false, why: 'len' };
+  var c = v[0]; if (c !== '2' && c !== '3') return { ok: false, why: 'cent' };
+  var y = (c === '2' ? 1900 : 2000) + (+v.slice(1, 3)), m = +v.slice(3, 5), d = +v.slice(5, 7);
+  var dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return { ok: false, why: 'date' };
+  if (dt.getTime() > Date.now()) return { ok: false, why: 'date' };
+  var gv = v.slice(7, 9); if (!GOV[gv]) return { ok: false, why: 'gov' };
+  var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+  return { ok: true, v: v, dob: y + '-' + pad(m) + '-' + pad(d), gender: (+v[12]) % 2 ? 'm' : 'f', gov: gv };
+}
+function phoneOk(raw){ var v = digits(raw).replace(/[\s\-]/g, ''); return /^(\+20|0020|0)?1[0125]\d{8}$/.test(v) ? v.replace(/^(\+20|0020)/, '0').replace(/^1/, '01') : ''; }
+function nameOk(v){ var p = String(v || '').trim().split(/\s+/); return p.length >= 3 && p.every(function(x){ return x.length >= 2; }) && /^[\u0600-\u06FFa-zA-Z\s'\-]+$/.test(v); }
+function mask(v){ return v ? v.slice(0, 3) + '••••••••' + v.slice(-3) : ''; }
+
+/* ---- storage (Firestore, users/{uid}/tam/*, owner or admin only by the existing rule) ---- */
+function tdoc(n){ return fbDb.collection('users').doc(S.user.id).collection('tam').doc(n); }
+function readFlags(){
+  return fbDb.collection('settings').doc('site').get().then(function(s){ var d = s.exists ? s.data() : {}; return { portal: d.tamPortal === true, id: d.tamId === true }; }).catch(function(){ return { portal: false, id: false }; });
+}
+function tpLoad(){
+  var uid = S.user.id;
+  return Promise.all([
+    (TPX.flags ? TPX.flags() : readFlags()),
+    tdoc('profile').get().catch(function(){ return null; }),
+    fbDb.collection('coupons').doc('TAMKYC-' + uid).get().catch(function(){ return null; })
+  ]).then(function(r){
+    TP.flags = r[0]; var p = r[1] && r[1].exists ? r[1].data() : null;
+    TP.status = p ? (p.status || 'draft') : null; TP.prof = p;
+    var c = r[2] && r[2].exists ? r[2].data() : null; TP.approved = !!(c && c.active === true && c.uid === uid);
+    var u = S.user, loc = {}; try { loc = JSON.parse(localStorage.getItem('tp_draft') || '{}'); } catch (e) {}
+    TP.d = Object.assign({ name: u.name || '', phone: u.phone || '', city: '', address: '' }, loc, TP.d);
+    TP.loaded = true;
+  });
+}
+
+/* ---- image helpers ---- */
+function analyse(canvas){
+  var w = 160, h = Math.max(1, Math.round(canvas.height * w / canvas.width)), c = document.createElement('canvas'); c.width = w; c.height = h;
+  var x = c.getContext('2d'); x.drawImage(canvas, 0, 0, w, h); var px = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h), sum = 0, i;
+  for (i = 0; i < w * h; i++){ g[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2]; sum += g[i]; }
+  var mean = sum / (w * h), n = 0, s2 = 0, yy, xx;
+  for (yy = 1; yy < h - 1; yy++) for (xx = 1; xx < w - 1; xx++){ var k = yy * w + xx, l = 4 * g[k] - g[k - 1] - g[k + 1] - g[k - w] - g[k + w]; s2 += l * l; n++; }
+  return { bright: Math.round(mean), sharp: Math.round(s2 / Math.max(1, n)) };
+}
+function toJpeg(src, sw, sh, sx, sy, cw, ch){
+  var max = 1000, sc = Math.min(1, max / cw), c = document.createElement('canvas'); c.width = Math.round(cw * sc); c.height = Math.round(ch * sc);
+  c.getContext('2d').drawImage(src, sx, sy, cw, ch, 0, 0, c.width, c.height);
+  var q = analyse(c), url = c.toDataURL('image/jpeg', 0.82);
+  while (url.length > 300000 && c.width > 500){ var c2 = document.createElement('canvas'); c2.width = Math.round(c.width * 0.8); c2.height = Math.round(c.height * 0.8); c2.getContext('2d').drawImage(c, 0, 0, c2.width, c2.height); c = c2; url = c.toDataURL('image/jpeg', 0.75); }
+  return { img: url, w: c.width, h: c.height, bright: q.bright, sharp: q.sharp };
+}
+function qualityMsg(r){
+  var m = [];
+  if (r.bright < 55) m.push(T('الصورة معتمة. صوّر في مكان أنور.', 'The photo is dark. Use better light.'));
+  if (r.bright > 225) m.push(T('الإضاءة قوية جدًا. تجنّب انعكاس الضوء.', 'Too bright. Avoid glare.'));
+  if (r.sharp < 60) m.push(T('الصورة مش واضحة. ثبّت الموبايل وحاول تاني.', 'The photo looks blurry. Hold steady and retry.'));
+  return m;
+}
+function fromFile(file, side){
+  return new Promise(function(res, rej){
+    if (!file || !/^image\//.test(file.type) || file.size > 12 * 1024 * 1024) return rej(new Error('file'));
+    var u = URL.createObjectURL(file), im = new Image();
+    im.onload = function(){ var r = toJpeg(im, im.width, im.height, 0, 0, im.width, im.height); URL.revokeObjectURL(u); res(r); };
+    im.onerror = function(){ URL.revokeObjectURL(u); rej(new Error('file')); };
+    im.src = u;
+  });
+}
+TPX.fromFile = fromFile; TPX.toJpeg = toJpeg;
+
+function openCamera(side){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ toast(T('الكاميرا غير متاحة في المتصفح ده. اختر صورة من الجهاز.', 'Camera is not available in this browser. Choose a photo instead.')); return; }
+  var b = openModal('<div class="modal-h"><b>' + (side === 'front' ? T('صوّر وجه البطاقة', 'Scan the card front') : T('صوّر ظهر البطاقة', 'Scan the card back')) + '</b><button class="ib" data-act="closeModal" aria-label="close">' + icon('x') + '</button></div>'
+    + '<div class="modal-b" style="display:grid;gap:12px"><div id="tp-cam" style="position:relative;background:#000;border-radius:14px;overflow:hidden;min-height:180px"><video id="tp-vid" playsinline muted autoplay style="width:100%;display:block"></video>'
+    + '<div id="tp-frame" style="position:absolute;left:5%;right:5%;top:50%;transform:translateY(-50%);aspect-ratio:1.586;border:3px solid rgba(255,255,255,.95);border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.45);pointer-events:none"></div></div>'
+    + '<p class="muted sm" id="tp-camhint">' + T('ضع البطاقة داخل الإطار، في إضاءة كويسة، واتأكد إن الكلام واضح.', 'Place the card inside the frame in good light and make sure the text is sharp.') + '</p><div class="err" id="tp-camerr"></div>'
+    + '<button class="btn primary block" id="tp-snap" type="button" disabled>' + T('التقاط', 'Capture') + '</button></div>');
+  var vid = b.querySelector('#tp-vid'), stream = null, alive = true;
+  function stop(){ alive = false; if (stream) stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+  var chk = setInterval(function(){ if (!vid.isConnected){ stop(); clearInterval(chk); } }, 400);
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 } }, audio: false }).then(function(s){
+    if (!alive){ s.getTracks().forEach(function(t){ t.stop(); }); return; }
+    stream = s; vid.srcObject = s; vid.onloadedmetadata = function(){ var cam = b.querySelector('#tp-cam'); if (cam) cam.style.aspectRatio = vid.videoWidth + '/' + vid.videoHeight; var sn = b.querySelector('#tp-snap'); if (sn) sn.disabled = false; };
+  }).catch(function(){ var e = b.querySelector('#tp-camerr'); if (e) e.textContent = T('مفيش إذن للكاميرا. فعّل الإذن من إعدادات المتصفح أو اختر صورة من الجهاز.', 'Camera permission was denied. Allow it in browser settings, or choose a photo instead.'); });
+  b.querySelector('#tp-snap').addEventListener('click', function(){
+    var vw = vid.videoWidth, vh = vid.videoHeight; if (!vw) return;
+    var cw = vw * 0.9, ch = cw / 1.586; if (ch > vh){ ch = vh * 0.9; cw = ch * 1.586; }
+    var r = toJpeg(vid, vw, vh, (vw - cw) / 2, (vh - ch) / 2, cw, ch); stop(); clearInterval(chk); setImg(side, r); closeModal();
+  });
+}
+function setImg(side, r){ TP.img[side] = r; tpRender(); var q = qualityMsg(r); if (q.length) toast(q[0]); }
+
+/* ---- views ---- */
+function stepper(){
+  var names = TP.flags.id ? [T('الموافقة', 'Consent'), T('البيانات', 'Details'), T('البطاقة', 'ID card'), T('التأكيد', 'Confirm')] : [T('الموافقة', 'Consent'), T('البيانات', 'Details'), T('التأكيد', 'Confirm')];
+  var cur = Math.min(TP.step, names.length - 1);
+  return '<div class="tp-steps" style="display:flex;gap:6px;margin-bottom:22px">' + names.map(function(n, i){
+    return '<div style="flex:1;text-align:center"><div style="height:5px;border-radius:5px;background:' + (i <= cur ? 'var(--accent,#299472)' : 'var(--line,#ddd)') + '"></div><div class="xs ' + (i === cur ? '' : 'muted') + '" style="margin-top:6px;font-weight:' + (i === cur ? 700 : 400) + '">' + (i + 1) + '. ' + n + '</div></div>';
+  }).join('') + '</div>';
+}
+function fld(id, label, val, o){
+  o = o || {};
+  return '<div class="field"><label for="tp-' + id + '">' + label + (o.req === false ? '' : ' *') + '</label><input id="tp-' + id + '" name="' + id + '" value="' + esc(val || '') + '" ' + (o.dir ? 'dir="' + o.dir + '" ' : '') + (o.ro ? 'readonly ' : '') + (o.im ? 'inputmode="' + o.im + '" ' : '') + (o.max ? 'maxlength="' + o.max + '" ' : '') + 'autocomplete="off" data-keep><div class="err" id="tp-e-' + id + '"></div></div>';
+}
+function head(t, d){ return '<h1 class="h1" style="font-size:clamp(1.7rem,5vw,2.3rem)">' + t + '</h1>' + (d ? '<p class="muted" style="margin:8px 0 18px">' + d + '</p>' : ''); }
+function statusBadge(){
+  var s = TP.approved ? 'approved' : TP.status;
+  var map = { draft: [T('مسودة', 'Draft'), ''], submitted: [T('قيد المراجعة', 'Under review'), 'gold'], approved: [T('تم التحقق', 'Verified'), 'ok'], rejected: [T('مرفوض. حدّث بياناتك وأعد الإرسال', 'Rejected. Update your details and resubmit'), 'bad'] };
+  var m = map[s]; return m ? '<span class="tag ' + m[1] + '">' + m[0] + '</span>' : '';
+}
+function tpRender(){
+  var r = el(); if (!r || !TP.loaded) return; var h = '';
+  if (!TP.flags.portal){
+    h = head(T('بوابة تم', 'Tam portal'), T('قريبًا. هتقدر هنا تكمّل بياناتك وتفعّل حسابك في تم.', 'Coming soon. You will complete your details and activate your Tam account here.'));
+    r.innerHTML = h; return;
+  }
+  if (TP.step === 0){
+    h = head(T('بوابة تم', 'Tam portal'), T('كمّل بياناتك مرة واحدة، وتم تسهّل عليك الدفع والمتابعة.', 'Complete your details once, and Tam makes paying and tracking easier.')) + (TP.status ? '<div class="row" style="margin-bottom:14px">' + T('حالة طلبك:', 'Your status:') + ' ' + statusBadge() + '</div>' : '') + stepper()
+      + '<div class="card stack" style="gap:14px"><div class="note">' + icon('lock') + '<span>' + (TP.flags.id ? T('بيانات البطاقة وصورها بتتحفظ بشكل خاص في حسابك. ما بتتنشرش، ومحدش يشوفها غير فريق سرمد المختص للمراجعة. تقدر تحذفها في أي وقت من هنا.', 'Your ID details and photos are stored privately in your account. They are never published and only the Sarmad review team can see them. You can delete them here at any time.') : T('بياناتك بتتحفظ بشكل خاص في حسابك ومحدش يشوفها غير فريق سرمد. تقدر تحذفها في أي وقت.', 'Your details are stored privately in your account, visible only to the Sarmad team. You can delete them at any time.')) + '</span></div>'
+      + '<label class="row" style="gap:10px;align-items:flex-start"><input type="checkbox" id="tp-consent" style="margin-top:4px"' + (TP.d.consent ? ' checked' : '') + '><span class="sm">' + T('أوافق على حفظ بياناتي لغرض التحقق من الحساب فقط.', 'I agree to my details being stored for account verification only.') + '</span></label><div class="err" id="tp-e-consent"></div>'
+      + '<div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" data-tp="go1">' + T('ابدأ', 'Start') + '</button>' + (TP.status ? '<button class="btn" type="button" data-tp="wipe">' + T('حذف بياناتي', 'Delete my data') + '</button>' : '') + '</div></div>';
+  } else if (TP.step === 1){
+    var n = nidInfo(TP.d.nid);
+    h = head(T('بياناتك الشخصية', 'Your details')) + stepper() + '<div class="card stack" style="gap:14px">'
+      + fld('name', T('الاسم الكامل (3 كلمات على الأقل)', 'Full name (at least 3 words)'), TP.d.name)
+      + fld('nid', T('الرقم القومي (14 رقمًا)', 'National ID number (14 digits)'), TP.d.nid, { dir: 'ltr', im: 'numeric', max: 14 })
+      + '<div class="f2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px">'
+      + fld('dob', T('تاريخ الميلاد', 'Birth date'), n.ok ? n.dob : '', { dir: 'ltr', ro: true, req: false }) + fld('gen', T('النوع', 'Gender'), n.ok ? (n.gender === 'm' ? T('ذكر', 'Male') : T('أنثى', 'Female')) : '', { ro: true, req: false }) + fld('gov', T('محافظة الميلاد', 'Birth governorate'), n.ok ? GOV[n.gov][lang === 'ar' ? 0 : 1] : '', { ro: true, req: false }) + '</div>'
+      + fld('phone', T('رقم الموبايل', 'Mobile number'), TP.d.phone, { dir: 'ltr', im: 'tel' }) + fld('city', T('المدينة', 'City'), TP.d.city) + fld('address', T('العنوان', 'Address'), TP.d.address)
+      + '<div class="row" style="gap:10px"><button class="btn" type="button" data-tp="back0">' + T('رجوع', 'Back') + '</button><button class="btn primary" type="button" data-tp="go2">' + T('التالي', 'Next') + '</button></div></div>';
+  } else if (TP.step === 2 && TP.flags.id){
+    var side = function(k, t){ var im = TP.img[k]; return '<div class="card stack" style="gap:10px"><b>' + t + '</b>' + (im ? '<div style="position:relative"><img src="' + im.img + '" alt="" id="tp-im-' + k + '" style="width:100%;border-radius:12px;border:1px solid var(--line,#ddd);' + (TP.hide ? 'filter:blur(14px)' : '') + '"></div>' + (qualityMsg(im).length ? '<div class="err">' + qualityMsg(im).join(' ') + '</div>' : '<div class="muted sm">' + T('الصورة واضحة.', 'Looks clear.') + '</div>') : '<div class="note">' + icon('card') + '<span>' + T('لسه ما صورتش.', 'Not captured yet.') + '</span></div>')
+      + '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-tp="cam" data-k="' + k + '">' + (im ? T('إعادة التصوير', 'Retake') : T('افتح الكاميرا', 'Open camera')) + '</button><label class="btn" style="cursor:pointer">' + T('اختر صورة', 'Choose photo') + '<input type="file" accept="image/*" capture="environment" hidden data-tp-file="' + k + '"></label>' + (im ? '<button class="btn" type="button" data-tp="del" data-k="' + k + '">' + T('حذف', 'Remove') + '</button>' : '') + '</div></div>'; };
+    h = head(T('صورة البطاقة', 'ID card photos'), T('صوّر وجه وظهر بطاقتك الشخصية. استخدم إضاءة جيدة وبدون انعكاس.', 'Photograph the front and back of your national ID. Use good light and avoid glare.')) + stepper() + '<div class="stack" style="gap:14px">' + side('front', T('وجه البطاقة', 'Card front')) + side('back', T('ظهر البطاقة', 'Card back'))
+      + '<div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-tp="back1">' + T('رجوع', 'Back') + '</button><button class="btn" type="button" data-tp="hide">' + (TP.hide ? T('إظهار الصور', 'Show photos') : T('إخفاء الصور', 'Hide photos')) + '</button><button class="btn primary" type="button" data-tp="go3">' + T('التالي', 'Next') + '</button></div></div>';
+  } else if (TP.step >= 3 && TP.step < 9){
+    var d = TP.d, n2 = nidInfo(d.nid), row = function(k, v){ return '<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line,#e5e5e5)"><span class="muted sm">' + k + '</span><b class="sm" dir="auto" data-keep>' + esc(v) + '</b></div>'; };
+    h = head(T('راجع وأكّد', 'Review and confirm'), T('هنبعتلك كود تأكيد على بريدك قبل الإرسال.', 'We will email you a confirmation code before sending.')) + stepper() + '<div class="card stack" style="gap:10px">'
+      + row(T('الاسم', 'Name'), d.name) + row(T('الرقم القومي', 'National ID'), mask(n2.v || '')) + row(T('تاريخ الميلاد', 'Birth date'), n2.dob || '') + row(T('الموبايل', 'Mobile'), d.phone) + row(T('العنوان', 'Address'), (d.city || '') + ' ' + (d.address || ''))
+      + (TP.flags.id ? row(T('صور البطاقة', 'ID photos'), (TP.img.front ? T('الوجه ✓', 'Front ✓') : '') + ' ' + (TP.img.back ? T('الظهر ✓', 'Back ✓') : '')) : '')
+      + '<div class="err" id="tp-e-sub"></div><div class="row" style="gap:10px;margin-top:6px"><button class="btn" type="button" data-tp="back2">' + T('رجوع', 'Back') + '</button><button class="btn primary" type="button" data-tp="submit"' + (TP.busy ? ' disabled' : '') + '>' + T('تأكيد بالكود وإرسال', 'Confirm with code and send') + '</button></div></div>';
+  } else {
+    h = head(T('وصلنا طلبك', 'Request received'), T('بنراجع بياناتك. هتلاقي الحالة هنا.', 'We are reviewing your details. Your status will show here.')) + '<div class="card stack" style="gap:12px;text-align:center;justify-items:center"><span class="done-check" role="img" aria-label="ok"></span><div>' + statusBadge() + '</div><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn primary" href="#tam">' + T('رجوع لتم', 'Back to Tam') + '</a><button class="btn" type="button" data-tp="wipe">' + T('حذف بياناتي', 'Delete my data') + '</button></div></div>';
+  }
+  r.innerHTML = h; try { fixDigits(r); } catch (e) {}
+}
+TPX.render = tpRender;
+
+function err(id, m){ var e = document.getElementById('tp-e-' + id); if (e) e.textContent = m || ''; return !m; }
+function readForm(){
+  ['name', 'nid', 'phone', 'city', 'address'].forEach(function(k){ var i = document.getElementById('tp-' + k); if (i) TP.d[k] = i.value.trim(); });
+  try { localStorage.setItem('tp_draft', JSON.stringify({ name: TP.d.name, phone: TP.d.phone, city: TP.d.city, address: TP.d.address })); } catch (e) {}
+}
+function validateStep1(){
+  readForm(); var ok = true, d = TP.d, n = nidInfo(d.nid);
+  ok = err('name', nameOk(d.name) ? '' : T('اكتب الاسم الثلاثي على الأقل بحروف عربية أو إنجليزية.', 'Enter at least three name words.')) && ok;
+  ok = err('nid', n.ok ? '' : (n.why === 'len' ? T('الرقم القومي 14 رقمًا.', 'The national ID has 14 digits.') : T('الرقم القومي غير صحيح. راجعه.', 'The national ID looks wrong. Check it.'))) && ok;
+  var ph = phoneOk(d.phone); ok = err('phone', ph ? '' : T('اكتب رقم موبايل مصري صحيح.', 'Enter a valid Egyptian mobile number.')) && ok; if (ph) d.phone = ph;
+  ok = err('city', d.city ? '' : T('اكتب المدينة.', 'Enter your city.')) && ok;
+  ok = err('address', d.address && d.address.length >= 6 ? '' : T('اكتب العنوان بالتفصيل.', 'Enter your full address.')) && ok;
+  return ok;
+}
+function submit(){
+  if (TP.busy) return; var d = TP.d, n = nidInfo(d.nid);
+  if (!n.ok || !nameOk(d.name)) { TP.step = 1; tpRender(); return; }
+  if (TP.flags.id && (!TP.img.front || !TP.img.back)) { TP.step = 2; tpRender(); return; }
+  needActive(T('أكّد الكود اللي هيوصلك على بريدك لإرسال بياناتك.', 'Confirm the code sent to your email to send your details.'), function(){ doSubmit(n); });
+}
+function doSubmit(n){
+  TP.busy = true; tpRender(); var d = TP.d, uid = S.user.id;
+  var ops = [tdoc('profile').set({ name: d.name, nid: n.v, dob: n.dob, gender: n.gender, gov: n.gov, phone: d.phone, city: d.city, address: d.address, consent: true, status: 'submitted', idFront: !!(TP.flags.id && TP.img.front), idBack: !!(TP.flags.id && TP.img.back), submitted: tsNow(), v: 1 })];
+  if (TP.flags.id){ ['front', 'back'].forEach(function(k){ ops.push(tdoc('id' + k.charAt(0).toUpperCase() + k.slice(1)).set({ img: TP.img[k].img, w: TP.img[k].w, h: TP.img[k].h, at: tsNow() })); }); }
+  Promise.all(ops).then(function(){ TP.status = 'submitted'; TP.busy = false; TP.step = 9; tpRender(); toast(T('تم إرسال بياناتك', 'Your details were sent')); }).catch(function(){ TP.busy = false; tpRender(); err('sub', T('تعذر الإرسال. حاول تاني.', 'Could not send. Try again.')); });
+}
+function wipe(){
+  if (!confirm(T('تحذف كل بياناتك وصور البطاقة من تم؟', 'Delete all your Tam details and ID photos?'))) return;
+  Promise.all(['profile', 'idFront', 'idBack'].map(function(n){ return tdoc(n).delete().catch(function(){}); })).then(function(){ TP.status = null; TP.img = { front: null, back: null }; TP.d.nid = ''; TP.d.consent = false; TP.step = 0; try { localStorage.removeItem('tp_draft'); } catch (e) {} tpRender(); toast(T('تم حذف بياناتك', 'Your data was deleted')); });
+}
+var ACTS = {
+  go1: function(){ var c = document.getElementById('tp-consent'); if (!c || !c.checked) return err('consent', T('لازم توافق للمتابعة.', 'You need to agree to continue.')); TP.d.consent = true; TP.step = 1; tpRender(); },
+  back0: function(){ readForm(); TP.step = 0; tpRender(); },
+  go2: function(){ if (!validateStep1()) return; TP.step = TP.flags.id ? 2 : 3; tpRender(); },
+  back1: function(){ TP.step = 1; tpRender(); },
+  go3: function(){ if (!TP.img.front || !TP.img.back) return toast(T('صوّر وجه وظهر البطاقة الأول.', 'Capture both sides of the card first.')); TP.step = 3; tpRender(); },
+  back2: function(){ TP.step = TP.flags.id ? 2 : 1; tpRender(); },
+  cam: function(b){ openCamera(b.dataset.k); }, del: function(b){ TP.img[b.dataset.k] = null; tpRender(); },
+  hide: function(){ TP.hide = !TP.hide; tpRender(); }, submit: submit, wipe: wipe
+};
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-tp]'); if (b && el() && el().contains(b)) ACTS[b.dataset.tp] && ACTS[b.dataset.tp](b); });
+document.addEventListener('change', function(e){
+  var f = e.target.closest && e.target.closest('[data-tp-file]'); if (!f) return; var k = f.dataset.tpFile, file = f.files && f.files[0]; if (!file) return; f.value = '';
+  fromFile(file, k).then(function(r){ setImg(k, r); }).catch(function(){ toast(T('الملف لازم يكون صورة أقل من 12MB.', 'The file must be an image under 12MB.')); });
+});
+document.addEventListener('input', function(e){
+  if (e.target && /^tp-/.test(e.target.id || '')){ var ee = document.getElementById('tp-e-' + e.target.id.slice(3)); if (ee) ee.textContent = ''; }
+  if (e.target && e.target.id === 'tp-nid'){ var n = nidInfo(e.target.value); TP.d.nid = e.target.value; var set = function(i, v){ var x = document.getElementById('tp-' + i); if (x) x.value = v; };
+    set('dob', n.ok ? n.dob : ''); set('gen', n.ok ? (n.gender === 'm' ? T('ذكر', 'Male') : T('أنثى', 'Female')) : ''); set('gov', n.ok ? GOV[n.gov][lang === 'ar' ? 0 : 1] : ''); }
+});
+
+/* ---- route ---- */
+function vTamPortal(){
+  if (!S.user){ setTimeout(needAuth, 0); return ''; }
+  return '<section class="sec" style="padding-top:clamp(28px,5vw,56px)"><div class="wrap" id="tp-root" style="max-width:720px"></div></section>';
+}
+ROUTE.tamportal = vTamPortal;
+AFTER.push(function(r){
+  if (r.name === 'tamportal' && S.user){ TP.loaded = false; TP.step = 0; tpLoad().then(tpRender).catch(function(){ TP.flags = { portal: false, id: false }; TP.loaded = true; tpRender(); }); }
+  if (r.name === 'tam'){ var c = document.querySelector('.tam-hero .cta'); if (c && !c.querySelector('[href="#tamportal"]')) c.insertAdjacentHTML('beforeend', '<a class="btn" href="#tamportal">' + T('بوابة تم', 'Tam portal') + '</a>'); }
+});
+/*TESTHOOK*/
+if (parse().name === 'tamportal' || parse().name === 'tam') { try { render(); } catch (e) {} }
+})();
+</script>
 <script id="legal-nocopy-js">(function(){function inl(e){var n=e.target;if(n&&n.nodeType===3)n=n.parentNode;var sel=window.getSelection&&window.getSelection(),a=sel&&sel.anchorNode;if(a&&a.nodeType===3)a=a.parentNode;return !!((n&&n.closest&&n.closest(".legal-nocopy"))||(a&&a.closest&&a.closest(".legal-nocopy")))}["copy","cut","contextmenu","dragstart"].forEach(function(t){document.addEventListener(t,function(e){if(inl(e)){e.preventDefault();if(e.clipboardData&&e.clipboardData.setData){try{e.clipboardData.setData("text/plain","")}catch(x){}}}},true)});document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&(e.key==="c"||e.key==="x"||e.key==="C"||e.key==="X")){var sel=window.getSelection&&window.getSelection(),a=sel&&sel.anchorNode;if(a&&a.nodeType===3)a=a.parentNode;if(a&&a.closest&&a.closest(".legal-nocopy"))e.preventDefault()}},true)})();</script>
 <style id="cv3-bi-css">.cv3-bi .cv3-n{font-size:40px;margin:6px 0 0}.cv3-bi .cv3-n.en{font-size:34px;font-family:"IBM Plex Sans",sans-serif}.cv3-bi .cv3-c{font-size:22px;margin:4px 0 0}.cv3-bi .cv3-c.en{font-size:19px;font-family:"IBM Plex Sans",sans-serif}.cv3-bi .cv3-lead{margin:8px 0 0;font-size:13.5px}.cv3-bi .cv3-k{margin-bottom:2px}.cv3-dv{display:block;width:120px;height:1px;background:#e6ddc9;margin:14px 0 6px}.cv3-bi .cv3-m{margin:12px 0 0;font-size:12.5px;line-height:1.7}.cv3-blk{text-align:center;width:100%}</style>
 <style id="gift-nav-css">@media(min-width:1121px) and (max-width:1560px){.nav a,.nav button{padding:.5em .5em;font-size:.86rem;gap:4px}.nav{margin-inline-start:2px}}@media(min-width:1121px) and (max-width:1240px){.nav a,.nav button{padding:.45em .38em;font-size:.82rem}}</style>
