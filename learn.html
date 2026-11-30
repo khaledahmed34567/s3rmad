@@ -3345,6 +3345,31 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round68-js">/* feat-round68-js: the home greeting follows the time of day (good morning / evening) using the student's own clock */
+try{(function(){
+function ar(){return document.documentElement.lang!=="en"&&document.documentElement.dir!=="ltr"}
+function greet(){
+  var h=(window.__slHour!=null)?window.__slHour:new Date().getHours();
+  if(ar())return h>=5&&h<12?"صباح الخير، ":h>=12&&h<17?"نهارك سعيد، ":h>=17&&h<22?"مساء الخير، ":"ليلة سعيدة، ";
+  return h>=5&&h<12?"Good morning, ":h>=12&&h<17?"Good afternoon, ":h>=17&&h<22?"Good evening, ":"Good night, ";
+}
+function fix(){
+  try{
+    var el=document.getElementById("dName");if(!el)return;
+    var s=el.textContent||"",m=/^(أهلًا، |Hi, )/.exec(s);
+    if(!m)return;
+    el.textContent=greet()+s.slice(m[1].length);
+  }catch(e){}
+}
+function boot(){
+  var el=document.getElementById("dName");if(!el){setTimeout(boot,500);return}
+  new MutationObserver(fix).observe(el,{childList:true,characterData:true,subtree:true});
+  fix();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round68-js",e)}
+</script>
+
 <script id="feat-round67-js">/* feat-round67-js: course rows get a progress ring with the percent instead of the plain play icon (check mark when finished) */
 try{(function(){
 var css=document.createElement("style");
