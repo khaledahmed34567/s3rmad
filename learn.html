@@ -3250,5 +3250,37 @@ new MutationObserver(function(){tag()}).observe(document.body,{childList:true,su
 tag();
 })()}catch(e){if(window.console)console.warn("feat-round10-sarmad",e)}
 </script>
+<script id="feat-round11-js">
+/* feat-round11-sarmad: study streak badge on the home view (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function dstr(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function load(){try{var s=JSON.parse(localStorage.getItem("sl_streak")||"{}");return s&&typeof s=="object"?s:{}}catch(e){return {}}}
+function paint(){try{
+var v=$("v-home");if(!v)return;
+var s=load();var n=s.days||0;
+var b=$("slStreak");
+if(n<1){if(b)b.remove();return}
+var txt=ar()?("سلسلة مذاكرتك: "+n+(n==1?" يوم":" أيام")+" متتالية"):("Study streak: "+n+" day"+(n==1?"":"s")+" in a row");
+if(!b){b=document.createElement("div");b.id="slStreak";b.style.cssText="display:inline-block;margin:10px 0 0;padding:6px 14px;border-radius:20px;background:rgba(37,150,190,.14);border:1px solid rgba(37,150,190,.4);font-size:.85rem";v.insertBefore(b,v.firstChild)}
+if(b.textContent!=txt)b.textContent=txt;
+}catch(e){}}
+window.__slAct=function(){try{
+var s=load();var today=dstr(new Date());
+if(s.last==today){paint();return}
+var y=new Date();y.setDate(y.getDate()-1);
+s.days=(s.last==dstr(y))?(s.days||0)+1:1;
+s.last=today;
+try{localStorage.setItem("sl_streak",JSON.stringify(s))}catch(e){}
+paint();
+}catch(e){}};
+try{var oc=window.__slOpenCards;if(oc)window.__slOpenCards=function(c){try{window.__slAct()}catch(e){}return oc(c)}}catch(e){}
+addEventListener("hashchange",function(){try{if((location.hash||"").indexOf("#learn-")==0)window.__slAct()}catch(e){}});
+if((location.hash||"").indexOf("#learn-")==0)window.__slAct();
+new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true});
+paint();
+})()}catch(e){if(window.console)console.warn("feat-round11-sarmad",e)}
+</script>
 </body>
 </html>
