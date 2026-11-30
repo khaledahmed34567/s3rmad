@@ -3345,6 +3345,26 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round80-js">/* feat-round80-js: lesson quiz - press 1 to 9 (Arabic digits too) to pick that answer; small number badges show on desktop */
+try{(function(){
+var css=document.createElement("style");
+css.textContent="@media (hover:hover) and (pointer:fine){.lv-opts{counter-reset:r80}.lv-opt:not(:disabled)::before{counter-increment:r80;content:counter(r80);display:inline-block;min-width:20px;margin-inline-end:8px;font-size:12px;font-weight:800;color:var(--ink2);text-align:center;border:1px solid var(--line);border-radius:6px;line-height:18px}}";
+document.head.appendChild(css);
+var AR="٠١٢٣٤٥٦٧٨٩";
+document.addEventListener("keydown",function(e){
+  try{
+    if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.isComposing)return;
+    var a=document.activeElement,tg=a&&a.tagName;
+    if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT"||(a&&a.isContentEditable))return;
+    var k=e.key,n=/^[1-9]$/.test(k)?+k:(AR.indexOf(k)>0?AR.indexOf(k):0);
+    if(!n)return;
+    var l=Array.prototype.filter.call(document.querySelectorAll('.lv-opt[data-lv="pick"]:not(:disabled)'),function(b){return b.offsetParent!==null});
+    if(!l[n-1])return;
+    e.preventDefault();l[n-1].click();
+  }catch(x){}
+});
+})()}catch(e){if(window.console)console.warn("feat-round80-js",e)}
+</script>
 <script id="feat-round79-js">/* feat-round79-js: lab code editor - Enter keeps the indent of the current line, adds 2 more spaces after { ( [ or :, and splits a {} () [] pair onto its own lines */
 try{(function(){
 function boot(){
