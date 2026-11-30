@@ -3345,6 +3345,51 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round110-js">/* feat-round110-js: when a student finishes the last lesson of a course, a small card congratulates them with a button to the certificates page and the next course on the same track. It only appears while they are inside a lesson, and courses already finished before are remembered silently on this device so nothing pops up for old progress */
+try{(function(){
+var KEY="sl_done_seen";
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function g(n){try{if(n=="COURSES")return typeof COURSES!=="undefined"?COURSES:undefined;if(n=="TRACKS")return typeof TRACKS!=="undefined"?TRACKS:undefined;if(n=="DATA")return typeof DATA!=="undefined"?DATA:undefined;if(n=="courseLessons")return typeof courseLessons!=="undefined"?courseLessons:undefined}catch(e){}return undefined}
+function seen(){try{var s=localStorage.getItem(KEY);if(s===null)return null;var a=JSON.parse(s);return Array.isArray(a)?a:null}catch(e){return null}}
+function done(){var D=g("DATA"),C=g("COURSES"),f=g("courseLessons");if(!D||!D.prog||!C||typeof f!="function")return null;
+var out=[];Object.keys(C).forEach(function(id){try{var tp=f(id).length,n=D.prog[id]||0;if(tp>0&&n>=tp)out.push(id)}catch(e){}});return out}
+function nextOf(cid){var C=g("COURSES"),T=g("TRACKS");if(!Array.isArray(T))return"";
+for(var i=0;i<T.length;i++){var cs=T[i]&&T[i].courses;if(!Array.isArray(cs))continue;var ix=cs.indexOf(cid);if(ix<0)continue;
+for(var j=ix+1;j<cs.length;j++)if(C[cs[j]]&&C[cs[j]].status!="soon")return cs[j]}return""}
+function show(cid){try{
+var C=g("COURSES"),c=C[cid],A=ar(),old=$("slDoneCard");if(old)old.remove();
+var nm=(A?c.ar:c.en)||c.ar||c.en||cid,nx=nextOf(cid),n2=nx?(A?C[nx].ar:C[nx].en)||C[nx].ar||C[nx].en:"";
+var d=document.createElement("div");d.id="slDoneCard";d.setAttribute("role","status");
+d.style.cssText="position:fixed;bottom:16px;inset-inline:16px;margin:0 auto;max-width:460px;z-index:70;background:var(--paper);color:var(--ink);border:1px solid var(--green);border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28)";
+var h='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><b style="font-size:15px;color:var(--green)">'+(A?"أنهيت الكورس":"Course completed")+'</b><div style="font-size:13.5px;margin-top:4px">'+esc(nm)+'</div></div><button type="button" data-x="1" aria-label="'+(A?"إغلاق":"Close")+'" style="background:none;border:0;color:var(--ink2);font-size:20px;line-height:1;cursor:pointer;padding:0 4px">&times;</button></div>';
+h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">';
+h+='<button type="button" data-cert="1" style="background:var(--green);color:#fff;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer">'+(A?"شهادتي":"My certificate")+'</button>';
+if(nx)h+='<a data-next="1" href="/learn#course-'+esc(nx)+'" style="display:inline-block;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;color:var(--ink);text-decoration:none">'+(A?"التالي: ":"Next: ")+esc(n2)+'</a>';
+h+='</div>';d.innerHTML=h;
+d.addEventListener("click",function(e){
+if(e.target.closest("[data-x]")){d.remove();return}
+if(e.target.closest("[data-cert]")){d.remove();var b=$("nvAch");if(b)b.click();return}
+if(e.target.closest("[data-next]"))setTimeout(function(){d.remove()},0)});
+document.body.appendChild(d);
+setTimeout(function(){if(d.parentNode)d.remove()},25000);
+}catch(e){}}
+function check(){try{
+var now=done();if(now===null)return;
+var s=seen();
+if(s===null){localStorage.setItem(KEY,JSON.stringify(now));return}
+var fresh=now.filter(function(x){return s.indexOf(x)<0});
+if(!fresh.length)return;
+localStorage.setItem(KEY,JSON.stringify(s.concat(fresh)));
+if((location.hash||"").indexOf("#learn-")==0)show(fresh[0]);
+}catch(e){}}
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("#outBtn"):null;if(b){try{localStorage.removeItem(KEY)}catch(x){}}},true);
+setInterval(check,2000);
+addEventListener("hashchange",function(){setTimeout(check,0)});
+check();
+})()}catch(e){if(window.console)console.warn("feat-round110",e)}
+</script>
 <script id="feat-round109-js">/* feat-round109-js: the course window suggests what to take next. It shows the other courses on the same learning track (the one after this course marked Next) with level, hours and your progress, each opening that course. A course on no multi-course track gets up to 3 open courses of the same level instead */
 try{(function(){
 function $(i){return document.getElementById(i)}
