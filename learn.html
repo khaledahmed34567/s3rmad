@@ -3345,6 +3345,64 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round43-js">
+/* feat-round43-sarmad: copy a short study summary (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+function chips(){
+var out=[];
+["slStreak","slGoal","slTimeAll"].forEach(function(id){
+var e=document.getElementById(id);
+if(!e)return;
+var c=e.cloneNode(true);
+c.querySelectorAll("button").forEach(function(x){try{x.remove()}catch(y){}});
+var t=String(c.textContent||"").replace(/\s+/g," ").trim();
+if(t)out.push(t);
+});
+return out;
+}
+function summary(){
+var c=chips();
+if(!c.length)return "";
+return T("ملخصي في سرمد ليرننج:","My Sarmad Learning summary:")+"\n"+c.map(function(x){return "- "+x}).join("\n");
+}
+function fallback(t){
+try{
+var ta=document.createElement("textarea");ta.value=t;ta.style.cssText="position:fixed;opacity:0";
+document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();
+}catch(e){}
+}
+function copy(t){
+try{
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){window.__slCopied=t}).catch(function(){fallback(t);window.__slCopied=t});return}
+}catch(e){}
+fallback(t);window.__slCopied=t;
+}
+function paint(){
+try{
+var last=null;
+["slStreak","slGoal","slTimeAll"].forEach(function(id){var e=document.getElementById(id);if(e)last=e});
+if(!last)return;
+if(document.getElementById("slSumBtn"))return;
+var b=document.createElement("button");
+b.type="button";b.id="slSumBtn";
+b.style.cssText="display:inline-block;margin:10px 6px 0;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line,#e3ded4);background:transparent;color:var(--ink2,#6b6357);font-family:inherit;font-size:.8rem;cursor:pointer";
+b.textContent=T("انسخ ملخص تقدمي","Copy my progress summary");
+b.onclick=function(){
+var t=summary();
+if(!t)return;
+copy(t);
+var o=b.textContent;
+b.textContent=T("تم النسخ","Copied");
+setTimeout(function(){b.textContent=o},1500);
+};
+if(last.parentNode)last.parentNode.insertBefore(b,last.nextSibling);
+}catch(e){}}
+try{new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(paint,1000);setTimeout(paint,2800);
+})()}catch(e){if(window.console)console.warn("feat-round43-sarmad",e)}
+</script>
 <script id="feat-round41-js">
 /* feat-round41-sarmad: autosave the course note while typing (Nov 30 build) */
 try{(function(){
