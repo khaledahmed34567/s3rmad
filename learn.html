@@ -3345,6 +3345,95 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round37-js">
+/* feat-round37-sarmad: search inside the open lesson step, with match count and jump (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+var stepEl=null, marks=[], cur=-1, tmr=0;
+function clearMarks(){
+  marks.forEach(function(m){try{var p=m.parentNode;if(p){p.replaceChild(document.createTextNode(m.textContent),m);p.normalize()}}catch(e){}});
+  marks=[];cur=-1;
+}
+function countEl(){return document.getElementById("slFindCnt")}
+function upd(){
+  var c=countEl();if(!c)return;
+  if(!marks.length){c.textContent="";return}
+  c.textContent=(cur+1)+"/"+marks.length;
+}
+function jump(n){
+  if(!marks.length)return;
+  cur=(n+marks.length)%marks.length;
+  marks.forEach(function(m,i){m.style.background=i===cur?"#ffcf5c":"#ffe9a8";m.style.boxShadow=i===cur?"0 0 0 2px #e0a52a":"none"});
+  try{marks[cur].scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}
+  upd();
+}
+function run(){
+  clearMarks();
+  var root=stepEl;if(!root)return;
+  var q=(document.getElementById("slFindIn")||{}).value||"";
+  q=q.trim();
+  if(q.length<2){upd();return}
+  var nl=q.toLowerCase();
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    if(!n.nodeValue||!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+    var p=n.parentNode;
+    if(p&&p.nodeName&&(p.nodeName==="SCRIPT"||p.nodeName==="STYLE"||p.nodeName==="MARK"||p.nodeName==="INPUT"||p.nodeName==="TEXTAREA"||p.nodeName==="BUTTON"))return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;
+  }});
+  var nodes=[],n;
+  while((n=walker.nextNode()))nodes.push(n);
+  nodes.forEach(function(node){
+    var txt=node.nodeValue,low=txt.toLowerCase(),i=0,from=0,found=false;
+    while((i=low.indexOf(nl,from))>-1){found=true;from=i+nl.length}
+    if(!found)return;
+    var frag=document.createDocumentFragment();from=0;
+    while((i=low.indexOf(nl,from))>-1){
+      if(i>from)frag.appendChild(document.createTextNode(txt.slice(from,i)));
+      var m=document.createElement("mark");
+      m.className="slFindMark";
+      m.style.cssText="background:#ffe9a8;color:inherit;border-radius:3px;padding:0 1px";
+      m.textContent=txt.slice(i,i+nl.length);
+      frag.appendChild(m);marks.push(m);
+      from=i+nl.length;
+    }
+    if(from<txt.length)frag.appendChild(document.createTextNode(txt.slice(from)));
+    try{node.parentNode.replaceChild(frag,node)}catch(e){}
+  });
+  if(marks.length)jump(0);else upd();
+}
+function mkBar(){
+  var main=document.querySelector("#v-lesson .lv-main");if(!main)return;
+  var h=main.querySelector(".lv-h1");if(!h)return;
+  if(document.getElementById("slFindBar"))return;
+  var bar=document.createElement("div");
+  bar.id="slFindBar";
+  bar.style.cssText="display:flex;gap:8px;align-items:center;margin:0 0 14px;flex-wrap:wrap";
+  bar.innerHTML='<input id="slFindIn" type="search" autocomplete="off" placeholder="'+T("ابحث في هذه المهمة","Search this task")+'" style="flex:1 1 160px;min-width:120px;padding:8px 12px;border:1.5px solid var(--line,#e3ded4);border-radius:10px;background:var(--paper,#fff);color:var(--ink,#222);font-family:inherit;font-size:13px">'+
+    '<span id="slFindCnt" style="font-size:12px;color:var(--ink2,#6b6357);min-width:34px;text-align:center"></span>'+
+    '<button type="button" id="slFindPrev" aria-label="prev" style="width:32px;height:32px;border-radius:8px;border:1.5px solid var(--line,#e3ded4);background:var(--paper,#fff);color:var(--ink,#222);cursor:pointer;font-family:inherit">&lsaquo;</button>'+
+    '<button type="button" id="slFindNext" aria-label="next" style="width:32px;height:32px;border-radius:8px;border:1.5px solid var(--line,#e3ded4);background:var(--paper,#fff);color:var(--ink,#222);cursor:pointer;font-family:inherit">&rsaquo;</button>';
+  h.parentNode.insertBefore(bar,h.nextSibling);
+  var inp=bar.querySelector("#slFindIn");
+  inp.addEventListener("input",function(){clearTimeout(tmr);tmr=setTimeout(run,220)});
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();if(marks.length)jump(cur+1);else run()}});
+  bar.querySelector("#slFindPrev").addEventListener("click",function(){if(marks.length)jump(cur-1)});
+  bar.querySelector("#slFindNext").addEventListener("click",function(){if(marks.length)jump(cur+1)});
+}
+function sync(){
+  var st=document.querySelector("#v-lesson .lv-step");
+  if(st!==stepEl){stepEl=st;clearMarks();var c=countEl();if(c)c.textContent="";var inp=document.getElementById("slFindIn");if(inp)inp.value=""}
+  if(st)mkBar();
+}
+var mo=new MutationObserver(function(){try{sync()}catch(e){}});
+try{mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
+document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest&&e.target.closest("[data-lv]");
+  if(b)setTimeout(sync,120);
+},true);
+setTimeout(sync,800);
+})()}catch(e){if(window.console)console.warn("feat-round37-sarmad",e)}
+</script>
 <script id="feat-round36-js">
 /* feat-round36-sarmad: notes count and word total on the review card (Nov 30 build) */
 try{(function(){
