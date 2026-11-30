@@ -3345,6 +3345,67 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round32-js">
+/* feat-round32-sarmad: 7-day study activity bars on the home view (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function dstr(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function key(d){return "sl_hist_"+dstr(d)}
+function get(k){try{return parseInt(localStorage.getItem(k))||0}catch(e){return 0}}
+function onLesson(){return (location.hash||"").indexOf("#learn-")==0}
+setInterval(function(){try{
+if(!onLesson())return;
+if(document.visibilityState&&document.visibilityState!="visible")return;
+var k=key(new Date());
+localStorage.setItem(k,String(get(k)+10));
+}catch(e){}},10000);
+var lastK="__";
+function prune(){try{
+var cut=Date.now()-10*86400000,out=[];
+for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("sl_hist_")==0)out.push(k)}
+out.forEach(function(k){try{
+var p=k.slice(8).split("-");var dt=new Date(+p[0],+p[1]-1,+p[2]);
+if(isNaN(dt.getTime())||dt.getTime()<cut)localStorage.removeItem(k);
+}catch(e){}});
+}catch(e){}}
+function paint(){try{
+var v=$("v-home");if(!v)return;
+var days=[],i,d;
+for(i=6;i>=0;i--){d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+var vals=days.map(function(d){return get(key(d))});
+var mx=Math.max.apply(null,vals.concat([60]));
+var k2=vals.join(",");
+var sec=$("slWeek");
+if(k2==lastK&&sec)return;
+lastK=k2;
+if(!sec){sec=document.createElement("div");sec.className="sec";sec.id="slWeek";
+var anchor=$("slAllRev");
+if(anchor&&anchor.parentNode==v)v.insertBefore(sec,anchor.nextSibling);else v.insertBefore(sec,v.children[1]||null);
+}
+var namesA=["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"];
+var namesE=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var h='<div class="card2" style="padding:14px 16px"><b style="font-size:14.5px">'+(ar()?"نشاطك آخر ٧ أيام":"Your last 7 days")+'</b>';
+h+='<div style="display:flex;align-items:flex-end;gap:8px;margin-top:10px;height:76px">';
+days.forEach(function(d,ix){var sec2=vals[ix],m=Math.round(sec2/60);
+var px=Math.max(4,Math.round(sec2/mx*56));
+var today=ix==6;
+var col=today?"rgba(47,125,79,.9)":"rgba(47,125,79,.3)";
+h+='<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px" title="'+m+' '+(ar()?"دقيقة":"min")+'">';
+h+='<div style="font-size:10.5px;color:var(--ink2)">'+(m>0?(ar()?m.toLocaleString("ar-EG"):m):"")+'</div>';
+h+='<div style="width:100%;max-width:26px;height:'+px+'px;border-radius:6px 6px 2px 2px;background:'+col+'"></div>';
+h+='<div style="font-size:10.5px;color:'+(today?"var(--ink)":"var(--ink2)")+';font-weight:'+(today?"700":"400")+'">'+(ar()?namesA[d.getDay()]:namesE[d.getDay()])+'</div>';
+h+='</div>'});
+h+='</div></div>';
+sec.innerHTML=h;
+}catch(e){}}
+prune();
+setInterval(function(){paint()},30000);
+addEventListener("hashchange",function(){paint()});
+new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true});
+paint();
+})()}catch(e){if(window.console)console.warn("feat-round32-sarmad",e)}
+</script>
 <script id="feat-round29-js">
 /* feat-round29-sarmad: browse and search all notes (Nov 30 build) */
 try{(function(){
