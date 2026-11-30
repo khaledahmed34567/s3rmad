@@ -3143,6 +3143,58 @@ addBtn();
 })()}catch(e){if(window.console)console.warn("feat-round22-sarmad",e)}
 </script>
 
+<script id="feat-round23-js">
+/* feat-round23-sarmad: daily study goal chip on the home view (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function dstr(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function load(){try{var s=JSON.parse(localStorage.getItem("sl_goal")||"{}");return s&&typeof s=="object"?s:{}}catch(e){return {}}}
+function save(s){try{localStorage.setItem("sl_goal",JSON.stringify(s))}catch(e){}}
+function today(){return dstr(new Date())}
+var pending=0,lastT=0;
+function paint(){try{
+var v=$("v-home");if(!v)return;
+var s=load();
+if(s.d!=today()){s.d=today();s.m=0}
+var g=s.g||30,m=Math.floor(s.m||0);
+var done=m>=g;
+var txt=done?(ar()?"حققت هدف النهاردة ✓ ("+g+" دقيقة)":"Daily goal reached ✓ ("+g+" min)"):(ar()?("هدف النهاردة: "+m+" / "+g+" دقيقة"):("Today's goal: "+m+" / "+g+" min"));
+var c=$("slGoal");
+if(!c){
+c=document.createElement("div");c.id="slGoal";
+c.style.cssText="display:inline-flex;align-items:center;gap:8px;margin:10px 6px 0;padding:6px 14px;border-radius:20px;background:rgba(47,125,79,.12);border:1px solid rgba(47,125,79,.4);font-size:.85rem";
+var sp=document.createElement("span");sp.id="slGoalT";c.appendChild(sp);
+var b=document.createElement("button");b.type="button";b.id="slGoalB";
+b.style.cssText="border:0;background:none;color:inherit;font:inherit;font-size:.78rem;text-decoration:underline;cursor:pointer;padding:0";
+b.textContent=ar()?"غيّر الهدف":"Change goal";
+b.onclick=function(){try{var s2=load();var cur=s2.g||30;var nx=cur==15?30:(cur==30?60:15);s2.g=nx;save(s2);paint()}catch(e){}};
+c.appendChild(b);
+var st=$("slStreak");
+if(st&&st.parentNode==v)v.insertBefore(c,st.nextSibling);else v.insertBefore(c,v.firstChild);
+}
+var sp2=$("slGoalT");if(sp2&&sp2.textContent!=txt)sp2.textContent=txt;
+}catch(e){}}
+function flush(){try{
+if(pending<=0)return;
+var s=load();
+if(s.d!=today()){s.d=today();s.m=0}
+s.m=(s.m||0)+pending/60;pending=0;
+save(s);paint();
+}catch(e){}}
+setInterval(function(){try{
+var on=(location.hash||"").indexOf("#learn-")==0;
+var n=Date.now();
+if(on&&lastT){var d=Math.min(120,(n-lastT)/1000);if(d>0)pending+=d}
+lastT=n;
+if(pending>=25)flush();
+}catch(e){}},1000);
+addEventListener("hashchange",function(){try{flush();paint()}catch(e){}});
+new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true});
+paint();
+})()}catch(e){if(window.console)console.warn("feat-round23-sarmad",e)}
+</script>
+
 <script id="feat-round6-js">
 /* feat-round6-sarmad: resume where you stopped (Nov 30 build) */
 try{(function(){
