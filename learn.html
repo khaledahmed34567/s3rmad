@@ -3345,6 +3345,75 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round46-js">
+/* feat-round46-sarmad: progress bar and cards-left count in the flashcard review (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+var last="";
+function num(s){var m=String(s||"").match(/(\d+)\s*\/\s*(\d+)/);return m?[+m[1],+m[2]]:null}
+function bar(){return document.getElementById("slProgBar")}
+function wrap(){return document.getElementById("slProgWrap")}
+function ensure(){
+  var ov=document.getElementById("slCardsOv");if(!ov)return null;
+  var w=wrap();
+  if(w)return w;
+  var cn=document.getElementById("slCN");if(!cn||!cn.parentNode)return null;
+  w=document.createElement("div");
+  w.id="slProgWrap";
+  w.style.cssText="height:6px;border-radius:99px;background:rgba(31,92,58,.14);overflow:hidden;margin:0 0 8px";
+  var b=document.createElement("div");
+  b.id="slProgBar";
+  b.style.cssText="height:100%;width:0;border-radius:99px;background:var(--green,#1f5c3a);transition:width .25s ease";
+  w.appendChild(b);
+  cn.parentNode.insertBefore(w,cn);
+  return w;
+}
+function paint(){
+  try{
+    var ov=document.getElementById("slCardsOv");
+    if(!ov)return;
+    var cn=document.getElementById("slCN");
+    if(!cn)return;
+    var w=ensure();if(!w)return;
+    var txt=cn.textContent||"";
+    var n=num(txt),pct=0,left="";
+    if(n&&n[1]>0){
+      pct=Math.max(0,Math.min(100,Math.round(n[0]/n[1]*100)));
+      var rem=Math.max(0,n[1]-n[0]);
+      left=T("متبقي "+rem,"("+rem+" left)");
+    }else if(/خلصت المراجعة|Review done/.test(txt)){
+      pct=100;left=T("خلصت","done");
+    }
+    var sig=pct+"|"+left;
+    if(sig===last)return;
+    last=sig;
+    var b=bar();if(b)b.style.width=pct+"%";
+    var lbl=document.getElementById("slProgTxt");
+    if(!lbl){
+      lbl=document.createElement("div");
+      lbl.id="slProgTxt";
+      lbl.style.cssText="font-size:11.5px;color:var(--ink2,#6a7a6e);margin:0 0 8px;display:flex;justify-content:space-between;gap:8px";
+      w.parentNode.insertBefore(lbl,w.nextSibling);
+    }
+    if(lbl.textContent!==(pct+"% · "+left))lbl.textContent=pct+"% · "+left;
+  }catch(e){}
+}
+function hook(){
+  try{
+    var ov=document.getElementById("slCardsOv");
+    if(!ov||ov.__rq46)return;
+    ov.__rq46=1;last="";
+    var cn=document.getElementById("slCN");
+    if(cn)new MutationObserver(function(){paint()}).observe(cn,{childList:true,characterData:true,subtree:true});
+    paint();
+  }catch(e){}
+}
+var mo=new MutationObserver(function(){try{hook()}catch(e){}});
+mo.observe(document.body,{childList:true,subtree:true});
+setTimeout(function(){try{hook()}catch(e){}},800);
+})()}catch(e){if(window.console)console.warn("feat-round46-sarmad",e)}
+</script>
 <script id="feat-round45-js">
 /* feat-round45-sarmad: Ctrl+F jumps to the lesson search, Esc clears it, with an on-screen Esc hint (Nov 30 build) */
 try{(function(){
