@@ -3345,6 +3345,41 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round35-js">
+/* feat-round35-sarmad: download my study data as JSON (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+var PRE=["sl_note_","sl_note_ts_","sl_hard_","sl_time_","sl_hist_","sl_pos_"];
+var KEYS=["sl_bmarks","sl_streak","sl_goal","sl_tts_rate","sl_focus_dur","sl_last_lesson","sl_last_lesson_name"];
+function collect(){var out={};
+try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k)continue;
+var ok=KEYS.indexOf(k)>-1;
+if(!ok)for(var j=0;j<PRE.length;j++){if(k.indexOf(PRE[j])==0){ok=true;break}}
+if(!ok)continue;
+var v=localStorage.getItem(k);
+try{out[k]=JSON.parse(v)}catch(e){out[k]=v}
+}}catch(e){}
+return out}
+function tag(){try{
+var pw=$("prPw");if(!pw||$("slDataDl"))return;
+var b=document.createElement("button");b.type="button";b.id="slDataDl";b.className="ghost";
+b.textContent=ar()?"تحميل بيانات مذاكرتي":"Download my study data";
+b.onclick=function(){try{
+var payload={app:"sarmad-learn",exported_at:new Date().toISOString(),data:collect()};
+var bl=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
+var u=URL.createObjectURL(bl);var l=document.createElement("a");
+l.href=u;l.download="sarmad-study-data.json";document.body.appendChild(l);l.click();l.remove();
+setTimeout(function(){try{URL.revokeObjectURL(u)}catch(e){}},4000);
+var t=b.textContent;b.textContent=ar()?"اتحمّل ✓":"Downloaded ✓";
+setTimeout(function(){b.textContent=t},1600);
+}catch(e){}};
+pw.parentNode.insertBefore(b,pw.nextSibling);
+}catch(e){}}
+new MutationObserver(function(){tag()}).observe(document.body,{childList:true,subtree:true});
+tag();
+})()}catch(e){if(window.console)console.warn("feat-round35-sarmad",e)}
+</script>
 <script id="feat-round34-js">
 /* feat-round34-sarmad: pause/resume for lesson text-to-speech (Nov 30 build) */
 try{(function(){
