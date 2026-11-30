@@ -3345,6 +3345,45 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round71-js">/* feat-round71-js: search results highlight the words you typed */
+try{(function(){
+var css=document.createElement("style");
+css.textContent="#searchList mark.r71{background:var(--green3,#e4eef6);color:var(--green,inherit);font-weight:800;border-radius:4px;padding:0 2px}";
+document.head.appendChild(css);
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function run(){
+  try{
+    var box=document.getElementById("searchList"),qi=document.getElementById("q");
+    if(!box||!qi)return;
+    var q=(qi.value||"").trim();
+    if(q.length<1||q.length>60)return;
+    var re=new RegExp(esc(q),"gi");
+    var els=box.querySelectorAll(".item .tt b");
+    for(var i=0;i<els.length;i++){
+      var b=els[i];if(b.querySelector("mark.r71"))continue;
+      var tx=b.textContent||"";re.lastIndex=0;if(!re.test(tx))continue;
+      re.lastIndex=0;
+      var f=document.createDocumentFragment(),last=0,m;
+      while((m=re.exec(tx))){
+        if(m[0].length===0){re.lastIndex++;continue}
+        if(m.index>last)f.appendChild(document.createTextNode(tx.slice(last,m.index)));
+        var k=document.createElement("mark");k.className="r71";k.textContent=m[0];f.appendChild(k);
+        last=m.index+m[0].length;
+      }
+      if(last<tx.length)f.appendChild(document.createTextNode(tx.slice(last)));
+      b.textContent="";b.appendChild(f);
+    }
+  }catch(e){}
+}
+function boot(){
+  var box=document.getElementById("searchList");if(!box){setTimeout(boot,500);return}
+  new MutationObserver(run).observe(box,{childList:true});
+  run();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round71-js",e)}
+</script>
+
 <script id="feat-round70-js">/* feat-round70-js: copy button on code blocks inside lessons */
 try{(function(){
 var css=document.createElement("style");
