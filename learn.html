@@ -3345,6 +3345,127 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round53-js">
+/* feat-round53-sarmad: filter saved highlights by text, with full text on hover (Nov 30 build) */
+try{(function(){
+function ar(){try{return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}catch(e){return true}}
+function T(a,b){return ar()?a:b}
+var q="";
+function host(){return document.getElementById("slHlList")}
+function wrap(){var h=host();return h&&h.parentNode?h.parentNode:null}
+function rows(){var h=host();if(!h)return [];return [].slice.call(h.children).filter(function(el){return el.tagName==="DIV"&&el.querySelector("button")})}
+var fcache={k:"",v:null};
+function fullTexts(n){
+  try{
+    var rs0=rows();
+    var sig=n+"|"+localStorage.length+"|"+(rs0[0]?rs0[0].querySelector("button").textContent:"");
+    if(fcache.k===sig)return fcache.v;
+    var got=fullTextsRaw(n);
+    fcache={k:sig,v:got};
+    return got;
+  }catch(e){return null}
+}
+function fullTextsRaw(n){
+  try{
+    var best=null;
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(!k||k.indexOf("sl_hl_")!==0)continue;
+      var a=null;
+      try{a=JSON.parse(localStorage.getItem(k)||"[]")}catch(e){a=null}
+      if(!Array.isArray(a)||a.length!==n)continue;
+      var ok=0,rs=rows();
+      for(var j=0;j<n;j++){
+        var vis=(rs[j].querySelector("button").textContent||"").replace(/…$/,"").trim();
+        var full=String(a[j]==null?"":a[j]);
+        if(!vis||full.indexOf(vis)===0)ok++;
+      }
+      if(ok===n)return a;
+      if(ok>=n-1&&!best)best=a;
+    }
+    return best;
+  }catch(e){return null}
+}
+function ensureUI(){
+  var w=wrap();if(!w)return null;
+  var f=document.getElementById("slHlFilt");
+  if(f)return f;
+  f=document.createElement("div");
+  f.id="slHlFilt";
+  f.style.cssText="display:flex;gap:8px;align-items:center;margin:8px 0 2px;flex-wrap:wrap";
+  f.innerHTML='<input type="search" id="slHlFiltIn" placeholder="'+T("ابحث في التمييزات","Filter highlights")+'" style="flex:1;min-width:120px;border:1.5px solid var(--line,#e3ded4);border-radius:9px;padding:6px 10px;font-family:inherit;font-size:.8rem;background:var(--paper,#fff);color:inherit">'
+    +'<span id="slHlFiltCnt" style="font-size:.75rem;color:var(--ink2,#6b6357);white-space:nowrap"></span>'
+    +'<button type="button" id="slHlFiltX" style="display:none;border:0;background:none;color:var(--ink2,#6b6357);cursor:pointer;font-size:1rem;line-height:1;padding:2px 4px" aria-label="'+T("مسح الفلتر","Clear filter")+'">×</button>';
+  w.insertBefore(f,host());
+  var inp=document.getElementById("slHlFiltIn");
+  inp.addEventListener("input",function(){q=inp.value||"";apply()});
+  inp.addEventListener("keydown",function(ev){
+    try{
+      if(ev.key==="Escape"&&(inp.value||"").trim()){ev.preventDefault();ev.stopPropagation();inp.value="";q="";apply();inp.blur()}
+    }catch(e){}
+  });
+  document.getElementById("slHlFiltX").addEventListener("click",function(){
+    try{inp.value="";q="";apply();inp.focus()}catch(e){}
+  });
+  return f;
+}
+function apply(){
+  try{
+    var h=host();if(!h)return;
+    var rs=rows();if(!rs.length)return;
+    var f=ensureUI();if(!f)return;
+    var full=fullTexts(rs.length);
+    var needle=(q||"").trim().toLowerCase();
+    var shown=0;
+    rs.forEach(function(row,ix){
+      var b=row.querySelector("button");
+      var fullTxt=full&&full[ix]!=null?String(full[ix]):(b.textContent||"");
+      if(fullTxt&&b.getAttribute("title")!==fullTxt)b.setAttribute("title",fullTxt);
+      var hay=(fullTxt+" "+(b.textContent||"")).toLowerCase();
+      var hit=!needle||hay.indexOf(needle)>-1;
+      var d=hit?"":"none";
+      if(row.style.display!==d)row.style.display=d;
+      if(hit)shown++;
+    });
+    var cnt=document.getElementById("slHlFiltCnt");
+    if(cnt){
+      var txt=needle?T(shown+" من "+rs.length,shown+" of "+rs.length):T(rs.length+" تمييز",rs.length+(rs.length===1?" highlight":" highlights"));
+      if(cnt.textContent!==txt)cnt.textContent=txt;
+    }
+    var x=document.getElementById("slHlFiltX");
+    if(x){
+      var xd=needle?"inline-block":"none";if(x.style.display!==xd)x.style.display=xd;
+      var al=T("مسح الفلتر","Clear filter");if(x.getAttribute("aria-label")!==al)x.setAttribute("aria-label",al);
+    }
+    var inp=document.getElementById("slHlFiltIn");
+    if(inp){var ph=T("ابحث في التمييزات","Filter highlights");if(inp.getAttribute("placeholder")!==ph)inp.setAttribute("placeholder",ph)}
+    var nr=document.getElementById("slHlNoRes");
+    if(needle&&shown===0){
+      if(!nr){
+        nr=document.createElement("div");nr.id="slHlNoRes";
+        nr.style.cssText="font-size:.8rem;color:var(--ink2,#6b6357);padding:6px 2px";
+        nr.textContent=T("لا تمييزات مطابقة.","No matching highlights.");
+        h.appendChild(nr);
+      }
+    }else if(nr){nr.remove()}
+  }catch(e){}
+}
+var t0=0;
+function queue(){if(t0)return;t0=setTimeout(function(){t0=0;apply()},50)}
+function hook(){
+  try{
+    var h=host();if(!h)return;
+    if(!h.getAttribute("data-r53")){h.setAttribute("data-r53","1");new MutationObserver(queue).observe(h,{childList:true})}
+    if(document.getElementById("slHlFilt")){apply();return}
+    apply();
+  }catch(e){}
+}
+var mo=new MutationObserver(function(){try{hook()}catch(e){}});
+try{mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(hook,1200);
+})()}catch(e){if(window.console)console.warn("feat-round53-sarmad",e)}
+
+</script>
 <script id="feat-round52-js">
 /* feat-round52-sarmad: copy a link to the exact lesson you are reading (Nov 30 build) */
 try{(function(){
