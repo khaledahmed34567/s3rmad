@@ -3345,6 +3345,33 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round79-js">/* feat-round79-js: lab code editor - Enter keeps the indent of the current line, adds 2 more spaces after { ( [ or :, and splits a {} () [] pair onto its own lines */
+try{(function(){
+function boot(){
+  var t=document.getElementById("labCode");if(!t){setTimeout(boot,500);return}
+  if(t.__r79)return;t.__r79=1;
+  t.addEventListener("keydown",function(ev){
+    try{
+      if(ev.key!=="Enter"||ev.isComposing||ev.ctrlKey||ev.metaKey||ev.altKey||ev.defaultPrevented)return;
+      var v=t.value,s=t.selectionStart,e=t.selectionEnd;
+      var ls=v.lastIndexOf("\n",s-1)+1;
+      var ind=/^[ \t]*/.exec(v.slice(ls,s))[0];
+      var prev=v.slice(ls,s).replace(/\s+$/,"").slice(-1);
+      var more=(prev==="{"||prev==="("||prev==="["||prev===":")?"  ":"";
+      if(!ind&&!more)return;
+      ev.preventDefault();
+      var nx=v.charAt(e),pair=more&&((prev==="{"&&nx==="}")||(prev==="("&&nx===")")||(prev==="["&&nx==="]"));
+      var ins="\n"+ind+more,caret=s+ins.length;
+      if(pair)ins+="\n"+ind;
+      t.setRangeText(ins,s,e,"end");
+      t.selectionStart=t.selectionEnd=caret;
+      try{t.dispatchEvent(new Event("input",{bubbles:true}))}catch(x){}
+    }catch(x){}
+  });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round79-js",e)}
+</script>
 <script id="feat-round78-js">/* feat-round78-js: lab code editor - Tab indents (Shift+Tab un-indents, works on several selected lines), Esc then Tab leaves the box, Ctrl/Cmd+Enter runs the code */
 try{(function(){
 function boot(){
