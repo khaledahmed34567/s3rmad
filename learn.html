@@ -2825,6 +2825,31 @@ body.dark .brand img{filter:brightness(0) invert(1)}
   });
 })();
 </script>
+<script>
+/* restricted-account banner: reads restrictions/{uid} (admin-written; the Firestore rules do the real enforcement). Flat colors from the page variables. */
+(function(){
+  var NM={all:["كل شيء","everything"],learning:["التعلّم","learning"],payments:["المدفوعات","payments"],tam:["بوابة تم","the Tam portal"]};
+  function en(){ return (document.documentElement.lang||"ar").indexOf("ar")!==0; }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function bar(x){
+    var b=document.getElementById("rstbar");
+    if(!x){ if(b&&b.parentNode) b.parentNode.removeChild(b); return; }
+    if(!b){ b=document.createElement("div"); b.id="rstbar"; b.setAttribute("role","status"); b.style.cssText="background:var(--paper);color:var(--ink);border-bottom:3px solid var(--red);padding:10px 16px;font-size:14px;line-height:1.6;text-align:center"; document.body.insertBefore(b,document.body.firstChild); }
+    var e=en(), nm=x.scopes.map(function(k){ return (NM[k]||[k,k])[e?1:0]; }).join(e?", ":"، ");
+    b.innerHTML="<b>"+(e?"Your account is restricted":"حسابك مقيّد")+"</b> · "+esc(nm)+" · "+(e?"Reason: ":"السبب: ")+esc(x.reason)+(x.until?" · "+(e?"Ends ":"ينتهي ")+esc(new Date(x.until).toLocaleDateString(e?"en-GB":"ar-EG")):"")+" · <a href=\"mailto:contact@sarmad.qd.je\" style=\"color:var(--red)\">"+(e?"Contact support":"تواصل مع الدعم")+"</a>";
+  }
+  function load(u,db){
+    if(!u){ bar(null); return; }
+    db.collection("restrictions").doc(u.uid).get().then(function(d){
+      var x=d.exists?d.data():null, un=0;
+      if(x&&x.on===true){ un=x.until&&x.until.toMillis?x.until.toMillis():0; if(!un||un>Date.now()){ bar({scopes:Array.isArray(x.scopes)?x.scopes:[],reason:String(x.reason||"").slice(0,300),until:un}); return; } }
+      bar(null);
+    }).catch(function(){ bar(null); });
+  }
+  window.__rstBar={load:load,bar:bar};
+  try{ var a=firebase.app("learn"); a.auth().onAuthStateChanged(function(u){ load(u,firebase.firestore(a)); }); }catch(e){}
+})();
+</script>
 <script>(function(){var V='2026-11-28-sep1';function chk(){try{fetch('/version.txt',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){if(t&&t.trim()&&t.trim()!==V)location.reload();}).catch(function(){})}catch(e){}}addEventListener('pageshow',function(e){if(e.persisted)chk()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();</script>
 <script>
 (function(){
