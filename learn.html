@@ -3227,6 +3227,24 @@ addBtn();
 })()}catch(e){if(window.console)console.warn("feat-round24-sarmad",e)}
 </script>
 
+<script id="feat-round25-js">
+/* feat-round25-sarmad: copy the current note to clipboard (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+new MutationObserver(function(){var sv=$("cmNoteSave");if(!sv||$("slNoteCp"))return;
+var b=document.createElement("button");b.type="button";b.className="btn";b.id="slNoteCp";b.style.marginInlineStart="8px";
+b.textContent=ar()?"انسخ الملاحظة":"Copy note";
+b.onclick=function(){try{var ta=$("cmNote");var txt=ta?ta.value:"";if(!txt.trim()){alert(ar()?"الملاحظة فاضية.":"The note is empty.");return}
+var t0=b.textContent;
+function done(){b.textContent=ar()?"اتنسخت":"Copied";setTimeout(function(){b.textContent=t0},2000)}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done);return}
+var ta2=document.createElement("textarea");ta2.value=txt;document.body.appendChild(ta2);ta2.select();document.execCommand("copy");ta2.remove();done();
+}catch(e){}};
+sv.parentNode.appendChild(b)}).observe(document.body,{childList:true,subtree:true});
+})()}catch(e){if(window.console)console.warn("feat-round25-sarmad",e)}
+</script>
+
 <script id="feat-round6-js">
 /* feat-round6-sarmad: resume where you stopped (Nov 30 build) */
 try{(function(){
