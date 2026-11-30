@@ -3345,6 +3345,94 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round39-js">
+/* feat-round39-sarmad: list the saved highlights of a lesson, jump to one or remove it (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+function key(){
+  var h=(location.hash||"").replace(/^#/,"").replace(/[^A-Za-z0-9_-]/g,"");
+  if(!h||h.indexOf("learn")!==0)return "";
+  return "sl_hl_"+h;
+}
+function load(){try{var a=JSON.parse(localStorage.getItem(key())||"[]");return Array.isArray(a)?a.filter(function(x){return typeof x==="string"&&x.trim()}):[]}catch(e){return[]}}
+function save(a){try{localStorage.setItem(key(),JSON.stringify(a.slice(-80)))}catch(e){}}
+function jumpTo(q){
+  var marks=[].slice.call(document.querySelectorAll("#v-lesson mark.slHl"));
+  var hit=null;
+  for(var i=0;i<marks.length;i++){if(marks[i].textContent.trim()===q.trim()){hit=marks[i];break}}
+  if(!hit&&marks.length)hit=marks[0];
+  if(hit)try{hit.scrollIntoView({block:"center",behavior:"smooth"});hit.style.boxShadow="0 0 0 3px #e0a52a";setTimeout(function(){try{hit.style.boxShadow="none"}catch(e){}},1600)}catch(e){}
+}
+function render(){
+  var host=document.getElementById("slHlList");if(!host)return;
+  var a=load();
+  if(!a.length){host.innerHTML='<div style="font-size:.8rem;color:var(--ink2,#6b6357);padding:4px 2px">'+T("لا توجد تمييزات محفوظة في هذه المحاضرة.","No saved highlights in this lesson yet.")+'</div>';return}
+  host.innerHTML="";
+  a.forEach(function(q,idx){
+    var row=document.createElement("div");
+    row.style.cssText="display:flex;gap:8px;align-items:center;border-top:1px solid var(--line,#e3ded4);padding:6px 2px";
+    var b=document.createElement("button");
+    b.type="button";
+    b.style.cssText="flex:1;text-align:start;border:0;background:transparent;color:inherit;font-family:inherit;font-size:.82rem;cursor:pointer;padding:2px 0";
+    b.textContent=(q.length>70?q.slice(0,70)+"…":q);
+    b.onclick=function(){jumpTo(q)};
+    var x=document.createElement("button");
+    x.type="button";x.setAttribute("aria-label","remove");
+    x.style.cssText="border:0;background:transparent;color:var(--ink2,#6b6357);cursor:pointer;font-size:1rem;line-height:1;padding:2px 6px";
+    x.textContent="×";
+    x.onclick=function(){
+      var cur=load();cur.splice(idx,1);save(cur);
+      var marks=[].slice.call(document.querySelectorAll("#v-lesson mark.slHl"));
+      marks.forEach(function(m){if(m.textContent.trim()===q.trim()){try{var p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize()}catch(e){}}});
+      render();syncCount();
+    };
+    row.appendChild(b);row.appendChild(x);
+    host.appendChild(row);
+  });
+}
+function syncCount(){
+  var b=document.getElementById("slHlShow");if(!b)return;
+  var n=load().length;
+  var t=T("التمييزات ("+n+")","Highlights ("+n+")");
+  if(b.textContent!==t)b.textContent=t;
+  var d=n?"inline-block":"none";
+  if(b.style.display!==d)b.style.display=d;
+  var host=document.getElementById("slHlList");
+  if(host&&host.style.display!=="none"){
+    var sig=JSON.stringify(load());
+    if(sig!==lastSig){lastSig=sig;render()}
+  }
+}
+function bar(){
+  var main=document.querySelector("#v-lesson .lv-main");if(!main)return;
+  var h=main.querySelector(".lv-h1");if(!h)return;
+  if(document.getElementById("slHlShow"))return;
+  var wrap=document.createElement("div");
+  wrap.id="slHlWrap";
+  wrap.style.cssText="margin:0 0 12px";
+  wrap.innerHTML='<button type="button" id="slHlShow" style="display:none;border:1.5px solid var(--line,#e3ded4);background:transparent;color:var(--ink2,#6b6357);border-radius:99px;padding:5px 12px;font-family:inherit;font-size:.78rem;cursor:pointer"></button>'+
+    '<div id="slHlList" style="display:none;margin-top:8px;border:1px solid var(--line,#e3ded4);border-radius:12px;padding:4px 10px;background:var(--paper,#fff)"></div>';
+  h.parentNode.insertBefore(wrap,h.nextSibling);
+  wrap.querySelector("#slHlShow").addEventListener("click",function(){
+    var host=document.getElementById("slHlList");
+    var open=host.style.display!=="none";
+    host.style.display=open?"none":"block";
+    if(!open)render();
+  });
+  syncCount();
+}
+var lastStep=null, lastSig="";
+function sync(){
+  var st=document.querySelector("#v-lesson .lv-step");
+  if(st)bar();
+  lastStep=st;
+  syncCount();
+}
+try{new MutationObserver(function(){try{sync()}catch(e){}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(sync,1000);setTimeout(sync,2600);
+})()}catch(e){if(window.console)console.warn("feat-round39-sarmad",e)}
+</script>
 <script id="feat-round38-js">
 /* feat-round38-sarmad: highlight text inside a lesson and keep it saved per lesson (Nov 30 build) */
 try{(function(){
