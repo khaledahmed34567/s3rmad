@@ -3345,6 +3345,32 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round59-js">/* feat-round59-js: browser hints for profile fields, lazy-load course and story images */
+try{(function(){
+var MAP=[
+  ["#prName","autocomplete","name"],
+  ["input[name=country]","autocomplete","country-name"],
+  ["input[name=birthYear]","autocomplete","bday-year"],
+  ["input[name=institution]","autocomplete","organization"],
+  ["#otpC","autocomplete","one-time-code"],
+  ["#q","autocomplete","off"]
+],tm=0;
+function sweep(){
+  tm=0;
+  try{
+    for(var i=0;i<MAP.length;i++){
+      var l=document.querySelectorAll(MAP[i][0]);
+      for(var j=0;j<l.length;j++){if(!l[j].hasAttribute(MAP[i][1]))l[j].setAttribute(MAP[i][1],MAP[i][2])}
+    }
+    var im=document.querySelectorAll("img.cov:not([loading]),img.stc-img:not([loading])");
+    for(var k=0;k<im.length;k++){im[k].setAttribute("loading","lazy");if(!im[k].hasAttribute("decoding"))im[k].setAttribute("decoding","async")}
+  }catch(x){}
+}
+function later(){if(!tm)tm=setTimeout(sweep,150)}
+try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true})}catch(e){}
+sweep();
+})()}catch(e){if(window.console)console.warn("feat-round59-js",e)}
+</script>
 <script id="feat-round58-js">/* feat-round58-js: focus handling for the course and certificate windows (move focus in, keep Tab inside, give focus back on close) */
 try{(function(){
 var IDS=["courseModal","certModal"],ret={},FOC='a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
