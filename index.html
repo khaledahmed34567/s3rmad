@@ -1625,8 +1625,26 @@ const authReady = fbAuth ? new Promise(res => { const un = fbAuth.onAuthStateCha
 
 /* ---------- state ---------- */
 const S = { sub: null, user: null, enr: {}, prog: {}, orders: [], msgs: [], saved: [], tab: 'profile', next: null, filter: { cat: 'all', plat: 'all', pcat: 'all', q: '', lf: 'all' } };
+/* ---------- account restriction (set by the admin in restrictions/{uid}; also enforced by the Firestore rules) ---------- */
+const RST_ACTS = { buyPlan: 'payments', buy: 'payments', ckPay: 'payments', giftPlan: 'payments', giftCourse: 'payments', reReceipt: 'payments', payLink: 'payments', getCert: 'learning', enroll: 'learning', markDone: 'learning', revSend: 'learning', qaSend: 'all', cmtSend: 'all' };
+const RST_NM = { all: ['كل شيء', 'everything'], learning: ['التعلّم', 'learning'], payments: ['المدفوعات', 'payments'], tam: ['بوابة تم', 'the Tam portal'] };
+async function rstLoad() {
+  S.rst = null; const u = fbAuth && fbAuth.currentUser;
+  if (u) { try { const d = await fbDb.collection('restrictions').doc(u.uid).get(); const x = d.exists ? d.data() : null; if (x && x.on === true) { const un = x.until && x.until.toMillis ? x.until.toMillis() : 0; if (!un || un > Date.now()) S.rst = { scopes: Array.isArray(x.scopes) ? x.scopes : [], reason: String(x.reason || '').slice(0, 300), until: un }; } } catch (e) { } }
+  rstRender();
+}
+const rstHit = sc => !!(S.rst && (S.rst.scopes.includes('all') || S.rst.scopes.includes(sc)));
+function rstBlock(sc) { if (!rstHit(sc)) return false; toast(T('حسابك مقيّد. السبب: ', 'Your account is restricted. Reason: ') + S.rst.reason); return true; }
+function rstRender() {
+  let b = document.getElementById('rstbar');
+  if (!S.rst) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'rstbar'; b.setAttribute('role', 'status'); document.body.insertBefore(b, document.body.firstChild); }
+  const nm = S.rst.scopes.map(k => (RST_NM[k] || [k, k])[lang === 'ar' ? 0 : 1]).join(lang === 'ar' ? '، ' : ', ');
+  b.innerHTML = '<b>' + T('حسابك مقيّد', 'Your account is restricted') + '</b> · ' + esc(nm) + ' · ' + T('السبب: ', 'Reason: ') + esc(S.rst.reason) + (S.rst.until ? ' · ' + T('ينتهي ', 'Ends ') + esc(new Date(S.rst.until).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB')) : '') + ' · <a href="mailto:contact@sarmad.qd.je">' + T('تواصل مع الدعم', 'Contact support') + '</a>';
+}
+document.addEventListener('click', e => { if (!S.rst) return; const a = e.target && e.target.closest && e.target.closest('[data-act]'); const sc = a && RST_ACTS[a.dataset.act]; if (sc && rstHit(sc)) { e.preventDefault(); e.stopImmediatePropagation(); rstBlock(sc); } }, true);
 async function loadState() {
-  S.user = await DB.me();
+  S.user = await DB.me(); rstLoad().catch(() => { });
   if (S.user) {
     let en = {}; [en, S.prog, S.orders, S.msgs, S.saved] = await Promise.all([DB.enrollments().catch(() => ({})), DB.allProgress().catch(() => ({})), DB.orders().catch(() => []), DB.messages().catch(() => []), DB.saved().catch(() => [])]);
     computeAccess(en);
@@ -3520,13 +3538,13 @@ function vResetPw(r) {
     <form class="form" data-form="resetpw"><input type="hidden" name="code" value="${esc(code)}"><div class="field"><label for="rp-pw">${T('كلمة المرور الجديدة', 'New password')}</label><input id="rp-pw" name="password" type="password" minlength="8" required autocomplete="new-password"></div><div class="field"><label for="rp-pw2">${T('تأكيد كلمة المرور', 'Confirm password')}</label><input id="rp-pw2" name="password2" type="password" minlength="8" required autocomplete="new-password"></div><div class="err" id="rp-err"></div><button class="btn primary block" type="submit">${T('حفظ كلمة المرور', 'Save password')}</button></form></div></div></div>`;
 }
 function certMask(s) { const w = String(s || '').trim().split(/\s+/).filter(Boolean).map(x => { const a = [...x]; return a.length < 2 ? a[0] + '\u2022\u2022\u2022' : a[0] + '\u2022'.repeat(Math.min(4, Math.max(2, a.length - 2))) + (a.length > 2 ? a[a.length - 1] : ''); }); return w.join(' ') || '\u2022\u2022\u2022\u2022'; }
-/* public verification gets ONLY display fields (masked name, course, hours, date, status): never userId, sid, email or the real name. Reads certpub/{code} first; falls back to the old certs doc until certpub is filled. The owner keeps the full certificate. */
+/* public verification gets ONLY display fields (masked name, course, hours, date, status): never userId, sid, email or the real name. Reads certpub/{code} only for public verification. The owner keeps the full certificate. */
 async function _certLoad(code) {
   const u = fbAuth && fbAuth.currentUser;
   if (u) { try { const f = await DB.cert(code); if (f && f.userId === u.uid) return f; } catch (e) { } }
   let p = null;
   try { const d = await fbDb.collection('certpub').doc(code).get(); if (d.exists) { const x = d.data(); p = { id: d.id, status: x.status, revoked: x.revoked, courseAr: x.courseAr, courseEn: x.courseEn, hours: x.hours, at: x.at, mAr: x.nameMaskAr, mEn: x.nameMaskEn }; } } catch (e) { }
-  if (!p) { let f = null; try { f = await DB.cert(code); } catch (e) { } if (!f) return null; p = { id: f.id, status: f.status, revoked: f.revoked, courseAr: f.courseAr, courseEn: f.courseEn, hours: f.hours, at: f.approvedAt || f.at, mAr: certMask(f.nameAr || f.name), mEn: certMask(f.nameEn || f.name) }; }
+  if (!p) return null;
   return { id: p.id, _pub: true, status: p.status || 'approved', revoked: !!p.revoked, courseAr: p.courseAr || '', courseEn: p.courseEn || '', hours: p.hours || 0, approvedAt: p.at, mAr: p.mAr || certMask(''), mEn: p.mEn || certMask('') };
 }
 function certPubView(c) {
@@ -4881,7 +4899,7 @@ function validateStep1(){
   return ok;
 }
 function submit(){
-  if (TP.busy) return; var d = TP.d, n = nidInfo(d.nid);
+  if (TP.busy) return; if (rstBlock('tam')) return; var d = TP.d, n = nidInfo(d.nid);
   if (!n.ok || !nameOk(d.name)) { TP.step = 1; tpRender(); return; }
   if (TP.flags.id && (!TP.img.front || !TP.img.back)) { TP.step = 2; tpRender(); return; }
   var b = document.querySelector('[data-tp=submit]'), lab = b ? b.textContent : '', late = false;
@@ -5123,5 +5141,6 @@ html h1,html h2,html h3,html h4,html .h1,html .h2,html .h3,html .h-display,html 
 .cv3-rev{color:rgba(200,68,43,.25)}
 @media print{body.printable .cert2.cv3{--cp:#fffdf8;--ci:#1a1a1a;--cm:#6b655a;--cl:#c9bfa8;--ca:#c8442b;--cs:#f6e4dd;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
+<style id="rst-css">#rstbar{position:sticky;top:0;z-index:95;background:var(--accent-soft);color:var(--fg);border-bottom:2px solid var(--accent);padding:10px 16px;text-align:center;font-size:14px;line-height:1.6}#rstbar a{color:var(--accent);text-decoration:underline}</style>
 </body>
 </html>
