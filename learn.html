@@ -3345,6 +3345,18 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round97-js">/* feat-round97-js: result counters (search results, lecture filter, highlight filter, find-in-task) are announced when they change */
+try{(function(){
+var IDS=["srT","slLesFiltCnt","slHlFiltCnt","slFindCnt"],q=0;
+function run(){q=0;try{IDS.forEach(function(id){var e=document.getElementById(id);if(!e)return;
+  if(!e.getAttribute("role"))e.setAttribute("role","status");
+  if(!e.getAttribute("aria-live"))e.setAttribute("aria-live","polite");
+  if(!e.getAttribute("aria-atomic"))e.setAttribute("aria-atomic","true")})}catch(e){}}
+function sch(){if(q)return;q=1;setTimeout(run,30)}
+try{new MutationObserver(sch).observe(document.body,{childList:true,subtree:true})}catch(e){}
+run();
+})()}catch(e){if(window.console)console.warn("feat-round97-js",e)}
+</script>
 <script id="feat-round96-js">/* feat-round96-js: smooth scrolling (back to top, scroll to result, jump to a match) respects the "reduce motion" setting; it is checked on every call, so changing the setting works without a reload */
 try{(function(){
 var mq=null;try{mq=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)")}catch(e){}
