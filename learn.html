@@ -3345,6 +3345,53 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round64-js">/* feat-round64-js: "lecture finished" celebration card when a student completes a lecture */
+try{(function(){
+var armed=0,title="",card=null,hideT=0;
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+var css=document.createElement("style");
+css.textContent="#slDone{position:fixed;inset:0;z-index:9995;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,30,.5);opacity:0;pointer-events:none;transition:opacity .2s ease}#slDone.on{opacity:1;pointer-events:auto}#slDone .dc{width:min(360px,100%);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:26px 22px 20px;text-align:center;box-shadow:0 24px 60px -20px rgba(0,0,0,.45);transform:translateY(14px) scale(.97);transition:transform .25s cubic-bezier(.2,.8,.2,1)}#slDone.on .dc{transform:none}#slDone .ck{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center}#slDone .ck svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}#slDone h3{margin:0 0 6px;font-size:20px;font-weight:700}#slDone p{margin:0 0 18px;font-size:14px;color:var(--ink2);line-height:1.6}#slDone button{border:0;border-radius:999px;background:var(--green);color:#fff;font:inherit;font-weight:600;font-size:14px;padding:10px 28px;cursor:pointer;transition:background .15s,transform .1s}#slDone button:hover{background:var(--green2,var(--green))}#slDone button:active{transform:scale(.97)}#slDone button:focus-visible{outline:2px solid var(--green2,var(--green));outline-offset:3px}@media (prefers-reduced-motion:reduce){#slDone,#slDone .dc{transition:none}}";
+document.head.appendChild(css);
+function build(){
+  if(card)return card;
+  card=document.createElement("div");card.id="slDone";card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");card.setAttribute("aria-live","polite");
+  card.innerHTML='<div class="dc"><div class="ck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3></h3><p></p><button type="button"></button></div>';
+  document.body.appendChild(card);
+  card.addEventListener("click",function(e){if(e.target===card||e.target.tagName==="BUTTON")hide()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&card.classList.contains("on"))hide()});
+  return card;
+}
+function hide(){clearTimeout(hideT);if(card)card.classList.remove("on")}
+function show(){
+  var c=build();
+  c.querySelector("h3").textContent=ar()?"أحسنت! أنهيت المحاضرة":"Great job! Lecture finished";
+  c.querySelector("p").textContent=title||(ar()?"استمر على نفس الوتيرة":"Keep up the pace");
+  c.querySelector("button").textContent=ar()?"تابع":"Continue";
+  c.classList.add("on");
+  clearTimeout(hideT);hideT=setTimeout(hide,3600);
+  try{c.querySelector("button").focus({preventScroll:true})}catch(e){}
+}
+document.addEventListener("click",function(e){
+  try{
+    var b=e.target.closest&&e.target.closest('#v-lesson [data-lv="next"]');
+    if(!b||b.disabled)return;
+    if(!/إنهاء المحاضرة|Finish lecture/.test(b.textContent||""))return;
+    var h=document.querySelector("#v-lesson .lv-h1");
+    title=h?String(h.textContent||"").replace(/\s+/g," ").trim().slice(0,90):"";
+    armed=Date.now();
+  }catch(x){}
+},true);
+function check(){
+  try{
+    if(!armed)return;
+    if(Date.now()-armed>5000){armed=0;return}
+    var t=document.getElementById("lvToast");
+    if(t&&t.className==="on"&&/أحسنت! انتهت المحاضرة|Great! Lecture finished/.test(t.textContent||"")){armed=0;show()}
+  }catch(x){}
+}
+try{new MutationObserver(check).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class"]})}catch(e){}
+})()}catch(e){if(window.console)console.warn("feat-round64-js",e)}
+</script>
 <script id="feat-round63-js">/* feat-round63-js: swipe between lesson steps on phones (same Previous / Next buttons the arrow keys use) */
 try{(function(){
 var sx=0,sy=0,st=0,on=false,tgt=null;
