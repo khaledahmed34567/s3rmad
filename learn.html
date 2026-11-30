@@ -3026,7 +3026,7 @@ sv.parentNode.appendChild(b)}).observe(document.body,{childList:true,subtree:tru
 </script>
 
 <script id="feat-round2-js">
-/* feat-round2-sarmad: note download, focus timer on lessons (Nov 30 build) */
+/* feat-round2-sarmad: note download, focus timer on lessons, duration presets added round 18 (Nov 30 build) */
 try{(function(){
 function $(i){return document.getElementById(i)}
 function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
@@ -3045,17 +3045,20 @@ sv.parentNode.appendChild(b)}).observe(document.body,{childList:true,subtree:tru
 var chip=document.createElement("div");chip.id="slFocus";chip.style.display="none";
 chip.innerHTML='<span id="slFT">25:00</span><button type="button" id="slFS">'+T("ابدأ","Start")+'</button><button type="button" id="slFR">↺</button>';
 document.body.appendChild(chip);
-var left=25*60,run=false,last=0;
+var PSETS=[15*60,25*60,50*60],dur=25*60;try{var _d=parseInt(localStorage.getItem("sl_focus_dur"));if(PSETS.indexOf(_d)>-1)dur=_d}catch(e){}
+var left=dur,run=false,last=0;
 function fmt(s2){var m=Math.floor(s2/60),x=s2%60;return (m<10?"0":"")+m+":"+(x<10?"0":"")+x}
 function draw(){$("slFT").textContent=fmt(left);$("slFS").textContent=run?T("وقفة","Pause"):T("ابدأ","Start")}
 function lessonOn(){var v=$("v-lesson");return v&&!v.classList.contains("hidden")}
 setInterval(function(){var on=lessonOn();chip.style.display=on?"flex":"none";if(!on)return;
 var n=Date.now();if(run){if(last)left=Math.max(0,left-Math.round((n-last)/1000));
 if(left==0){run=false;try{var ac=new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=660;g.gain.setValueAtTime(.15,ac.currentTime);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.8);o.stop(ac.currentTime+.85)}catch(e){}
-alert(T("خلصت جلسة التركيز. خد برييك 5 دقايق.","Focus session done. Take a 5-minute break."));left=25*60}}
+alert(T("خلصت جلسة التركيز. خد برييك 5 دقايق.","Focus session done. Take a 5-minute break."));left=dur}}
 last=n;draw()},500);
 $("slFS").onclick=function(){run=!run;last=Date.now();draw()};
-$("slFR").onclick=function(){run=false;left=25*60;draw()};
+$("slFR").onclick=function(){run=false;left=dur;draw()};
+var ftB=$("slFT");ftB.style.cursor="pointer";ftB.title=T("دوس لتغيير المدة: 15 أو 25 أو 50 دقيقة","Tap to change duration: 15, 25 or 50 min");
+ftB.onclick=function(){if(run)return;var i=PSETS.indexOf(dur);dur=PSETS[(i+1)%PSETS.length];try{localStorage.setItem("sl_focus_dur",String(dur))}catch(e){}left=dur;draw()};
 })()}catch(e){if(window.console)console.warn("feat-round2-sarmad",e)}
 </script>
 <style>
