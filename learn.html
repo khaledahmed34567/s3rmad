@@ -3309,6 +3309,40 @@ new MutationObserver(function(){hookSave();paint()}).observe(document.body,{chil
 hookSave();paint();
 })()}catch(e){if(window.console)console.warn("feat-round27-sarmad",e)}
 </script>
+<script id="feat-round28-js">
+/* feat-round28-sarmad: study time per course in the lesson sidebar (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function cidH(){var m=(location.hash||"").match(/#learn-([A-Za-z0-9_]+)/);return m?m[1]:""}
+function getT(cid){try{return parseInt(localStorage.getItem("sl_time_"+cid))||0}catch(e){return 0}}
+function fmt(sec){var m=Math.round(sec/60);if(m<1)return ar()?"أقل من دقيقة":"under a minute";var h=Math.floor(m/60),r=m%60;
+function n(x){return ar()?x.toLocaleString("ar-EG"):String(x)}
+if(h&&r)return n(h)+(ar()?" س ":"h ")+n(r)+(ar()?" د":"m");
+if(h)return n(h)+(ar()?" س":"h");
+return n(m)+(ar()?" د":"m")}
+function paint(){try{
+var side=document.querySelector("#v-lesson .lv-side");if(!side)return;
+var mut=side.querySelector(".lv-mut");if(!mut)return;
+var cid=cidH();if(!cid)return;
+var el=$("slTimeLine");
+if(!el){el=document.createElement("div");el.id="slTimeLine";
+el.style.cssText="font-size:12px;color:#6a7a6e;margin-top:4px";
+mut.parentNode.insertBefore(el,mut.nextSibling);}
+var txt=(ar()?"وقتك في الدورة: ":"Your time in this course: ")+fmt(getT(cid));
+if(el.textContent!=txt)el.textContent=txt;
+}catch(e){}}
+setInterval(function(){try{
+var v=$("v-lesson");if(!v||v.classList.contains("hidden"))return;
+if(document.visibilityState&&document.visibilityState!="visible")return;
+var cid=cidH();if(!cid)return;
+localStorage.setItem("sl_time_"+cid,String(getT(cid)+10));
+paint();
+}catch(e){}},10000);
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+paint();
+})()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
+</script>
 
 <script id="feat-round6-js">
 /* feat-round6-sarmad: resume where you stopped (Nov 30 build) */
