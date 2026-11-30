@@ -3345,6 +3345,28 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round86-js">/* feat-round86-js: accessible names - a field whose visible label is not linked to it gets linked (aria-labelledby); a field with no label at all takes its placeholder */
+try{(function(){
+var n=0;
+function fix(){try{
+var l=document.querySelectorAll("input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]),textarea,select");
+for(var i=0;i<l.length;i++){var e=l[i];
+if(e.__r86)continue;
+if(e.getAttribute("aria-hidden")==="true"||e.getAttribute("tabindex")==="-1")continue;
+if(e.hasAttribute("aria-label")||e.hasAttribute("aria-labelledby"))continue;
+if(e.id&&document.querySelector('label[for="'+e.id+'"]'))continue;
+if(e.closest("label"))continue;
+var p=e.previousElementSibling;
+if(p&&p.tagName==="LABEL"&&(p.textContent||"").trim()){if(!p.id)p.id="r86l"+(++n);e.setAttribute("aria-labelledby",p.id);e.__r86=1;continue}
+var ph=(e.getAttribute("placeholder")||"").trim();
+if(ph&&/[A-Za-z0-9\u0600-\u06FF]/.test(ph)){e.setAttribute("aria-label",ph);e.__r86=1}
+}
+}catch(x){}}
+var tm=0;function soon(){if(tm)return;tm=setTimeout(function(){tm=0;fix()},150)}
+function boot(){fix();try{new MutationObserver(soon).observe(document.body,{childList:true,subtree:true})}catch(e){}}
+if(document.body)boot();else document.addEventListener("DOMContentLoaded",boot);
+})()}catch(e){if(window.console)console.warn("feat-round86-js",e)}
+</script>
 <script id="feat-round85-js">/* feat-round85-js: payment (pay by transfer) and certificate-name windows - page behind stops scrolling, focus moves inside, Tab stays inside, Esc closes, focus goes back to the opener */
 try{(function(){
 var st=document.createElement("style");
