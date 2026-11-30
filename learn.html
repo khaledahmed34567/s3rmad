@@ -3345,6 +3345,50 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round111-js">/* feat-round111-js: "keep the screen on" button in the header while reading a lesson, so a phone does not dim or lock in the middle of a long lesson. Uses the browser screen wake lock when it exists (nothing shows otherwise), only while a lesson is open and the tab is visible, and remembers the choice on this device */
+try{(function(){
+if(!(navigator&&navigator.wakeLock&&typeof navigator.wakeLock.request=="function"))return;
+var KEY="sl_awake",lock=null,busy=false;
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function want(){try{return localStorage.getItem(KEY)=="1"}catch(e){return false}}
+function inLesson(){return (location.hash||"").indexOf("#learn-")==0}
+function vis(){return !document.visibilityState||document.visibilityState=="visible"}
+function paint(){var b=$("slAwakeBtn");if(!b)return;
+var on=want(),A=ar();
+b.style.display=inLesson()?"inline-flex":"none";
+var p=on?"true":"false";if(b.getAttribute("aria-pressed")!=p)b.setAttribute("aria-pressed",p);
+var tt=on?(A?"الشاشة تفضل شغالة (اضغط للإيقاف)":"Screen stays on (tap to turn off)"):(A?"خلي الشاشة شغالة أثناء الدرس":"Keep the screen on while reading");
+if(b.title!=tt){b.title=tt;b.setAttribute("aria-label",tt)}
+b.style.background=on?"var(--green)":"";b.style.color=on?"#fff":"";b.style.borderColor=on?"var(--green)":""}
+function release(){try{if(lock){var l=lock;lock=null;l.release()}}catch(e){}}
+function acquire(){
+if(lock||busy||!want()||!inLesson()||!vis())return Promise.resolve();
+busy=true;
+return navigator.wakeLock.request("screen").then(function(l){busy=false;
+if(!want()||!inLesson()){try{l.release()}catch(e){}return}
+lock=l;try{l.addEventListener("release",function(){if(lock===l)lock=null})}catch(e){}
+},function(){busy=false})}
+function sync(){paint();if(want()&&inLesson()&&vis())acquire();else if(!inLesson()||!want())release()}
+function build(){
+if($("slAwakeBtn"))return;
+var anchor=$("fsBtn");if(!anchor||!anchor.parentNode)return;
+var b=document.createElement("button");b.type="button";b.id="slAwakeBtn";b.className="ghost";
+b.style.cssText="padding:6px 9px;flex:0 0 auto;display:none;align-items:center";
+b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
+b.addEventListener("click",function(){
+if(want()){try{localStorage.removeItem(KEY)}catch(e){}release();paint();return}
+if(busy)return;busy=true;
+navigator.wakeLock.request("screen").then(function(l){busy=false;try{localStorage.setItem(KEY,"1")}catch(e){}
+lock=l;try{l.addEventListener("release",function(){if(lock===l)lock=null})}catch(e){}paint()},function(){busy=false;paint()})});
+anchor.parentNode.insertBefore(b,anchor.nextSibling);
+paint()}
+build();
+addEventListener("hashchange",function(){build();sync()});
+document.addEventListener("visibilitychange",function(){sync()});
+setTimeout(function(){build();sync()},1200);
+})()}catch(e){if(window.console)console.warn("feat-round111",e)}
+</script>
 <script id="feat-round110-js">/* feat-round110-js: when a student finishes the last lesson of a course, a small card congratulates them with a button to the certificates page and the next course on the same track. It only appears while they are inside a lesson, and courses already finished before are remembered silently on this device so nothing pops up for old progress */
 try{(function(){
 var KEY="sl_done_seen";
