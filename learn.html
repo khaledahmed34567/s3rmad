@@ -3345,6 +3345,29 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round113-js">/* feat-round113-js: first visit follows the phone or computer's dark mode setting. Only when the student has never picked a theme (no sl_dark): if the system is in dark mode the portal starts dark, using the site's own theme button so its icon stays right, and it keeps following the system until the student taps the theme button once. After that their choice always wins */
+try{(function(){
+var MK="sl_dark_auto";
+function $(i){return document.getElementById(i)}
+function sget(k){try{return localStorage.getItem(k)}catch(e){return null}}
+if(!window.matchMedia)return;
+var mq;try{mq=window.matchMedia("(prefers-color-scheme: dark)")}catch(e){return}
+if(!mq||typeof mq.matches!="boolean")return;
+function isDark(){return document.body.classList.contains("dark")}
+function flip(){var b=$("dkBtn");if(b)b.click()}
+function follow(){try{
+var saved=sget("sl_dark"),mk=sget(MK);
+if(saved===null&&mk===null){
+if(mq.matches){flip();if(sget("sl_dark")!==null)localStorage.setItem(MK,sget("sl_dark"))}
+return}
+if(mk===null)return;
+if(saved!==mk){localStorage.removeItem(MK);return}
+if(mq.matches!=isDark()){flip();var n=sget("sl_dark");if(n!==null)localStorage.setItem(MK,n)}
+}catch(e){}}
+try{if(mq.addEventListener)mq.addEventListener("change",follow);else if(mq.addListener)mq.addListener(follow)}catch(e){}
+setTimeout(follow,0);
+})()}catch(e){if(window.console)console.warn("feat-round113",e)}
+</script>
 <script id="feat-round112-js">/* feat-round112-js: pace estimate in the course window. From the student's own study minutes over the last 14 days (the r108 study calendar record, sl_cal) and the minutes still left in the course, it says roughly how many days and which date they would finish at that pace. Shown only when there are at least 3 active days and something left to study; nothing is stored */
 try{(function(){
 function $(i){return document.getElementById(i)}
