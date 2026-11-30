@@ -3345,6 +3345,33 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round91-js">/* feat-round91-js: the student details window is a real dialog - named, focus moves in, Tab stays inside, page behind does not scroll, Esc = "Later" when that button exists */
+try{(function(){
+var root=document.documentElement,prev=null,cur=null;
+var st=document.createElement("style");st.textContent="@media screen{html.r91{overflow:hidden;scrollbar-gutter:stable}}.stu-ov{overscroll-behavior:contain}";document.head.appendChild(st);
+function ov(){return document.querySelector("body>.stu-ov")}
+function foc(o){return [].filter.call(o.querySelectorAll("input,select,button,textarea,a[href]"),function(b){return !b.disabled&&b.type!=="hidden"&&b.offsetParent!==null})}
+function sync(){try{
+var o=ov();
+if(o&&o!==cur){cur=o;prev=document.activeElement;
+o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+var h=o.querySelector("h2");if(h){if(!h.id)h.id="stuGateT";o.setAttribute("aria-labelledby",h.id)}
+root.classList.add("r91");
+if(h){h.tabIndex=-1;try{h.focus({preventScroll:true})}catch(e){}}}
+else if(!o&&cur){cur=null;root.classList.remove("r91");var p=prev;prev=null;if(p&&p!==document.body&&document.body.contains(p)&&p.offsetParent!==null)try{p.focus({preventScroll:true})}catch(e){}}
+}catch(e){}}
+new MutationObserver(sync).observe(document.body,{childList:true});sync();
+window.addEventListener("keydown",function(e){try{
+if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+var o=ov();if(!o)return;
+if(e.key==="Escape"){var lb=document.getElementById("stuLater");if(lb&&o.contains(lb)){e.preventDefault();e.stopImmediatePropagation();lb.click()}return}
+if(e.key==="Tab"){var l=foc(o);if(!l.length)return;var a=document.activeElement,i=l.indexOf(a);
+if(i<0){e.preventDefault();l[e.shiftKey?l.length-1:0].focus()}
+else if(e.shiftKey&&i===0){e.preventDefault();l[l.length-1].focus()}
+else if(!e.shiftKey&&i===l.length-1){e.preventDefault();l[0].focus()}}
+}catch(x){}},true);
+})()}catch(e){if(window.console)console.warn("feat-round91-js",e)}
+</script>
 <script id="feat-round90-js">/* feat-round90-js: the "lecture finished" card - invisible card is no longer a hidden tab stop, focus goes back where it was, Esc closes only it, and it has a name */
 try{(function(){
 var st=document.createElement("style");
