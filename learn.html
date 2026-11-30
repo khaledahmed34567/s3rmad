@@ -3345,6 +3345,39 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round34-js">
+/* feat-round34-sarmad: pause/resume for lesson text-to-speech (Nov 30 build) */
+try{(function(){
+if(!("speechSynthesis" in window))return;
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function tag(){try{
+var lv=$("v-lesson");if(!lv||lv.classList.contains("hidden"))return;
+var h1=lv.querySelector(".lv-h1");if(!h1)return;
+var tts=$("slTTS");if(!tts)return;
+if($("slTTSP"))return;
+var b=document.createElement("button");b.type="button";b.id="slTTSP";b.className="btn";
+b.style.cssText="margin:6px 8px 6px 0;font-size:13px;padding:6px 14px;display:none";
+b.onclick=function(){try{
+if(speechSynthesis.paused){speechSynthesis.resume()}
+else if(speechSynthesis.speaking){speechSynthesis.pause()}
+syncB();
+}catch(e){}};
+var rb=$("slTTSRate");
+tts.parentNode.insertBefore(b,(rb?rb:tts).nextSibling);
+}catch(e){}}
+function syncB(){try{
+var b=$("slTTSP");if(!b)return;
+var on=speechSynthesis.speaking;
+b.style.display=on?"":"none";
+var t=speechSynthesis.paused?(ar()?"كمل الاستماع":"Resume"):(ar()?"إيقاف مؤقت":"Pause");
+if(b.textContent!=t)b.textContent=t;
+}catch(e){}}
+setInterval(function(){tag();syncB()},700);
+new MutationObserver(function(){tag()}).observe(document.body,{childList:true,subtree:true});
+tag();
+})()}catch(e){if(window.console)console.warn("feat-round34-sarmad",e)}
+</script>
 <script id="feat-round33-js">
 /* feat-round33-sarmad: study time per course on course rows (home + courses views) (Nov 30 build) */
 try{(function(){
