@@ -3519,9 +3519,27 @@ function vResetPw(r) {
   return `<div class="auth"><div class="auth-main"><div class="auth-box"><div><h1 class="h1" style="font-size:2rem">${T('كلمة مرور جديدة', 'New password')}</h1><p class="muted" style="margin-top:8px">${T('اختار كلمة مرور قوية لحسابك.', 'Choose a strong password for your account.')}</p></div>
     <form class="form" data-form="resetpw"><input type="hidden" name="code" value="${esc(code)}"><div class="field"><label for="rp-pw">${T('كلمة المرور الجديدة', 'New password')}</label><input id="rp-pw" name="password" type="password" minlength="8" required autocomplete="new-password"></div><div class="field"><label for="rp-pw2">${T('تأكيد كلمة المرور', 'Confirm password')}</label><input id="rp-pw2" name="password2" type="password" minlength="8" required autocomplete="new-password"></div><div class="err" id="rp-err"></div><button class="btn primary block" type="submit">${T('حفظ كلمة المرور', 'Save password')}</button></form></div></div></div>`;
 }
+function certMask(s) { const w = String(s || '').trim().split(/\s+/).filter(Boolean).map(x => { const a = [...x]; return a.length < 2 ? a[0] + '\u2022\u2022\u2022' : a[0] + '\u2022'.repeat(Math.min(4, Math.max(2, a.length - 2))) + (a.length > 2 ? a[a.length - 1] : ''); }); return w.join(' ') || '\u2022\u2022\u2022\u2022'; }
+/* public verification gets ONLY display fields (masked name, course, hours, date, status): never userId, sid, email or the real name. Reads certpub/{code} first; falls back to the old certs doc until certpub is filled. The owner keeps the full certificate. */
+async function _certLoad(code) {
+  const u = fbAuth && fbAuth.currentUser;
+  if (u) { try { const f = await DB.cert(code); if (f && f.userId === u.uid) return f; } catch (e) { } }
+  let p = null;
+  try { const d = await fbDb.collection('certpub').doc(code).get(); if (d.exists) { const x = d.data(); p = { id: d.id, status: x.status, revoked: x.revoked, courseAr: x.courseAr, courseEn: x.courseEn, hours: x.hours, at: x.at, mAr: x.nameMaskAr, mEn: x.nameMaskEn }; } } catch (e) { }
+  if (!p) { let f = null; try { f = await DB.cert(code); } catch (e) { } if (!f) return null; p = { id: f.id, status: f.status, revoked: f.revoked, courseAr: f.courseAr, courseEn: f.courseEn, hours: f.hours, at: f.approvedAt || f.at, mAr: certMask(f.nameAr || f.name), mEn: certMask(f.nameEn || f.name) }; }
+  return { id: p.id, _pub: true, status: p.status || 'approved', revoked: !!p.revoked, courseAr: p.courseAr || '', courseEn: p.courseEn || '', hours: p.hours || 0, approvedAt: p.at, mAr: p.mAr || certMask(''), mEn: p.mEn || certMask('') };
+}
+function certPubView(c) {
+  const holder = lang === 'ar' ? (c.mAr || c.mEn) : (c.mEn || c.mAr), course = lang === 'ar' ? (c.courseAr || c.courseEn) : (c.courseEn || c.courseAr), dt = _cDate(c, lang === 'ar' ? 'ar-EG' : 'en-GB');
+  const rows = [[T('صاحب الشهادة', 'Holder'), esc(holder)], [T('الدورة', 'Course'), esc(course)]];
+  if (c.hours) rows.push([T('الساعات التدريبية', 'Training hours'), esc(c.hours)]);
+  if (dt) rows.push([T('تاريخ الإصدار', 'Issue date'), esc(dt)]);
+  rows.push([T('رمز التحقق', 'Verification code'), esc(c.id), true], [T('الحالة', 'Status'), T('صالحة', 'Valid')]);
+  return `<div class="cert-pub" style="max-width:640px;margin:0 auto">${vRes(true, T('سرمد تشهد بحصول هذا الشخص على الشهادة', 'Sarmad attests that this person holds this certificate'), T('بيانات صاحب الشهادة مشفّرة ومخفية حفاظًا على خصوصيته.', 'The holder\'s details are masked to protect their privacy.'), rows)}</div>`;
+}
 function vCert(r) {
   const code = (r.id || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
-  DB.cert(code).then(async c => {
+  _certLoad(code).then(async c => {
     const box = $('#certbox'); if (!box) return;
     if (!c) { box.innerHTML = certState('', T('شهادة غير موجودة', 'Certificate not found'), T('تأكد من الكود وحاول مرة أخرى.', 'Check the code and try again.')); return; }
     const _u = fbAuth && fbAuth.currentUser;
@@ -3531,6 +3549,7 @@ function vCert(r) {
     }
     if (c.revoked || c.status === 'revoked') { box.innerHTML = certState('', T('هذه الشهادة ملغاة', 'This certificate has been revoked'), T('لم تعد صالحة للتحقق.', 'It is no longer valid.')); return; }
     if (c.status !== 'approved') { box.innerHTML = certState('', T('شهادتك قيد المراجعة', 'Your certificate is under review'), T('أرسلنا طلبك لفريق سرمد. ستظهر الشهادة هنا فور اعتماد الفريق لإتمامك الكورس.', 'Your request has been sent to the Sarmad team. The certificate appears here as soon as the team confirms you completed the course.')); return; }
+    if (c._pub) { box.innerHTML = certPubView(c); fixDigits(box); return; }
     window._cert = c; box.innerHTML = `<div class="cert2-wrap">${certHtml(c)}</div><div class="cert2-ver ok">${icon('check')} ${T('شهادة موثّقة وصالحة · صادرة من سرمد ليرننج', 'Verified and valid · issued by Sarmad Learning')}</div>
       <div class="row noprint" style="justify-content:center;gap:10px;margin-top:16px"><button class="btn primary" data-act="dlCert" data-f="pdf">${T('تحميل PDF', 'Download PDF')}</button><button class="btn" data-act="dlCert" data-f="png">${T('تحميل صورة PNG', 'Download PNG')}</button><button class="btn" data-act="printCert">${T('طباعة', 'Print')}</button>${shareBtn('cert-' + c.id, T('شهادة سرمد ليرننج', 'Sarmad Learning certificate'), 'btn', T('مشاركة', 'Share'))}</div>`;
     fixDigits(box); const w = box.querySelector('.cert2-wrap'); if (w) fitCert(w);
