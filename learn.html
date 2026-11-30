@@ -3345,6 +3345,70 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round45-js">
+/* feat-round45-sarmad: Ctrl+F jumps to the lesson search, Esc clears it, with an on-screen Esc hint (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+function lessonOn(){
+try{
+var v=document.getElementById("v-lesson");
+if(!v||v.classList.contains("hidden"))return false;
+var cs=getComputedStyle(v);
+return cs.display!=="none"&&cs.visibility!=="hidden";
+}catch(e){return false}
+}
+function hint(){
+  var bar=document.getElementById("slFindBar");
+  var inp=document.getElementById("slFindIn");
+  if(!bar||!inp)return;
+  var h=document.getElementById("slEscHint");
+  var on=!!(inp.value&&inp.value.trim());
+  if(!on){if(h&&h.style.display!=="none")h.style.display="none";return}
+  if(!h){
+    h=document.createElement("span");
+    h.id="slEscHint";
+    h.style.cssText="font-size:11px;line-height:1;padding:5px 7px;border-radius:6px;border:1px solid var(--line,#e3ded4);color:var(--ink2,#6b6357);background:var(--paper,#fff);font-family:inherit;white-space:nowrap";
+    bar.appendChild(h);
+  }
+  var lbl=T("Esc للمسح","Esc to clear");
+  if(h.textContent!==lbl)h.textContent=lbl;
+  if(h.style.display!=="")h.style.display="";
+}
+function clearBox(inp){
+  inp.value="";
+  try{inp.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}
+  inp.blur();
+  hint();
+}
+document.addEventListener("input",function(e){
+  try{ if(e.target&&e.target.id==="slFindIn")hint(); }catch(x){}
+},true);
+document.addEventListener("keydown",function(e){
+try{
+  var inp=document.getElementById("slFindIn");
+  if(!inp)return;
+  var k=String(e.key||"");
+  if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==="f"){
+    if(!lessonOn())return;
+    e.preventDefault();
+    inp.focus();
+    try{inp.select()}catch(x){}
+    return;
+  }
+  if(k==="Escape"&&document.activeElement===inp){
+    e.preventDefault();
+    clearBox(inp);
+  }
+}catch(x){}
+},true);
+document.addEventListener("click",function(e){
+  try{ if(e.target&&e.target.id==="slEscHint"){var inp=document.getElementById("slFindIn");if(inp)clearBox(inp);} }catch(x){}
+},true);
+var mo=new MutationObserver(function(){try{hint()}catch(e){}});
+mo.observe(document.documentElement,{childList:true,subtree:true});
+})()}catch(e){if(window.console)console.warn("feat-round45-sarmad",e)}
+</script>
 <script id="feat-round44-js">
 /* feat-round44-sarmad: arrow keys move between tasks in a lesson (Nov 30 build) */
 try{(function(){
