@@ -3345,6 +3345,108 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round38-js">
+/* feat-round38-sarmad: highlight text inside a lesson and keep it saved per lesson (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+function key(){
+  var h=(location.hash||"").replace(/^#/,"").replace(/[^A-Za-z0-9_-]/g,"");
+  if(!h||h.indexOf("learn")!==0)return "";
+  return "sl_hl_"+h;
+}
+function load(){
+  try{var a=JSON.parse(localStorage.getItem(key())||"[]");return Array.isArray(a)?a.filter(function(x){return typeof x==="string"&&x.trim()}):[]}catch(e){return[]}
+}
+function save(a){
+  try{localStorage.setItem(key(),JSON.stringify(a.slice(-80)))}catch(e){}
+}
+function strip(html){var d=document.createElement("div");d.innerHTML=html;return d.textContent||""}
+function updBtn(){
+  var b=document.getElementById("slHlN");if(!b)return;
+  var n=load().length;
+  var t=n?(T("مسح التمييز (","Clear highlights (")+n+")"):"";
+  if(b.textContent!==t)b.textContent=t;
+  var d=n?"inline":"none";
+  if(b.style.display!==d)b.style.display=d;
+}
+function paint(){
+  var step=document.querySelector("#v-lesson .lv-step");if(!step)return;
+  var list=load();if(!list.length)return;
+  var seen={};
+  list.forEach(function(q){
+    var nl=q.toLowerCase();
+    var walker=document.createTreeWalker(step,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      if(!n.nodeValue||!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+      var p=n.parentNode;
+      if(p&&p.nodeName&&(p.nodeName==="SCRIPT"||p.nodeName==="STYLE"||p.nodeName==="MARK"||p.nodeName==="INPUT"||p.nodeName==="TEXTAREA"||p.nodeName==="BUTTON"))return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }});
+    var nodes=[],n;while((n=walker.nextNode()))nodes.push(n);
+    nodes.forEach(function(node){
+      var txt=node.nodeValue,low=txt.toLowerCase();
+      if(low.indexOf(nl)<0)return;
+      var i=low.indexOf(nl);
+      if(seen[nl+":"+i+":"+txt.slice(0,20)])return;
+      seen[nl+":"+i+":"+txt.slice(0,20)]=1;
+      var frag=document.createDocumentFragment(),from=0;
+      while((i=low.indexOf(nl,from))>-1){
+        if(i>from)frag.appendChild(document.createTextNode(txt.slice(from,i)));
+        var m=document.createElement("mark");
+        m.className="slHl";
+        m.style.cssText="background:rgba(255,208,92,.55);color:inherit;border-radius:3px;padding:0 1px";
+        m.textContent=txt.slice(i,i+nl.length);
+        frag.appendChild(m);from=i+nl.length;
+      }
+      if(from<txt.length)frag.appendChild(document.createTextNode(txt.slice(from)));
+      try{node.parentNode.replaceChild(frag,node)}catch(e){}
+    });
+  });
+}
+function bar(){
+  var main=document.querySelector("#v-lesson .lv-main");if(!main)return;
+  var h=main.querySelector(".lv-h1");if(!h)return;
+  if(document.getElementById("slHlBar"))return;
+  var d=document.createElement("div");
+  d.id="slHlBar";
+  d.style.cssText="display:flex;gap:10px;align-items:center;margin:0 0 12px;flex-wrap:wrap";
+  d.innerHTML='<button type="button" id="slHlBtn" style="border:1.5px solid var(--green,#1f5b45);background:transparent;color:var(--green,#1f5b45);border-radius:99px;padding:5px 12px;font-family:inherit;font-size:.8rem;cursor:pointer">'+T("تمييز النص المحدد","Highlight selected text")+'</button>'+
+    '<button type="button" id="slHlN" style="display:none;border:0;background:transparent;color:var(--ink2,#6b6357);font-family:inherit;font-size:.78rem;cursor:pointer;text-decoration:underline"></button>';
+  h.parentNode.insertBefore(d,h.nextSibling);
+  d.querySelector("#slHlBtn").addEventListener("click",function(){
+    var sel=window.getSelection(),txt=sel?String(sel).replace(/\s+/g," ").trim():"";
+    if(txt.length<4){try{window.getSelection().removeAllRanges()}catch(e){}
+      var b=document.getElementById("slHlBtn");if(b){var o=b.textContent;b.textContent=T("حدد نصًا أولًا (٤ حروف على الأقل)","Select some text first (4+ letters)");setTimeout(function(){b.textContent=o},1800)}
+      return;
+    }
+    var a=load();
+    if(a.indexOf(txt)<0){a.push(txt);save(a)}
+    paint();updBtn();
+    try{window.getSelection().removeAllRanges()}catch(e){}
+  });
+  d.querySelector("#slHlN").addEventListener("click",function(){
+    if(!window.confirm(T("أمسح كل التمييزات في هذه المحاضرة؟","Clear all highlights in this lesson?")))return;
+    save([]);
+    [].slice.call(document.querySelectorAll("#v-lesson mark.slHl")).forEach(function(m){try{var p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize()}catch(e){}});
+    updBtn();
+  });
+  updBtn();
+}
+var lastStep=null, lastSig=-1;
+function sync(){
+  var st=document.querySelector("#v-lesson .lv-step");
+  if(st)bar();
+  if(st){
+    var sig=st.innerHTML.length;
+    if(st!==lastStep||sig!==lastSig){lastStep=st;lastSig=sig;setTimeout(paint,80)}
+  } else lastStep=null;
+  updBtn();
+}
+try{new MutationObserver(function(){try{sync()}catch(e){}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-lv]");if(b)setTimeout(sync,140)},true);
+setTimeout(sync,900);
+})()}catch(e){if(window.console)console.warn("feat-round38-sarmad",e)}
+</script>
 <script id="feat-round37-js">
 /* feat-round37-sarmad: search inside the open lesson step, with match count and jump (Nov 30 build) */
 try{(function(){
