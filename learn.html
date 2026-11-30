@@ -3345,6 +3345,29 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round88-js">/* feat-round88-js: buttons that show only a symbol (x, restart arrow) get a spoken name in the page language */
+try{(function(){
+var MAP={"\u00d7":["إغلاق","Close"],"\u2715":["إغلاق","Close"],"\u2716":["إغلاق","Close"],"\u21ba":["إعادة","Restart"],"\u21bb":["إعادة","Restart"]};
+function fix(){try{
+var en=(document.documentElement.lang||"ar").slice(0,2)==="en";
+var l=document.querySelectorAll("button");
+for(var i=0;i<l.length;i++){var b=l[i];
+var own=b.hasAttribute("aria-label")&&!b.hasAttribute("data-r88");
+if(own||b.hasAttribute("aria-labelledby"))continue;
+var t=(b.textContent||"").trim();
+if(!MAP[t])continue;
+var v=MAP[t][en?1:0];
+if(b.getAttribute("aria-label")!==v){b.setAttribute("aria-label",v);b.setAttribute("data-r88","1")}
+}
+}catch(x){}}
+var tm=0;function soon(){if(tm)return;tm=setTimeout(function(){tm=0;fix()},150)}
+function boot(){fix();try{
+new MutationObserver(soon).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(soon).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+}catch(e){}}
+if(document.body)boot();else document.addEventListener("DOMContentLoaded",boot);
+})()}catch(e){if(window.console)console.warn("feat-round88-js",e)}
+</script>
 <script id="feat-round87-js">/* feat-round87-js: Esc closes only the top window - the pay / name window first, then the certificate, and only then the course window behind them */
 try{(function(){
 function vis(id){var e=document.getElementById(id);return e&&!e.classList.contains("hidden")?e:null}
