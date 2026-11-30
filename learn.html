@@ -3345,6 +3345,59 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round44-js">
+/* feat-round44-sarmad: arrow keys move between tasks in a lesson (Nov 30 build) */
+try{(function(){
+function typing(e){
+try{
+var t=e.target;if(!t)return false;
+var n=(t.tagName||"").toUpperCase();
+return n==="INPUT"||n==="TEXTAREA"||n==="SELECT"||t.isContentEditable;
+}catch(x){return false}
+}
+function lessonOn(){
+try{
+var v=document.getElementById("v-lesson");
+if(!v||v.classList.contains("hidden"))return false;
+var cs=getComputedStyle(v);
+return cs.display!=="none"&&cs.visibility!=="hidden";
+}catch(e){return false}
+}
+function cardsOpen(){
+try{
+var o=document.getElementById("slCardsOv");
+if(!o)return false;
+var cs=getComputedStyle(o);
+return cs.display!=="none"&&cs.visibility!=="hidden"&&o.offsetParent!==null;
+}catch(e){return false}
+}
+function hint(){
+try{
+var nav=document.querySelector("#v-lesson .lv-nav");
+if(!nav||nav.querySelector("#slArrowHint"))return;
+var sp=document.createElement("span");
+sp.id="slArrowHint";
+sp.style.cssText="font-size:11.5px;color:var(--ink2,#6b6357);margin-inline-start:8px;opacity:.85";
+sp.textContent=((document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar"))?"التنقل بين المهام: ← →":"Move between tasks: ← →";
+nav.appendChild(sp);
+}catch(e){}}
+try{new MutationObserver(function(){try{hint()}catch(e){}}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(hint,900);setTimeout(hint,2600);
+document.addEventListener("keydown",function(e){
+try{
+if(e.ctrlKey||e.metaKey||e.altKey)return;
+if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+if(typing(e))return;
+if(!lessonOn()||cardsOpen())return;
+var sel=e.key==="ArrowRight"?'[data-lv="next"]':'[data-lv="prev"]';
+var b=document.querySelector("#v-lesson "+sel);
+if(!b||b.disabled)return;
+e.preventDefault();
+b.click();
+}catch(x){}
+});
+})()}catch(e){if(window.console)console.warn("feat-round44-sarmad",e)}
+</script>
 <script id="feat-round43-js">
 /* feat-round43-sarmad: copy a short study summary (Nov 30 build) */
 try{(function(){
