@@ -3345,6 +3345,49 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round78-js">/* feat-round78-js: lab code editor - Tab indents (Shift+Tab un-indents, works on several selected lines), Esc then Tab leaves the box, Ctrl/Cmd+Enter runs the code */
+try{(function(){
+function boot(){
+  var t=document.getElementById("labCode");if(!t){setTimeout(boot,500);return}
+  if(t.__r78)return;t.__r78=1;
+  var free=false;
+  function put(nv,ls,e,s2,e2){
+    t.setRangeText(nv,ls,e,"end");
+    t.selectionStart=s2;t.selectionEnd=e2;
+    try{t.dispatchEvent(new Event("input",{bubbles:true}))}catch(x){}
+  }
+  t.addEventListener("keydown",function(ev){
+    try{
+      if(ev.isComposing)return;
+      if((ev.ctrlKey||ev.metaKey)&&ev.key==="Enter"){
+        var r=document.getElementById("labRun");
+        if(r&&!r.disabled){ev.preventDefault();r.click()}
+        return;
+      }
+      if(ev.key==="Escape"){free=true;return}
+      if(ev.key!=="Tab"||ev.ctrlKey||ev.metaKey||ev.altKey){free=false;return}
+      if(free){free=false;return}
+      ev.preventDefault();
+      var v=t.value,s=t.selectionStart,e=t.selectionEnd,sh=ev.shiftKey;
+      if(!sh&&s===e){put("  ",s,e,s+2,s+2);return}
+      var ls=v.lastIndexOf("\n",s-1)+1;
+      var end=e;if(end>s&&v.charAt(end-1)==="\n")end--;
+      var lines=v.slice(ls,end).split("\n"),delta=0,first=0;
+      var out=lines.map(function(l,i){
+        if(!sh){if(i===0)first=2;delta+=2;return "  "+l}
+        var m=/^( {1,2}|\t)/.exec(l);if(!m)return l;
+        if(i===0)first=-m[0].length;delta-=m[0].length;return l.slice(m[0].length);
+      });
+      var s2=Math.max(ls,s+first),e2=Math.max(s2,end+delta);
+      put(out.join("\n"),ls,end,s2,e2);
+      if(e>end){t.selectionEnd=e2+(e-end)}
+    }catch(x){}
+  });
+  t.addEventListener("blur",function(){free=false});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round78-js",e)}
+</script>
 <script id="feat-round77-js">/* feat-round77-js: live character counter under the discussion box ("12 / 600"), turns ocean-dark near the limit */
 try{(function(){
 var css=document.createElement("style");
