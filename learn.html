@@ -3345,6 +3345,37 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round67-js">/* feat-round67-js: course rows get a progress ring with the percent instead of the plain play icon (check mark when finished) */
+try{(function(){
+var css=document.createElement("style");
+css.textContent=".item .ic[data-r67]{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:none;padding:0;position:relative}.item .ic[data-r67] svg{width:44px;height:44px;display:block;transform:rotate(-90deg)}.item .ic[data-r67] .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.item .ic[data-r67].dn{background:var(--green)}.item .ic[data-r67].dn svg{display:none}.item .ic[data-r67].dn .t svg{display:block;width:22px;height:22px;transform:none;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}";
+document.head.appendChild(css);
+var C=2*Math.PI*18;
+function pctOf(row){var i=row.querySelector(".tt .bar i");if(!i)return -1;var m=/([\d.]+)%/.exec(i.getAttribute("style")||"");return m?Math.max(0,Math.min(100,Math.round(Number(m[1])))):-1}
+function ring(){
+  try{
+    ["homeCourses","courseList"].forEach(function(id){
+      var h=document.getElementById(id);if(!h)return;
+      var rows=h.querySelectorAll(".item");
+      for(var k=0;k<rows.length;k++){
+        var r=rows[k],ic=r.querySelector(".ic");if(!ic||ic.hasAttribute("data-r67"))continue;
+        var p=pctOf(r);if(p<0)continue;
+        ic.setAttribute("data-r67","1");ic.textContent="";
+        if(p>=100){ic.classList.add("dn");ic.innerHTML='<span class="t"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'}
+        else{ic.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--green2)" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(C*p/100).toFixed(1)+" "+C.toFixed(1)+'"/></svg><span class="t">'+p+'%</span>'}
+        ic.setAttribute("aria-hidden","true");
+      }
+    });
+  }catch(e){}
+}
+function boot(){
+  ["homeCourses","courseList"].forEach(function(id){var h=document.getElementById(id);if(h)new MutationObserver(ring).observe(h,{childList:true})});
+  ring();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round67-js",e)}
+</script>
+
 <script id="feat-round66-js">/* feat-round66-js: the lecture-finished card says which lecture is next, so the student knows where they are going */
 try{(function(){
 var css=document.createElement("style");
