@@ -3116,6 +3116,33 @@ new MutationObserver(addHomeCard).observe(document.body,{childList:true,subtree:
 addHomeCard();
 })()}catch(e){if(window.console)console.warn("feat-round4-sarmad",e)}
 </script>
+<script id="feat-round22-js">
+/* feat-round22-sarmad: copy all notes to clipboard (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function addBtn(){try{
+var dl=$("slAllDlBtn");if(!dl||$("slAllCpBtn"))return;
+var b=document.createElement("button");b.type="button";b.className="btn";b.id="slAllCpBtn";b.style.marginInlineStart="6px";
+b.textContent=ar()?"انسخ كل الملاحظات":"Copy all notes";
+b.onclick=function(){try{
+var out="";
+for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0){var n=(localStorage.getItem(k)||"").trim();if(!n)continue;
+var cid=k.slice(8),name=cid;try{if(typeof CDET!=="undefined"&&CDET[cid])name=(CDET[cid].title&&CDET[cid].title.ar)||CDET[cid].title||cid}catch(e){}
+out+="=== "+name+" ("+cid+") ===\n"+n+"\n\n"}}
+if(!out.trim()){alert(ar()?"لسه مفيش ملاحظات محفوظة.":"No saved notes yet.");return}
+var t0=b.textContent;
+function done(){b.textContent=ar()?"اتنسخت":"Copied";setTimeout(function(){b.textContent=t0},2000)}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out).then(done);return}
+var ta=document.createElement("textarea");ta.value=out;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();done();
+}catch(e){}};
+dl.parentNode.insertBefore(b,dl.nextSibling);
+}catch(e){}}
+new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});
+addBtn();
+})()}catch(e){if(window.console)console.warn("feat-round22-sarmad",e)}
+</script>
+
 <script id="feat-round6-js">
 /* feat-round6-sarmad: resume where you stopped (Nov 30 build) */
 try{(function(){
