@@ -3345,6 +3345,30 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round93-js">/* feat-round93-js: progress bars (daily goal, course, lesson, lab, flashcards) are announced as progress bars with their percent */
+try{(function(){
+var q=0;
+function pct(i){var m=/([\d.]+)%/.exec((i&&i.style&&i.style.width)||"");return m?Math.max(0,Math.min(100,Math.round(Number(m[1])))):null}
+function name(b,en){
+  if(b.id==="slProgWrap")return en?"Review progress":"تقدم المراجعة";
+  if(b.querySelector("#goalBar"))return en?"Daily goal":"الهدف اليومي";
+  if(b.closest("#v-lesson,.lv-side"))return en?"Course progress":"تقدم الكورس";
+  return en?"Progress":"التقدم"}
+function run(){q=0;try{
+var en=(document.documentElement.lang||"ar").slice(0,2)==="en";
+document.querySelectorAll(".bar,#slProgWrap").forEach(function(b){
+  var i=b.querySelector("i")||b.firstElementChild;var p=pct(i);if(p===null)return;
+  if(b.getAttribute("role")!=="progressbar")b.setAttribute("role","progressbar");
+  if(b.getAttribute("aria-valuemin")!=="0")b.setAttribute("aria-valuemin","0");
+  if(b.getAttribute("aria-valuemax")!=="100")b.setAttribute("aria-valuemax","100");
+  var v=String(p);if(b.getAttribute("aria-valuenow")!==v)b.setAttribute("aria-valuenow",v);
+  var n=name(b,en);if(b.getAttribute("aria-label")!==n)b.setAttribute("aria-label",n)})
+}catch(e){}}
+function sch(){if(q)return;q=1;setTimeout(run,120)}
+try{new MutationObserver(sch).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style"]})}catch(e){}
+run();
+})()}catch(e){if(window.console)console.warn("feat-round93-js",e)}
+</script>
 <script id="feat-round92-js">/* feat-round92-js: course and lab filter chips tell screen readers which one is selected (aria-pressed) and each row is a named group */
 try{(function(){
 var q=0;
