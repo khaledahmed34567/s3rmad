@@ -3245,6 +3245,38 @@ sv.parentNode.appendChild(b)}).observe(document.body,{childList:true,subtree:tru
 })()}catch(e){if(window.console)console.warn("feat-round25-sarmad",e)}
 </script>
 
+<script id="feat-round26-js">
+/* feat-round26-sarmad: tidy note-modal and home-card button rows (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function tidyNote(){try{
+var ids=["cmNoteSave","slCardsBtn","slNoteDl","slNoteCp"];
+var all=ids.map($).filter(Boolean);
+if(all.length<2)return;
+var w=$("slBtnRow");
+if(!w){w=document.createElement("div");w.id="slBtnRow";
+w.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px";
+all[0].parentNode.insertBefore(w,all[0]);}
+all.forEach(function(b){
+if(b.parentNode!=w)w.appendChild(b);
+b.style.flex="1 1 140px";
+b.style.marginInlineStart="0";b.style.marginInlineEnd="0";
+b.style.textAlign="center";b.style.justifyContent="center";
+});
+}catch(e){}}
+function tidyHome(){try{
+var ids=["slAllRevBtn","slAllDlBtn","slAllCpBtn","slAllHardBtn"];
+ids.map($).filter(Boolean).forEach(function(b){
+b.style.flex="1 1 150px";
+b.style.marginInlineStart="0";b.style.marginInlineEnd="0";
+b.style.textAlign="center";
+});
+}catch(e){}}
+new MutationObserver(function(){tidyNote();tidyHome()}).observe(document.body,{childList:true,subtree:true});
+tidyNote();tidyHome();
+})()}catch(e){if(window.console)console.warn("feat-round26-sarmad",e)}
+</script>
+
 <script id="feat-round6-js">
 /* feat-round6-sarmad: resume where you stopped (Nov 30 build) */
 try{(function(){
