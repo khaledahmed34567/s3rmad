@@ -3345,6 +3345,18 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round81-js">/* feat-round81-js: lab page - Esc shrinks the enlarged code editor back (same as the "تصغير المحرر" button) */
+try{(function(){
+document.addEventListener("keydown",function(e){
+  try{
+    if(e.key!=="Escape"||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+    var c=document.querySelector('#labPanel .card2[data-big="1"]'),b=document.getElementById("labBig");
+    if(!c||!b)return;
+    e.preventDefault();b.click();
+  }catch(x){}
+});
+})()}catch(e){if(window.console)console.warn("feat-round81-js",e)}
+</script>
 <script id="feat-round80-js">/* feat-round80-js: lesson quiz - press 1 to 9 (Arabic digits too) to pick that answer; small number badges show on desktop */
 try{(function(){
 var css=document.createElement("style");
