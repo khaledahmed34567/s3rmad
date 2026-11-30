@@ -3345,6 +3345,40 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round72-js">/* feat-round72-js: the "recent searches" list gets a button to clear the history */
+try{(function(){
+var css=document.createElement("style");
+css.textContent="#searchList .r72{display:flex;justify-content:center;margin-top:4px}#searchList .r72 button{font:inherit;font-size:13px;font-weight:600;color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 18px;cursor:pointer;transition:border-color .15s ease,color .15s ease}#searchList .r72 button:hover,#searchList .r72 button:focus-visible{border-color:var(--green);color:var(--green);outline:none}";
+document.head.appendChild(css);
+function run(){
+  try{
+    var box=document.getElementById("searchList"),h=document.getElementById("srT");
+    if(!box||!h)return;
+    var old=box.querySelector(".r72");
+    var rows=box.querySelectorAll(".item");
+    var isRecent=rows.length>0&&/آخر عمليات البحث|Recent searches/.test(h.textContent||"");
+    if(!isRecent){if(old)old.remove();return}
+    if(old)return;
+    var en=/Recent searches/.test(h.textContent||"");
+    var w=document.createElement("div");w.className="r72";
+    var b=document.createElement("button");b.type="button";b.textContent=en?"Clear search history":"امسح سجل البحث";
+    b.addEventListener("click",function(){
+      try{localStorage.removeItem("sl_recent")}catch(e){}
+      var q=document.getElementById("q");
+      if(q){q.value="";q.dispatchEvent(new Event("input",{bubbles:true}))}
+    });
+    w.appendChild(b);box.appendChild(w);
+  }catch(e){}
+}
+function boot(){
+  var box=document.getElementById("searchList");if(!box){setTimeout(boot,500);return}
+  new MutationObserver(run).observe(box,{childList:true});
+  new MutationObserver(run).observe(document.getElementById("srT")||box,{childList:true,characterData:true,subtree:true});
+  run();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round72-js",e)}
+</script>
 <script id="feat-round71-js">/* feat-round71-js: search results highlight the words you typed */
 try{(function(){
 var css=document.createElement("style");
