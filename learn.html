@@ -3345,6 +3345,41 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round33-js">
+/* feat-round33-sarmad: study time per course on course rows (home + courses views) (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function getT(cid){try{return parseInt(localStorage.getItem("sl_time_"+cid))||0}catch(e){return 0}}
+function fmt(sec){var m=Math.round(sec/60);if(m<1)return "";
+function n(x){return ar()?x.toLocaleString("ar-EG"):String(x)}
+var h=Math.floor(m/60),r=m%60;
+if(h&&r)return n(h)+(ar()?" س ":"h ")+n(r)+(ar()?" د":"m");
+if(h)return n(h)+(ar()?" س":"h");
+return n(m)+(ar()?" د":"m")}
+function paint(){try{
+["homeCourses","courseList"].forEach(function(box){var b=$(box);if(!b)return;
+var rows=b.querySelectorAll(".item");
+rows.forEach(function(row){try{
+var a=row.querySelector('a[href*="#course-"]');if(!a)return;
+var m=/#course-([A-Za-z0-9_]+)/.exec(a.getAttribute("href")||"");if(!m)return;
+var sec=getT(m[1]);if(sec<60)return;
+var t=fmt(sec);if(!t)return;
+var tt=row.querySelector(".tt");if(!tt)return;
+var sp=row.querySelector(".slCTime");
+if(!sp){sp=document.createElement("span");sp.className="slCTime";
+sp.style.cssText="display:block;font-size:11.5px;color:var(--ink2);margin-top:3px";
+tt.appendChild(sp)}
+var txt=(ar()?"وقتك في الكورس: ":"Your time in this course: ")+t;
+if(sp.textContent!=txt)sp.textContent=txt;
+}catch(e){}})});
+}catch(e){}}
+setInterval(function(){paint()},30000);
+addEventListener("hashchange",function(){setTimeout(paint,300)});
+new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true});
+paint();
+})()}catch(e){if(window.console)console.warn("feat-round33-sarmad",e)}
+</script>
 <script id="feat-round32-js">
 /* feat-round32-sarmad: 7-day study activity bars on the home view (Nov 30 build) */
 try{(function(){
