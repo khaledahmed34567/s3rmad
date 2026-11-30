@@ -3345,6 +3345,19 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round96-js">/* feat-round96-js: smooth scrolling (back to top, scroll to result, jump to a match) respects the "reduce motion" setting; it is checked on every call, so changing the setting works without a reload */
+try{(function(){
+var mq=null;try{mq=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)")}catch(e){}
+function rm(){try{return !!(mq&&mq.matches)}catch(e){return false}}
+function fixOpt(o){try{if(o&&typeof o==="object"&&o.behavior==="smooth"&&rm()){var c={};for(var k in o)c[k]=o[k];c.behavior="auto";return c}}catch(e){}return o}
+var ws=window.scrollTo;
+window.scrollTo=function(a,b){try{if(arguments.length===1)return ws.call(window,fixOpt(a))}catch(e){}return ws.apply(window,arguments)};
+var ws2=window.scroll;if(ws2)window.scroll=function(a,b){try{if(arguments.length===1)return ws2.call(window,fixOpt(a))}catch(e){}return ws2.apply(window,arguments)};
+var si=Element.prototype.scrollIntoView;
+Element.prototype.scrollIntoView=function(o){try{return si.call(this,fixOpt(o))}catch(e){}return si.apply(this,arguments)};
+var st=document.createElement("style");st.textContent="@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}";document.head.appendChild(st);
+})()}catch(e){if(window.console)console.warn("feat-round96-js",e)}
+</script>
 <script id="feat-round95-js">/* feat-round95-js: form messages and the lab result are announced by screen readers when they appear (sign-in message, discussion message, certificate-name error, lab output) */
 try{(function(){
 var q=0;
