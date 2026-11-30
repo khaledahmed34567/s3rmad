@@ -3277,6 +3277,39 @@ tidyNote();tidyHome();
 })()}catch(e){if(window.console)console.warn("feat-round26-sarmad",e)}
 </script>
 
+<script id="feat-round27-js">
+/* feat-round27-sarmad: last-saved time under the note editor (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function cidOf(sv){try{var a=sv.parentNode.parentNode.parentNode.querySelector('a[href*="#learn-"],a[href*="#course-"]');if(a){var mm=a.getAttribute("href").match(/#(?:learn|course)-([A-Za-z0-9_]+)/);if(mm)return mm[1]}}catch(e){}return ""}
+function fmtTs(ts){try{var d=new Date(ts);return d.toLocaleString(ar()?"ar-EG":"en-GB",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"})}catch(e){return ""}}
+function paint(){try{
+var sv=$("cmNoteSave");if(!sv)return;
+var cid=cidOf(sv);if(!cid)return;
+var el=$("slNoteTs");
+if(!el){el=document.createElement("div");el.id="slNoteTs";
+el.style.cssText="font-size:12px;color:#6a7a6e;margin-top:6px";
+var row=$("slBtnRow")||sv.parentNode;
+row.parentNode.insertBefore(el,row.nextSibling);}
+var ts=0;try{ts=parseInt(localStorage.getItem("sl_note_ts_"+cid))||0}catch(e){}
+var txt=ts?(ar()?"آخر حفظ: "+fmtTs(ts):"Last saved: "+fmtTs(ts)):(ar()?"لسه مفيش حفظ":"Not saved yet");
+if(el.textContent!=txt)el.textContent=txt;
+}catch(e){}}
+function hookSave(){try{
+var sv=$("cmNoteSave");if(!sv||sv.getAttribute("data-ts")=="1")return;
+sv.setAttribute("data-ts","1");
+sv.addEventListener("click",function(){try{
+var cid=cidOf(sv);if(!cid)return;
+localStorage.setItem("sl_note_ts_"+cid,String(Date.now()));
+setTimeout(paint,300);
+}catch(e){}});
+}catch(e){}}
+new MutationObserver(function(){hookSave();paint()}).observe(document.body,{childList:true,subtree:true});
+hookSave();paint();
+})()}catch(e){if(window.console)console.warn("feat-round27-sarmad",e)}
+</script>
+
 <script id="feat-round6-js">
 /* feat-round6-sarmad: resume where you stopped (Nov 30 build) */
 try{(function(){
