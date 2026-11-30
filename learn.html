@@ -3345,6 +3345,28 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round90-js">/* feat-round90-js: the "lecture finished" card - invisible card is no longer a hidden tab stop, focus goes back where it was, Esc closes only it, and it has a name */
+try{(function(){
+var st=document.createElement("style");
+st.textContent="#slDone{visibility:hidden;transition:opacity .2s ease,visibility 0s linear .2s}#slDone.on{visibility:visible;transition:opacity .2s ease,visibility 0s}";
+document.head.appendChild(st);
+var lastOut=null,was=false,seen=null;
+function card(){return document.getElementById("slDone")}
+document.addEventListener("focusin",function(e){var c=card();if(e.target&&!(c&&c.contains(e.target)))lastOut=e.target},true);
+function sync(){try{var c=card();if(!c)return;
+var h=c.querySelector("h3");if(h){if(!h.id)h.id="slDoneT";if(c.getAttribute("aria-labelledby")!==h.id)c.setAttribute("aria-labelledby",h.id)}
+var on=c.classList.contains("on");
+if(!on&&was){var p=lastOut;if(p&&p!==document.body&&document.body.contains(p)&&p.offsetParent!==null&&!(document.activeElement&&document.activeElement!==document.body&&!c.contains(document.activeElement)))try{p.focus({preventScroll:true})}catch(e){}}
+was=on}catch(e){}}
+function att(){var c=card();if(!c||c===seen)return;seen=c;was=c.classList.contains("on");new MutationObserver(sync).observe(c,{attributes:true,attributeFilter:["class"]});sync()}
+att();new MutationObserver(att).observe(document.body,{childList:true});
+window.addEventListener("keydown",function(e){try{
+if(e.key!=="Escape"||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+var c=card();if(!c||!c.classList.contains("on"))return;
+e.preventDefault();e.stopImmediatePropagation();c.classList.remove("on");
+}catch(x){}},true);
+})()}catch(e){if(window.console)console.warn("feat-round90-js",e)}
+</script>
 <script id="feat-round89-js">/* feat-round89-js: flashcard review window behaves like a real dialog - named, focus moves in and returns, Tab stays inside, Esc closes only it, Space on a button presses that button */
 try{(function(){
 var prev=null;
