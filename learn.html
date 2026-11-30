@@ -3466,7 +3466,9 @@ var out=[];Object.keys(C).forEach(function(id){try{var tp=f(id).length,n=D.prog[
 function nextOf(cid){var C=g("COURSES"),T=g("TRACKS");if(!Array.isArray(T))return"";
 for(var i=0;i<T.length;i++){var cs=T[i]&&T[i].courses;if(!Array.isArray(cs))continue;var ix=cs.indexOf(cid);if(ix<0)continue;
 for(var j=ix+1;j<cs.length;j++)if(C[cs[j]]&&C[cs[j]].status!="soon")return cs[j]}return""}
-function show(cid){try{
+function cdMail(cid){try{var k="sl_cdmail_"+cid;if(localStorage.getItem(k))return;if(typeof auth==="undefined"||!auth.currentUser)return;
+auth.currentUser.getIdToken().then(function(t){return fetch("https://sarmad-bot.khaledahmedelbrbary80.workers.dev/receipt",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({t:t,kind:"course_done",courseId:cid})})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(r.ok&&j&&j.ok||r.status===429)try{localStorage.setItem(k,"1")}catch(e){}})}).catch(function(){})}catch(e){}}
+function show(cid){try{cdMail(cid);
 var C=g("COURSES"),c=C[cid],A=ar(),old=$("slDoneCard");if(old)old.remove();
 var nm=(A?c.ar:c.en)||c.ar||c.en||cid,nx=nextOf(cid),n2=nx?(A?C[nx].ar:C[nx].en)||C[nx].ar||C[nx].en:"";
 var d=document.createElement("div");d.id="slDoneCard";d.setAttribute("role","status");
