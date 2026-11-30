@@ -3195,6 +3195,38 @@ paint();
 })()}catch(e){if(window.console)console.warn("feat-round23-sarmad",e)}
 </script>
 
+<script id="feat-round24-js">
+/* feat-round24-sarmad: review hard cards across all courses (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function addBtn(){try{
+var anchorBtn=$("slAllCpBtn")||$("slAllDlBtn");if(!anchorBtn||$("slAllHardBtn"))return;
+var b=document.createElement("button");b.type="button";b.className="btn";b.id="slAllHardBtn";b.style.marginInlineStart="6px";
+b.textContent=ar()?"راجع الصعب من كل الكورسات":"Review hard cards from all courses";
+b.onclick=function(){try{
+var out="";
+for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+if(k.indexOf("sl_note_")!=0||k=="sl_note___all__")continue;
+var cid=k.slice(8);
+var hard=[];try{hard=JSON.parse(localStorage.getItem("sl_hard_"+cid)||"[]");if(!Array.isArray(hard))hard=[]}catch(e){hard=[]}
+if(!hard.length)continue;
+var note=(localStorage.getItem(k)||"");
+var lines=note.split("\n");
+for(var j=0;j<lines.length;j++){var m=lines[j].match(/^(.{2,120}?)\s*[:：-]\s*(.{2,})$/);
+if(m&&hard.indexOf(m[1].trim())>-1)out+=m[1].trim()+": "+m[2].trim()+"\n"}
+}
+if(!out.trim()){alert(ar()?"مفيش بطاقات صعبة محفوظة لسه. دوس «راجعها تاني» على أي بطاقة عشان تضيفها للصعب.":"No hard cards saved yet. Tap 'Review again' on any card to mark it hard.");return}
+localStorage.setItem("sl_note___all__",out);
+if(window.__slOpenCards)window.__slOpenCards("__all__");
+}catch(e){}};
+anchorBtn.parentNode.insertBefore(b,anchorBtn.nextSibling);
+}catch(e){}}
+new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});
+addBtn();
+})()}catch(e){if(window.console)console.warn("feat-round24-sarmad",e)}
+</script>
+
 <script id="feat-round6-js">
 /* feat-round6-sarmad: resume where you stopped (Nov 30 build) */
 try{(function(){
