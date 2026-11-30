@@ -3345,6 +3345,44 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round73-js">/* feat-round73-js: small pop on the "Task completed" tag and the step pill right after a task is completed */
+try{(function(){
+var armed=0;
+function reduced(){try{return window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){return false}}
+function pop(el,flash){
+  try{
+    if(!el||!el.animate)return;
+    var f=[{transform:"scale(.85)",opacity:.2},{transform:"scale(1.12)",opacity:1},{transform:"scale(1)",opacity:1}];
+    el.animate(f,{duration:520,easing:"cubic-bezier(.2,.9,.3,1.2)"});
+    if(flash)el.animate([{backgroundColor:"var(--green3)"},{backgroundColor:"transparent"}],{duration:1100,easing:"ease-out"});
+  }catch(e){}
+}
+function run(){
+  try{
+    if(!armed)return;
+    if(Date.now()-armed>4000){armed=0;return}
+    var v=document.getElementById("v-lesson");if(!v)return;
+    var tag=v.querySelector(".lv-tag");if(!tag)return;
+    armed=0;
+    if(reduced())return;
+    tag.style.borderRadius="8px";tag.style.display="inline-block";tag.style.padding="2px 10px";
+    pop(tag,true);
+    var ok=v.querySelectorAll(".lv-pill.on.ok");if(ok.length)pop(ok[0],false);
+  }catch(e){}
+}
+document.addEventListener("click",function(e){
+  try{
+    var b=e.target&&e.target.closest?e.target.closest('[data-lv="done"]'):null;
+    if(b)armed=Date.now();
+  }catch(x){}
+},true);
+function boot(){
+  var v=document.getElementById("v-lesson");if(!v){setTimeout(boot,500);return}
+  new MutationObserver(run).observe(v,{childList:true,subtree:true});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round73-js",e)}
+</script>
 <script id="feat-round72-js">/* feat-round72-js: the "recent searches" list gets a button to clear the history */
 try{(function(){
 var css=document.createElement("style");
