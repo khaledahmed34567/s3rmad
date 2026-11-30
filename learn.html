@@ -3345,6 +3345,46 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round85-js">/* feat-round85-js: payment (pay by transfer) and certificate-name windows - page behind stops scrolling, focus moves inside, Tab stays inside, Esc closes, focus goes back to the opener */
+try{(function(){
+var st=document.createElement("style");
+st.textContent="@media screen{html.r85{overflow:hidden;scrollbar-gutter:stable}}.pl-back,.cnm-back{overscroll-behavior:contain}";
+document.head.appendChild(st);
+var root=document.documentElement,openers=new WeakMap();
+function foc(m){return Array.prototype.filter.call(m.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'),function(e){return e.offsetParent!==null})}
+function sync(){try{var on=!!document.querySelector("body>.pl-back,body>.cnm-back");if(on!==root.classList.contains("r85"))root.classList.toggle("r85",on)}catch(e){}}
+function isM(n){return n&&n.nodeType===1&&n.classList&&(n.classList.contains("pl-back")||n.classList.contains("cnm-back"))}
+function setup(m,prev){
+  if(m.__r85)return;m.__r85=1;
+  if(prev&&prev!==document.body&&!m.contains(prev))openers.set(m,prev);
+  var box=m.querySelector(".pl-box,.cnm-box");if(box)box.setAttribute("aria-modal","true");
+  var f=foc(m);var t=m.querySelector("input,textarea,select")||f[0];
+  if(t&&!m.contains(document.activeElement))try{t.focus({preventScroll:true})}catch(e){}
+  m.addEventListener("keydown",function(e){try{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==="Escape"&&!e.defaultPrevented){var c=m.querySelector('[data-pl="close"],#cnmNo');if(c){e.preventDefault();c.click()}return}
+    if(e.key!=="Tab")return;
+    var l=foc(m);if(!l.length)return;
+    var first=l[0],last=l[l.length-1],a=document.activeElement;
+    if(e.shiftKey&&(a===first||!m.contains(a))){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&(a===last||!m.contains(a))){e.preventDefault();first.focus()}
+  }catch(x){}});
+}
+var last=null;
+document.addEventListener("focusin",function(e){if(!e.target.closest||!e.target.closest(".pl-back,.cnm-back"))last=e.target},true);
+function boot(){
+  new MutationObserver(function(list){try{
+    list.forEach(function(r){
+      for(var i=0;i<r.addedNodes.length;i++){var n=r.addedNodes[i];if(isM(n))setup(n,last)}
+      for(var j=0;j<r.removedNodes.length;j++){var d=r.removedNodes[j];if(isM(d)){var o=openers.get(d);if(o&&document.body.contains(o)&&o.offsetParent!==null){try{o.focus({preventScroll:true})}catch(x){}}}}
+    });
+    sync();
+  }catch(e){}}).observe(document.body,{childList:true});
+  document.querySelectorAll("body>.pl-back,body>.cnm-back").forEach(function(m){setup(m,null)});sync();
+}
+if(document.body)boot();else document.addEventListener("DOMContentLoaded",boot);
+})()}catch(e){if(window.console)console.warn("feat-round85-js",e)}
+</script>
 <script id="feat-round84-js">/* feat-round84-js: course and certificate windows - dialog roles, focus moves into the window when it opens, Tab stays inside, and focus goes back to the button that opened it on close */
 try{(function(){
 var W=[{id:"courseModal",box:".cbox",btn:"cmClose"},{id:"certModal",box:".certbox",btn:"certClose"}];
