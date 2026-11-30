@@ -3345,6 +3345,19 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round101-js">/* feat-round101-js: the reason written in the financial aid request is kept on this device while it is typed and put back if the form is opened again. Only that text is stored (no ID, phone or other field). It is dropped once a request is sent. */
+try{(function(){
+var KEY="sl_aidwhy",MAX=7*864e5;
+function rm(){try{localStorage.removeItem(KEY)}catch(e){}}
+function chk(){var n=document.getElementById("ad-why");if(!n||n.__r101)return;n.__r101=1;
+try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(!d)return;var sent=+localStorage.getItem("sl_aidSent")||0;
+if(typeof d.v!="string"||!d.v||typeof d.t!="number"||Date.now()-d.t>MAX||sent>=d.t){rm();return}
+if(!n.value)n.value=d.v}catch(e){rm()}}
+document.addEventListener("input",function(e){var n=e.target;if(!n||n.id!="ad-why")return;
+try{if(n.value.trim())localStorage.setItem(KEY,JSON.stringify({v:n.value,t:Date.now()}));else rm()}catch(x){}});
+try{new MutationObserver(chk).observe(document.body,{childList:true,subtree:true})}catch(e){}
+chk()})()}catch(e){}
+</script>
 <script id="feat-round100-js">/* feat-round100-js: the course note is kept on this device while it is typed (it was only saved by the Save button) and is put back when the course is opened again */
 try{(function(){
 var KEY="sl_cnotedraft_",MAX=7*864e5,body=document.getElementById("courseBody");if(!body)return;
