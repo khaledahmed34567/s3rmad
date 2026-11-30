@@ -3489,9 +3489,10 @@ function askCertEn(def, cb) {
   setTimeout(() => inp.focus(), 40);
 }
 const certState = (icon_, h, p) => `<div class="card stack" style="text-align:center;justify-items:center;padding:36px 22px"><span class="done-check" style="${icon_}" role="img"></span><h2 class="h2">${h}</h2><p class="muted" style="max-width:46ch">${p}</p><a class="btn" href="/learn">${T('العودة لسرمد ليرننج', 'Back to Sarmad Learning')}</a></div>`;
+function _cWhen(c) { const r = c.approvedAt || c.at || c.createdAt || c.issuedAt; let t = NaN; if (r && typeof r === 'object') t = r.toMillis ? r.toMillis() : r.seconds != null ? r.seconds * 1000 : r._seconds != null ? r._seconds * 1000 : r.toDate ? +r.toDate() : NaN; else if (typeof r === 'number') t = r < 1e11 ? r * 1000 : r; else if (typeof r === 'string' && r) t = /^\d+$/.test(r) ? (+r < 1e11 ? +r * 1000 : +r) : Date.parse(r); return isFinite(t) && t > 0 ? t : NaN; }
+function _cDate(c, loc) { const t = _cWhen(c); if (!isFinite(t)) return ''; try { return new Date(t).toLocaleDateString(loc, { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { return ''; } }
 function certHtml(c) {
-  const d = new Date(c.approvedAt || c.at).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
-  const dAr = new Date(c.approvedAt || c.at).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }), dEn = new Date(c.approvedAt || c.at).toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+  const dAr = _cDate(c, 'ar-EG'), dEn = _cDate(c, 'en-GB');
   const sg = c.sig || {}, url = certUrl(c.id);
   const hours = c.hours ? (T('بمجموع ', 'Total ') + c.hours + T(' ساعة تدريبية', ' training hours')) : '';
   return `<div class="cert2 cv3 ${c.revoked ? 'rev' : ''}" id="cert-sheet">
@@ -3502,11 +3503,11 @@ function certHtml(c) {
         <p class="cv3-k">${T('شهادة إتمام', 'Certificate of Completion')}</p>
         <div class="cv3-blk" dir="rtl" lang="ar"><p class="cv3-lead">تشهد منصة سرمد ليرننج بأن</p><h1 class="cv3-n">${esc(c.nameAr || c.name || '—')}</h1><p class="cv3-lead">قد أتمّ بنجاح الدورة التدريبية</p><h2 class="cv3-c">${esc(c.courseAr || c.courseEn || '')}</h2></div>
         <i class="cv3-dv"></i>
-        <div class="cv3-blk" dir="ltr" lang="en"><p class="cv3-lead">Sarmad Learning certifies that</p><h1 class="cv3-n en">${esc(c.nameEn || c.name || '—')}</h1><p class="cv3-lead">has successfully completed the course</p><h2 class="cv3-c en">${esc(c.courseEn || c.courseAr || '')}</h2></div>
-        <p class="cv3-m"><span dir="rtl">${c.hours ? 'بمجموع ' + c.hours + ' ساعة تدريبية · ' : ''}${dAr}</span><br><span dir="ltr">${c.hours ? 'Total ' + c.hours + ' training hours · ' : ''}${dEn}</span></p>
+        <div class="cv3-blk" dir="ltr" lang="en" data-keep><p class="cv3-lead">Sarmad Learning certifies that</p><h1 class="cv3-n en">${esc(c.nameEn || c.name || '—')}</h1><p class="cv3-lead">has successfully completed the course</p><h2 class="cv3-c en">${esc(c.courseEn || c.courseAr || '')}</h2></div>
+        <p class="cv3-m"><span dir="rtl">${[c.hours ? 'بمجموع ' + c.hours + ' ساعة تدريبية' : '', dAr].filter(Boolean).join(' · ')}</span><br><span dir="ltr" data-keep>${[c.hours ? 'Total ' + c.hours + ' training hours' : '', dEn].filter(Boolean).join(' · ')}</span></p>
       </div>
       <footer class="cv3-f">
-        <div class="cv3-qr"><div class="box">${qrSvg(url, 92)}</div><div class="t"><small>${T('رمز التحقق', 'Verification code')}</small><b dir="ltr">${esc(c.id)}</b><em>${T('امسح للتحقق', 'Scan to verify')}</em></div></div>
+        <div class="cv3-qr"><div class="box">${qrSvg(url, 92)}</div><div class="t"><small>${T('رمز التحقق', 'Verification code')}</small><b dir="ltr" data-keep>${esc(c.id)}</b><em>${T('امسح للتحقق', 'Scan to verify')}</em></div></div>
         <div class="cv3-seal"><span>${icon('check')}</span><small>${T('معتمدة', 'APPROVED')}</small></div>
         <div class="cv3-sg">${sg.img ? `<img src="${esc(sg.img)}" alt="" draggable="false">` : '<span style="height:74px"></span>'}<i></i><b>${esc(sg.name || '')}</b><span>${esc(sg.title || '')}</span></div>
       </footer>
@@ -3546,7 +3547,7 @@ const _logoSrc = () => { const m = (getComputedStyle(document.documentElement).g
 async function _logoTinted(color, w) {
   try { const im = await _loadImg(_logoSrc()), h = w / 4.861, c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height); x.globalCompositeOperation = 'source-in'; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height); return c; } catch (e) { return null; }
 }
-async function _qrImg(text, px) { try { return await _loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qrSvg(text, px, '#12352c', '#ffffff').replace(/^<svg (?![^>]*xmlns)/, '<svg xmlns="http://www.w3.org/2000/svg" '))); } catch (e) { return null; } }
+async function _qrImg(text, px, fg) { try { return await _loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(qrSvg(text, px, fg || '#12352c', '#ffffff').replace(/^<svg (?![^>]*xmlns)/, '<svg xmlns="http://www.w3.org/2000/svg" '))); } catch (e) { return null; } }
 function _canvas(w, h, k) { const c = document.createElement('canvas'); c.width = w * k; c.height = h * k; const x = c.getContext('2d'); x.scale(k, k); x.direction = lang === 'ar' ? 'rtl' : 'ltr'; return [c, x]; }
 function _fit(x, s, font, maxW, size) { do { x.font = font.replace('#', size); if (x.measureText(s).width <= maxW || size <= 10) break; size -= 2; } while (true); }
 function _txt(x, s, px, py, font, size, color, align, maxW) { x.fillStyle = color; if (maxW) _fit(x, s, font, maxW, size); else x.font = font.replace('#', size); x.textAlign = align || 'center'; x.textBaseline = 'alphabetic'; const dr = x.direction; const ta0 = x.textAlign; if (/mono/.test(font) && dr === 'rtl') { x.direction = 'ltr'; x.textAlign = ta0 === 'start' ? 'right' : ta0 === 'end' ? 'left' : ta0; } x.fillText(String(s), px, py); x.direction = dr; }
@@ -3555,9 +3556,9 @@ const _F = '#px Incise, Tahoma, sans-serif', _FB = '700 #px Incise, Tahoma, sans
 async function drawCert(c, k) {
   await (document.fonts && document.fonts.ready);
   const W = 1000, H = 707, [cv, x] = _canvas(W, H, k), ar = lang === 'ar';
-  const INK = '#12251b', INK2 = '#5f6d63', LINE = '#e8ece7', GREEN = '#1f5c3a', GOLD = '#a9853f';
-  const FA = '"IBM Plex Sans Arabic", Tahoma, sans-serif', FL = '"IBM Plex Sans", Tahoma, sans-serif';
-  const F300 = '300 15.5px ' + FA, F400 = '400 13.5px ' + FA, F600 = '600 54px ' + FA, F600s = '600 30px ' + FA, FK = '600 13.5px ' + FA;
+  const INK = '#1a1a1a', INK2 = '#6b655a', LINE = '#c9bfa8', GREEN = '#c8442b', GOLD = '#c8442b';
+  const FA = 'TsAzer, "IBM Plex Sans Arabic", Tahoma, sans-serif', FL = 'TsAzer, "IBM Plex Sans", Tahoma, sans-serif', FH = 'RqAJ, TsAzer, Tahoma, sans-serif';
+  const F300 = '300 15.5px ' + FA, F400 = '400 13.5px ' + FA, F600 = '800 54px ' + FH, F600s = '800 30px ' + FH, FK = '600 13.5px ' + FA;
   const track = (txt, cx, y, font, size, color, ls) => {
     x.save(); x.font = font; x.fillStyle = color; x.textBaseline = 'alphabetic';
     const chars = txt.split(''), wd = chars.reduce((a, ch) => a + x.measureText(ch).width, 0) + ls * (chars.length - 1);
@@ -3565,8 +3566,8 @@ async function drawCert(c, k) {
     chars.forEach(ch => { x.fillText(ch, px, y); px += x.measureText(ch).width + ls; });
     x.restore();
   };
-  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
-  x.strokeStyle = LINE; x.lineWidth = 1; x.strokeRect(30.5, 30.5, W - 61, H - 61);
+  x.fillStyle = '#fffdf8'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = INK; x.lineWidth = 2; x.strokeRect(24, 24, W - 48, H - 48); x.strokeStyle = LINE; x.lineWidth = 1; x.strokeRect(32.5, 32.5, W - 65, H - 65);
   const lg = await _logoTinted(GREEN, 170); if (lg) x.drawImage(lg, W / 2 - 85, 56, 170, 170 / 4.861);
   track('SARMAD LEARNING', W / 2, 122, '500 11px ' + FL, 11, INK2, 4.6);
   _txt(x, T('شهادة إتمام', 'Certificate of Completion'), W / 2, 205, FK, 13.5, GOLD, 'center');
@@ -3574,18 +3575,18 @@ async function drawCert(c, k) {
   _txt(x, c.name || '—', W / 2, 322, F600, 54, INK, 'center', 820);
   _txt(x, T('قد أتمّ بنجاح الدورة التدريبية', 'has successfully completed the course'), W / 2, 392, F300, 15.5, INK2, 'center');
   _txt(x, ar ? c.courseAr : c.courseEn, W / 2, 438, F600s, 30, GREEN, 'center', 840);
-  const d = new Date(c.approvedAt || c.at).toLocaleDateString(ar ? 'ar-EG' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+  const d = _cDate(c, ar ? 'ar-EG' : 'en-GB');
   const ad = str => ar ? String(str).replace(/[0-9]/g, n => '٠١٢٣٤٥٦٧٨٩'[+n]) : String(str);
-  _txt(x, (c.hours ? T('بمجوع ', 'Total ') + ad(c.hours) + T(' ساعة تدريبية', ' training hours') + '  ·  ' : '') + d, W / 2, 486, F400, 13.5, INK2, 'center');
+  _txt(x, [c.hours ? T('بمجموع ', 'Total ') + ad(c.hours) + T(' ساعة تدريبية', ' training hours') : '', d].filter(Boolean).join('  ·  '), W / 2, 486, F400, 13.5, INK2, 'center');
   // footer: qr (start) | seal (center) | signature (end)
-  const q = await _qrImg(certUrl(c.id), 92), qx = 92, qy = 520;
+  const q = await _qrImg(certUrl(c.id), 92, '#1a1a1a'), qx = 92, qy = 520;
   x.fillStyle = '#fff'; x.strokeStyle = LINE; x.lineWidth = 1; _rr(x, qx, qy, 108, 108, 10); x.fill(); x.stroke();
   if (q) x.drawImage(q, qx + 8, qy + 8, 92, 92);
   _txt(x, T('رمز التحقق', 'Verification code'), qx + 124, qy + 42, '400 10px ' + FA, 10, INK2, 'left');
   _txt(x, c.id, qx + 124, qy + 64, '600 12.5px ' + FL, 12.5, INK, 'left');
   _txt(x, T('امسح للتحقق', 'Scan to verify'), qx + 124, qy + 86, '400 9.5px ' + FA, 9.5, INK2, 'left');
   const cx = W / 2, cy = qy + 54;
-  x.save(); x.beginPath(); x.arc(cx, cy, 52, 0, 7); x.fillStyle = '#fbf8f0'; x.fill(); x.strokeStyle = '#e6ddc9'; x.lineWidth = 1; x.stroke();
+  x.save(); x.beginPath(); x.arc(cx, cy, 52, 0, 7); x.fillStyle = '#f6e4dd'; x.fill(); x.strokeStyle = '#c8442b'; x.lineWidth = 1.5; x.stroke();
   x.strokeStyle = GREEN; x.lineWidth = 3.4; x.lineCap = 'round'; x.lineJoin = 'round';
   x.beginPath(); x.moveTo(cx - 13, cy - 2); x.lineTo(cx - 3, cy + 9); x.lineTo(cx + 14, cy - 12); x.stroke(); x.restore();
   _txt(x, T('معتمدة', 'APPROVED'), cx, cy + 34, '600 9.5px ' + FA, 9.5, GOLD, 'center');
@@ -5086,6 +5087,22 @@ html h1,html h2,html h3,html h4,html .h1,html .h2,html .h3,html .h-display,html 
 .vres.bad{border-style:dashed;border-color:var(--line2)}
 .cert2-ver.ok{background:var(--accent-soft);color:var(--accent)}
 .cert-st.ok{background:var(--accent-soft);color:var(--accent)}.cert-st.bad{background:var(--bg3);color:var(--muted)}
+</style>
+<style id="cert-ink-css">/* certificate: ink and paper, flat. Paper + ink follow the theme on screen; print and PDF/PNG stay on light paper. Headings Al Jazeera, body Azer. Code and English block keep Latin digits. */
+.cert2.cv3{--cp:var(--card,#fffdf8);--ci:var(--fg);--cm:var(--muted);--cl:var(--line2);--ca:var(--accent);--cs:var(--accent-soft);background:var(--cp)!important;color:var(--ci)!important;font-family:'TsAzer','IBM Plex Sans Arabic',sans-serif;box-shadow:none!important;border:1px solid var(--cl)!important;border-radius:6px!important}
+.cert2.cv3 .cv3-frame{inset:22px;border:2px solid var(--ci);outline:1px solid var(--cl);outline-offset:-8px}
+.cv3-h{color:var(--ci)}.cv3-cap{color:var(--cm);font-family:'TsAzer',sans-serif}
+.cv3-k{color:var(--ca);font-family:'RqAJ','TsAzer',sans-serif;font-weight:800}
+.cv3-lead{color:var(--cm);font-weight:400}
+.cv3-n,.cv3-c,.cv3-bi .cv3-n.en,.cv3-bi .cv3-c.en{font-family:'RqAJ','TsAzer',sans-serif;font-weight:800}
+.cv3-n{color:var(--ci)}.cv3-c{color:var(--ca)}
+.cv3-dv{background:var(--ca);width:64px;height:2px}
+.cv3-m{color:var(--cm)}
+.cv3-qr .box{border:1px solid var(--cl);background:#fff}.cv3-qr small,.cv3-qr em{color:var(--cm);font-family:'TsAzer',sans-serif}.cv3-qr b{color:var(--ci);font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em}
+.cv3-seal{background:var(--cs);border:1.5px solid var(--ca)}.cv3-seal svg{color:var(--ca)}.cv3-seal small{color:var(--ca);font-weight:700}
+.cv3-sg i{background:var(--ci);height:1.5px}.cv3-sg b{color:var(--ci);font-family:'RqAJ','TsAzer',sans-serif}.cv3-sg span{color:var(--cm)}
+.cv3-rev{color:rgba(200,68,43,.25)}
+@media print{body.printable .cert2.cv3{--cp:#fffdf8;--ci:#1a1a1a;--cm:#6b655a;--cl:#c9bfa8;--ca:#c8442b;--cs:#f6e4dd;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </body>
 </html>
