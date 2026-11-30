@@ -3345,6 +3345,43 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round57-js">/* feat-round57-js: keyboard access for home tiles, announce toasts to screen readers */
+try{(function(){
+var SEL=".tile[data-go]",tm=0;
+function sweep(){
+  tm=0;
+  try{
+    var n=document.querySelectorAll(SEL);
+    for(var i=0;i<n.length;i++){
+      var e=n[i];
+      if(e.getAttribute("data-r57"))continue;
+      e.setAttribute("data-r57","1");
+      if(!e.hasAttribute("tabindex"))e.setAttribute("tabindex","0");
+      if(!e.hasAttribute("role"))e.setAttribute("role","button");
+    }
+    var t=document.getElementById("lvToast");
+    if(t&&!t.getAttribute("aria-live")){t.setAttribute("role","status");t.setAttribute("aria-live","polite");t.setAttribute("aria-atomic","true")}
+  }catch(x){}
+}
+function later(){if(!tm)tm=setTimeout(sweep,150)}
+try{new MutationObserver(later).observe(document.body,{childList:true,subtree:true})}catch(e){}
+document.addEventListener("keydown",function(ev){
+  try{
+    if(ev.key!=="Enter"&&ev.key!==" ")return;
+    var e=ev.target;
+    if(!e||!e.getAttribute||e.getAttribute("data-r57")!=="1"||e!==document.activeElement)return;
+    ev.preventDefault();
+    e.click();
+  }catch(x){}
+},true);
+try{
+  var st=document.createElement("style");
+  st.textContent='[data-r57="1"]:focus-visible{outline:2px solid var(--green2,var(--green));outline-offset:2px;border-radius:inherit}';
+  document.head.appendChild(st);
+}catch(e){}
+sweep();
+})()}catch(e){if(window.console)console.warn("feat-round57-js",e)}
+</script>
 <script id="feat-round56-js">/* feat-round56-js: thin reading-progress bar at the top while a lesson is open */
 try{(function(){
 if(document.getElementById("slRdBar"))return;
