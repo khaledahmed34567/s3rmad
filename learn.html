@@ -3345,6 +3345,20 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round99-js">/* feat-round99-js: the lab note is kept on this device while it is being typed (it was only saved when the box lost focus) and is put back when that lab is opened again */
+try{(function(){
+var KEY="sl_labnote_",MAX=7*864e5;
+function id(){var m=/^#lab-(.+)$/.exec(location.hash||"");return m?m[1]:""}
+function n(){return document.getElementById("labNote")}
+function get(i){try{var d=JSON.parse(localStorage.getItem(KEY+i)||"null");if(d&&typeof d.v=="string"&&typeof d.t=="number"&&Date.now()-d.t<MAX)return d;localStorage.removeItem(KEY+i)}catch(e){}return null}
+function restore(){var b=n(),i=id();if(!b||!i)return;var d=get(i);if(!d)return;if(!d.v){try{localStorage.removeItem(KEY+i)}catch(e){}return}
+if(b.value===d.v)return;b.value=d.v}
+var b=n(),t=document.getElementById("labTitle");if(!b)return;
+b.addEventListener("input",function(){var i=id();if(!i)return;try{if(b.value)localStorage.setItem(KEY+i,JSON.stringify({v:b.value,t:Date.now()}));else localStorage.removeItem(KEY+i)}catch(e){}});
+b.addEventListener("blur",function(){var i=id();if(i)try{localStorage.removeItem(KEY+i)}catch(x){}});
+if(t)try{new MutationObserver(function(){restore()}).observe(t,{childList:true,characterData:true,subtree:true})}catch(e){}
+})()}catch(e){}
+</script>
 <script id="feat-round98-js">/* feat-round98-js: the discussion post a student is typing is kept as a draft on this device (per course) until it is sent, so a reload or a closed tab does not lose it */
 try{(function(){
 var K="sl_didraft",TTL=7*864e5,touched=false,mine=false;
