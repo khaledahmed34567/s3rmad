@@ -3345,6 +3345,81 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round47-js">
+/* feat-round47-sarmad: restore the note text you had when you opened the editor (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+var st={cid:"",snap:null};
+function cidOf(){
+  try{
+    var m=(location.hash||"").match(/learn-([A-Za-z0-9_-]+)/);
+    if(m)return m[1];
+  }catch(e){}
+  return "";
+}
+function msg(txt){
+  try{var m=document.getElementById("cmNoteMsg");if(m){m.textContent=txt;setTimeout(function(){try{if(m.textContent===txt)m.textContent=""}catch(e){}},1800)}}catch(e){}
+}
+function btn(){return document.getElementById("slUndoNote")}
+function sync(){
+  try{
+    var ta=document.getElementById("cmNote"),b=btn();
+    if(!ta||!b)return;
+    var same=(st.snap===null)||(String(ta.value)===String(st.snap));
+    var dis=same?"1":"0";
+    if(b.getAttribute("data-dis")!==dis){
+      b.setAttribute("data-dis",dis);
+      b.style.opacity=same?".45":"1";
+      b.style.pointerEvents=same?"none":"auto";
+      b.setAttribute("aria-disabled",same?"true":"false");
+    }
+  }catch(e){}
+}
+function hook(){
+  try{
+    var ta=document.getElementById("cmNote");
+    if(!ta)return;
+    var save=document.getElementById("cmNoteSave");
+    if(!save||!save.parentNode)return;
+    var cid=cidOf();
+    if(st.cid!==cid||st.snap===null){
+      st.cid=cid;
+      st.snap=String(ta.value||"");
+    }
+    var b=btn();
+    if(!b){
+      b=document.createElement("button");
+      b.type="button";b.id="slUndoNote";b.className="btn";
+      b.style.cssText="margin-inline-start:2px";
+      b.textContent=T("رجّع النص القديم","Restore earlier text");
+      b.addEventListener("click",function(){
+        try{
+          var t2=document.getElementById("cmNote");if(!t2)return;
+          var cur=String(t2.value||"");
+          if(st.snap===null||cur===st.snap){msg(T("مفيش نص قديم.","Nothing to restore."));return}
+          t2.value=st.snap;
+          st.snap=cur;
+          try{t2.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}
+          sync();
+          msg(T("رجّعت النص القديم","Earlier text restored"));
+        }catch(e){}
+      },false);
+      save.parentNode.appendChild(b);
+    }
+    if(ta.getAttribute("data-slundo")!=="1"){
+      ta.setAttribute("data-slundo","1");
+      ta.addEventListener("input",function(){sync()},false);
+    }
+    sync();
+  }catch(e){}
+}
+var mo=new MutationObserver(function(){try{hook()}catch(e){}});
+mo.observe(document.body,{childList:true,subtree:true});
+addEventListener("hashchange",function(){try{st.cid="";st.snap=null;hook()}catch(e){}});
+setTimeout(function(){try{hook()}catch(e){}},900);
+})()}catch(e){if(window.console)console.warn("feat-round47-sarmad",e)}
+</script>
 <script id="feat-round46-js">
 /* feat-round46-sarmad: progress bar and cards-left count in the flashcard review (Nov 30 build) */
 try{(function(){
