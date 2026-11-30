@@ -3345,6 +3345,30 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round76-js">/* feat-round76-js: the sign-in code box submits by itself once all 6 digits are in (paste or typing); sign-up keeps its explicit confirm button */
+try{(function(){
+function boot(){
+  var c=document.getElementById("code"),b=document.getElementById("verifyBtn");
+  if(!c||!b){setTimeout(boot,500);return}
+  if(c.__r76)return;c.__r76=1;
+  var tm=0;
+  c.addEventListener("input",function(){
+    try{
+      if(tm){clearTimeout(tm);tm=0}
+      var v=c.value||"";
+      if(!/^\d{6}$/.test(v))return;
+      var t=(b.textContent||"");
+      if(/تأكيد وإنشاء الحساب|Confirm and create/.test(t))return;
+      tm=setTimeout(function(){
+        tm=0;
+        try{if(c.value===v&&!b.disabled)b.click()}catch(e){}
+      },350);
+    }catch(e){}
+  });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round76-js",e)}
+</script>
 <script id="feat-round73-js">/* feat-round73-js: small pop on the "Task completed" tag and the step pill right after a task is completed */
 try{(function(){
 var armed=0;
