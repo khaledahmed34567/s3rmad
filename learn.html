@@ -3345,6 +3345,25 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round77-js">/* feat-round77-js: live character counter under the discussion box ("12 / 600"), turns ocean-dark near the limit */
+try{(function(){
+var css=document.createElement("style");
+css.textContent=".r77{display:block;margin-top:6px;text-align:end;direction:ltr;font-size:12px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}.r77.hi{color:var(--green);font-weight:800}";
+document.head.appendChild(css);
+function boot(){
+  var t=document.getElementById("diText");if(!t){setTimeout(boot,500);return}
+  if(document.getElementById("r77c"))return;
+  var mx=Number(t.getAttribute("maxlength"))||600;
+  var c=document.createElement("small");c.id="r77c";c.className="r77";c.setAttribute("aria-hidden","true");
+  function u(){var l=(t.value||"").length,x=l+" / "+mx;if(c.textContent!==x)c.textContent=x;c.classList.toggle("hi",l>=mx-60)}
+  t.addEventListener("input",u);t.addEventListener("focus",u);
+  var s=document.getElementById("diSend");
+  if(s)s.addEventListener("click",function(){setTimeout(u,300);setTimeout(u,1500);setTimeout(u,4000)});
+  t.parentNode.insertBefore(c,t.nextSibling);u();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round77-js",e)}
+</script>
 <script id="feat-round76-js">/* feat-round76-js: the sign-in code box submits by itself once all 6 digits are in (paste or typing); sign-up keeps its explicit confirm button */
 try{(function(){
 function boot(){
