@@ -3311,5 +3311,45 @@ new MutationObserver(function(){tag()}).observe(document.body,{childList:true,su
 tag();
 })()}catch(e){if(window.console)console.warn("feat-round12-sarmad",e)}
 </script>
+<script id="feat-round16-js">
+/* feat-round16-sarmad: auto-play for flashcards review (flip, then advance) (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function tt(a,e){return (document.documentElement.lang||"ar").indexOf("ar")==0?a:e}
+setInterval(function(){
+var oc=window.__slOpenCards;
+if(!oc||oc.__slAutoWrapped)return;
+var raw=oc;
+var wrappedFn=function(cid){
+var r=raw.apply(this,arguments);
+try{
+var rv=$("slRev");
+if(!rv||$("slAuto"))return r;
+var b=document.createElement("button");b.type="button";b.className="btn";b.id="slAuto";
+b.textContent=tt("تشغيل تلقائي","Auto-play");
+rv.parentNode.appendChild(b);
+var tm=null;
+function stop(){if(tm){clearInterval(tm);tm=null}b.textContent=tt("تشغيل تلقائي","Auto-play");b.style.borderColor=""}
+b.onclick=function(){
+if(tm){stop();return}
+b.textContent=tt("إيقاف","Stop");b.style.borderColor="#2596be";
+tm=setInterval(function(){
+try{
+if(!$("slCardsOv")){stop();return}
+var cc=$("slCC");if(!cc){stop();return}
+if(cc.className.indexOf("back")>-1){var n=$("slNext");if(n)n.click();return}
+cc.click();
+if(cc.className.indexOf("back")<0)stop();
+}catch(e){stop()}
+},2600)};
+var mo=new MutationObserver(function(){if(!$("slCardsOv")){stop();mo.disconnect()}});
+mo.observe(document.body,{childList:true});
+}catch(e){}
+return r};
+wrappedFn.__slAutoWrapped=true;
+window.__slOpenCards=wrappedFn;
+},400);
+})()}catch(e){if(window.console)console.warn("feat-round16-sarmad",e)}
+</script>
 </body>
 </html>
