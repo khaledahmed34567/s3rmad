@@ -3345,6 +3345,24 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round83-js">/* feat-round83-js: the page behind the course window and the certificate window no longer scrolls while they are open */
+try{(function(){
+var st=document.createElement("style");
+st.textContent="@media screen{html.r83{overflow:hidden;scrollbar-gutter:stable}}#courseModal,#certModal{overscroll-behavior:contain}";
+document.head.appendChild(st);
+var root=document.documentElement,ids=["courseModal","certModal"];
+function sync(){try{
+var on=ids.some(function(i){var e=document.getElementById(i);return e&&!e.classList.contains("hidden")});
+if(on!==root.classList.contains("r83"))root.classList.toggle("r83",on);
+}catch(e){}}
+function watch(){try{
+var mo=new MutationObserver(sync);
+ids.forEach(function(i){var e=document.getElementById(i);if(e)mo.observe(e,{attributes:true,attributeFilter:["class"]})});
+sync();
+}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);else watch();
+})()}catch(e){if(window.console)console.warn("feat-round83-js",e)}
+</script>
 <script id="feat-round82-js">/* feat-round82-js: lab page - after Run the output frame (after Check the result box) scrolls into view if it is below the visible area */
 try{(function(){
 function vis(el){var r=el.getBoundingClientRect(),h=window.innerHeight||document.documentElement.clientHeight;return r.height===0||(r.top>=0&&r.bottom<=h)}
