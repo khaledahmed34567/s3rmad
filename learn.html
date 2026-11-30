@@ -2968,7 +2968,7 @@ if(!cards.length){alert(T("اكتب ملاحظاتك الأول وبعدها ر�
 var ov=document.createElement("div");ov.id="slCardsOv";
 var hard=[];try{hard=JSON.parse(localStorage.getItem("sl_hard_"+cid)||"[]");if(!Array.isArray(hard))hard=[]}catch(e){hard=[]}
 function saveHard(){try{localStorage.setItem("sl_hard_"+cid,JSON.stringify(hard.slice(0,150)))}catch(e){}}
-var idx=0,flip=false,order=cards.map(function(_,i){return i}),known={},done=0;
+var idx=0,flip=false,rev=false,order=cards.map(function(_,i){return i}),known={},done=0;
 order.sort(function(a,b){var ha=hard.indexOf(cards[a][0])>-1?0:1,hb=hard.indexOf(cards[b][0])>-1?0:1;return ha-hb});
 ov.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+T("مراجعة بالبطاقات","Flashcard review")+'</b><button type="button" id="slCX" style="border:0;background:none;font-size:20px;cursor:pointer">×</button></div>'
 +'<div class="card" id="slCC"></div>'
@@ -2977,6 +2977,7 @@ ov.innerHTML='<div class="box"><div style="display:flex;justify-content:space-be
 +'<button type="button" class="btn done" id="slAgain">'+T("راجعها تاني","Review again")+'</button></div>'
 +'<div class="row" style="margin-bottom:8px"><button type="button" class="btn" id="slHardOnly" style="display:none">'+T("الصعب بس","Hard only")+'</button></div>'
 +'<div class="row" style="margin-bottom:8px"><button type="button" class="btn" id="slDlCards">'+T("حمّل البطاقات","Download cards")+'</button></div>'
++'<div class="row" style="margin-bottom:8px"><button type="button" class="btn" id="slRev">'+T("بالعكس: ابدأ بالإجابة","Reverse: answer first")+'</button></div>'
 +'<div class="row"><button type="button" class="btn done" id="slPrev">'+T("السابق","Prev")+'</button>'
 +'<button type="button" class="btn done" id="slFlip">'+T("اقلب","Flip")+'</button>'
 +'<button type="button" class="btn done" id="slNext">'+T("التالي","Next")+'</button>'
@@ -2984,7 +2985,7 @@ ov.innerHTML='<div class="box"><div style="display:flex;justify-content:space-be
 document.body.appendChild(ov);
 function draw(){var j=$("slJudge");
 if(!order.length){$("slCC").className="card";$("slCC").textContent=T("خلصت المراجعة! عرفت ","Review done! You knew ")+knownCount()+" "+T("من","of")+" "+cards.length; $("slCN").textContent=""; if(j)j.style.display="none";return}
-var c=cards[order[idx]];var el=$("slCC");el.className="card"+(flip?" back":"");el.textContent=flip?(c[1]||"—"):c[0];var hc=0;order.forEach(function(oi){if(hard.indexOf(cards[oi][0])>-1)hc++});
+var c=cards[order[idx]];var el=$("slCC");el.className="card"+(flip?" back":"");el.textContent=flip?(rev?c[0]:(c[1]||"—")):(rev?(c[1]||"—"):c[0]);var hc=0;order.forEach(function(oi){if(hard.indexOf(cards[oi][0])>-1)hc++});
 $("slCN").textContent=(idx+1)+" / "+order.length+(hc>0?" · "+T("صعبة","hard")+" "+hc:"");
 try{syncHO()}catch(e){}
 if(j)j.style.display=flip?"flex":"none"}
@@ -3001,6 +3002,7 @@ var ho=$("slHardOnly");
 function syncHO(){try{if(!ho)return;var hc=0;order.forEach(function(oi){if(hard.indexOf(cards[oi][0])>-1)hc++});var t=T("الصعب بس","Hard only")+" ("+hc+")";if(ho.textContent!=t)ho.textContent=t;var d=(hc>0&&hc<order.length)?"":"none";if(ho.style.display!=d)ho.style.display=d}catch(e){}}
 if(ho)ho.onclick=function(){try{order=order.filter(function(oi){return hard.indexOf(cards[oi][0])>-1});idx=0;flip=false;draw()}catch(e){}};
 var dc=$("slDlCards");if(dc)dc.onclick=function(){try{var txt=cards.map(function(c){return (hard.indexOf(c[0])>-1?"* ":"")+c[0]+": "+c[1]}).join("\n");var bl=new Blob([txt],{type:"text/plain;charset=utf-8"});var u=URL.createObjectURL(bl);var l=document.createElement("a");l.href=u;l.download="sarmad-cards"+(cid?"-"+cid:"")+".txt";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}catch(e){}};
+var rv=$("slRev");if(rv)rv.onclick=function(){rev=!rev;flip=false;rv.style.fontWeight=rev?"800":"";rv.style.borderColor=rev?"#2596be":"";draw()};
 $("slKnown").onclick=function(){var ci=order[idx];known[ci]=1;order.splice(idx,1);
 try{var t1=cards[ci][0],hi=hard.indexOf(t1);if(hi>-1){hard.splice(hi,1);saveHard()}}catch(e){}
 flip=false;if(idx>=order.length)idx=0;draw()};
