@@ -2162,8 +2162,8 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     var P = lp(cid, l.id), sd = P.steps || {}, key = cid + "." + l.id, idx = ls.indexOf(l);
     var det = CDET[cid] || { modules: [] };
     var side = '<aside class="lv-side"><a class="lv-back" href="#" data-lv="course">← ' + tt("تفاصيل الكورس", "Course details") + '</a><b class="lv-ct">' + esc(courseTitle(cid)) + "</b>";
-    var doneAll = 0; ls.forEach(function(x){ if (lp(cid, x.id).done) doneAll++; });
-    side += '<div class="bar"><i style="width:' + (ls.length ? Math.round(doneAll / ls.length * 100) : 0) + '%"></i></div><div class="lv-mut">' + doneAll + "/" + ls.length + " " + tt("محاضرات مكتملة", "lectures done") + "</div>";
+    var doneAll = 0, minLeft = 0; ls.forEach(function(x){ if (lp(cid, x.id).done) doneAll++; else minLeft += (Number(x.min) || 0); });
+    side += '<div class="bar"><i style="width:' + (ls.length ? Math.round(doneAll / ls.length * 100) : 0) + '%"></i></div><div class="lv-mut">' + doneAll + "/" + ls.length + " " + tt("محاضرات مكتملة", "lectures done") + (minLeft > 0 && doneAll < ls.length ? " · " + tt("متبقي نحو ", "about ") + minLeft + " " + tt("دقيقة", "min left") : "") + "</div>";
     side += '<button type="button" class="lv-tog" data-lv="sidetog" aria-expanded="false"><span>' + tt("محتوى الكورس", "Course contents") + '</span><i>▾</i></button>';
     (det.modules || []).forEach(function(m){
       side += '<div class="lv-mod">' + esc(Lx(m.t)) + "</div>";
