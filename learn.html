@@ -3345,6 +3345,59 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round50-js">
+/* feat-round50-sarmad: download the lesson highlights as a text file (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+function key(){
+  try{
+    var h=(location.hash||"").replace(/^#/,"").replace(/[^A-Za-z0-9_-]/g,"");
+    if(!h||h.indexOf("learn")!==0)return "";
+    return "sl_hl_"+h;
+  }catch(e){return ""}
+}
+function load(){
+  try{var a=JSON.parse(localStorage.getItem(key())||"[]");return Array.isArray(a)?a.filter(function(x){return typeof x==="string"&&x.trim()}):[]}catch(e){return[]}
+}
+function savef(blob,name){
+  try{
+    var u=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){try{URL.revokeObjectURL(u)}catch(e){}},60000);
+  }catch(e){}
+}
+function paint(){
+  try{
+    var host=document.getElementById("slHlList");if(!host)return;
+    var n=load().length;
+    var b=document.getElementById("slHlDl");
+    if(!b){
+      b=document.createElement("button");
+      b.type="button";b.id="slHlDl";b.className="btn";
+      b.style.cssText="font-size:12px;padding:5px 10px;margin:0 0 6px";
+      b.addEventListener("click",function(){
+        try{
+          var a=load();
+          if(!a.length)return;
+          var head=T("تمييزات المحاضرة","Lesson highlights")+"\n"+(location.hash||"").replace(/^#/,"")+"\n";
+          var txt=head+"\n"+a.map(function(q,i){return (i+1)+". "+q}).join("\n")+"\n";
+          savef(new Blob([txt],{type:"text/plain;charset=utf-8"}),"sarmad-highlights-"+String(location.hash||"").replace(/^#/,"")+".txt");
+        }catch(e){}
+      },false);
+      host.insertBefore(b,host.firstChild);
+    }
+    var lbl=T("نزّل التمييزات","Download highlights")+" ("+n+")";
+    if(b.textContent!==lbl)b.textContent=lbl;
+    b.style.display=n?"":"none";
+  }catch(e){}
+}
+var mo=new MutationObserver(function(){try{paint()}catch(e){}});
+mo.observe(document.body,{childList:true,subtree:true});
+addEventListener("hashchange",function(){try{paint()}catch(e){}});
+setTimeout(function(){try{paint()}catch(e){}},900);
+})()}catch(e){if(window.console)console.warn("feat-round50-sarmad",e)}
+</script>
 <script id="feat-round49-js">
 /* feat-round49-sarmad: clear the course note in one tap, with a confirmation (Nov 30 build) */
 try{(function(){
