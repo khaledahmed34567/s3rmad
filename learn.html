@@ -3345,6 +3345,65 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round49-js">
+/* feat-round49-sarmad: clear the course note in one tap, with a confirmation (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+function msg(txt){
+  try{var m=document.getElementById("cmNoteMsg");if(m){m.textContent=txt;setTimeout(function(){try{if(m.textContent===txt)m.textContent=""}catch(e){}},1800)}}catch(e){}
+}
+function sync(){
+  try{
+    var ta=document.getElementById("cmNote"),b=document.getElementById("slNoteClr");
+    if(!ta||!b)return;
+    var empty=!String(ta.value||"").trim();
+    var d=empty?"1":"0";
+    if(b.getAttribute("data-dis")!==d){
+      b.setAttribute("data-dis",d);
+      b.style.opacity=empty?".45":"1";
+      b.style.pointerEvents=empty?"none":"auto";
+      b.setAttribute("aria-disabled",empty?"true":"false");
+    }
+  }catch(e){}
+}
+function hook(){
+  try{
+    var ta=document.getElementById("cmNote");if(!ta)return;
+    var save=document.getElementById("cmNoteSave");
+    if(!save||!save.parentNode)return;
+    var b=document.getElementById("slNoteClr");
+    if(!b){
+      b=document.createElement("button");
+      b.type="button";b.id="slNoteClr";b.className="btn";
+      b.textContent=T("امسح الملاحظة","Clear note");
+      b.addEventListener("click",function(){
+        try{
+          var t2=document.getElementById("cmNote");if(!t2)return;
+          if(!String(t2.value||"").trim())return;
+          var ok=true;
+          try{ok=window.confirm(T("هتمسح كل نص الملاحظة. تقدر ترجّعه بزر «رجّع النص القديم». نكمل؟","This clears the whole note. You can bring it back with Restore earlier text. Continue?"))}catch(e){ok=true}
+          if(!ok)return;
+          t2.value="";
+          try{t2.dispatchEvent(new Event("input",{bubbles:true}))}catch(e){}
+          sync();
+          msg(T("اتمسحت الملاحظة","Note cleared"));
+        }catch(e){}
+      },false);
+      save.parentNode.appendChild(b);
+    }
+    if(ta.getAttribute("data-slclr")!=="1"){
+      ta.setAttribute("data-slclr","1");
+      ta.addEventListener("input",function(){sync()},false);
+    }
+    sync();
+  }catch(e){}
+}
+var mo=new MutationObserver(function(){try{hook()}catch(e){}});
+mo.observe(document.body,{childList:true,subtree:true});
+setTimeout(function(){try{hook()}catch(e){}},900);
+})()}catch(e){if(window.console)console.warn("feat-round49-sarmad",e)}
+</script>
 <script id="feat-round48-js">
 /* feat-round48-sarmad: warn before the note hits the 4000-character save limit (Nov 30 build) */
 try{(function(){
