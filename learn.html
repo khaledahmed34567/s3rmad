@@ -3345,6 +3345,32 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round69-js">/* feat-round69-js: the first lecture you have not finished yet gets an "Up next" tag in the course contents list */
+try{(function(){
+var css=document.createElement("style");
+css.textContent=".lv-les .r69{flex:none;align-self:center;margin-inline-start:auto;font-style:normal;font-size:10.5px;font-weight:700;color:#fff;background:var(--green);border-radius:999px;padding:2px 9px;line-height:1.6}";
+document.head.appendChild(css);
+function ar(){return document.documentElement.lang!=="en"&&document.documentElement.dir!=="ltr"}
+function mark(){
+  try{
+    var v=document.getElementById("v-lesson");if(!v)return;
+    var old=v.querySelectorAll(".lv-les .r69");for(var i=0;i<old.length;i++)old[i].remove();
+    var ls=v.querySelectorAll(".lv-les"),pick=null;
+    for(var k=0;k<ls.length;k++){var a=ls[k];if(a.classList.contains("done")||a.classList.contains("lock"))continue;pick=a;break}
+    if(!pick||pick.classList.contains("on"))return;
+    var e=document.createElement("em");e.className="r69";e.textContent=ar()?"التالية":"Up next";
+    pick.appendChild(e);
+  }catch(x){}
+}
+function boot(){
+  var v=document.getElementById("v-lesson");if(!v){setTimeout(boot,500);return}
+  new MutationObserver(mark).observe(v,{childList:true});
+  mark();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round69-js",e)}
+</script>
+
 <script id="feat-round68-js">/* feat-round68-js: the home greeting follows the time of day (good morning / evening) using the student's own clock */
 try{(function(){
 function ar(){return document.documentElement.lang!=="en"&&document.documentElement.dir!=="ltr"}
