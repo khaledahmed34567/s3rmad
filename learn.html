@@ -3345,6 +3345,56 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round63-js">/* feat-round63-js: swipe between lesson steps on phones (same Previous / Next buttons the arrow keys use) */
+try{(function(){
+var sx=0,sy=0,st=0,on=false,tgt=null;
+var css=document.createElement("style");
+css.textContent="#slSwipe{position:fixed;top:50%;z-index:9996;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .18s ease}#slSwipe.show{opacity:.92}#slSwipe svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}@media (prefers-reduced-motion:reduce){#slSwipe{transition:none}}";
+document.head.appendChild(css);
+var ind=document.createElement("div");ind.id="slSwipe";ind.setAttribute("aria-hidden","true");
+ind.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>';
+document.body.appendChild(ind);
+function lesson(){var v=document.getElementById("v-lesson");return v&&!v.classList.contains("hidden")&&getComputedStyle(v).display!=="none"?v:null}
+function blocked(el){
+  try{
+    if(!el||!el.closest)return true;
+    if(el.closest("input,textarea,select,button,a,pre,code,table,[contenteditable],.stu-ov,#certModal,#courseModal,.lv-nav"))return true;
+    for(var e=el;e&&e!==document.body;e=e.parentElement){
+      if(e.scrollWidth>e.clientWidth+4){var o=getComputedStyle(e).overflowX;if(o==="auto"||o==="scroll")return true}
+    }
+    var sel=window.getSelection&&window.getSelection();if(sel&&String(sel).length>0)return true;
+  }catch(x){return true}
+  return false;
+}
+document.addEventListener("touchstart",function(e){
+  try{
+    on=false;
+    if(e.touches.length!==1||!lesson())return;
+    var t=e.touches[0];
+    if(blocked(e.target)||!lesson().contains(e.target))return;
+    sx=t.clientX;sy=t.clientY;st=Date.now();on=true;tgt=e.target;
+  }catch(x){}
+},{passive:true});
+document.addEventListener("touchend",function(e){
+  try{
+    if(!on)return;on=false;
+    var t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+    var dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Math.abs(dx)<80||Math.abs(dy)>Math.abs(dx)*0.5||Date.now()-st>700)return;
+    var v=lesson();if(!v)return;
+    var rtl=getComputedStyle(document.documentElement).direction==="rtl";
+    var next=rtl?dx>0:dx<0;
+    var b=v.querySelector('.lv-nav [data-lv="'+(next?"next":"prev")+'"]');
+    if(!b||b.disabled)return;
+    ind.style.left=dx<0?"10px":"auto";ind.style.right=dx>0?"10px":"auto";
+    ind.firstChild.style.transform=dx>0?"scaleX(-1)":"";
+    ind.classList.add("show");setTimeout(function(){ind.classList.remove("show")},350);
+    b.click();
+  }catch(x){}
+},{passive:true});
+document.addEventListener("touchcancel",function(){on=false},{passive:true});
+})()}catch(e){if(window.console)console.warn("feat-round63-js",e)}
+</script>
 <script id="feat-round62-js">/* feat-round62-js: nav semantics (aria-current, label) and a skip link for keyboard users */
 try{(function(){
 function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
