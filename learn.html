@@ -3284,5 +3284,32 @@ new MutationObserver(function(){paint()}).observe(document.body,{childList:true,
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round11-sarmad",e)}
 </script>
+<script id="feat-round12-js">
+/* feat-round12-sarmad: reading-time estimate on the lesson view (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function tag(){try{
+var lv=$("v-lesson");if(!lv||lv.classList.contains("hidden"))return;
+var h1=lv.querySelector(".lv-h1");if(!h1)return;
+var h=location.hash||"";
+var b=$("slRT");
+if(b&&b.getAttribute("data-for")==h)return;
+var main=lv.querySelector(".lv-main");
+var txt=((main||lv).innerText||"").replace(/\s+/g," ").trim();
+var words=txt?txt.split(" ").length:0;
+if(words<30){if(b)b.remove();return}
+var mins=Math.max(1,Math.round(words/160));
+if(!b){b=document.createElement("span");b.id="slRT";b.style.cssText="display:inline-block;margin:6px 0;padding:4px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:12.5px;color:#6a7a6e";
+var tt=$("slTTS");var bm=$("slBmBtn");
+h1.parentNode.insertBefore(b,(tt||bm||h1).nextSibling)}
+b.setAttribute("data-for",h);
+var t2=ar()?("وقت القراءة ~"+mins+(mins==1?" دقيقة":mins==2?" دقيقتين":mins<=10?" دقايق":" دقيقة")):("~"+mins+" min read");
+if(b.textContent!=t2)b.textContent=t2;
+}catch(e){}}
+new MutationObserver(function(){tag()}).observe(document.body,{childList:true,subtree:true});
+tag();
+})()}catch(e){if(window.console)console.warn("feat-round12-sarmad",e)}
+</script>
 </body>
 </html>
