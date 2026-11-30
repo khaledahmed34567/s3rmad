@@ -5080,5 +5080,12 @@ html h1,html h2,html h3,html h4,html .h1,html .h2,html .h3,html .h-display,html 
 .mp-audio{background:#1c1916}
 .mp-bar{background:linear-gradient(to top,rgba(10,9,8,.92),transparent)}.mp-audio .mp-bar{background:none}
 #ai-q::placeholder{color:var(--muted)}</style>
+<style id="verify-ink-css">/* verify/result pages (invoice, certificate): ink palette, flat. Valid = soft vermilion header + vermilion check. Invalid = neutral header + dashed border + "!" */
+.vres.ok .vres-h{background:var(--accent-soft)}.vres.bad .vres-h{background:var(--bg3)}
+.vres-i{background:var(--accent);color:var(--accent-ink)}.vres.bad .vres-i{background:var(--fg);color:var(--bg)}
+.vres.bad{border-style:dashed;border-color:var(--line2)}
+.cert2-ver.ok{background:var(--accent-soft);color:var(--accent)}
+.cert-st.ok{background:var(--accent-soft);color:var(--accent)}.cert-st.bad{background:var(--bg3);color:var(--muted)}
+</style>
 </body>
 </html>
