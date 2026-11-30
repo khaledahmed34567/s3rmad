@@ -3345,6 +3345,98 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round54-js">
+/* feat-round54-sarmad: filter the course contents sidebar by lesson name (Nov 30 build) */
+try{(function(){
+function ar(){try{return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}catch(e){return true}}
+function T(a,b){return ar()?a:b}
+var q="";
+function side(){return document.querySelector("#v-lesson .lv-side")||document.querySelector(".lv-side")}
+function lessons(){var s=side();if(!s)return [];return [].slice.call(s.querySelectorAll("a.lv-les"))}
+function mods(){var s=side();if(!s)return [];return [].slice.call(s.querySelectorAll(".lv-mod"))}
+function ensure(){
+  var s=side();if(!s)return null;
+  var f=document.getElementById("slLesFilt");
+  if(f)return f;
+  var ls=lessons();
+  if(ls.length<3)return null;
+  f=document.createElement("div");
+  f.id="slLesFilt";
+  f.style.cssText="display:flex;gap:6px;align-items:center;margin:8px 0 4px;flex-wrap:wrap";
+  f.innerHTML='<input type="search" id="slLesFiltIn" placeholder="'+T("ابحث في محاضرات الكورس","Filter lectures")+'" style="flex:1;min-width:110px;border:1.5px solid var(--line,#e3ded4);border-radius:9px;padding:6px 9px;font-family:inherit;font-size:.78rem;background:var(--paper,#fff);color:inherit">'
+    +'<span id="slLesFiltCnt" style="font-size:.72rem;color:var(--ink2,#6b6357);white-space:nowrap"></span>'
+    +'<button type="button" id="slLesFiltX" style="display:none;border:0;background:none;color:var(--ink2,#6b6357);cursor:pointer;font-size:1rem;line-height:1;padding:2px 4px" aria-label="'+T("مسح الفلتر","Clear filter")+'">×</button>';
+  var anchor=s.querySelector(".lv-tog")||s.querySelector(".bar");
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(f,anchor.nextSibling);
+  else s.insertBefore(f,s.firstChild);
+  var inp=document.getElementById("slLesFiltIn");
+  if(inp){
+    inp.value=q;
+    inp.addEventListener("input",function(){q=inp.value||"";apply()});
+    inp.addEventListener("keydown",function(ev){
+      try{if(ev.key==="Escape"&&(inp.value||"").trim()){ev.preventDefault();ev.stopPropagation();inp.value="";q="";apply();inp.blur()}}catch(e){}
+    });
+  }
+  var x=document.getElementById("slLesFiltX");
+  if(x)x.addEventListener("click",function(){try{var i=document.getElementById("slLesFiltIn");if(i)i.value="";q="";apply();if(i)i.focus()}catch(e){}});
+  return f;
+}
+function apply(){
+  try{
+    var s=side();if(!s)return;
+    var ls=lessons();if(!ls.length)return;
+    var f=ensure();if(!f)return;
+    var needle=(q||"").trim().toLowerCase();
+    var shown=0;
+    ls.forEach(function(a){
+      var tEl=a.querySelector("span:last-child");
+      var title=(tEl&&tEl.firstChild&&tEl.firstChild.textContent)||a.textContent||"";
+      var hay=title.toLowerCase();
+      var hit=!needle||hay.indexOf(needle)>-1;
+      var d=hit?"":"none";
+      if(a.style.display!==d)a.style.display=d;
+      if(hit)shown++;
+    });
+    mods().forEach(function(m){
+      var n=m.nextElementSibling,any=false;
+      while(n&&!n.classList.contains("lv-mod")){
+        if(n.classList&&n.classList.contains("lv-les")&&n.style.display!=="none"){any=true;break}
+        n=n.nextElementSibling;
+      }
+      var d=any?"":"none";
+      if(m.style.display!==d)m.style.display=d;
+    });
+    var cnt=document.getElementById("slLesFiltCnt");
+    if(cnt){
+      var txt=needle?T(shown+" من "+ls.length,shown+" of "+ls.length):T(ls.length+" محاضرة",ls.length+(ls.length===1?" lecture":" lectures"));
+      if(cnt.textContent!==txt)cnt.textContent=txt;
+    }
+    var x=document.getElementById("slLesFiltX");
+    if(x){
+      var xd=needle?"inline-block":"none";if(x.style.display!==xd)x.style.display=xd;
+      var al=T("مسح الفلتر","Clear filter");if(x.getAttribute("aria-label")!==al)x.setAttribute("aria-label",al);
+    }
+    var inp=document.getElementById("slLesFiltIn");
+    if(inp){var ph=T("ابحث في محاضرات الكورس","Filter lectures");if(inp.getAttribute("placeholder")!==ph)inp.setAttribute("placeholder",ph)}
+    var nr=document.getElementById("slLesNoRes");
+    if(needle&&shown===0){
+      if(!nr){
+        nr=document.createElement("div");nr.id="slLesNoRes";
+        nr.style.cssText="font-size:.78rem;color:var(--ink2,#6b6357);padding:6px 2px";
+        nr.textContent=T("لا محاضرات مطابقة.","No matching lectures.");
+        s.appendChild(nr);
+      }
+    }else if(nr){nr.remove()}
+  }catch(e){}
+}
+var t0=0;
+function queue(){if(t0)return;t0=setTimeout(function(){t0=0;apply()},50)}
+var mo=new MutationObserver(function(){try{queue()}catch(e){}});
+try{mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(queue,1200);
+})()}catch(e){if(window.console)console.warn("feat-round54-sarmad",e)}
+
+</script>
 <script id="feat-round53-js">
 /* feat-round53-sarmad: filter saved highlights by text, with full text on hover (Nov 30 build) */
 try{(function(){
