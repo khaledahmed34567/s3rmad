@@ -3017,7 +3017,8 @@ var cid="";try{var m=(location.hash||"").match(/learn-([A-Za-z0-9_-]+)/);var tx=
 try{var ta=$("cmNote");var keys=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0)keys.push(k.slice(8))}}catch(e){}
 /* the modal is per-course; recover cid from the open lesson/course link inside the modal */
 try{var a=sv.parentNode.parentNode.parentNode.querySelector('a[href*="#learn-"],a[href*="#course-"]');if(a){var mm=a.getAttribute("href").match(/#(?:learn|course)-([A-Za-z0-9_-]+)/);if(mm)cid=mm[1]}}catch(e){}
-var b=document.createElement("button");b.type="button";b.className="btn done";b.id="slCardsBtn";b.textContent=T("راجع بالبطاقات","Review as flashcards");
+var n20=0;try{if(cid)n20=parseCards(localStorage.getItem("sl_note_"+cid)||"").length}catch(e){}
+var b=document.createElement("button");b.type="button";b.className="btn done";b.id="slCardsBtn";b.textContent=T("راجع بالبطاقات","Review as flashcards")+(n20>0?" ("+n20+")":"");
 b.style.marginInlineStart="8px";
 b.onclick=function(){var c=cid;if(!c){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0&&(localStorage.getItem(k)||"").trim()){c=k.slice(8);break}}}catch(e){}}
 if(!c)c=prompt(T("اسم الكورس؟","Course id?"))||"";if(c)openCards(c)};
