@@ -2953,7 +2953,7 @@ var h=document.documentElement,sc=h.scrollTop||document.body.scrollTop,mx=Math.m
 bar.style.width=Math.min(100,Math.max(0,sc/mx*100))+"%"}
 addEventListener("scroll",tick,{passive:true});addEventListener("hashchange",function(){setTimeout(tick,300)});setInterval(tick,700);
 
-/* ---- notes -> flashcards review ----
+/* ---- notes -> flashcards review (deck position save added round 21) ----
    Turns the saved course note (localStorage sl_note_<cid>) into flip cards.
    Pairs: "front : back" lines, or "question ؟/answer on next line", else line pairs. */
 function parseCards(txt){var lines=String(txt||"").split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
@@ -2970,6 +2970,7 @@ var hard=[];try{hard=JSON.parse(localStorage.getItem("sl_hard_"+cid)||"[]");if(!
 function saveHard(){try{localStorage.setItem("sl_hard_"+cid,JSON.stringify(hard.slice(0,150)))}catch(e){}}
 var idx=0,flip=false,rev=false,order=cards.map(function(_,i){return i}),known={},done=0;
 order.sort(function(a,b){var ha=hard.indexOf(cards[a][0])>-1?0:1,hb=hard.indexOf(cards[b][0])>-1?0:1;return ha-hb});
+try{var _sp=parseInt(localStorage.getItem("sl_pos_"+cid));if(_sp>0&&_sp<order.length)idx=_sp}catch(e){}
 ov.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+T("مراجعة بالبطاقات","Flashcard review")+'</b><button type="button" id="slCX" style="border:0;background:none;font-size:20px;cursor:pointer">×</button></div>'
 +'<div class="card" id="slCC"></div>'
 +'<div style="font-size:12.5px;color:#6a7a6e" id="slCN" dir="ltr"></div>'
@@ -2983,8 +2984,10 @@ ov.innerHTML='<div class="box"><div style="display:flex;justify-content:space-be
 +'<button type="button" class="btn done" id="slNext">'+T("التالي","Next")+'</button>'
 +'<button type="button" class="btn done" id="slShuf">'+T("خلط","Shuffle")+'</button></div></div>';
 document.body.appendChild(ov);
-function draw(){var j=$("slJudge");
-if(!order.length){$("slCC").className="card";$("slCC").textContent=T("خلصت المراجعة! عرفت ","Review done! You knew ")+knownCount()+" "+T("من","of")+" "+cards.length; $("slCN").textContent=""; if(j)j.style.display="none";return}
+function draw(){try{localStorage.setItem("sl_pos_"+cid,String(idx))}catch(e){}
+var j=$("slJudge");
+if(!order.length){try{localStorage.setItem("sl_pos_"+cid,"0")}catch(e){}
+$("slCC").className="card";$("slCC").textContent=T("خلصت المراجعة! عرفت ","Review done! You knew ")+knownCount()+" "+T("من","of")+" "+cards.length; $("slCN").textContent=""; if(j)j.style.display="none";return}
 var c=cards[order[idx]];var el=$("slCC");el.className="card"+(flip?" back":"");el.textContent=flip?(rev?c[0]:(c[1]||"—")):(rev?(c[1]||"—"):c[0]);var hc=0;order.forEach(function(oi){if(hard.indexOf(cards[oi][0])>-1)hc++});
 $("slCN").textContent=(idx+1)+" / "+order.length+(hc>0?" · "+T("صعبة","hard")+" "+hc:"");
 try{syncHO()}catch(e){}
