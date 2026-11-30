@@ -3345,6 +3345,41 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round36-js">
+/* feat-round36-sarmad: notes count and word total on the review card (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function stats(){var n=0,w=0;
+try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+if(!k||k.indexOf("sl_note_")!=0||k.indexOf("sl_note_ts_")==0||k=="sl_note___all__")continue;
+var t=(localStorage.getItem(k)||"").trim();if(!t)continue;
+n++;w+=t.split(/\s+/).filter(function(x){return x.length>0}).length;
+}}catch(e){}
+return[n,w]}
+var last="";
+function paint(){try{
+var card=$("slAllRev");if(!card)return;
+var c2=card.querySelector(".card2");if(!c2)return;
+var col=c2.querySelector("div");if(!col)return;
+var st=stats();
+if(!st[0]){var e0=$("slNStat");if(e0){e0.remove();last=""}return}
+var key=st[0]+"|"+st[1]+(ar()?"a":"e");
+if(key==last&&$("slNStat"))return;
+last=key;
+var el=$("slNStat");
+if(!el){el=document.createElement("div");el.id="slNStat";
+el.style.cssText="font-size:12px;color:var(--green);margin-top:5px;font-weight:600";
+col.appendChild(el)}
+function n(x){return ar()?x.toLocaleString("ar-EG"):String(x)}
+el.textContent=ar()?("ملاحظاتك: "+n(st[0])+" · كلمات كتبتها: "+n(st[1])):("Your notes: "+n(st[0])+" · Words written: "+n(st[1]));
+}catch(e){}}
+setInterval(paint,30000);
+addEventListener("hashchange",function(){paint()});
+new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true});
+paint();
+})()}catch(e){if(window.console)console.warn("feat-round36-sarmad",e)}
+</script>
 <script id="feat-round35-js">
 /* feat-round35-sarmad: download my study data as JSON (Nov 30 build) */
 try{(function(){
