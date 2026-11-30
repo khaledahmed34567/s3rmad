@@ -3345,6 +3345,57 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round52-js">
+/* feat-round52-sarmad: copy a link to the exact lesson you are reading (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+function lessonHash(){
+  try{
+    var h=(location.hash||"").replace(/^#/,"");
+    return h.indexOf("learn-")===0?h:"";
+  }catch(e){return ""}
+}
+function copy(txt){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(txt);
+  }catch(e){}
+  try{
+    var i=document.createElement("textarea");
+    i.value=txt;i.style.position="fixed";i.style.opacity="0";
+    document.body.appendChild(i);i.select();document.execCommand("copy");i.remove();
+  }catch(e){}
+  return null;
+}
+function hook(){
+  try{
+    var nav=document.querySelector("#v-lesson .lv-nav");if(!nav)return;
+    if(document.getElementById("slLnkBtn"))return;
+    if(!lessonHash())return;
+    var b=document.createElement("button");
+    b.type="button";b.id="slLnkBtn";b.className="btn";
+    b.style.cssText="margin-inline-start:8px;font-size:12px;padding:4px 9px";
+    b.textContent=T("انسخ رابط المحاضرة","Copy lesson link");
+    b.onclick=function(ev){
+      try{
+        ev.preventDefault();
+        var h=lessonHash();if(!h)return;
+        var u=location.origin+"/learn#"+h;
+        copy(u);
+        var old=T("انسخ رابط المحاضرة","Copy lesson link");
+        b.textContent=T("اتنسخ ✓","Copied ✓");
+        setTimeout(function(){try{if(b)b.textContent=old}catch(e){}},1500);
+      }catch(e){}
+    };
+    nav.appendChild(b);
+  }catch(e){}
+}
+var mo=new MutationObserver(function(){try{hook()}catch(e){}});
+mo.observe(document.body,{childList:true,subtree:true});
+addEventListener("hashchange",function(){try{hook()}catch(e){}});
+setTimeout(function(){try{hook()}catch(e){}},900);
+})()}catch(e){if(window.console)console.warn("feat-round52-sarmad",e)}
+</script>
 <script id="feat-round51-js">
 /* feat-round51-sarmad: keyboard shortcut help panel inside the lesson (Nov 30 build) */
 try{(function(){
