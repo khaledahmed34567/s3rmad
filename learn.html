@@ -3345,6 +3345,15 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round105-js">/* feat-round105-js: phone keyboards show a fitting Enter key (search, next, done, send) on the page's inputs, and the code-answer and certificate-name boxes stop auto-correcting. Attributes are only added when the element does not already have them. */
+try{(function(){
+var M={q:{enterkeyhint:"search"},slLesFiltIn:{enterkeyhint:"search"},slHlFiltIn:{enterkeyhint:"search"},slFindIn:{enterkeyhint:"search"},slBrQ:{enterkeyhint:"search"},
+email:{enterkeyhint:"next"},pw:{enterkeyhint:"go"},code:{enterkeyhint:"done"},otpC:{enterkeyhint:"done"},prName:{enterkeyhint:"done"},plGiftTo:{enterkeyhint:"done"},
+cnmIn:{enterkeyhint:"done",autocapitalize:"words",autocorrect:"off"},lvIn:{enterkeyhint:"done",autocapitalize:"none",autocorrect:"off",spellcheck:"false"}};
+function run(){for(var id in M){var e=document.getElementById(id);if(!e||e.__r105)continue;e.__r105=1;var a=M[id];for(var k in a)if(!e.hasAttribute(k))e.setAttribute(k,a[k])}}
+try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true})}catch(e){}
+run()})()}catch(e){}
+</script>
 <script id="feat-round104-js">/* feat-round104-js: the course chosen in Discussions is remembered on this device and selected again after a reload (the page always started on the first enrolled course) */
 try{(function(){
 var K="sl_disel",sel=document.getElementById("diSel");if(!sel)return;
