@@ -3345,6 +3345,17 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round104-js">/* feat-round104-js: the course chosen in Discussions is remembered on this device and selected again after a reload (the page always started on the first enrolled course) */
+try{(function(){
+var K="sl_disel",sel=document.getElementById("diSel");if(!sel)return;
+function rm(){try{localStorage.removeItem(K)}catch(e){}}
+function apply(){try{var s=localStorage.getItem(K)||"";if(!s||sel.value===s)return;
+var ok=[].some.call(sel.options,function(o){return o.value===s});if(!ok)return;
+sel.value=s;sel.dispatchEvent(new Event("change",{bubbles:true}))}catch(e){}}
+sel.addEventListener("change",function(){try{if(sel.value)localStorage.setItem(K,sel.value)}catch(e){}},true);
+try{new MutationObserver(function(){apply()}).observe(sel,{childList:true})}catch(e){}
+})()}catch(e){}
+</script>
 <script id="feat-round103-js">/* feat-round103-js: signing out also removes the unsent drafts kept on this device (discussion post, lab note, course note, aid request reason), so the next person on a shared device does not see them */
 try{(function(){
 var PRE=["sl_didraft","sl_labnote_","sl_cnotedraft_","sl_aidwhy"];
