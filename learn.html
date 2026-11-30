@@ -3345,6 +3345,36 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round66-js">/* feat-round66-js: the lecture-finished card says which lecture is next, so the student knows where they are going */
+try{(function(){
+var css=document.createElement("style");
+css.textContent="#slDone .nx{display:flex;align-items:center;justify-content:center;gap:8px;margin:-4px 0 16px;padding:9px 12px;border-radius:12px;background:var(--green3,transparent);border:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--ink)}#slDone .nx small{flex:none;font-size:11.5px;font-weight:700;color:var(--green)}#slDone .nx span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}";
+document.head.appendChild(css);
+function ar(){return document.documentElement.lang!=="en"&&document.documentElement.dir!=="ltr"}
+function fill(){
+  try{
+    var c=document.getElementById("slDone");if(!c||!c.classList.contains("on"))return;
+    var old=c.querySelector(".nx");if(old)old.remove();
+    var h=document.querySelector("#v-lesson .lv-h1"),p=c.querySelector("p");if(!h||!p)return;
+    var nt=String(h.textContent||"").replace(/\s+/g," ").trim().slice(0,80);
+    if(!nt||nt===String(p.textContent||"").trim())return;
+    var d=document.createElement("div");d.className="nx";
+    var s=document.createElement("small"),t=document.createElement("span");
+    s.textContent=ar()?"التالية":"Up next";t.textContent=nt;
+    d.appendChild(s);d.appendChild(t);
+    p.parentNode.insertBefore(d,p.nextSibling);
+  }catch(e){}
+}
+var seen=null;
+function boot(){
+  function attach(){var c=document.getElementById("slDone");if(!c||c===seen)return;seen=c;new MutationObserver(fill).observe(c,{attributes:true,attributeFilter:["class"]});fill()}
+  attach();
+  new MutationObserver(attach).observe(document.body,{childList:true});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round66-js",e)}
+</script>
+
 <script id="feat-round65-js">/* feat-round65-js: reading mode in lessons - hides the course side panel and centers the lesson in a wider, larger reading column (remembered) */
 try{(function(){
 var KEY="sl_read",on=false;
