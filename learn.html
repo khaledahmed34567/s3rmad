@@ -3400,6 +3400,38 @@ new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true}
 addBtn();
 })()}catch(e){if(window.console)console.warn("feat-round29-sarmad",e)}
 </script>
+<script id="feat-round31-js">
+/* feat-round31-sarmad: total study-time chip on the home view (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function total(){var t=0;try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+if(k.indexOf("sl_time_")==0){var v=parseInt(localStorage.getItem(k));if(v>0)t+=v}}}catch(e){}
+return t}
+function fmt(sec){var m=Math.round(sec/60);if(m<1)return ar()?"أقل من دقيقة":"under a minute";var h=Math.floor(m/60),r=m%60;
+function n(x){return ar()?x.toLocaleString("ar-EG"):String(x)}
+if(h&&r)return n(h)+(ar()?" س ":"h ")+n(r)+(ar()?" د":"m");
+if(h)return n(h)+(ar()?" س":"h");
+return n(m)+(ar()?" د":"m")}
+function paint(){try{
+var v=$("v-home");if(!v)return;
+var t=total();
+var c=$("slTimeAll");
+if(t<60){if(c)c.remove();return}
+var txt=(ar()?"إجمالي وقت المذاكرة: ":"Total study time: ")+fmt(t);
+if(!c){
+c=document.createElement("div");c.id="slTimeAll";
+c.style.cssText="display:inline-flex;align-items:center;gap:8px;margin:10px 6px 0;padding:6px 14px;border-radius:20px;background:rgba(37,150,190,.1);border:1px solid rgba(37,150,190,.35);font-size:.85rem";
+var g=$("slGoal");
+if(g&&g.parentNode==v)v.insertBefore(c,g.nextSibling);else{var st=$("slStreak");if(st&&st.parentNode==v)v.insertBefore(c,st.nextSibling);else v.insertBefore(c,v.firstChild)}
+}
+if(c.textContent!=txt)c.textContent=txt;
+}catch(e){}}
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+setInterval(paint,30000);
+paint();
+})()}catch(e){if(window.console)console.warn("feat-round31-sarmad",e)}
+</script>
 
 <script id="feat-round6-js">
 /* feat-round6-sarmad: resume where you stopped (Nov 30 build) */
