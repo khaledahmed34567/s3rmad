@@ -3345,6 +3345,60 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round40-js">
+/* feat-round40-sarmad: print the course notes cleanly (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+function title(){
+  try{
+    var h=document.querySelector("#v-courses h1, .cm-h1, h1.lv-h1, h1");
+    var t=h?h.textContent.trim():"";
+    return t||T("ملاحظاتي","My notes");
+  }catch(e){return T("ملاحظاتي","My notes")}
+}
+function printNote(){
+  var ta=document.getElementById("cmNote");if(!ta)return;
+  var txt=String(ta.value||"").trim();
+  var msg=document.getElementById("slPrintMsg");
+  if(!txt){if(msg){msg.textContent=T("لا توجد ملاحظات لطباعتها.","No notes to print yet.");setTimeout(function(){msg.textContent=""},2000)}return}
+  var old=document.getElementById("slPrint");if(old)old.remove();
+  var oldCss=document.getElementById("slPrintCss");if(oldCss)oldCss.remove();
+  var st=document.createElement("style");st.id="slPrintCss";
+  st.textContent="@media print{body>*{display:none!important}#slPrint{display:block!important;color:#000;background:#fff}}";
+  document.head.appendChild(st);
+  var d=document.createElement("div");
+  d.id="slPrint";
+  d.style.cssText="display:none;padding:24px;background:#fff;color:#000;font-family:inherit";
+  var h=document.createElement("h2");
+  h.style.cssText="margin:0 0 14px;font-size:20px";
+  h.textContent=title();
+  var pre=document.createElement("pre");
+  pre.style.cssText="white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.9;margin:0";
+  pre.textContent=txt;
+  d.appendChild(h);d.appendChild(pre);
+  document.body.appendChild(d);
+  try{window.print()}catch(e){}
+  setTimeout(function(){try{d.remove();st.remove()}catch(e){}},1500);
+}
+function bar(){
+  var save=document.getElementById("cmNoteSave");if(!save)return;
+  var row=save.parentNode;if(!row)return;
+  if(document.getElementById("slPrintBtn"))return;
+  var b=document.createElement("button");
+  b.type="button";b.id="slPrintBtn";b.className="btn done";
+  b.textContent=T("طباعة الملاحظات","Print notes");
+  b.onclick=printNote;
+  var msg=document.createElement("span");
+  msg.id="slPrintMsg";
+  msg.style.cssText="font-size:12.5px;color:var(--ink2,#6b6357)";
+  row.appendChild(b);row.appendChild(msg);
+}
+function sync(){try{bar()}catch(e){}}
+try{new MutationObserver(sync).observe(document.body,{childList:true,subtree:true})}catch(e){}
+setTimeout(sync,900);setTimeout(sync,2600);
+})()}catch(e){if(window.console)console.warn("feat-round40-sarmad",e)}
+</script>
 <script id="feat-round39-js">
 /* feat-round39-sarmad: list the saved highlights of a lesson, jump to one or remove it (Nov 30 build) */
 try{(function(){
