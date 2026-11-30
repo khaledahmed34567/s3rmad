@@ -1015,7 +1015,7 @@ const POSTS = [
 ];
 const POST_CATS = { all: { ar: 'الكل', en: 'All' }, security: { ar: 'الأمن', en: 'Security' }, engineering: { ar: 'الهندسة', en: 'Engineering' }, payments: { ar: 'المدفوعات', en: 'Payments' } };
 
-const COVER_COLORS = [['#0f4a3d', '#c99a3b', '#f3e9cf'], ['#c99a3b', '#0f4a3d', '#fbf3dc'], ['#17332d', '#e7d9ae', '#c99a3b'], ['#efe4c7', '#0f6b56', '#c99a3b']];
+const COVER_COLORS = [['#1a1a1a', '#c8442b', '#f7f3ea'], ['#c8442b', '#1a1a1a', '#f7f3ea'], ['#26221e', '#efe8d8', '#c8442b'], ['#efe8d8', '#c8442b', '#1a1a1a']];
 
 /* Sarmad Learning subscription plans (EGP). A plan opens every open course for its period. */
 const LEARN_PLANS = [
@@ -1339,7 +1339,7 @@ function coverArt(i, it) {
     `<rect x="190" y="20" width="22" height="120" fill="${a}"/><rect x="224" y="52" width="22" height="88" fill="${b}"/><rect x="258" y="84" width="22" height="56" fill="${a}"/><rect x="0" y="146" width="320" height="6" fill="${b}"/>`,
     `<path d="M200 0h40L150 200h-40z" fill="${a}"/><path d="M262 0h24L196 200h-24z" fill="${b}"/><circle cx="64" cy="58" r="26" fill="${a}"/>`
   ];
-  return { svg: `<svg class="art" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="200" fill="${bg}"/>${shapes[i % 4]}</svg>${ext}`, ink: i % 4 === 3 ? '#14312a' : i % 4 === 1 ? '#0f3a30' : '#fbf3dc' };
+  return { svg: `<svg class="art" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="200" fill="${bg}"/>${shapes[i % 4]}</svg>${ext}`, ink: i % 4 === 3 ? '#1a1a1a' : i % 4 === 1 ? '#ffffff' : '#f7f3ea' };
 }
 
 /* ---------- Firebase (Auth + Firestore) ---------- */
@@ -4407,7 +4407,7 @@ Object.assign(A, {
   tgLogin(el) {
     const k = el.dataset.k || 'main', A32 = 'abcdefghijklmnopqrstuvwxyz0123456789', code = Array.from(crypto.getRandomValues(new Uint8Array(24)), x => A32[x % 36]).join(''), url = 'https://t.me/' + TG_BOT + '?start=login_' + code;
     tgClose(); const my = _tgPoll;
-    const o = document.createElement('div'); o.id = 'tgov'; o.setAttribute('role', 'dialog'); o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(10,30,24,.6);display:grid;place-items:center;padding:20px';
+    const o = document.createElement('div'); o.id = 'tgov'; o.setAttribute('role', 'dialog'); o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(20,18,16,.6);display:grid;place-items:center;padding:20px';
     o.innerHTML = `<div class="card stack" style="max-width:420px;text-align:center;justify-items:center;padding:28px"><h2 class="h2" style="margin:0">${T('الدخول عبر تيليجرام', 'Sign in with Telegram')}</h2><p class="muted" id="tgmsg">${T('افتح بوت سرمد في تيليجرام واضغط Start. هترجع هنا تلقائيًا.', 'Open the Sarmad bot in Telegram and press Start. You will be signed in here automatically.')}</p><a class="btn primary" id="tgopen" href="${url}" target="_blank" rel="noopener">${T('افتح تيليجرام', 'Open Telegram')}</a><div class="spin" style="margin:6px auto"></div><button class="chip" type="button" id="tgcancel">${T('إلغاء', 'Cancel')}</button></div>`;
     document.body.appendChild(o); o.querySelector('#tgcancel').onclick = tgClose;
     try { window.open(url, '_blank', 'noopener'); } catch (e) { }
@@ -5064,5 +5064,21 @@ setInterval(function(){document.querySelectorAll('.rv:not(.rv-in)').forEach(func
 :root{--f-ar:'TsAzer','Incise','Tafkir',system-ui,sans-serif;--f-en:'TsAzer','Incise','Tafkir',system-ui,sans-serif}
 html h1,html h2,html h3,html h4,html .h1,html .h2,html .h3,html .h-display,html .lx-hero .h-display,html .eyebrow{font-family:'RqAJ','TsAzer','Incise',system-ui,sans-serif}
 </style>
+<style id="olive-off-css">/* remove leftover olive/green: header glass, hero card, shadows, phone frame, media player, overlays. Flat. Tamm screens and certificates keep their own green. */
+:root{--glass:rgba(247,243,234,.82);--ios-shadow:0 1px 1px rgba(26,26,26,.04),0 10px 28px -10px rgba(26,26,26,.16)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(20,18,16,.8);--ios-shadow:0 1px 1px rgba(0,0,0,.3),0 10px 28px -10px rgba(0,0,0,.6)}}
+:root[data-theme="dark"]{--glass:rgba(20,18,16,.8);--ios-shadow:0 1px 1px rgba(0,0,0,.3),0 10px 28px -10px rgba(0,0,0,.6)}
+.card.hov:hover,.course:hover,.portal:hover{box-shadow:0 22px 44px -18px rgba(26,26,26,.3)}
+.layers{box-shadow:0 36px 70px -28px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--fg) 7%,transparent)}
+.app-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 16px -8px rgba(0,0,0,.5)}
+.back{background:rgba(20,18,16,.5)}
+.sup-fab{box-shadow:0 8px 24px rgba(0,0,0,.28)}.sup-p{box-shadow:0 16px 44px rgba(0,0,0,.25)}
+.lux-steps li{border-inline-start-color:rgba(200,68,43,.2)}
+.iphone{background:#141210;box-shadow:0 0 0 2px #3a3631,0 50px 90px -30px rgba(0,0,0,.6),inset 0 0 0 2px #26221e}
+.mp{background:#141210;box-shadow:0 18px 40px -22px rgba(0,0,0,.6)}.mp video{background:#0d0c0a}
+.mp-big{background:var(--accent);color:var(--accent-ink)}
+.mp-audio{background:#1c1916}
+.mp-bar{background:linear-gradient(to top,rgba(10,9,8,.92),transparent)}.mp-audio .mp-bar{background:none}
+#ai-q::placeholder{color:var(--muted)}</style>
 </body>
 </html>
