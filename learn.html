@@ -3345,6 +3345,50 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round70-js">/* feat-round70-js: copy button on code blocks inside lessons */
+try{(function(){
+var css=document.createElement("style");
+css.textContent=".r70w{position:relative}.r70w>pre{margin:0}.r70b{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:600;color:var(--green);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 11px;cursor:pointer;opacity:.9;transition:border-color .2s,background .2s,color .2s}.r70b:hover{border-color:var(--green);opacity:1}.r70b:focus-visible{outline:2px solid var(--green);outline-offset:2px}.r70b.ok{background:var(--green);border-color:var(--green);color:#fff}.r70b svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}";
+document.head.appendChild(css);
+var ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+function ar(){return document.documentElement.lang!=="en"&&document.documentElement.dir!=="ltr"}
+function copyText(s){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(s);
+  return new Promise(function(res,rej){try{var t=document.createElement("textarea");t.value=s;t.setAttribute("readonly","");t.style.cssText="position:fixed;opacity:0;top:0";document.body.appendChild(t);t.select();var o=document.execCommand("copy");t.remove();o?res():rej()}catch(e){rej(e)}});
+}
+function add(){
+  try{
+    var v=document.getElementById("v-lesson");if(!v)return;
+    var ps=v.querySelectorAll("pre");
+    for(var i=0;i<ps.length;i++){
+      var p=ps[i];if(!p.parentNode||p.parentNode.classList.contains("r70w"))continue;
+      if(!(p.textContent||"").trim())continue;
+      var w=document.createElement("div");w.className="r70w";
+      p.parentNode.insertBefore(w,p);w.appendChild(p);
+      var b=document.createElement("button");b.type="button";b.className="r70b";
+      b.innerHTML=ICO+"<span></span>";b.querySelector("span").textContent=ar()?"نسخ":"Copy";
+      b.setAttribute("aria-label",ar()?"نسخ الكود":"Copy code");
+      w.appendChild(b);
+    }
+  }catch(e){}
+}
+document.addEventListener("click",function(e){
+  try{
+    var b=e.target.closest&&e.target.closest(".r70b");if(!b)return;
+    var pre=b.parentNode.querySelector("pre");if(!pre)return;
+    var done=function(okk){var s=b.querySelector("span");s.textContent=okk?(ar()?"تم النسخ":"Copied"):(ar()?"تعذر النسخ":"Copy failed");b.classList.toggle("ok",!!okk);clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("ok");s.textContent=ar()?"نسخ":"Copy"},1600)};
+    copyText(pre.textContent.replace(/\n$/,"")).then(function(){done(true)},function(){done(false)});
+  }catch(x){}
+});
+function boot(){
+  var v=document.getElementById("v-lesson");if(!v){setTimeout(boot,500);return}
+  new MutationObserver(add).observe(v,{childList:true,subtree:true});
+  add();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-round70-js",e)}
+</script>
+
 <script id="feat-round69-js">/* feat-round69-js: the first lecture you have not finished yet gets an "Up next" tag in the course contents list */
 try{(function(){
 var css=document.createElement("style");
