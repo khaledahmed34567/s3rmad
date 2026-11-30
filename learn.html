@@ -3345,6 +3345,70 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round108-js">/* feat-round108-js: study calendar on the home view, a 15-week grid (one square per day, darker means more minutes) kept on this device, with total minutes, active days and best day. The 7-day bars only remember 10 days, so this copies each day's minutes into its own longer record */
+try{(function(){
+var KEY="sl_cal",WEEKS=15;
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function ds(d){return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function num(x){x=parseInt(x);return x>0?Math.min(x,86400):0}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"{}");return o&&typeof o=="object"&&!Array.isArray(o)?o:{}}catch(e){return {}}}
+function sync(){try{
+var o=load(),ch=false,i,d,k,s,v;
+for(i=0;i<11;i++){d=new Date();d.setDate(d.getDate()-i);k=ds(d);
+s=num(localStorage.getItem("sl_hist_"+k));
+if(s>0){s=Math.min(s,86400);if(s!=o[k]){o[k]=s;ch=true}}}
+var cut=new Date();cut.setDate(cut.getDate()-WEEKS*7-7);
+Object.keys(o).forEach(function(k2){var p=k2.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]);
+if(isNaN(dt.getTime())||dt<cut){delete o[k2];ch=true}});
+if(ch)localStorage.setItem(KEY,JSON.stringify(o));
+return o}catch(e){return {}}}
+function nf(n){return ar()?Number(n).toLocaleString("ar-EG"):String(n)}
+var last="";
+function paint(){try{
+var v=$("v-home");if(!v)return;
+var week=$("slWeek");
+var o=sync();
+var today=new Date();today.setHours(0,0,0,0);
+var start=new Date(today);start.setDate(start.getDate()-today.getDay()-(WEEKS-1)*7);
+var cells=[],tot=0,act=0,best=0,bestD=null,w,r,d,m,key;
+for(w=0;w<WEEKS;w++)for(r=0;r<7;r++){
+d=new Date(start);d.setDate(d.getDate()+w*7+r);
+if(d>today){cells.push({f:1});continue}
+m=Math.round(num(o[ds(d)])/60);
+tot+=m;if(m>0)act++;if(m>best){best=m;bestD=d}
+cells.push({m:m,d:d})}
+var sig=(ar()?"a":"e")+"|"+cells.map(function(c){return c.f?"f":c.m}).join(",")+"|"+ds(today);
+var sec=$("slCal");
+if(sec&&sig==last&&sec.parentNode==v)return;
+last=sig;
+if(!sec){sec=document.createElement("div");sec.className="sec";sec.id="slCal"}
+if(sec.parentNode!=v){var a=week&&week.parentNode==v?week:null;
+if(a)v.insertBefore(sec,a.nextSibling);else v.insertBefore(sec,v.children[2]||null)}
+var cols=["var(--line)","#b9d6ea","#7fb3d6","#4d8cba","#2a6f9e"];
+function lv(m){return m<=0?0:m<10?1:m<30?2:m<60?3:4}
+var mn=ar()?"دقيقة":"min";
+var h='<div class="card2" style="padding:14px 16px"><b style="font-size:14.5px">'+(ar()?"تقويم المذاكرة":"Study calendar")+'</b>';
+h+='<div style="font-size:12px;color:var(--ink2);margin-top:4px">'+(ar()?("آخر "+nf(WEEKS)+" أسبوع"):("Last "+WEEKS+" weeks"))+'</div>';
+h+='<div dir="ltr" style="display:grid;grid-template-columns:repeat('+WEEKS+',1fr);gap:3px;margin-top:10px;max-width:420px">';
+var rows=[];for(r=0;r<7;r++)for(w=0;w<WEEKS;w++){cells[w*7+r].i=w*7+r;rows.push(cells[w*7+r])}
+rows.forEach(function(c){
+if(c.f){h+='<div data-f="1" style="aspect-ratio:1;border-radius:3px"></div>';return}
+h+='<div title="'+c.d.toLocaleDateString(ar()?"ar-EG":"en-GB",{day:"numeric",month:"short"})+": "+nf(c.m)+" "+mn+'" data-m="'+c.m+'" data-i="'+c.i+'" style="aspect-ratio:1;border-radius:3px;background:'+cols[lv(c.m)]+'"></div>'});
+h+='</div>';
+h+='<div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px">';
+h+='<span><b>'+nf(tot)+'</b> '+(ar()?"دقيقة":"min total")+'</span>';
+h+='<span><b>'+nf(act)+'</b> '+(ar()?"يوم نشط":"active days")+'</span>';
+if(bestD)h+='<span>'+(ar()?"أفضل يوم: ":"Best day: ")+'<b>'+nf(best)+'</b> '+mn+'</span>';
+h+='</div></div>';
+sec.innerHTML=h;
+}catch(e){}}
+setInterval(paint,30000);
+addEventListener("hashchange",function(){paint()});
+new MutationObserver(function(){paint()}).observe(document.body,{childList:true,subtree:true});
+paint();
+})()}catch(e){if(window.console)console.warn("feat-round108",e)}
+</script>
 <script id="feat-round107-js">/* feat-round107-js: a long word with no spaces (a pasted link, for example) wraps inside discussion posts and list rows instead of running past the card edge */
 try{(function(){
 if(document.getElementById("slR107css"))return;
