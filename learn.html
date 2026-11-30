@@ -2976,6 +2976,7 @@ ov.innerHTML='<div class="box"><div style="display:flex;justify-content:space-be
 +'<div class="row" id="slJudge" style="display:none;margin-bottom:8px"><button type="button" class="btn done" id="slKnown">'+T("عرفتها","Got it")+'</button>'
 +'<button type="button" class="btn done" id="slAgain">'+T("راجعها تاني","Review again")+'</button></div>'
 +'<div class="row" style="margin-bottom:8px"><button type="button" class="btn" id="slHardOnly" style="display:none">'+T("الصعب بس","Hard only")+'</button></div>'
++'<div class="row" style="margin-bottom:8px"><button type="button" class="btn" id="slDlCards">'+T("حمّل البطاقات","Download cards")+'</button></div>'
 +'<div class="row"><button type="button" class="btn done" id="slPrev">'+T("السابق","Prev")+'</button>'
 +'<button type="button" class="btn done" id="slFlip">'+T("اقلب","Flip")+'</button>'
 +'<button type="button" class="btn done" id="slNext">'+T("التالي","Next")+'</button>'
@@ -2999,6 +3000,7 @@ $("slShuf").onclick=function(){for(var i=order.length-1;i>0;i--){var j=Math.floo
 var ho=$("slHardOnly");
 function syncHO(){try{if(!ho)return;var hc=0;order.forEach(function(oi){if(hard.indexOf(cards[oi][0])>-1)hc++});var t=T("الصعب بس","Hard only")+" ("+hc+")";if(ho.textContent!=t)ho.textContent=t;var d=(hc>0&&hc<order.length)?"":"none";if(ho.style.display!=d)ho.style.display=d}catch(e){}}
 if(ho)ho.onclick=function(){try{order=order.filter(function(oi){return hard.indexOf(cards[oi][0])>-1});idx=0;flip=false;draw()}catch(e){}};
+var dc=$("slDlCards");if(dc)dc.onclick=function(){try{var txt=cards.map(function(c){return (hard.indexOf(c[0])>-1?"* ":"")+c[0]+": "+c[1]}).join("\n");var bl=new Blob([txt],{type:"text/plain;charset=utf-8"});var u=URL.createObjectURL(bl);var l=document.createElement("a");l.href=u;l.download="sarmad-cards"+(cid?"-"+cid:"")+".txt";document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}catch(e){}};
 $("slKnown").onclick=function(){var ci=order[idx];known[ci]=1;order.splice(idx,1);
 try{var t1=cards[ci][0],hi=hard.indexOf(t1);if(hi>-1){hard.splice(hi,1);saveHard()}}catch(e){}
 flip=false;if(idx>=order.length)idx=0;draw()};
