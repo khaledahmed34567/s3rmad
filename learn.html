@@ -3365,6 +3365,49 @@ wrappedFn.__slAutoWrapped=true;
 window.__slOpenCards=wrappedFn;
 },400);
 })()}catch(e){if(window.console)console.warn("feat-round16-sarmad",e)}
+
+</script>
+<script id="feat-round17-js">
+/* feat-round17-sarmad: listen to the current flashcard (TTS) in the review overlay (Nov 30 build) */
+try{(function(){
+if(!("speechSynthesis" in window))return;
+function $(i){return document.getElementById(i)}
+function tt(a,e){return (document.documentElement.lang||"ar").indexOf("ar")==0?a:e}
+setInterval(function(){
+var oc=window.__slOpenCards;
+if(!oc||oc.__slSpeakWrapped)return;
+var raw=oc;
+var wrappedFn=function(cid){
+var r=raw.apply(this,arguments);
+try{
+var fl=$("slFlip");
+if(!fl||$("slSpeak"))return r;
+var b=document.createElement("button");b.type="button";b.className="btn done";b.id="slSpeak";
+b.textContent=tt("استمع","Listen");
+fl.parentNode.insertBefore(b,fl.nextSibling);
+var speaking=false;
+function stopSp(){try{speechSynthesis.cancel()}catch(e){}speaking=false;b.textContent=tt("استمع","Listen")}
+b.onclick=function(){try{
+if(speaking){stopSp();return}
+var cc=$("slCC");var txt=cc?(cc.textContent||"").trim():"";
+if(!txt)return;
+var u=new SpeechSynthesisUtterance(txt.slice(0,400));
+u.lang=tt("ar-EG","en-US");
+var rate=1;try{rate=parseFloat(localStorage.getItem("sl_tts_rate"))||1}catch(e){}
+u.rate=rate;
+u.onend=function(){speaking=false;b.textContent=tt("استمع","Listen")};
+u.onerror=u.onend;
+speechSynthesis.cancel();speechSynthesis.speak(u);
+speaking=true;b.textContent=tt("إيقاف","Stop");
+}catch(e){}};
+var mo=new MutationObserver(function(){if(!$("slCardsOv")){stopSp();mo.disconnect()}});
+mo.observe(document.body,{childList:true});
+}catch(e){}
+return r};
+wrappedFn.__slSpeakWrapped=true;
+window.__slOpenCards=wrappedFn;
+},400);
+})()}catch(e){if(window.console)console.warn("feat-round17-sarmad",e)}
 </script>
 </body>
 </html>
