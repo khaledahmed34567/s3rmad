@@ -3345,6 +3345,22 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round98-js">/* feat-round98-js: the discussion post a student is typing is kept as a draft on this device (per course) until it is sent, so a reload or a closed tab does not lose it */
+try{(function(){
+var K="sl_didraft",TTL=7*864e5,touched=false,mine=false;
+function t(){return document.getElementById("diText")}
+function sel(){var s=document.getElementById("diSel");return s?String(s.value||""):""}
+function save(){try{var e=t();if(!e)return;var v=e.value;if(v.trim())localStorage.setItem(K,JSON.stringify({c:sel(),v:v.slice(0,600),t:Date.now()}));else localStorage.removeItem(K)}catch(x){}}
+function load(){try{var e=t();if(!e||e.value||touched)return;var d=JSON.parse(localStorage.getItem(K)||"null");if(!d||!d.v){return}
+if(Date.now()-d.t>TTL){localStorage.removeItem(K);return}
+if(d.c!==sel())return;e.value=d.v;mine=true;try{e.dispatchEvent(new Event("input",{bubbles:true}))}finally{mine=false}}catch(x){}}
+function afterSend(){try{var e=t();if(e&&!e.value.trim())localStorage.removeItem(K)}catch(x){}}
+document.addEventListener("input",function(ev){if(ev.target&&ev.target.id==="diText"){if(!mine)touched=true;save()}},true);
+document.addEventListener("click",function(ev){if(ev.target&&ev.target.id==="diSend"){setTimeout(afterSend,1500);setTimeout(afterSend,5000)}},true);
+document.addEventListener("change",function(ev){if(ev.target&&ev.target.id==="diSel")setTimeout(load,200)},true);
+setTimeout(load,1500);setTimeout(load,4000);
+})()}catch(e){if(window.console)console.warn("feat-round98-js",e)}
+</script>
 <script id="feat-round97-js">/* feat-round97-js: result counters (search results, lecture filter, highlight filter, find-in-task) are announced when they change */
 try{(function(){
 var IDS=["srT","slLesFiltCnt","slHlFiltCnt","slFindCnt"],q=0;
