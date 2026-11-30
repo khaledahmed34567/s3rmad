@@ -3345,6 +3345,53 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round109-js">/* feat-round109-js: the course window suggests what to take next. It shows the other courses on the same learning track (the one after this course marked Next) with level, hours and your progress, each opening that course. A course on no multi-course track gets up to 3 open courses of the same level instead */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function g(n){try{if(n=="COURSES")return typeof COURSES!=="undefined"?COURSES:undefined;if(n=="TRACKS")return typeof TRACKS!=="undefined"?TRACKS:undefined;if(n=="DATA")return typeof DATA!=="undefined"?DATA:undefined;if(n=="courseLessons")return typeof courseLessons!=="undefined"?courseLessons:undefined}catch(e){}return undefined}
+function cur(){try{return localStorage.getItem("sl_last")||""}catch(e){return ""}}
+function nm(c){return (ar()?c.ar:c.en)||c.ar||c.en||""}
+function prog(cid){try{var D=g("DATA"),n=((D&&D.prog)||{})[cid]||0,f=g("courseLessons"),tp=typeof f=="function"?f(cid).length:0;return{n:n,t:tp,p:tp?Math.min(100,Math.round(n/tp*100)):0}}catch(e){return{n:0,t:0,p:0}}}
+function pick(cid,C,T){
+var out=[],title="",i,j;
+if(Array.isArray(T))for(i=0;i<T.length;i++){var cs=T[i]&&T[i].courses;if(!Array.isArray(cs))continue;var ix=cs.indexOf(cid);if(ix<0)continue;
+var rest=cs.filter(function(x){return x!=cid&&C[x]});if(!rest.length)continue;
+title=(ar()?T[i].ar:T[i].en)||T[i].ar||T[i].en||"";
+var after=cs.slice(ix+1).filter(function(x){return C[x]});
+var nx=after.length?after[0]:"";
+rest.forEach(function(x){out.push({id:x,next:x==nx,track:true})});
+return{title:title,rows:out}}
+var me=C[cid];if(!me)return null;
+Object.keys(C).forEach(function(x){var c=C[x];if(x!=cid&&c&&c.status!="soon"&&c.level==me.level&&prog(x).p<100&&out.length<3)out.push({id:x})});
+return out.length?{title:"",rows:out}:null}
+function paint(){try{
+var body=$("courseBody");if(!body)return;
+var cid=cur(),C=g("COURSES"),T=g("TRACKS");
+var old=$("cmNext");
+if(!cid||!C||!C[cid]||!body.children.length){if(old)old.remove();return}
+if(old&&old.getAttribute("data-c")==cid&&old.getAttribute("data-l")==(ar()?"a":"e"))return;
+if(old)old.remove();
+var r=pick(cid,C,T);if(!r||!r.rows.length)return;
+var A=ar(),h='<div class="csec">'+(r.title?(A?"التالي في المسار: ":"Next in this track: ")+esc(r.title):(A?"كورسات مناسبة لمستواك":"More at your level"))+'</div>';
+r.rows.forEach(function(w){var c=C[w.id],p=prog(w.id);
+var lvl=c.level=="intermediate"?(A?"متوسط":"Intermediate"):(A?"مبتدئ":"Beginner");
+var st=c.status=="soon"?(A?"قريباً":"Soon"):(p.p>=100?(A?"مكتمل":"Done"):(p.p>0?p.p+"%":""));
+h+='<a href="/learn#course-'+esc(w.id)+'" data-id="'+esc(w.id)+'" style="display:flex;align-items:center;gap:10px;margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper);color:var(--ink);text-decoration:none">'
++'<span style="flex:1;min-width:0"><b style="font-size:13.5px">'+esc(nm(c))+'</b><br><span style="font-size:12px;color:var(--ink2)">'+lvl+' · '+(c.hours||0)+' '+(A?"ساعة":"h")+'</span></span>'
++(w.next?'<span class="chip2" data-next="1">'+(A?"التالي":"Next")+'</span>':'')
++(st?'<span class="chip2 grey" data-st="1">'+esc(st)+'</span>':'')+'</a>'});
+var d=document.createElement("div");d.id="cmNext";d.setAttribute("data-c",cid);d.setAttribute("data-l",A?"a":"e");d.innerHTML=h;
+var nt=$("cmNote"),anchor=nt&&nt.previousElementSibling&&nt.previousElementSibling.className=="csec"?nt.previousElementSibling:null;
+if(anchor)anchor.parentNode.insertBefore(d,anchor);else body.appendChild(d);
+}catch(e){}}
+var cb=$("courseBody");
+new MutationObserver(function(){paint()}).observe(cb||document.body,{childList:true,subtree:!cb});
+addEventListener("hashchange",function(){setTimeout(paint,0)});
+paint();
+})()}catch(e){if(window.console)console.warn("feat-round109",e)}
+</script>
 <script id="feat-round108-js">/* feat-round108-js: study calendar on the home view, a 15-week grid (one square per day, darker means more minutes) kept on this device, with total minutes, active days and best day. The 7-day bars only remember 10 days, so this copies each day's minutes into its own longer record */
 try{(function(){
 var KEY="sl_cal",WEEKS=15;
