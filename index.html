@@ -4783,6 +4783,24 @@ function statusBadge(){
   var map = { draft: [T('مسودة', 'Draft'), ''], submitted: [T('قيد المراجعة', 'Under review'), 'gold'], approved: [T('تم التحقق', 'Verified'), 'ok'], rejected: [T('مرفوض. حدّث بياناتك وأعد الإرسال', 'Rejected. Update your details and resubmit'), 'bad'] };
   var m = map[s]; return m ? '<span class="tag ' + m[1] + '">' + m[0] + '</span>' : '';
 }
+/* ---- request progress timeline (Sent, Review, Verified) ---- */
+function tlHtml(){
+  var s = TP.approved ? 'approved' : TP.status; if (s !== 'submitted' && s !== 'approved' && s !== 'rejected') return '';
+  var cur = s === 'approved' ? 3 : 1, bad = s === 'rejected';
+  var nm = [T('وصل الطلب', 'Request sent'), bad ? T('مرفوض', 'Rejected') : T('المراجعة', 'Under review'), T('تم التحقق', 'Verified')];
+  var dots = nm.map(function(n, i){
+    var done = bad ? i === 0 : i < cur || (s === 'approved'), now = !bad && s === 'submitted' && i === 1, red = bad && i === 1;
+    var bg = red ? '#c0392b' : (done ? 'var(--accent,#299472)' : (now ? 'var(--bg,#fff)' : 'var(--bg2,#eee)')), bd = red ? '#c0392b' : (done || now ? 'var(--accent,#299472)' : 'var(--line,#ddd)');
+    var mark = red ? '\u2715' : (done ? '\u2713' : (i + 1));
+    return '<div class="tp-tl-i" data-state="' + (red ? 'bad' : done ? 'done' : now ? 'now' : 'todo') + '" style="flex:1;text-align:center;position:relative"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:' + bg + ';border:2px solid ' + bd + ';color:' + (red || done ? '#fff' : 'var(--fg,#222)') + ';font-weight:700;font-size:.85rem">' + mark + '</span><div class="xs ' + (done || now || red ? '' : 'muted') + '" style="margin-top:6px;font-weight:' + (now || red ? 700 : 400) + '">' + n + '</div></div>';
+  }).join('');
+  return '<div class="card" id="tp-tl" role="group" aria-label="' + T('تقدّم الطلب', 'Request progress') + '" style="margin-bottom:16px"><div style="display:flex;gap:4px;position:relative">' + dots + '</div><p class="muted sm" style="margin:12px 0 0;text-align:center">' + (s === 'approved' ? T('تم التحقق من حسابك.', 'Your account is verified.') : bad ? T('حدّث بياناتك وأعد الإرسال.', 'Update your details and resubmit.') : T('بنراجع بياناتك. هتظهر النتيجة هنا.', 'We are reviewing your details. The result will show here.')) + '</p></div>';
+}
+function nidHint(v){
+  var i = document.getElementById('tp-nid'); if (!i) return; var h = document.getElementById('tp-nidinfo');
+  if (!h){ h = document.createElement('div'); h.id = 'tp-nidinfo'; h.className = 'tp-hint'; var e = document.getElementById('tp-e-nid'); if (e && e.parentNode) e.parentNode.insertBefore(h, e); else return; }
+  var n = nidInfo(v); h.textContent = n.ok ? n.dob + ' \u00B7 ' + GOV[n.gov][lang === 'ar' ? 0 : 1] + ' \u00B7 ' + (n.gender === 'm' ? T('ذكر', 'Male') : T('أنثى', 'Female')) : (digits(v).replace(/\s+/g, '').length ? digits(v).replace(/\s+/g, '').length + '/14' : '');
+}
 function tpRender(){
   var r = el(); if (!r || !TP.loaded) return; var h = '';
   if (!TP.flags.portal){
@@ -4790,7 +4808,7 @@ function tpRender(){
     r.innerHTML = h; return;
   }
   if (TP.step === 0){
-    h = head(T('بوابة تم', 'Tam portal'), T('كمّل بياناتك مرة واحدة، وتم تسهّل عليك الدفع والمتابعة.', 'Complete your details once, and Tam makes paying and tracking easier.')) + (TP.status ? '<div class="row" style="margin-bottom:14px">' + T('حالة طلبك:', 'Your status:') + ' ' + statusBadge() + '</div>' : '') + stepper()
+    h = head(T('بوابة تم', 'Tam portal'), T('كمّل بياناتك مرة واحدة، وتم تسهّل عليك الدفع والمتابعة.', 'Complete your details once, and Tam makes paying and tracking easier.')) + (TP.status ? '<div class="row" style="margin-bottom:14px">' + T('حالة طلبك:', 'Your status:') + ' ' + statusBadge() + '</div>' : '') + tlHtml() + stepper()
       + '<div class="card stack" style="gap:14px"><div class="note">' + icon('lock') + '<span>' + (TP.flags.id ? T('بيانات البطاقة وصورها بتتحفظ بشكل خاص في حسابك. ما بتتنشرش، ومحدش يشوفها غير فريق سرمد المختص للمراجعة. تقدر تحذفها في أي وقت من هنا.', 'Your ID details and photos are stored privately in your account. They are never published and only the Sarmad review team can see them. You can delete them here at any time.') : T('بياناتك بتتحفظ بشكل خاص في حسابك ومحدش يشوفها غير فريق سرمد. تقدر تحذفها في أي وقت.', 'Your details are stored privately in your account, visible only to the Sarmad team. You can delete them at any time.')) + '</span></div>'
       + '<label class="row" style="gap:10px;align-items:flex-start"><input type="checkbox" id="tp-consent" style="margin-top:4px"' + (TP.d.consent ? ' checked' : '') + '><span class="sm">' + T('أوافق على حفظ بياناتي لغرض التحقق من الحساب فقط.', 'I agree to my details being stored for account verification only.') + '</span></label><div class="err" id="tp-e-consent"></div>'
       + '<div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" data-tp="go1">' + T('ابدأ', 'Start') + '</button>' + (TP.status ? '<button class="btn" type="button" data-tp="wipe">' + T('حذف بياناتي', 'Delete my data') + '</button>' : '') + '</div></div>';
@@ -4878,7 +4896,7 @@ document.addEventListener('change', function(e){
 });
 document.addEventListener('input', function(e){
   if (e.target && /^tp-/.test(e.target.id || '')){ var ee = document.getElementById('tp-e-' + e.target.id.slice(3)); if (ee) ee.textContent = ''; }
-  if (e.target && e.target.id === 'tp-nid'){ var n = nidInfo(e.target.value); TP.d.nid = e.target.value; var set = function(i, v){ var x = document.getElementById('tp-' + i); if (x) x.value = v; };
+  if (e.target && e.target.id === 'tp-nid'){ var n = nidInfo(e.target.value); TP.d.nid = e.target.value; nidHint(e.target.value); var set = function(i, v){ var x = document.getElementById('tp-' + i); if (x) x.value = v; };
     set('dob', n.ok ? n.dob : ''); TP.d.ovr = {}; cselSet('gen', n.ok ? n.gender : '', false); cselSet('gov', n.ok ? n.gov : '', false); }
 });
 
