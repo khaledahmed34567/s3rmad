@@ -3345,6 +3345,60 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
 </script>
+<script id="feat-round51-js">
+/* feat-round51-sarmad: keyboard shortcut help panel inside the lesson (Nov 30 build) */
+try{(function(){
+function ar(){return (document.documentElement.lang||"").slice(0,2)==="ar"||document.body.classList.contains("ar")}
+function T(a,b){return ar()?a:b}
+function panel(){return document.getElementById("slKeys")}
+function close(){var p=panel();if(p)p.remove()}
+function rows(){
+  return [
+    [T("بين المهام","Between tasks"),"← →"],
+    [T("بحث داخل المهمة","Search this task"),"Ctrl + F"],
+    [T("مسح البحث","Clear search"),"Esc"],
+    [T("قلب البطاقة (في المراجعة)","Flip card (review)"),"Space"],
+    [T("البطاقة السابقة/التالية","Prev/next card"),"← →"]
+  ];
+}
+function open(){
+  if(panel())return;
+  var nav=document.querySelector("#v-lesson .lv-nav");if(!nav||!nav.parentNode)return;
+  var p=document.createElement("div");
+  p.id="slKeys";
+  p.style.cssText="margin-top:10px;border:1.5px solid var(--line,#e3ded4);border-radius:12px;padding:10px 12px;background:var(--paper,#fff);font-size:12.5px;line-height:1.9";
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font-size:13px">'+T("اختصارات لوحة المفاتيح","Keyboard shortcuts")+'</b><button type="button" id="slKeysX" style="border:0;background:none;font-size:16px;cursor:pointer;color:var(--ink2,#6b6357)">×</button></div>';
+  h+=rows().map(function(r){
+    return '<div style="display:flex;justify-content:space-between;gap:10px"><span>'+r[0]+'</span><b style="font-family:inherit;font-size:11.5px;padding:1px 6px;border:1px solid var(--line,#e3ded4);border-radius:6px;white-space:nowrap">'+r[1]+'</b></div>';
+  }).join("");
+  p.innerHTML=h;
+  nav.parentNode.insertBefore(p,nav.nextSibling);
+  var x=document.getElementById("slKeysX");if(x)x.onclick=close;
+}
+function toggle(){if(panel())close();else open()}
+function hook(){
+  try{
+    var nav=document.querySelector("#v-lesson .lv-nav");if(!nav)return;
+    if(document.getElementById("slKeysBtn"))return;
+    var b=document.createElement("button");
+    b.type="button";b.id="slKeysBtn";b.className="btn";
+    b.style.cssText="margin-inline-start:8px;font-size:12px;padding:4px 9px";
+    b.setAttribute("aria-label",T("اختصارات لوحة المفاتيح","Keyboard shortcuts"));
+    b.textContent="?";
+    b.onclick=function(ev){try{ev.preventDefault();toggle()}catch(e){}};
+    nav.appendChild(b);
+  }catch(e){}
+}
+document.addEventListener("keydown",function(e){
+  try{
+    if(e.key==="Escape"&&panel()){e.preventDefault();close()}
+  }catch(x){}
+},true);
+var mo=new MutationObserver(function(){try{hook()}catch(e){}});
+mo.observe(document.body,{childList:true,subtree:true});
+setTimeout(function(){try{hook()}catch(e){}},900);
+})()}catch(e){if(window.console)console.warn("feat-round51-sarmad",e)}
+</script>
 <script id="feat-round50-js">
 /* feat-round50-sarmad: download the lesson highlights as a text file (Nov 30 build) */
 try{(function(){
