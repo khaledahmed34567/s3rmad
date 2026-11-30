@@ -3017,13 +3017,13 @@ window.__slOpenCards=openCards;
 /* add the review button next to the note-save button whenever the course modal renders */
 new MutationObserver(function(){var sv=$("cmNoteSave");if(!sv||$("slCardsBtn"))return;
 var cid="";try{var m=(location.hash||"").match(/learn-([A-Za-z0-9_-]+)/);var tx=sv.closest("[id]")}catch(e){}
-try{var ta=$("cmNote");var keys=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0)keys.push(k.slice(8))}}catch(e){}
+try{var ta=$("cmNote");var keys=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0&&k.indexOf("sl_note_ts_")!=0)keys.push(k.slice(8))}}catch(e){}
 /* the modal is per-course; recover cid from the open lesson/course link inside the modal */
 try{var a=sv.parentNode.parentNode.parentNode.querySelector('a[href*="#learn-"],a[href*="#course-"]');if(a){var mm=a.getAttribute("href").match(/#(?:learn|course)-([A-Za-z0-9_-]+)/);if(mm)cid=mm[1]}}catch(e){}
 var n20=0;try{if(cid)n20=parseCards(localStorage.getItem("sl_note_"+cid)||"").length}catch(e){}
 var b=document.createElement("button");b.type="button";b.className="btn done";b.id="slCardsBtn";b.textContent=T("راجع بالبطاقات","Review as flashcards")+(n20>0?" ("+n20+")":"");
 b.style.marginInlineStart="8px";
-b.onclick=function(){var c=cid;if(!c){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0&&(localStorage.getItem(k)||"").trim()){c=k.slice(8);break}}}catch(e){}}
+b.onclick=function(){var c=cid;if(!c){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0&&k.indexOf("sl_note_ts_")!=0&&(localStorage.getItem(k)||"").trim()){c=k.slice(8);break}}}catch(e){}}
 if(!c)c=prompt(T("اسم الكورس؟","Course id?"))||"";if(c)openCards(c)};
 sv.parentNode.appendChild(b)}).observe(document.body,{childList:true,subtree:true});
 })()}catch(e){if(window.console)console.warn("feat-round1-sarmad",e)}
@@ -3100,13 +3100,13 @@ sec.innerHTML='<div class="card2" style="display:flex;align-items:center;gap:12p
 v.insertBefore(sec,v.children[1]||null);
 $("slAllRevBtn").onclick=function(){try{
 var all="";
-for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0){var n=(localStorage.getItem(k)||"").trim();if(n)all+=n+"\n"}}
+for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0&&k.indexOf("sl_note_ts_")!=0){var n=(localStorage.getItem(k)||"").trim();if(n)all+=n+"\n"}}
 if(!all.trim()){alert(ar()?"لسه مفيش ملاحظات محفوظة. افتح أي كورس واكتب ملاحظتك الأول.":"No saved notes yet. Open any course and write your first note.");return}
 localStorage.setItem("sl_note___all__",all);
 if(window.__slOpenCards)window.__slOpenCards("__all__")}catch(e){}};
 $("slAllDlBtn").onclick=function(){try{
 var out="";
-for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0){var n=(localStorage.getItem(k)||"").trim();if(!n)continue;
+for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0&&k.indexOf("sl_note_ts_")!=0){var n=(localStorage.getItem(k)||"").trim();if(!n)continue;
 var cid=k.slice(8),name=cid;try{if(typeof CDET!=="undefined"&&CDET[cid])name=(CDET[cid].title&&CDET[cid].title.ar)||CDET[cid].title||cid}catch(e){}
 out+="=== "+name+" ("+cid+") ===\n"+n+"\n\n"}}
 if(!out.trim()){alert(ar()?"لسه مفيش ملاحظات محفوظة.":"No saved notes yet.");return}
@@ -3127,7 +3127,7 @@ var b=document.createElement("button");b.type="button";b.className="btn";b.id="s
 b.textContent=ar()?"انسخ كل الملاحظات":"Copy all notes";
 b.onclick=function(){try{
 var out="";
-for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0){var n=(localStorage.getItem(k)||"").trim();if(!n)continue;
+for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("sl_note_")==0&&k.indexOf("sl_note_ts_")!=0){var n=(localStorage.getItem(k)||"").trim();if(!n)continue;
 var cid=k.slice(8),name=cid;try{if(typeof CDET!=="undefined"&&CDET[cid])name=(CDET[cid].title&&CDET[cid].title.ar)||CDET[cid].title||cid}catch(e){}
 out+="=== "+name+" ("+cid+") ===\n"+n+"\n\n"}}
 if(!out.trim()){alert(ar()?"لسه مفيش ملاحظات محفوظة.":"No saved notes yet.");return}
@@ -3342,6 +3342,61 @@ paint();
 new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round28-sarmad",e)}
+</script>
+<script id="feat-round29-js">
+/* feat-round29-sarmad: browse and search all notes (Nov 30 build) */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function cname(cid){try{if(typeof CDET!=="undefined"&&CDET[cid]){var t=CDET[cid].title;return (t&&t.ar&&ar())?t.ar:((t&&t.en)||(t&&t.ar)||(typeof t=="string"?t:cid))}}catch(e){}return cid}
+function notes(){var out=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+if(k.indexOf("sl_note_")==0&&k.indexOf("sl_note_ts_")!=0){var n=(localStorage.getItem(k)||"").trim();if(n)out.push({cid:k.slice(8),n:n})}}}catch(e){}
+return out}
+function esc3(e){if(e.key=="Escape")cl2()}
+function cl2(){var o=$("slBrOv");if(o)o.remove();document.removeEventListener("keydown",esc3)}
+function render(q){try{
+var box=$("slBrList");if(!box)return;
+q=(q||"").trim().toLowerCase();
+var items=notes().filter(function(x){var nm=cname(x.cid).toLowerCase();return !q||x.n.toLowerCase().indexOf(q)>-1||nm.indexOf(q)>-1});
+box.innerHTML=items.length?items.map(function(x,i){
+return '<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff">'
++'<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px"><b style="flex:1;font-size:13.5px">'+esc(cname(x.cid))+'</b><button type="button" data-cp="'+i+'" style="flex:0 0 auto;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer">'+(ar()?"انسخ":"Copy")+'</button></div>'
++'<div style="font-size:13px;line-height:1.9;white-space:pre-wrap">'+esc(x.n)+'</div></div>'
+}).join(""):'<div style="color:var(--ink2);font-size:13px;padding:8px">'+(ar()?"لا توجد ملاحظات مطابقة":"No matching notes")+'</div>';
+box.querySelectorAll("[data-cp]").forEach(function(b){b.onclick=function(){try{
+var it=items[+b.getAttribute("data-cp")];if(!it)return;
+function done(){var t0=b.textContent;b.textContent=ar()?"اتنسخت":"Copied";setTimeout(function(){b.textContent=t0},1500)}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(it.n).then(done);return}
+var ta=document.createElement("textarea");ta.value=it.n;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();done();
+}catch(e){}}});
+}catch(e){}}
+function open(){try{
+if($("slBrOv"))return;
+if(!notes().length){alert(ar()?"لسه مفيش ملاحظات محفوظة.":"No saved notes yet.");return}
+var ov=document.createElement("div");ov.id="slBrOv";
+ov.style.cssText="position:fixed;inset:0;background:rgba(10,24,16,.55);z-index:95;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto";
+ov.innerHTML='<div style="background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:560px;width:100%;padding:18px">'
++'<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b style="flex:1;font-size:15.5px">'+(ar()?"كل ملاحظاتك":"All your notes")+'</b><button type="button" id="slBrX" style="border:0;background:none;font-size:24px;cursor:pointer;color:var(--ink);line-height:1">&times;</button></div>'
++'<input id="slBrQ" type="search" placeholder="'+(ar()?"ابحث في الملاحظات...":"Search notes...")+'" style="width:100%;box-sizing:border-box;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;margin-bottom:10px">'
++'<div id="slBrList" style="display:grid;gap:8px;max-height:55vh;overflow:auto"></div></div>';
+document.body.appendChild(ov);
+$("slBrX").onclick=cl2;
+ov.addEventListener("click",function(e){if(e.target==ov)cl2()});
+document.addEventListener("keydown",esc3);
+$("slBrQ").addEventListener("input",function(){render(this.value)});
+render("");
+}catch(e){}}
+function addBtn(){try{
+var cp=$("slAllCpBtn");if(!cp||$("slBrBtn"))return;
+var b=document.createElement("button");b.type="button";b.className="btn";b.id="slBrBtn";b.style.marginInlineStart="6px";
+b.textContent=ar()?"تصفح الملاحظات":"Browse notes";
+b.onclick=open;
+cp.parentNode.insertBefore(b,cp.nextSibling);
+}catch(e){}}
+new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});
+addBtn();
+})()}catch(e){if(window.console)console.warn("feat-round29-sarmad",e)}
 </script>
 
 <script id="feat-round6-js">
