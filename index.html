@@ -4929,6 +4929,43 @@ AFTER.push(function(r){
 if (parse().name === 'tamportal' || parse().name === 'tam') { try { render(); } catch (e) {} }
 })();
 </script>
+<script id="tam-pay-js">
+(function(){
+'use strict';
+/* Tam checkout: receipt preview with size, change and remove. Additive, listens to the existing file input only. */
+var URLS = [];
+function box(){ return document.getElementById('ck-prev'); }
+function mk(inp){
+  var b = box(); if (b) return b;
+  var lab = inp.previousElementSibling && inp.previousElementSibling.classList.contains('drop') ? inp.previousElementSibling : document.querySelector('label.drop[for="ck-file"]'); if (!lab) return null;
+  b = document.createElement('div'); b.id = 'ck-prev'; b.hidden = true; b.style.cssText = 'display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px;border:1px solid var(--line,#ddd);border-radius:var(--r-sm,12px);background:var(--bg2,#f4f4f4)';
+  lab.insertAdjacentElement('afterend', b); return b;
+}
+function sizeTxt(n){ return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function clearUrls(){ while (URLS.length) { try { URL.revokeObjectURL(URLS.pop()); } catch (e) {} } }
+function show(inp){
+  var f = inp.files && inp.files[0], b = mk(inp); if (!b) return;
+  clearUrls();
+  if (!f || !/^image\//.test(f.type)) { b.hidden = true; b.innerHTML = ''; return; }
+  var u = URL.createObjectURL(f); URLS.push(u);
+  var ar = (document.documentElement.lang || 'ar') === 'ar', big = f.size > 8 * 1024 * 1024;
+  b.hidden = false; b.innerHTML = '';
+  var im = document.createElement('img'); im.src = u; im.alt = ''; im.style.cssText = 'width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line2,#ccc);flex:none;background:var(--bg3,#eee)';
+  var tx = document.createElement('div'); tx.style.cssText = 'flex:1;min-width:0;display:grid;gap:2px';
+  var nm = document.createElement('b'); nm.className = 'sm'; nm.dir = 'ltr'; nm.setAttribute('data-keep', ''); nm.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start'; nm.textContent = f.name;
+  var sz = document.createElement('span'); sz.className = 'muted xs'; sz.setAttribute('data-keep', ''); sz.textContent = sizeTxt(f.size) + (big ? (ar ? ' · أكبر من 8 ميجا' : ' · over 8 MB') : '');
+  if (big) sz.style.color = '#c0392b';
+  tx.appendChild(nm); tx.appendChild(sz);
+  var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn'; rm.id = 'ck-rm'; rm.textContent = ar ? 'إزالة' : 'Remove'; rm.style.flex = 'none';
+  rm.addEventListener('click', function(){
+    inp.value = ''; var fn = document.getElementById('ck-fname'); if (fn) fn.textContent = ar ? 'اختر صورة الإيصال' : 'Choose the receipt image';
+    var pay = document.getElementById('ck-pay'); if (pay) pay.disabled = true; show(inp);
+  });
+  b.appendChild(im); b.appendChild(tx); b.appendChild(rm);
+}
+document.addEventListener('change', function(e){ var t = e.target; if (t && t.id === 'ck-file') show(t); });
+})();
+</script>
 <script id="legal-nocopy-js">(function(){function inl(e){var n=e.target;if(n&&n.nodeType===3)n=n.parentNode;var sel=window.getSelection&&window.getSelection(),a=sel&&sel.anchorNode;if(a&&a.nodeType===3)a=a.parentNode;return !!((n&&n.closest&&n.closest(".legal-nocopy"))||(a&&a.closest&&a.closest(".legal-nocopy")))}["copy","cut","contextmenu","dragstart"].forEach(function(t){document.addEventListener(t,function(e){if(inl(e)){e.preventDefault();if(e.clipboardData&&e.clipboardData.setData){try{e.clipboardData.setData("text/plain","")}catch(x){}}}},true)});document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&(e.key==="c"||e.key==="x"||e.key==="C"||e.key==="X")){var sel=window.getSelection&&window.getSelection(),a=sel&&sel.anchorNode;if(a&&a.nodeType===3)a=a.parentNode;if(a&&a.closest&&a.closest(".legal-nocopy"))e.preventDefault()}},true)})();</script>
 <style id="cv3-bi-css">.cv3-bi .cv3-n{font-size:40px;margin:6px 0 0}.cv3-bi .cv3-n.en{font-size:34px;font-family:"IBM Plex Sans",sans-serif}.cv3-bi .cv3-c{font-size:22px;margin:4px 0 0}.cv3-bi .cv3-c.en{font-size:19px;font-family:"IBM Plex Sans",sans-serif}.cv3-bi .cv3-lead{margin:8px 0 0;font-size:13.5px}.cv3-bi .cv3-k{margin-bottom:2px}.cv3-dv{display:block;width:120px;height:1px;background:#e6ddc9;margin:14px 0 6px}.cv3-bi .cv3-m{margin:12px 0 0;font-size:12.5px;line-height:1.7}.cv3-blk{text-align:center;width:100%}</style>
 <style id="gift-nav-css">@media(min-width:1121px) and (max-width:1560px){.nav a,.nav button{padding:.5em .5em;font-size:.86rem;gap:4px}.nav{margin-inline-start:2px}}@media(min-width:1121px) and (max-width:1240px){.nav a,.nav button{padding:.45em .38em;font-size:.82rem}}</style>
