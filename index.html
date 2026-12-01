@@ -9502,7 +9502,7 @@ document.addEventListener('input',function(e){
 </script>
 
 
-<script id="sarmad-batch25">
+<script id="sarmad-batch25-fix">
 (function(){
 'use strict';
 /* batch25: the forgot-password chip is a <button> with no type inside the sign-in form, so clicking it
@@ -9534,6 +9534,138 @@ function run(){clearTimeout(t);t=setTimeout(function(){try{chips();modalFocus()}
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
 window.addEventListener('hashchange',function(){setTimeout(run,80)});
 run();
+})();
+</script>
+
+
+<style id="rq-b24-css">
+.rq-fs{display:inline-flex;gap:4px;align-items:center}
+.rq-fs button{font:inherit}
+.rq-fs button[disabled]{opacity:.45;cursor:default}
+.rq-fs .rq-fs-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<script id="sarmad-batch24">
+(function(){
+'use strict';
+function L2(ar,en){return (document.documentElement.lang||'ar').indexOf('en')===0?en:ar}
+/* f48: text size control in the footer, remembered between visits */
+var FS=[90,100,112],KEY='rqFont';
+function cur(){
+  var v=100;
+  try{v=parseInt(localStorage.getItem(KEY)||'100',10)}catch(e){}
+  return FS.indexOf(v)>-1?v:100;
+}
+function applySize(v){
+  document.documentElement.style.fontSize=(v===100?'':v+'%');
+  try{localStorage.setItem(KEY,String(v))}catch(e){}
+  paint();
+}
+function paint(){
+  var v=cur(),w=document.querySelector('.rq-fs');
+  if(!w)return;
+  var i=FS.indexOf(v),minus=w.querySelector('[data-rqfs="-"]'),plus=w.querySelector('[data-rqfs="+"]'),live=w.querySelector('.rq-fs-live');
+  if(minus)minus.disabled=(i<=0);
+  if(plus)plus.disabled=(i>=FS.length-1);
+  if(minus)minus.setAttribute('aria-label',L2('تصغير الخط','Smaller text')+' ('+v+'%)');
+  if(plus)plus.setAttribute('aria-label',L2('تكبير الخط','Larger text')+' ('+v+'%)');
+  if(live){var t=L2('حجم الخط ','Text size ')+v+'%';if(live.textContent!==t)live.textContent=t}
+}
+function step(d){
+  var i=FS.indexOf(cur());
+  var n=Math.min(FS.length-1,Math.max(0,i+d));
+  if(n!==i)applySize(FS[n]);
+}
+function build(){
+  var row=document.querySelector('#ftr .ftr-bottom .row');
+  if(!row||row.querySelector('.rq-fs'))return;
+  var w=document.createElement('span');w.className='rq-fs';
+  var m=document.createElement('button');m.type='button';m.className='chip';m.setAttribute('data-rqfs','-');m.textContent='A−';
+  var p=document.createElement('button');p.type='button';p.className='chip';p.setAttribute('data-rqfs','+');p.textContent='A+';
+  var live=document.createElement('span');live.className='rq-fs-live';live.setAttribute('aria-live','polite');
+  w.appendChild(m);w.appendChild(p);w.appendChild(live);
+  row.insertBefore(w,row.firstChild);
+  paint();
+}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-rqfs]'):null;
+  if(!b)return;
+  e.preventDefault();
+  step(b.getAttribute('data-rqfs')==='+'?1:-1);
+},true);
+/* f49: arrow keys keep the highlighted search result in view */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+  var q=e.target;
+  if(!q||q.id!=='cmd-q')return;
+  setTimeout(function(){
+    var on=document.querySelector('#cmd-list .cmd-it.on')||document.querySelector('#cmd-list .cmd-it');
+    if(!on)return;
+    var list=document.getElementById('cmd-list');
+    if(!list)return;
+    var r=on.getBoundingClientRect(),lr=list.getBoundingClientRect();
+    if(r.top<lr.top||r.bottom>lr.bottom){try{on.scrollIntoView({block:'nearest'})}catch(err){}}
+  },0);
+},true);
+var busy=false;
+new MutationObserver(function(){if(busy)return;busy=true;try{build();paint()}catch(e){}busy=false}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(function(){paint()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+try{applySize(cur())}catch(e){}
+build();paint();
+})();
+</script>
+
+
+<script id="sarmad-batch25">
+(function(){
+'use strict';
+function L2(ar,en){return (document.documentElement.lang||'ar').indexOf('en')===0?en:ar}
+/* f50: when the site search finds nothing, offer the next step instead of a dead end */
+function noResults(){
+  var list=document.getElementById('cmd-list');
+  if(!list)return;
+  var empty=list.querySelector('.empty');
+  if(!empty||empty.dataset.rqCta)return;
+  empty.dataset.rqCta='1';
+  var a=document.createElement('a');
+  a.href='#contact';
+  a.className='link';
+  a.textContent=L2('اسألنا مباشرة','Ask us directly');
+  a.style.display='inline-block';
+  a.style.marginTop='8px';
+  a.addEventListener('click',function(){
+    var mb=document.getElementById('modal-back');
+    if(mb&&mb.parentNode)mb.parentNode.removeChild(mb);
+  });
+  empty.appendChild(document.createElement('br'));
+  empty.appendChild(a);
+}
+/* f51: switching language keeps the reader where they were on the page */
+var keep=null;
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-act="lang"]'):null;
+  if(!t)return;
+  keep={y:window.pageYOffset||document.documentElement.scrollTop||0,t:Date.now()};
+},true);
+function restore(){
+  if(!keep)return;
+  if(Date.now()-keep.t>3000){keep=null;return}
+  var max=Math.max(0,(document.documentElement.scrollHeight||0)-window.innerHeight);
+  var target=Math.min(keep.y,max);
+  if(Math.abs((window.pageYOffset||0)-target)>4){
+    try{window.scrollTo(0,target)}catch(e){}
+  }
+}
+var busy=false;
+new MutationObserver(function(){
+  if(busy)return;busy=true;
+  try{noResults();restore()}catch(e){}
+  busy=false;
+}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(function(){
+  setTimeout(restore,60);
+  setTimeout(restore,260);
+  setTimeout(function(){keep=null},1400);
+}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
 
