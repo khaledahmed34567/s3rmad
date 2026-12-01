@@ -4282,6 +4282,92 @@ FORMS.verifyInv = f => { const r = String(new FormData(f).get('ref') || '').toUp
   const sval = f => f && f.stringValue != null ? f.stringValue : '';
   const serOf = (id, at) => 'RQ-' + new Date(at).toISOString().slice(2, 10).replace(/-/g, '') + '-' + id.slice(0, 6).toUpperCase();
   const PS = { approved: ['تم الدفع', 'Paid'], pending: ['قيد مراجعة الدفع', 'Payment under review'], rejected: ['مرفوض', 'Rejected'] };
+  /* reads the masked public copy rqpub/{id} only (serial, date, total, payment status, fingerprint): no name, phone, address or email exist there */
+  async function rqCheck(id, h) {
+    if (!/^[A-Za-z0-9]{10,40}$/.test(id)) return { bad: 1 };
+    const u = 'https://firestore.googleapis.com/v1/projects/' + RQP + '/databases/(default)/documents/rqpub/' + id + '?key=' + RQK + '&mask.fieldPaths=ser&mask.fieldPaths=at&mask.fieldPaths=tot&mask.fieldPaths=ps&mask.fieldPaths=fp&mask.fieldPaths=cn';
+    const r = await fetch(u); if (r.status === 404 || r.status === 403) return { nf: 1 }; if (!r.ok) throw new Error('net');
+    const f = (await r.json()).fields || {}; const fp = sval(f.fp);
+    return { ok: !!h && !!fp && fp === String(h).toUpperCase(), ser: sval(f.ser), at: num(f.at), total: num(f.tot), ps: sval(f.ps), fp, cn: !!(f.cn && f.cn.booleanValue) };
+  }
+  const box = () => document.getElementById('ivres');
+  const show = (h) => { const b = box(); if (b) { b.innerHTML = h; try { fixDigits(b) } catch (e) { } } };
+  const wait = () => show('<div class="spin" style="margin:18px auto"></div>');
+  async function showRq(id, h) {
+    wait();
+    try {
+      const x = await rqCheck(id, h);
+      if (x.nf || x.bad) return show(vRes(false, T('فاتورة غير موجودة', 'Invoice not found'), T('لم نجد فاتورة رقيم بهذا الرمز.', 'No Raqeem invoice matches this code.')));
+      const rows = [[T('رقم الفاتورة', 'Invoice no.'), esc(x.ser), 1], [T('التاريخ', 'Date'), fmtDate(x.at)], [T('الإجمالي', 'Total'), esc(x.total) + ' ' + T('ج.م', 'EGP')], [T('حالة الدفع', 'Payment'), (PS[x.ps] || ['—', '—'])[lang === "ar" ? 0 : 1]], [T('البصمة الرقمية', 'Fingerprint'), esc(x.fp), 1]];
+      show(x.ok ? vRes(true, T('فاتورة صحيحة وصادرة من رقيم', 'Valid invoice issued by Raqeem'), T('البصمة الرقمية على الفاتورة مطابقة للمسجّلة.', 'The fingerprint on the invoice matches our record.'), rows)
+        : vRes(false, T('الفاتورة غير مطابقة', 'Invoice does not match'), T('البصمة على الفاتورة لا تطابق المسجّل. قد تكون معدّلة.', 'The fingerprint on this invoice does not match our record. It may have been altered.'), rows.slice(0, 1)));
+    } catch (e) { show('<p class="muted">' + T('تعذر التحقق الآن. جرّب مرة أخرى.', 'Could not verify now. Try again.') + '</p>'); }
+  }
+  function route(txt) {
+    txt = String(txt || '').trim(); if (!txt) return false;
+    let m; try { const u = new URL(txt); const id = u.searchParams.get('verify'); if (id) { showRq(id, u.searchParams.get('h')); return true; } if (/verify-/i.test(u.hash)) { go(u.hash.slice(1).replace(/[^A-Za-z0-9-]/g, '')); return true; } } catch (e) { }
+    const up = txt.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    if (/^(TAM|CRT)-/.test(up)) { go('verify-' + up); return true; }
+    if (/^RQ-/.test(up)) { show('<p class="sm muted">' + T('رقم فاتورة رقيم وحده لا يكفي للتحقق. ارفع صورة الفاتورة أو امسح رمز QR وسنتحقق من البصمة الرقمية.', 'A Raqeem number alone is not enough to verify. Upload the invoice image or scan its QR code and we check the digital fingerprint.') + '</p>'); return true; }
+    return false;
+  }
+  let jq;
+  const loadJsQR = () => jq || (jq = new Promise((ok, no) => { if (window.jsQR) return ok(window.jsQR); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; s.onload = () => ok(window.jsQR); s.onerror = () => no(); document.head.appendChild(s); }));
+  async function decode(file) {
+    const bmp = await createImageBitmap(file); const out = [];
+    if ('BarcodeDetector' in window) { try { const d = new BarcodeDetector({ formats: ['qr_code', 'code_128'] }); (await d.detect(bmp)).forEach(c => out.push(c.rawValue)); } catch (e) { } }
+    if (out.length) return out;
+    for (const sc of [1, 0.6, 0.4]) {
+      const w = Math.round(bmp.width * sc), h = Math.round(bmp.height * sc); if (w < 80) continue;
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0, w, h);
+      try { const q = (await loadJsQR())(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' }); if (q && q.data) return [q.data]; } catch (e) { }
+    }
+    return out;
+  }
+  window.__ivRoute = route; window.__ivDecode = decode;
+  async function onFile(inp) {
+    const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+    if (!/^image\//.test(f.type)) return show('<p class="sm muted">' + T('ارفع صورة الفاتورة (JPG أو PNG). ملفات PDF: صوّر الشاشة وارفع الصورة.', 'Upload an image of the invoice (JPG or PNG). For a PDF, take a screenshot and upload that.') + '</p>');
+    wait(); let vals = []; try { vals = await decode(f); } catch (e) { }
+    for (const v of vals) if (/verify=|^(TAM|CRT)-/i.test(String(v))) { if (route(v)) return; }
+    for (const v of vals) if (route(v)) return;
+    show('<p class="sm muted">' + T('لم نقرأ رمزًا من الصورة. تأكد أن رمز QR واضح وكامل وغير مقصوص، أو اكتب الرقم.', 'We could not read a code from the image. Make sure the QR code is sharp and fully in frame, or type the number.') + '</p>');
+  }
+  const HELP = () => {
+    const a = (x, y, t, anchor) => `<text x="${x}" y="${y}" class="hl" text-anchor="${anchor || 'start'}">${t}</text>`;
+    return `<svg viewBox="0 0 480 330" class="ivh" style="width:100%;max-width:420px;height:auto;direction:ltr" role="img" aria-label="${T('مكان رقم الفاتورة', 'Where the invoice number is')}"><style>.hl{font:600 13px sans-serif;fill:#1a1a1a;direction:ltr;unicode-bidi:plaintext}.hb{fill:#fffdf9;stroke:#1a1a1a;stroke-width:1.5}.hg{fill:#cfc8bb}.hk{fill:#1a1a1a}.ha{stroke:#c8442b;stroke-width:2;fill:none}.hn{fill:#c8442b}</style>
+<rect class="hb" x="20" y="8" width="200" height="314" rx="8"/><rect x="20" y="8" width="200" height="30" rx="8" class="hk"/>
+<rect class="hg" x="110" y="48" width="100" height="6" rx="3"/><rect class="hg" x="150" y="60" width="60" height="6" rx="3"/>
+<rect x="104" y="46" width="112" height="22" fill="none" stroke="#c8442b" stroke-width="2" rx="3"/>
+<rect class="hg" x="40" y="82" width="170" height="5" rx="2"/><rect class="hg" x="40" y="94" width="150" height="5" rx="2"/><rect class="hg" x="40" y="106" width="160" height="5" rx="2"/><rect class="hg" x="40" y="118" width="120" height="5" rx="2"/>
+<rect class="hg" x="40" y="136" width="170" height="14" rx="3" opacity=".5"/><rect class="hg" x="40" y="156" width="170" height="14" rx="3" opacity=".5"/>
+<g transform="translate(86 184)"><rect width="48" height="48" fill="none" stroke="#c8442b" stroke-width="2" rx="2"/><path d="M4 4h12v12H4zM32 4h12v12H32zM4 32h12v12H4zM20 6h8v8h-8zM20 20h10v6H20zM34 24h10v8H34zM22 34h8v10h-8z" class="hk"/></g>
+<g transform="translate(46 242)"><rect width="128" height="30" fill="none" stroke="#c8442b" stroke-width="2" rx="2"/>${Array.from({ length: 30 }, (_, i) => `<rect x="${4 + i * 4}" y="4" width="${i % 3 ? 2 : 3}" height="22" class="hk"/>`).join('')}</g>
+<rect x="46" y="278" width="128" height="14" fill="none" stroke="#c8442b" stroke-width="2" rx="2"/><rect class="hg" x="56" y="283" width="108" height="4" rx="2"/>
+<path class="ha" d="M104 57H300"/><path class="ha" d="M300 57l-8-5m8 5l-8 5"/><circle class="hn" cx="318" cy="57" r="12"/><text x="318" y="61" text-anchor="middle" style="font:700 12px sans-serif;fill:#fff">1</text>
+<path class="ha" d="M134 208H300"/><circle class="hn" cx="318" cy="208" r="12"/><text x="318" y="212" text-anchor="middle" style="font:700 12px sans-serif;fill:#fff">2</text>
+<path class="ha" d="M174 257H300"/><circle class="hn" cx="318" cy="257" r="12"/><text x="318" y="261" text-anchor="middle" style="font:700 12px sans-serif;fill:#fff">3</text>
+<path class="ha" d="M174 285H300"/><circle class="hn" cx="318" cy="285" r="12"/><text x="318" y="289" text-anchor="middle" style="font:700 12px sans-serif;fill:#fff">4</text>
+${a(336, 61, T('الرقم التسلسلي', 'Serial no.'))}${a(336, 212, 'QR')}${a(336, 261, T('باركود', 'Barcode'))}${a(336, 289, T('البصمة', 'Fingerprint'))}</svg>`;
+  };
+  const CARD = () => `<section class="sec" style="padding-top:0"><div class="wrap" style="max-width:720px"><div class="card stack" style="gap:12px"><h3 class="h3" style="margin:0">${T('تحقق من فاتورة', 'Verify an invoice')}</h3><p class="sm muted" style="margin:0">${T('ارفع صورة الفاتورة (سرمد أو رقيم) وسنقرأ الرمز ونخبرك إن كانت صحيحة، أو اكتب رقمها.', 'Upload an image of the invoice (Sarmad or Raqeem) and we read its code and tell you if it is valid, or type its number.')}</p>
+<label class="btn primary" style="text-align:center;cursor:pointer;display:block">${T('ارفع صورة الفاتورة', 'Upload invoice image')}<input type="file" id="ivf" accept="image/*" style="display:none"></label>
+<form class="row" data-form="verifyInv" style="gap:8px"><input name="ref" dir="ltr" placeholder="TAM-XXXXXXXX / RQ-XXXXXX-XXXXXX" style="flex:1" required><button class="btn" type="submit">${T('تحقق', 'Verify')}</button></form>
+<div id="ivres" aria-live="polite"></div>
+<details><summary class="sm" style="cursor:pointer">${T('وين رقم الفاتورة؟', 'Where is the invoice number?')}</summary><div style="margin-top:10px;text-align:center">${HELP()}<p class="xs muted" style="margin:6px 0 0">${T('الرقم التسلسلي في أعلى الفاتورة، وتحته الرمز والباركود والبصمة في أسفلها. مثال توضيحي ببيانات وهمية.', 'The serial number is at the top; the QR, barcode and fingerprint are at the bottom. Illustration with dummy data.')}</p></div></details></div></div></section>`;
+  AFTER.push(r => { if (r.name !== 'tam') return; const v = $('#main .view'); if (!v) return; v.querySelectorAll('[data-form="verifyInv"]').forEach(f => { const c = f.closest('section'); if (c) c.remove(); }); v.insertAdjacentHTML('beforeend', CARD()); const i = document.getElementById('ivf'); if (i) i.addEventListener('change', () => onFile(i)); });
+  FORMS.verifyInv = f => { const r = String(new FormData(f).get('ref') || '').trim(); if (r.length < 5) return toast(T('اكتب رقم الفاتورة.', 'Enter the invoice number.')); if (!route(r)) show('<p class="sm muted">' + T('الرقم غير معروف. أمثلة: TAM-… أو RQ-…', 'Unknown format. Examples: TAM-… or RQ-…') + '</p>'); };
+  const ov = ROUTE.verify; ROUTE.verify = function (r) { const ref = String(r.id || '').toUpperCase(); if (/^RQ-/.test(ref)) return '<section class="wrap" style="padding-block:40px;max-width:640px"><div id="vbox">' + vRes(false, T('أرسل صورة الفاتورة', 'Upload the invoice'), T('فواتير رقيم تُتحقق بالبصمة الرقمية. افتح صفحة تم وارفع صورة الفاتورة.', 'Raqeem invoices are checked by their digital fingerprint. Open the Tam page and upload the invoice image.')) + '<p style="text-align:center;margin-top:14px"><a class="btn" href="#tam">' + T('صفحة تم', 'Tam page') + '</a></p></div></section>'; return ov(r); };
+})();
+/* ---------- Tam: verify an invoice by uploading it (Raqeem RQ- / Sarmad TAM-) ---------- */
+(function () {
+  const RQP = 'studio-1103988675-b2bf8', RQK = 'AIzaSyAh6U_SyBdhvcy9JI89YHu3jlXIS1ANW8A';
+  const MON = 'https://raqeem.qd.je/';
+  const sha = async s => { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16).toUpperCase(); };
+  const num = f => f && (f.integerValue != null ? +f.integerValue : f.doubleValue != null ? +f.doubleValue : null);
+  const sval = f => f && f.stringValue != null ? f.stringValue : '';
+  const serOf = (id, at) => 'RQ-' + new Date(at).toISOString().slice(2, 10).replace(/-/g, '') + '-' + id.slice(0, 6).toUpperCase();
+  const PS = { approved: ['تم الدفع', 'Paid'], pending: ['قيد مراجعة الدفع', 'Payment under review'], rejected: ['مرفوض', 'Rejected'] };
   /* only the four fields needed for the check come back (mask): never name, phone, address or email */
   /* Reads the PUBLIC masked copy rqpub/{id} (serial, date, total, payment status, fingerprint, masked name). The full order
      document is no longer readable without the owner's login, so this page must never ask for it. */
