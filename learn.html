@@ -6776,5 +6776,37 @@ function boot(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })()}catch(e){if(window.console)console.warn("feat-tam-l2-js",e)}
 </script>
+<script id="feat-tam-l3-js">/* feat-tam-l3-js: search box above the discussion posts of a course. Type to show only the posts that contain the words, with a count and a "no match" message. The posts are not changed or reloaded. */
+try{(function(){
+function ar(){return document.documentElement.lang!=="en"&&document.documentElement.dir!=="ltr"}
+var css=document.createElement("style");
+css.textContent="#slDq{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:10px 14px;border:1px solid var(--line,#d5dde3);border-radius:999px;background:var(--paper,#fff);color:var(--ink,inherit);margin:0 0 6px}#slDqN{font-size:12.5px;color:var(--ink2,#666);min-height:18px;margin:0 4px 10px}";
+document.head.appendChild(css);
+var q="";
+function norm(s){return String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")}
+function apply(){
+  var list=document.getElementById("discList"),n=document.getElementById("slDqN");if(!list)return;
+  var rows=list.querySelectorAll(".item"),shown=0,terms=norm(q).split(/\s+/).filter(Boolean);
+  rows.forEach(function(r){var t=norm(r.textContent),ok=terms.every(function(w){return t.indexOf(w)>=0});r.style.display=ok?"":"none";if(ok)shown++});
+  var old=document.getElementById("slDqE");if(old)old.remove();
+  if(!n)return;
+  if(!rows.length||!terms.length){n.textContent="";return}
+  n.textContent=ar()?(shown+" من "+rows.length+" مشاركة"):(shown+" of "+rows.length+" posts");
+  if(!shown){var e=document.createElement("div");e.id="slDqE";e.className="empty";e.textContent=ar()?"لا توجد مشاركات مطابقة.":"No posts match.";list.parentNode.insertBefore(e,list)}
+}
+function inject(){
+  var list=document.getElementById("discList");if(!list||document.getElementById("slDq"))return;
+  var inp=document.createElement("input");inp.type="search";inp.id="slDq";inp.autocomplete="off";
+  var n=document.createElement("div");n.id="slDqN";n.setAttribute("aria-live","polite");
+  function lab(){inp.placeholder=ar()?"ابحث في النقاشات":"Search the discussion";inp.setAttribute("aria-label",inp.placeholder)}
+  lab();
+  inp.addEventListener("input",function(){q=inp.value;apply()});
+  new MutationObserver(function(){lab();apply()}).observe(list,{childList:true});
+  list.parentNode.insertBefore(inp,list);list.parentNode.insertBefore(n,list);
+}
+function boot(){if(!document.getElementById("discList")){setTimeout(boot,500);return}inject()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-tam-l3-js",e)}
+</script>
 </body>
 </html>
