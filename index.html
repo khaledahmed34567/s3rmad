@@ -8634,5 +8634,49 @@ window.addEventListener('hashchange',function(){setTimeout(run,100)});run();
 })();
 </script>
 
+
+<style id="rq-b14-css">
+.rq-req{margin:0 0 8px;font-size:.85rem;color:var(--muted,#666)}
+.rq-req.done{color:#1e7a46}
+.rq-lh{display:block;margin-top:6px;font-size:.8rem;color:#b3261e}
+.rq-lh:empty{display:none}
+</style>
+<script id="sarmad-batch14">
+(function(){
+'use strict';
+function L2(a,e){return (document.documentElement.lang||'ar').indexOf('en')===0?e:a}
+var RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function req(){
+  var f=document.querySelector('form[data-form="signup"]');if(!f||f.dataset.rqR)return;f.dataset.rqR='1';
+  var b=f.querySelector('button[type="submit"]');if(!b)return;
+  var p=document.createElement('p');p.className='rq-req';p.setAttribute('aria-live','polite');b.parentNode.insertBefore(p,b);
+  function upd(){
+    var left=[].filter.call(f.querySelectorAll('input[required],select[required],textarea[required]'),function(e){
+      if(e.type==='checkbox'||e.type==='radio')return !f.querySelector('[name="'+e.name+'"]:checked');
+      return !String(e.value||'').trim()}).length;
+    var t=left?L2('متبقي '+left+' حقول مطلوبة','Required fields left: '+left):L2('كل الحقول المطلوبة مكتملة','All required fields are filled');
+    if(p.textContent!==t)p.textContent=t;var d=!left;if(p.classList.contains('done')!==d)p.classList.toggle('done',d);
+  }
+  f.addEventListener('input',upd);f.addEventListener('change',upd);
+  new MutationObserver(upd).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  upd();
+}
+function login(){
+  var i=document.getElementById('l-id');if(!i||i.dataset.rqL)return;i.dataset.rqL='1';
+  var h=document.createElement('small');h.className='rq-lh';h.id='rq-login-hint';h.setAttribute('role','alert');
+  i.parentNode.appendChild(h);i.setAttribute('aria-describedby','rq-login-hint');
+  function msg(){var v=i.value.trim(),bad=v&&!RE.test(v);i.setAttribute('aria-invalid',bad?'true':'false');
+    var t=bad?L2('اكتب بريدًا صحيحًا مثل name@mail.com','Enter a valid email like name@mail.com'):'';if(h.textContent!==t)h.textContent=t}
+  i.addEventListener('blur',function(){var v=i.value.trim().toLowerCase();if(v!==i.value)i.value=v;msg()});
+  i.addEventListener('input',function(){if(i.getAttribute('aria-invalid')==='true')msg()});
+  i.addEventListener('invalid',msg);
+  new MutationObserver(msg).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+}
+var busy=false;function run(){if(busy)return;busy=true;try{req();login()}catch(e){}busy=false}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('hashchange',function(){setTimeout(run,100)});run();
+})();
+</script>
+
 </body>
 </html>
