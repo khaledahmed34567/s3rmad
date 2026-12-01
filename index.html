@@ -9404,5 +9404,102 @@ scan();
 })();
 
 </script>
+
+<style id="rq-b23-css">
+.rq-recent{display:flex;flex-wrap:wrap;gap:6px;padding:0 2px 10px}
+.rq-recent button{font:inherit;font-size:.85rem;padding:6px 10px;border-radius:999px;border:1px solid var(--line,#0002);background:var(--card,#fff);color:inherit;cursor:pointer}
+.rq-recent span{font-size:.8rem;color:var(--muted,#666);align-self:center;padding-inline-end:2px}
+</style>
+<script id="sarmad-batch23">
+(function(){
+'use strict';
+function L2(ar,en){return (document.documentElement.lang||'ar').indexOf('en')===0?en:ar}
+/* f46: Ctrl/Cmd+K, or "/" outside a field, opens the site search */
+document.addEventListener('keydown',function(e){
+  var t=e.target;
+  var typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable);
+  var k=(e.key||'').toLowerCase();
+  var hit=(e.key==='k'||e.key==='K')&&(e.ctrlKey||e.metaKey);
+  if(!hit&&k==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey)hit=true;
+  if(!hit)return;
+  if(document.getElementById('modal-back'))return;
+  var btn=document.querySelector('[data-act="search"]');
+  if(!btn)return;
+  e.preventDefault();
+  btn.click();
+},true);
+
+/* f47: the search box remembers recent searches and offers them when it is empty */
+var RK='rqRecent',MAX=5;
+function ls(k,v){
+  try{ if(v===undefined)return localStorage.getItem(k)||''; if(v===null)localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){}
+  return '';
+}
+function recents(){
+  try{var a=JSON.parse(ls(RK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}
+}
+function remember(q){
+  q=(q||'').trim();if(!q)return;
+  var a=recents().filter(function(x){return x!==q});a.unshift(q);
+  ls(RK,JSON.stringify(a.slice(0,MAX)));
+}
+function drawRecent(){
+  var q=document.getElementById('cmd-q'),list=document.getElementById('cmd-list');
+  if(!q||!list||!list.parentNode)return;
+  var box=document.querySelector('.rq-recent');
+  if(!box){
+    box=document.createElement('div');box.className='rq-recent';
+    list.parentNode.insertBefore(box,list);
+  }
+  var show=!q.value.trim();
+  var a=show?recents():[];
+  if(!a.length){if(box.childNodes.length)box.textContent='';if(box.style.display!=='none')box.style.display='none';return}
+  if(box.style.display==='none')box.style.display='';
+  var sig=L2('آخر ما بحثت عنه:','Recent:')+'|'+a.join('|');
+  if(box.dataset.sig===sig)return;
+  box.dataset.sig=sig;
+  box.textContent='';
+  var lbl=document.createElement('span');lbl.textContent=L2('آخر ما بحثت عنه:','Recent:');box.appendChild(lbl);
+  a.forEach(function(term){
+    var b=document.createElement('button');b.type='button';b.textContent=term;
+    b.addEventListener('click',function(){
+      q.focus();q.value=term;q.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    box.appendChild(b);
+  });
+}
+document.addEventListener('click',function(e){
+  var it=e.target&&e.target.closest?e.target.closest('#cmd-list [data-h]'):null;
+  if(!it)return;
+  var q=document.getElementById('cmd-q');
+  if(q)remember(q.value);
+},true);
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter')return;
+  var q=e.target;
+  if(!q||q.id!=='cmd-q')return;
+  remember(q.value);
+},true);
+function phoneHintFix(){
+  [].forEach.call(document.querySelectorAll('.rq-ph-hint'),function(h){
+    var f=h.closest?h.closest('.field'):null;if(!f)return;
+    var g=f.querySelector('small.xs.muted');if(!g)return;
+    var hide=h.classList.contains('bad');
+    if(hide&&g.style.display!=='none')g.style.display='none';
+    else if(!hide&&g.style.display==='none')g.style.display='';
+  });
+}
+var busy=false;
+new MutationObserver(function(){
+  if(busy)return;busy=true;
+  try{ if(document.getElementById('cmd-q'))drawRecent(); phoneHintFix(); }catch(err){}
+  busy=false;
+}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+document.addEventListener('input',function(e){
+  if(e.target&&e.target.id==='cmd-q')setTimeout(drawRecent,0);
+},true);
+})();
+</script>
+
 </body>
 </html>
