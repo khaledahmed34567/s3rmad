@@ -8378,5 +8378,42 @@ window.addEventListener('hashchange',function(){setTimeout(run,80)});
 run();
 })();
 </script>
+<style id="rq-b7-css">
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent,#c8442b)!important;outline-offset:2px;border-radius:8px}
+</style>
+<script id="sarmad-batch7">
+(function(){
+'use strict';
+function L2(a,e){return (document.documentElement.lang||'ar').indexOf('en')===0?e:a}
+function toastRegion(){
+  var t=document.querySelector('.toasts');if(!t)return;
+  if(t.getAttribute('role')!=='status')t.setAttribute('role','status');
+  if(t.getAttribute('aria-atomic')!=='true')t.setAttribute('aria-atomic','true');
+  if(!t.getAttribute('aria-live'))t.setAttribute('aria-live','polite');
+}
+function burger(){
+  var b=document.querySelector('button.burger,.burger');if(!b||b.dataset.rqB)return;b.dataset.rqB='1';
+  if(!b.getAttribute('aria-label')&&!(b.textContent||'').trim())b.setAttribute('aria-label',L2('القائمة','Menu'));
+}
+function expandAll(){
+  var acc=document.querySelector('.acc');if(!acc)return;
+  var btn=[].slice.call(document.querySelectorAll('button,a')).filter(function(b){return /افتح الكل|اطوِ الكل|expand all|collapse all/i.test((b.textContent||'').trim())})[0];
+  if(!btn)return;
+  if(!btn.dataset.rqEx){btn.dataset.rqEx='1';btn.addEventListener('click',function(){setTimeout(sync,60)})}
+  sync();
+  function sync(){
+    var list=[].slice.call(acc.querySelectorAll('details'));if(!list.length)return;
+    var open=list.filter(function(d){return d.open}).length;
+    var all=open===list.length;
+    if(btn.getAttribute('aria-expanded')!==(all?'true':'false'))btn.setAttribute('aria-expanded',all?'true':'false');
+    if(!btn.getAttribute('aria-controls')){var ids=list.map(function(d,i){if(!d.id)d.id='rq-faq-'+(i+1);return d.id}).join(' ');btn.setAttribute('aria-controls',ids)}
+  }
+}
+var busy=false;function run(){if(busy)return;busy=true;try{toastRegion();burger();expandAll()}catch(e){}busy=false}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('hashchange',function(){setTimeout(run,80)});
+run();
+})();
+</script>
 </body>
 </html>
