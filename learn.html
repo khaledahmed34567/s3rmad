@@ -6904,5 +6904,37 @@ function boot(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })()}catch(e){if(window.console)console.warn("feat-tam-l6-js",e)}
 </script>
+<script id="feat-tam-l7-js">/* feat-tam-l7-js: when the course list is empty because a filter is on (for example Completed before finishing anything), the empty message gets a "Show all courses" button that turns the filter off. */
+try{(function(){
+function ar(){return document.documentElement.lang!=="en"&&document.documentElement.dir!=="ltr"}
+var busy=false;
+function fix(){
+  if(busy)return;
+  var chips=document.getElementById("catFilters");if(!chips)return;
+  var list=chips.parentNode&&chips.parentNode.querySelector("#catList")||document.getElementById("catList");
+  var cl=list||null;
+  if(!cl){var e0=document.querySelector("#v-cat .empty");cl=e0&&e0.parentNode}
+  if(!cl)return;
+  var em=cl.querySelector(":scope > .empty");
+  var btn=document.getElementById("slAllC");
+  var all=chips.querySelector(".fchip"),cur=chips.querySelector(".fchip.on");
+  if(!em||!all||!cur||cur===all||cl.querySelector(":scope > *:not(.empty):not(#slAllC)")){if(btn)btn.remove();return}
+  busy=true;
+  if(!btn){
+    btn=document.createElement("button");btn.type="button";btn.id="slAllC";btn.className="fchip";btn.style.cssText="margin-top:10px;display:inline-block";
+    btn.addEventListener("click",function(){var a=document.querySelector("#catFilters .fchip");if(a)a.click()});
+    em.appendChild(document.createElement("br"));em.appendChild(btn);
+  }
+  var tx=ar()?"عرض كل الدورات":"Show all courses";if(btn.textContent!==tx)btn.textContent=tx;
+  busy=false;
+}
+function boot(){
+  var v=document.getElementById("v-cat");if(!v){setTimeout(boot,500);return}
+  new MutationObserver(function(){fix()}).observe(v,{childList:true,subtree:true});
+  fix();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-tam-l7-js",e)}
+</script>
 </body>
 </html>
