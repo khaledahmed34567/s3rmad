@@ -6994,5 +6994,79 @@ function boot(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })()}catch(e){if(window.console)console.warn("fix-tam-f2-js",e)}
 </script>
+
+<script id="fix-tam-f3-js">/* fix-tam-f3-js: after switching to English, a whole set of panels stayed Arabic because they are built once with Arabic text and never re-render on a language change: the skip link, "Change goal", "Copy my progress summary", the flashcard review panel, the "last 7 days" heading and weekday names, the study-data download button, the student-ID card and its notes. This re-applies the app's own English wording when the page is English and puts the exact Arabic back when it returns to Arabic. */
+try{(function(){
+var M=[
+["تخطي إلى المحتوى","Skip to content"],
+["غيّر الهدف","Change goal"],
+["انسخ ملخص تقدمي","Copy my progress summary"],
+["راجع كل ملاحظاتك","Review all your notes"],
+["بطاقات مراجعة واحدة لكل ملاحظاتك في كل الكورسات.","One flashcard review across your notes from every course."],
+["ابدأ المراجعة","Start review"],
+["نزّل كل الملاحظات","Download all notes"],
+["انسخ كل الملاحظات","Copy all notes"],
+["تصفح الملاحظات","Browse notes"],
+["راجع الصعب من كل الكورسات","Review hard cards from all courses"],
+["نشاطك آخر ٧ أيام","Your last 7 days"],
+["الخميس","Thu"],["الجمعة","Fri"],["السبت","Sat"],["الأحد","Sun"],["الاتنين","Mon"],["التلات","Tue"],["الأربع","Wed"],
+["تحميل بيانات مذاكرتي","Download my study data"],
+["كارنيه الطالب: خصم 50%","Student ID: 50% discount"],
+["لسه ما رفعتش كارنيه","No card uploaded yet"],
+["الصورة بتتحفظ في حسابك وبتظهر ليك وللإدارة بس، ومش بتتنشر لأي حد. تقدر تحذفها في أي وقت.","The photo is stored in your account and visible only to you and Sarmad staff. It is never public. You can delete it any time."],
+["لو إنت طالب جامعي، ارفع صورة الكارنيه. بعد موافقة الإدارة بياخد كل الباقات والكورسات المدفوعة خصم 50% (ما عدا هدايا «ساعد غيرك»).","If you are a university student, upload a photo of your student ID. After staff approval all paid plans and courses are 50% off (except Help someone gifts)."]
+];
+var D={},R={};M.forEach(function(p){D[p[0]]=p[1];R[p[1]]=p[0]});
+function en(){return (document.documentElement.lang||"ar").indexOf("en")===0}
+var busy=false,pend=null;
+function run(){
+  if(busy)return; busy=true;
+  try{
+    if(en()){
+      var ns=document.querySelectorAll("#app *, .lfoot *, body > a, body > div");
+      for(var i=0;i<ns.length;i++){
+        var e=ns[i];
+        if(e.children.length)continue;
+        if(e.id==="langBtn")continue;
+        var t=(e.textContent||"").trim(); if(!t||t.length>200)continue;
+        var v=D[t];
+        if(v===undefined&&t.indexOf("الإيميل:")===0)v="Email:"+t.slice(8);
+        if(v===undefined)continue;
+        if(e.getAttribute("data-f3")==="1"){ if(e.textContent!==v)e.textContent=v; continue }
+        e.setAttribute("data-f3","1"); e.setAttribute("data-f3ar",t); e.textContent=v;
+      }
+    } else {
+      var olds=document.querySelectorAll('[data-f3="1"]');
+      for(var j=0;j<olds.length;j++){
+        var o=olds[j],a=o.getAttribute("data-f3ar");
+        if(a!==null&&o.textContent!==a)o.textContent=a;
+        o.removeAttribute("data-f3"); o.removeAttribute("data-f3ar");
+      }
+      var ms=document.querySelectorAll("#app *, .lfoot *, body > a, body > div");
+      for(var k=0;k<ms.length;k++){
+        var m=ms[k];
+        if(m.children.length)continue;
+        if(m.id==="langBtn")continue;
+        var u=(m.textContent||"").trim(); if(!u||u.length>200)continue;
+        var w=R[u];
+        if(w===undefined)continue;
+        m.textContent=w;
+      }
+    }
+  }catch(x){}
+  busy=false;
+}
+function later(){ if(pend)clearTimeout(pend); pend=setTimeout(run,250) }
+function boot(){
+  run(); setTimeout(run,900); setTimeout(run,2600);
+  try{ new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]}) }catch(x){}
+  var app=document.getElementById("app");
+  if(app){ try{ new MutationObserver(later).observe(app,{childList:true,subtree:true}) }catch(x){} }
+  document.addEventListener("click",function(e){ var t=e.target; if(t&&t.id==="langBtn"){ later(); setTimeout(run,400); setTimeout(run,1300) } },true);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("fix-tam-f3-js",e)}
+</script>
+
 </body>
 </html>
