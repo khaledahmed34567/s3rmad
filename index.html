@@ -4283,13 +4283,14 @@ FORMS.verifyInv = f => { const r = String(new FormData(f).get('ref') || '').toUp
   const serOf = (id, at) => 'RQ-' + new Date(at).toISOString().slice(2, 10).replace(/-/g, '') + '-' + id.slice(0, 6).toUpperCase();
   const PS = { approved: ['تم الدفع', 'Paid'], pending: ['قيد مراجعة الدفع', 'Payment under review'], rejected: ['مرفوض', 'Rejected'] };
   /* only the four fields needed for the check come back (mask): never name, phone, address or email */
+  /* Reads the PUBLIC masked copy rqpub/{id} (serial, date, total, payment status, fingerprint, masked name). The full order
+     document is no longer readable without the owner's login, so this page must never ask for it. */
   async function rqCheck(id, h) {
     if (!/^[A-Za-z0-9]{10,40}$/.test(id)) return { bad: 1 };
-    const u = 'https://firestore.googleapis.com/v1/projects/' + RQP + '/databases/(default)/documents/orders/' + id + '?key=' + RQK + '&mask.fieldPaths=total&mask.fieldPaths=at&mask.fieldPaths=uid&mask.fieldPaths=payStatus';
+    const u = 'https://firestore.googleapis.com/v1/projects/' + RQP + '/databases/(default)/documents/rqpub/' + id + '?key=' + RQK;
     const r = await fetch(u); if (r.status === 404) return { nf: 1 }; if (!r.ok) throw new Error('net');
-    const f = (await r.json()).fields || {}; const total = num(f.total), at = num(f.at), uid = sval(f.uid);
-    const fp = await sha([id, total, at, uid, 'raqeem-v1'].join('|'));
-    return { ok: !!h && fp === String(h).toUpperCase(), ser: serOf(id, at), at, total, ps: sval(f.payStatus), fp, id };
+    const f = (await r.json()).fields || {}; const total = num(f.tot), at = num(f.at), fp = sval(f.fp).toUpperCase();
+    return { ok: !!fp && !!h && fp === String(h).toUpperCase(), ser: sval(f.ser) || serOf(id, at), at, total, ps: sval(f.ps), fp, id };
   }
   const box = () => document.getElementById('ivres');
   const show = (h) => { const b = box(); if (b) { b.innerHTML = h; try { fixDigits(b) } catch (e) { } } };
