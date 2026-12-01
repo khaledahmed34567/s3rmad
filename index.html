@@ -8678,5 +8678,90 @@ window.addEventListener('hashchange',function(){setTimeout(run,100)});run();
 })();
 </script>
 
+
+<style id="rq-b15-css">
+.acc summary:focus-visible{outline:2px solid var(--accent,#c8442b);outline-offset:-2px;border-radius:6px}
+</style>
+<script id="sarmad-batch15">
+(function(){
+'use strict';
+/* f33: arrow-key navigation between FAQ questions */
+document.addEventListener('keydown',function(e){
+  var s=e.target;
+  if(!s||s.tagName!=='SUMMARY')return;
+  var acc=s.closest?s.closest('.acc'):null;
+  if(!acc)return;
+  var all=[].filter.call(acc.querySelectorAll('details summary'),function(x){
+    var d=x.closest('details');return d&&!d.hasAttribute('hidden');
+  });
+  var i=all.indexOf(s);
+  if(i<0)return;
+  var t=null,act=null;
+  if(e.key==='ArrowDown'||e.key==='Down'){t=all[i+1];act='move'}
+  else if(e.key==='ArrowUp'||e.key==='Up'){t=all[i-1];act='move'}
+  else if(e.key==='Home'){t=all[0];act='move'}
+  else if(e.key==='End'){t=all[all.length-1];act='move'}
+  else if(e.key==='ArrowRight'||e.key==='Right'){act='open'}
+  else if(e.key==='ArrowLeft'||e.key==='Left'){act='close'}
+  else return;
+  if(act==='move'){
+    if(!t||t===s)return;
+    e.preventDefault();
+    t.focus();
+    try{t.scrollIntoView({block:'nearest'})}catch(err){}
+  }else{
+    var d=s.closest('details');
+    if(!d)return;
+    if(act==='open'&&!d.open){e.preventDefault();d.open=true}
+    if(act==='close'&&d.open){e.preventDefault();d.open=false}
+  }
+},false);
+
+/* f34: keep open questions open when the page re-renders (language switch, route re-render) */
+var snap=null;
+function searching(){
+  var q=document.querySelector('.acc .rq-faq-q');
+  return !!(q&&q.value.trim());
+}
+function snapshot(){
+  if(searching())return;
+  var accs=document.querySelectorAll('.acc');
+  snap={route:location.hash,accs:[].map.call(accs,function(a){
+    var ds=a.querySelectorAll('details'),o=[];
+    for(var i=0;i<ds.length;i++)if(ds[i].open)o.push(i);
+    return {n:ds.length,open:o};
+  })};
+}
+document.addEventListener('toggle',function(e){
+  var d=e.target;
+  if(!d||d.tagName!=='DETAILS')return;
+  if(!d.closest||!d.closest('.acc'))return;
+  snapshot();
+},true);
+
+function restore(){
+  if(!snap||snap.route!==location.hash||searching())return;
+  var accs=document.querySelectorAll('.acc');
+  for(var k=0;k<accs.length&&k<snap.accs.length;k++){
+    var s=snap.accs[k],ds=accs[k].querySelectorAll('details');
+    if(!ds.length||ds.length!==s.n)continue;
+    for(var i=0;i<ds.length;i++){
+      var want=s.open.indexOf(i)>-1;
+      if(ds[i].open!==want)ds[i].open=want;
+    }
+  }
+}
+var busy=false;
+function run(){
+  if(busy)return;busy=true;
+  try{restore()}catch(e){}
+  busy=false;
+}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('hashchange',function(){setTimeout(function(){snapshot();run()},120)});
+snapshot();run();
+})();
+</script>
+
 </body>
 </html>
