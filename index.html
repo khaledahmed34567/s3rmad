@@ -8079,5 +8079,34 @@ var busy=false;function scan(){if(busy)return;busy=true;try{[].forEach.call(docu
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>
+<script id="tam-pack12-js">
+(function(){
+'use strict';
+/* Tam pack 12 (buyer): private note per order, saved only in this browser (localStorage). No writes to the server. Needs pack 3a. */
+function t(a,e){return document.documentElement.lang!=='en'?a:e}
+function qs(s,r){return (r||document).querySelector(s)}
+var K='tam_notes_v1';
+function load(){try{var o=JSON.parse(localStorage.getItem(K)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
+function save(ref,v){var o=load();if(v)o[ref]=v;else delete o[ref];try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+var st=document.createElement('style');st.id='tp12-css';
+st.textContent='.tp12-box{margin-top:8px;display:grid;gap:6px}.tp12-box textarea{width:100%;min-height:64px;box-sizing:border-box;padding:.5em .7em;border-radius:10px;border:1px solid var(--line,#ddd);font:inherit;background:var(--bg,#fff);color:inherit}.tp12-has{margin-top:6px;font-size:.85rem;color:var(--muted,#666)}';
+document.head.appendChild(st);
+function decorate(table){
+  if(table.dataset.tp12)return;if(!qs('#tp3-sum'))return;table.dataset.tp12='1';
+  [].forEach.call(table.tBodies[0].rows,function(tr){var ref=tr.dataset.ref;if(!ref)return;
+    var last=tr.cells[tr.cells.length-1],n=load()[ref]||'',view=document.createElement('div');view.className='tp12-has';view.dataset.tp12v=ref;view.textContent=n?'📝 '+n:'';
+    var b=document.createElement('button');b.type='button';b.className='chip tp12-btn';b.textContent=t('ملاحظتي','My note');
+    b.onclick=function(){var ex=qs('.tp12-box',last);if(ex){ex.remove();return}
+      var box=document.createElement('div');box.className='tp12-box';box.innerHTML='<textarea maxlength="300" aria-label="'+t('ملاحظة خاصة بك على هذا الطلب','Your private note on this order')+'" placeholder="'+t('ملاحظة خاصة تظهر لك فقط على هذا الجهاز','Private note, visible only to you on this device')+'"></textarea><div class="row" style="gap:8px"><button type="button" class="btn sm" data-s>'+t('حفظ','Save')+'</button><button type="button" class="chip" data-d>'+t('حذف','Delete')+'</button></div>';
+      var ta=qs('textarea',box);ta.value=load()[ref]||'';
+      qs('[data-s]',box).onclick=function(){var v=ta.value.trim().slice(0,300);save(ref,v);view.textContent=v?'📝 '+v:'';box.remove()};
+      qs('[data-d]',box).onclick=function(){save(ref,'');view.textContent='';box.remove()};
+      last.appendChild(box);ta.focus()};
+    last.appendChild(b);last.appendChild(view)});
+}
+var busy=false;function scan(){if(busy)return;busy=true;try{[].forEach.call(document.querySelectorAll('#main .tbl table[data-tp3]'),decorate)}catch(e){}busy=false}
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+})();
+</script>
 </body>
 </html>
