@@ -6842,5 +6842,31 @@ function boot(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })()}catch(e){if(window.console)console.warn("feat-tam-l4-js",e)}
 </script>
+<script id="feat-tam-l5-js">/* feat-tam-l5-js: press C to complete the task you are reading (same as the "Complete task" button). It does nothing while typing in a box, with Ctrl/Alt/Cmd held, or when the button is not available (for example a quiz question not answered yet). The shortcut is listed in the lesson's keyboard shortcuts panel. */
+try{(function(){
+function ar(){return document.documentElement.lang!=="en"&&document.documentElement.dir!=="ltr"}
+function modalOpen(){var m=document.querySelectorAll('[aria-modal="true"],[role="dialog"],#certModal,.cnm-back,.stu-ov');for(var i=0;i<m.length;i++){var c=getComputedStyle(m[i]);if(c.display!=="none"&&c.visibility!=="hidden"&&parseFloat(c.opacity)>0&&m[i].getClientRects().length&&!m[i].classList.contains("hidden"))return true}return false}
+document.addEventListener("keydown",function(e){
+  try{
+    if(e.code!=="KeyC"||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.repeat)return;
+    var t=e.target,tag=(t&&t.tagName||"").toUpperCase();
+    if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT"||(t&&t.isContentEditable))return;
+    if(modalOpen())return;
+    var v=document.getElementById("v-lesson");if(!v||v.classList.contains("hidden"))return;
+    var b=v.querySelector('button[data-lv="done"]');if(!b||b.disabled)return;
+    e.preventDefault();b.click();
+  }catch(x){}
+});
+function addRow(){
+  var p=document.getElementById("slKeys");if(!p||p.querySelector(".slL5"))return;
+  var r=document.createElement("div");r.className="slL5";r.style.cssText="display:flex;justify-content:space-between;gap:10px";
+  r.innerHTML="<span></span><b style=\"font-family:inherit;font-size:11.5px;padding:1px 6px;border:1px solid var(--line,#dbe5ee);border-radius:6px;white-space:nowrap\">C</b>";
+  r.firstChild.textContent=ar()?"إتمام المهمة":"Complete task";
+  var rows=p.querySelectorAll(":scope > div");var first=rows[1];
+  if(first)p.insertBefore(r,first);else p.appendChild(r);
+}
+new MutationObserver(function(){addRow()}).observe(document.body,{childList:true,subtree:true});
+})()}catch(e){if(window.console)console.warn("feat-tam-l5-js",e)}
+</script>
 </body>
 </html>
