@@ -8945,30 +8945,41 @@ window.addEventListener('hashchange',function(){setTimeout(apply,120)});
 </script>
 
 
-<script id="sarmad-batch19">
+<script id="sarmad-batch19b">
 (function(){
 'use strict';
-/* f40: keep what was typed into the signup form (never the passwords) if the page re-renders or the visitor leaves and comes back */
-/* f41: remember the last email used on the sign-in form and fill it back in */
-var DK='rqSignupDraft', EK='rqLastEmail';
-function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
-function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function ssGet(k){try{return sessionStorage.getItem(k)||''}catch(e){return ''}}
-function ssSet(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
-function ssDel(k){try{sessionStorage.removeItem(k)}catch(e){}}
+/* f40: keep what was typed into the signup form (never the passwords, never the terms box).
+   Stored with a 7-day expiry and wiped when the visitor finishes signing up or signs out.
+   f41: remember the last email used on the sign-in form, under the same rules. */
+var DK='rqSignupDraft', EK='rqLastEmail', TTL=7*24*60*60*1000;
 var FIELDS=['s-name','s-email','s-phone','pf-g','pf-b','pf-c'];
-function draft(){try{return JSON.parse(ssGet(DK)||'{}')}catch(e){return {}}}
+function store(){try{return window.localStorage}catch(e){return null}}
+function read(k){
+  var s=store();if(!s)return null;
+  try{
+    var raw=s.getItem(k);if(!raw)return null;
+    var o=JSON.parse(raw);
+    if(!o||typeof o!=='object'||!o.t||(Date.now()-o.t)>TTL){s.removeItem(k);return null}
+    return o.v&&typeof o.v==='object'?o.v:null;
+  }catch(e){s.removeItem(k);return null}
+}
+function write(k,v){
+  var s=store();if(!s)return;
+  try{if(v&&Object.keys(v).length)s.setItem(k,JSON.stringify({v:v,t:Date.now()}));else s.removeItem(k)}catch(e){}
+}
+function drop(){var s=store();if(!s)return;try{s.removeItem(DK);s.removeItem(EK)}catch(e){}}
 function save(){
   var f=document.querySelector('form[data-form="signup"]');
   if(!f)return;
   var d={};
   FIELDS.forEach(function(id){var el=document.getElementById(id);if(el&&el.value)d[id]=el.value});
-  ssSet(DK,JSON.stringify(d));
+  write(DK,d);
 }
 function restore(){
   var f=document.querySelector('form[data-form="signup"]');
   if(!f)return;
-  var d=draft();
+  var d=read(DK);
+  if(!d)return;
   FIELDS.forEach(function(id){
     var el=document.getElementById(id);if(!el)return;
     if(d[id]&&!el.value)el.value=d[id];
@@ -8977,8 +8988,8 @@ function restore(){
 function restoreEmail(){
   var el=document.getElementById('l-id');
   if(!el||el.value)return;
-  var v=lsGet(EK);
-  if(v&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))el.value=v;
+  var v=read(EK);
+  if(v&&v.email&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email))el.value=v.email;
 }
 document.addEventListener('input',function(e){
   var t=e.target;if(!t||!t.id)return;
@@ -8990,18 +9001,22 @@ document.addEventListener('change',function(e){
 },true);
 document.addEventListener('blur',function(e){
   var t=e.target;
-  if(t&&t.id==='l-id'){var v=(t.value||'').trim();if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))lsSet(EK,v)}
+  if(t&&t.id==='l-id'){var v=(t.value||'').trim();if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))write(EK,{email:v})}
 },true);
 document.addEventListener('submit',function(e){
   var f=e.target;
   if(!f||!f.matches||!f.matches('form[data-form="signup"]'))return;
   var el=document.getElementById('s-email');
-  if(el&&el.value)lsSet(EK,el.value.trim());
+  if(el&&el.value)write(EK,{email:el.value.trim()});
+},true);
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-act="logout"]'):null;
+  if(t)drop();
 },true);
 function run(){
   restore();
   restoreEmail();
-  if(location.hash==='#complete'||location.hash==='#account')ssDel(DK);
+  if(location.hash==='#complete'||location.hash==='#account')drop();
 }
 var busy=false;
 new MutationObserver(function(){if(busy)return;busy=true;try{run()}catch(e){}busy=false}).observe(document.body,{childList:true,subtree:true});
