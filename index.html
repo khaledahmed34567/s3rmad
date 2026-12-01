@@ -9155,5 +9155,182 @@ setTimeout(fix,200);setTimeout(fix,900);fix();
 })();
 </script>
 
+
+<script id="sarmad-b19">
+/* Sarmad batch19: every dialog has an accessible name, and interface labels follow the language.
+   Attributes only. No layout, no colour, no copy, no focus logic (batch17 owns focus). */
+(function(){
+'use strict';
+function EN(){return (document.documentElement.lang||'ar').indexOf('en')===0}
+function L2(ar,en){return EN()?en:ar}
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+var SR='position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0';
+var uid=0;
+function setAttr(el,k,v){if(el&&el.getAttribute(k)!==v)el.setAttribute(k,v)}
+
+/* ---------- 1. labels that follow the language ---------- */
+function names(){
+  var n=$('#hdr nav.nav'); if(n) setAttr(n,'aria-label',L2('التنقل الرئيسي','Main'));
+  var strip=$('#hdr .strip'); if(strip){setAttr(strip,'role','navigation');setAttr(strip,'aria-label',L2('المنصات','Platforms'))}
+  var tab=$('nav.tabbar'); if(tab) setAttr(tab,'aria-label',L2('التنقل السفلي','Bottom navigation'));
+  $$('[data-act="lang"]').forEach(function(b){
+    var l=EN()?'Switch to Arabic':'التبديل إلى الإنجليزية';
+    setAttr(b,'aria-label',l);setAttr(b,'title',l);
+  });
+  $$('[data-act="closeAnn"]').forEach(function(b){setAttr(b,'aria-label',L2('إغلاق الإعلان','Dismiss announcement'));setAttr(b,'title',b.getAttribute('aria-label'))});
+  $$('[data-act="closeDrawer"]').forEach(function(b){setAttr(b,'aria-label',L2('إغلاق القائمة','Close menu'));setAttr(b,'title',b.getAttribute('aria-label'))});
+  $$('[data-act="closeModal"]').forEach(function(b){setAttr(b,'aria-label',L2('إغلاق','Close'));setAttr(b,'title',b.getAttribute('aria-label'))});
+  var ck=$('#cookie .cookie'); if(ck) setAttr(ck,'aria-label',L2('ملفات تعريف الارتباط','Cookies'));
+  var wm=$('.wordmark[role="img"]'); if(wm) setAttr(wm,'aria-label',L2('سرمد','Sarmad'));
+  var ne=$('#news-email'); if(ne) setAttr(ne,'aria-label',L2('البريد الإلكتروني','Email'));
+}
+
+/* ---------- 2. dialogs get a name ---------- */
+function nameModal(m){
+  if(m.hasAttribute('aria-labelledby')||(m.getAttribute('aria-label')||'').trim())return;
+  var h=m.querySelector('.modal-h b,.modal-h h1,.modal-h h2,.modal-h h3,.modal-h h4,h1,h2,h3,h4');
+  if(h){
+    if(!h.id)h.id='sm-dlg-t'+(++uid);
+    m.setAttribute('aria-labelledby',h.id);
+    return;
+  }
+  var inp=m.querySelector('input[aria-label],input[placeholder],textarea[placeholder]');
+  var nm=inp?(inp.getAttribute('aria-label')||inp.getAttribute('placeholder')||'').trim():'';
+  m.setAttribute('aria-label',nm||L2('نافذة','Dialog'));
+}
+function decorate(){
+  var m=$('#modal-back .modal');
+  if(m){
+    nameModal(m);
+    /* batch17 parks focus on the dialog box itself; a dialog whose job is typing (search palette)
+       should land in its field, the way it did before. */
+    if(document.activeElement===m){
+      var f=m.querySelector('input:not([type=hidden]),textarea,select');
+      if(f){try{f.focus({preventScroll:true})}catch(e){try{f.focus()}catch(x){}}}
+    }
+  }
+  var d=$('#drawer');
+  if(d){
+    setAttr(d,'role','dialog');
+    setAttr(d,'aria-modal','true');
+    if(!d.hasAttribute('aria-labelledby')&&!(d.getAttribute('aria-label')||'').trim()){
+      var t=d.querySelector('.sm-drawer-t');
+      if(!t){t=document.createElement('span');t.className='sm-drawer-t';t.setAttribute('style',SR);t.textContent=L2('قائمة التنقل','Navigation menu');d.insertBefore(t,d.firstChild)}
+      if(!t.id)t.id='sm-drawer-t';
+      d.setAttribute('aria-labelledby',t.id);
+    }
+  }
+}
+
+var tmr=0;
+function scan(){try{names();decorate()}catch(e){}}
+function kick(){if(tmr)return;tmr=setTimeout(function(){tmr=0;scan()},60)}
+try{
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(function(){setTimeout(scan,80)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+  document.addEventListener('DOMContentLoaded',function(){scan()});
+  window.addEventListener('hashchange',function(){setTimeout(scan,120)});
+}catch(e){}
+scan();
+})();
+
+</script>
+
+<script id="sarmad-b20">
+/* Sarmad batch20: palette close button, 40px header targets, banner landmark, cookie banner heading.
+   Self-contained: attaches to whatever the page renders, changes attributes and adds two small elements. */
+(function(){
+'use strict';
+function EN(){return (document.documentElement.lang||'ar').indexOf('en')===0}
+function L2(ar,en){return EN()?en:ar}
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+function setAttr(el,k,v){if(el&&el.getAttribute(k)!==v)el.setAttribute(k,v)}
+
+var CSS=
+/* the search palette had no visible way out: give it a close button that matches the other dialog buttons */
+'.sm-cmd-row{display:flex;align-items:center;gap:8px}'+
+'.sm-cmd-row #cmd-q{flex:1 1 auto;min-width:0}'+
+'.sm-cmd-x{flex:none;width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;opacity:.65;cursor:pointer}'+
+'.sm-cmd-x svg{width:18px;height:18px;stroke:currentColor;fill:none}'+
+'.sm-cmd-x:hover,.sm-cmd-x:focus-visible{opacity:1}'+
+/* 31px targets in the header strip and the header nav: bring them to 40 */
+'#hdr .strip a,#hdr .strip button{min-height:40px;display:inline-flex;align-items:center;padding-block:6px}'+
+'#hdr .nav>a,#hdr .nav>button,#hdr .nav .menu-wrap>button{min-height:40px;display:inline-flex;align-items:center}'+
+/* the cookie banner title was a <b>; as a real heading it is style-identical */
+'.sm-ck-h{font-size:1rem;font-weight:700;line-height:1.5;margin:0;display:block}';
+
+function style(){
+  if(document.getElementById('sm-b20-css'))return;
+  var st=document.createElement('style');st.id='sm-b20-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+
+/* 1. close button in the search palette */
+function paletteClose(){
+  var back=$('#modal-back.cmd')||$('#modal-back');
+  if(!back)return;
+  var m=back.querySelector('.modal'); if(!m)return;
+  if(!m.querySelector('#cmd-q'))return;          /* only the command palette */
+  var q=m.querySelector('#cmd-q');
+  var x=m.querySelector('.sm-cmd-x');
+  if(!x){
+    x=document.createElement('button');
+    x.type='button';x.className='sm-cmd-x';
+    x.innerHTML=(typeof icon==='function'?icon('x'):'<span aria-hidden="true">\u00d7</span>');
+    x.addEventListener('click',function(e){
+      e.preventDefault();e.stopPropagation();
+      try{ if(typeof closeModal==='function'){closeModal();return} }catch(err){}
+      var b=$('#modal-back'); if(b&&b.parentNode)b.parentNode.removeChild(b);
+    });
+    /* sit the button beside the field instead of over it */
+    var row=m.querySelector('.sm-cmd-row');
+    if(!row){
+      row=document.createElement('div');row.className='sm-cmd-row';
+      q.parentNode.insertBefore(row,q);row.appendChild(q);
+      /* moving a focused field in the DOM drops focus: put the caret back where it was */
+      try{q.focus({preventScroll:true})}catch(e){try{q.focus()}catch(x2){}}
+    }
+    row.appendChild(x);
+  }
+  var lab=L2('إغلاق البحث','Close search');
+  setAttr(x,'aria-label',lab);setAttr(x,'title',lab);
+}
+
+/* 2. the header is the page banner */
+function banner(){
+  var h=$('#hdr');
+  if(h&&h.getAttribute('role')!=='banner')h.setAttribute('role','banner');
+}
+
+/* 3. the cookie banner gets a heading, and is named by it */
+function cookieHead(){
+  var c=$('#cookie .cookie'); if(!c)return;
+  var h=c.querySelector('.sm-ck-h');
+  if(!h){
+    var b=c.querySelector('b');
+    if(!b)return;
+    h=document.createElement('h2');
+    h.className='sm-ck-h';
+    h.textContent=(b.textContent||'').trim();
+    b.parentNode.replaceChild(h,b);
+  }
+  if(!h.id)h.id='sm-ck-h';
+  if(c.getAttribute('aria-labelledby')!==h.id)c.setAttribute('aria-labelledby',h.id);
+}
+
+var t=0;
+function scan(){try{style();paletteClose();banner();cookieHead()}catch(e){}}
+function kick(){if(t)return;t=setTimeout(function(){t=0;scan()},60)}
+try{
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});
+  new MutationObserver(function(){setTimeout(scan,80)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+  document.addEventListener('DOMContentLoaded',function(){scan()});
+}catch(e){}
+scan();
+})();
+
+</script>
 </body>
 </html>
