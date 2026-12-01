@@ -7693,5 +7693,70 @@ new MutationObserver(function(){scan()}).observe(document.body,{childList:true,s
 scan();
 })();
 </script>
+<script id="tam-pack2-js">
+(function(){
+'use strict';
+/* Tam pack 2: client-only. Additive; no Firestore access. */
+function t(a,e){return document.documentElement.lang!=='en'?a:e}
+function qs(s,r){return (r||document).querySelector(s)}
+function nd(s){return String(s==null?'':s).replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[\u06F0-\u06F9]/g,function(c){return c.charCodeAt(0)-1776})}
+function num(v){var n=parseFloat(nd(v).replace(/,/g,'.').replace(/[^\d.]/g,''));return isFinite(n)?n:0}
+function money(n){return n.toLocaleString(document.documentElement.lang!=='en'?'ar-EG':'en-US',{minimumFractionDigits:0,maximumFractionDigits:2})}
+function say(m){try{toast(m)}catch(e){}}
+function copy(x,ok){try{navigator.clipboard.writeText(x).then(function(){say(ok||t('تم النسخ','Copied'))},function(){say(t('تعذر النسخ','Copy failed'))})}catch(e){say(t('تعذر النسخ','Copy failed'))}}
+var st=document.createElement('style');st.id='tp2-css';
+st.textContent='.tp2 details{border:1px solid var(--line,#ddd);border-radius:14px;padding:12px 14px;background:var(--card,#fff)}.tp2 details+details{margin-top:8px}.tp2 summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px}.tp2 summary::-webkit-details-marker{display:none}.tp2 summary::after{content:"+";font-weight:400}.tp2 details[open] summary::after{content:"\\2212"}.tp2 summary:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:3px;border-radius:8px}.tp2 ol,.tp2 ul{margin:10px 0 0;padding-inline-start:22px;display:grid;gap:6px}'
++'.tp2-bar{height:8px;border-radius:8px;background:var(--line,#ddd);overflow:hidden;margin:8px 0}.tp2-bar i{display:block;height:100%;background:var(--accent,#299472);transition:width .25s}.tp2 label.row{gap:10px;align-items:flex-start}.tp2 input[type=checkbox]{margin-top:4px;width:18px;height:18px;accent-color:var(--accent,#299472)}'
++'.tp2-chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:700}.tp2-chip.on{background:var(--accent-soft,#dff3ea);color:var(--accent,#299472)}.tp2-chip.soon{background:#fdf0d5;color:#8a5a00}'
++'.tp2-ck{margin:10px 0;padding:12px;border:1px dashed var(--line,#ccc);border-radius:12px;display:grid;gap:8px}.tp2-ck label{display:flex;gap:10px;align-items:flex-start;font-size:.9rem}.tp2-ck input{margin-top:3px;accent-color:var(--accent,#299472)}.tp2-ready{color:var(--accent);font-weight:700;font-size:.9rem}';
+document.head.appendChild(st);
+var READY=[['ready1',t('عرفت إيه اللي هتبيعه ومين هيدفع.','I know what I will sell and who pays.')],['ready2',t('عندي حساب بنكي أو محفظة لاستلام التحويلات.','I have a bank account or wallet to receive transfers.')],['ready3',t('جهزت أسعار المنتجات بالجنيه.','I prepared product prices in EGP.')],['ready4',t('عرفت مين هيراجع الإيصالات ويؤكد الطلبات.','I know who reviews receipts and confirms orders.')],['ready5',t('جهزت نص شروط الاسترجاع.','I prepared my refund terms text.')]];
+function rd(){try{return JSON.parse(localStorage.getItem('tp2_ready')||'{}')}catch(e){return {}}}
+function html(){
+  var s=rd(),n=READY.filter(function(r){return s[r[0]]}).length;
+  return '<section class="sec alt tp2" id="tp2-sec"><div class="wrap"><div class="grid g2" style="align-items:start">'
+  +'<div class="card stack" style="gap:8px"><h3 class="h3">'+t('طرق الدفع','Payment methods')+'</h3>'
+  +'<div class="row" style="justify-content:space-between"><span>'+t('تحويل بنكي (IPAN) + رفع إيصال','Bank transfer (IPAN) + receipt upload')+'</span><span class="tp2-chip on">'+t('متاح','Available')+'</span></div>'
+  +'<div class="row" style="justify-content:space-between"><span>'+t('فودافون كاش','Vodafone Cash')+'</span><span class="tp2-chip soon">'+t('قريبًا','Planned')+'</span></div>'
+  +'<div class="row" style="justify-content:space-between"><span>'+t('بوابة بطاقات','Card gateway')+'</span><span class="tp2-chip soon">'+t('قريبًا','Planned')+'</span></div>'
+  +'<p class="muted xs">'+t('«قريبًا» يعني مخطط وغير متاح للدفع الآن.','"Planned" means not available for payment yet.')+'</p>'
+  +'<div class="row"><button type="button" class="btn" id="tp2-share">'+t('مشاركة الصفحة','Share this page')+'</button></div></div>'
+  +'<div class="card stack" style="gap:6px"><h3 class="h3">'+t('التكلفة الشهرية','Monthly cost')+'</h3><p class="muted sm">'+t('قارن باقة بعدد شهورها.','Compare a plan price over its months.')+'</p>'
+  +'<div class="field"><label for="tp2-price">'+t('سعر الباقة','Plan price')+'</label><input id="tp2-price" inputmode="decimal" dir="ltr" autocomplete="off" placeholder="1200" style="font:inherit;padding:.7em .9em;border:1.5px solid var(--line,#ddd);border-radius:12px;background:var(--bg2,#fff);color:var(--fg)"></div>'
+  +'<div class="field"><label for="tp2-mo">'+t('عدد الشهور','Months')+'</label><input id="tp2-mo" inputmode="numeric" dir="ltr" autocomplete="off" placeholder="6" style="font:inherit;padding:.7em .9em;border:1.5px solid var(--line,#ddd);border-radius:12px;background:var(--bg2,#fff);color:var(--fg)"></div>'
+  +'<div class="tp2-ready" id="tp2-pm" aria-live="polite"></div></div></div>'
+  +'<div class="grid g2" style="align-items:start;margin-top:16px">'
+  +'<div class="card stack" style="gap:8px"><h3 class="h3">'+t('جاهزيتك لربط تم','Your Tam readiness')+'</h3><div class="tp2-bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+READY.length+'" aria-valuenow="'+n+'" id="tp2-pb"><i style="width:'+(n*100/READY.length)+'%"></i></div><div class="muted sm" id="tp2-pt" aria-live="polite">'+n+' / '+READY.length+'</div>'
+  +READY.map(function(r){return '<label class="row"><input type="checkbox" data-rd="'+r[0]+'"'+(s[r[0]]?' checked':'')+'><span class="sm">'+r[1]+'</span></label>'}).join('')+'<p class="muted xs">'+t('بتتحفظ على جهازك فقط.','Saved on this device only.')+'</p></div>'
+  +'<div><details open><summary>'+t('إزاي أدفع؟','How do I pay?')+'</summary><ol class="sm"><li>'+t('اختار الباقة أو الكورس واضغط اشتراك.','Pick a plan or course and press subscribe.')+'</li><li>'+t('حوّل المبلغ بالظبط لحساب IPAN اللي يظهر لك.','Transfer the exact amount to the IPAN shown.')+'</li><li>'+t('ارفع صورة واضحة لإيصال التحويل.','Upload a clear photo of the transfer receipt.')+'</li><li>'+t('نراجع الإيصال ونفعّل طلبك. تتابع الحالة من حسابك.','We review the receipt and activate your order. Track the status in your account.')+'</li></ol></details>'
+  +'<details><summary>'+t('قد إيه المراجعة؟','How long is the review?')+'</summary><p class="sm muted" style="margin-top:8px">'+t('المراجعة يدوية من فريق سرمد، فمفيش وقت مضمون. الحالة بتتحدّث في حسابك.','Review is manual by the Sarmad team, so there is no guaranteed time. The status updates in your account.')+'</p></details>'
+  +'<details><summary>'+t('مصطلحات','Glossary')+'</summary><ul class="sm"><li><b>IPAN</b>: '+t('عنوان الدفع الفوري للحساب البنكي.','the instant payment address of a bank account.')+'</li><li><b>'+t('المرجع','Reference')+'</b>: '+t('رقم طلبك (يبدأ بـ TAM-).','your order number (starts with TAM-).')+'</li><li><b>'+t('الإيصال','Receipt')+'</b>: '+t('صورة إثبات التحويل.','the transfer proof image.')+'</li><li><b>'+t('الكوبون','Coupon')+'</b>: '+t('كود خصم يطبّق على المبلغ.','a discount code applied to the amount.')+'</li></ul></details></div></div></div></section>';
+}
+function pm(){var p=num(qs('#tp2-price').value),m=Math.round(num(qs('#tp2-mo').value)),o=qs('#tp2-pm');if(!p||!m||m<1||m>120){o.textContent=p||m?t('اكتب سعرًا وعدد شهور بين 1 و120.','Enter a price and months between 1 and 120.'):'';return}o.textContent=money(Math.round(p/m*100)/100)+' '+t('جنيه / شهر','EGP / month')}
+function mountTam(){
+  if(qs('#tp2-sec')||!qs('#tp1-tools'))return;
+  qs('#tp1-tools').insertAdjacentHTML('afterend',html());
+  qs('#tp2-price').addEventListener('input',pm);qs('#tp2-mo').addEventListener('input',pm);
+  qs('#tp2-sec').addEventListener('change',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-rd');if(!k)return;var s=rd();s[k]=e.target.checked;try{localStorage.setItem('tp2_ready',JSON.stringify(s))}catch(x){}var n=READY.filter(function(r){return s[r[0]]}).length;qs('#tp2-pt').textContent=n+' / '+READY.length;qs('#tp2-pb').setAttribute('aria-valuenow',n);qs('#tp2-pb i').style.width=(n*100/READY.length)+'%'});
+  qs('#tp2-share').onclick=function(){var u='https://www.sarmad.qd.je/#tam';if(navigator.share)navigator.share({url:u,title:'Tam'}).catch(function(){});else copy(u,t('تم نسخ الرابط','Link copied'))};
+}
+function mountCk(b){
+  var body=qs('#ck-body',b);if(!body||body.dataset.tp2||!qs('.bk',body))return;body.dataset.tp2='1';
+  var bk=qs('.bk',body),rows=[].slice.call(bk.querySelectorAll('.bk-row')).map(function(r){return (r.querySelector('.muted')||{}).textContent+': '+(r.querySelector('b')||{}).textContent}),amt=b._o&&b._o.amount;
+  var line=document.createElement('div');line.className='row';line.style.margin='8px 0';
+  var all=document.createElement('button');all.type='button';all.className='btn';all.id='tp2-cpall';all.textContent=t('نسخ كل بيانات التحويل','Copy all transfer details');
+  all.onclick=function(){copy(rows.concat(amt?[t('المبلغ','Amount')+': '+amt]:[]).join('\n'),t('تم نسخ بيانات التحويل','Transfer details copied'))};
+  line.appendChild(all);bk.insertAdjacentElement('afterend',line);
+  var drop=qs('label.drop',body);if(!drop)return;
+  var ck=document.createElement('div');ck.className='tp2-ck';ck.id='tp2-ck';
+  var items=[t('المبلغ مطابق للمطلوب','The amount matches the total'),t('اسم المستفيد ظاهر في الصورة','The beneficiary name is visible'),t('التاريخ والوقت ظاهرين','Date and time are visible'),t('رقم العملية ظاهر','The transaction number is visible')];
+  ck.innerHTML='<b class="sm">'+t('راجع الإيصال قبل الإرسال','Check the receipt before sending')+'</b>'+items.map(function(x,i){return '<label><input type="checkbox" data-ck="'+i+'"><span>'+x+'</span></label>'}).join('')+'<div class="tp2-ready" id="tp2-rdy" aria-live="polite"></div><div class="muted xs">'+t('المراجعة يدوية من الفريق، فالإيصال الواضح يسرّع التأكيد.','Review is manual, so a clear receipt speeds up confirmation.')+'</div>';
+  drop.insertAdjacentElement('beforebegin',ck);
+  ck.addEventListener('change',function(){var n=ck.querySelectorAll('input:checked').length;qs('#tp2-rdy',ck).textContent=n===items.length?t('الإيصال جاهز للإرسال','Receipt ready to send'):''});
+}
+var busy=false;function scan(){if(busy)return;busy=true;try{mountTam();var b=qs('#modal-back');if(b&&b._o)mountCk(b)}catch(e){}busy=false}
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+})();
+</script>
 </body>
 </html>
