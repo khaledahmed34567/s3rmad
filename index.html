@@ -8009,5 +8009,32 @@ var busy=false;function scan(){if(busy)return;busy=true;try{[].forEach.call(docu
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>
+<script id="tam-pack8-js">
+(function(){
+'use strict';
+/* Tam pack 8 (buyer): nudge for orders pending more than 48 hours, with a support email prefilled with the order refs. Needs pack 3a. No writes. */
+function t(a,e){return document.documentElement.lang!=='en'?a:e}
+function qs(s,r){return (r||document).querySelector(s)}
+function ms(v){return v&&v.toMillis?v.toMillis():typeof v==='number'?v:0}
+function byRef(ref){var a=(S.orders||[]);for(var i=0;i<a.length;i++)if(a[i].ref===ref)return a[i];return null}
+function mail(){try{var e=SITE&&SITE.contact&&SITE.contact.email;if(e&&/^[^\s@<>"]+@[^\s@<>"]+$/.test(e))return e}catch(x){}return 'contact@sarmad.qd.je'}
+var st=document.createElement('style');st.id='tp8-css';
+st.textContent='.tp8-ban{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-radius:14px;margin-bottom:14px;background:#e6f0fb;color:#12324f;border:1px solid #b3cfee}.tp8-ban .btn{flex:none}';
+document.head.appendChild(st);
+function decorate(table){
+  if(table.dataset.tp8)return;var sum=qs('#tp3-sum');if(!sum)return;table.dataset.tp8='1';
+  var lim=Date.now()-48*36e5,refs=[];
+  [].slice.call(table.tBodies[0].rows).forEach(function(r){if(!r.dataset.ref||r.dataset.st!=='wait')return;var o=byRef(r.dataset.ref),a=o&&ms(o.at);if(a&&a<lim)refs.push(r.dataset.ref)});
+  if(!refs.length)return;
+  var subj=t('متابعة طلب الدفع ','Follow-up on payment ')+refs.join(', ');
+  var body=t('مرحبًا، لسه طلبي لم يتم تأكيده بعد أكتر من 48 ساعة. المراجع: ','Hello, my order has been pending for over 48 hours. References: ')+refs.join(', ')+t('. من فضلكم راجعوا الإيصال.','. Please review my receipt.');
+  var b=document.createElement('div');b.className='tp8-ban';b.id='tp8-ban';b.setAttribute('role','status');
+  b.innerHTML='<span>'+t('عندك '+refs.length+' طلب لسه قيد التأكيد من أكتر من 48 ساعة. ممكن تراسلنا وهنراجعه.','You have '+refs.length+' order(s) pending for over 48 hours. Message us and we will check.')+'</span><a class="btn sm" id="tp8-mail" href="mailto:'+mail()+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body)+'">'+t('راسل الدعم','Email support')+'</a>';
+  sum.insertAdjacentElement('beforebegin',b);
+}
+var busy=false;function scan(){if(busy)return;busy=true;try{[].forEach.call(document.querySelectorAll('#main .tbl table[data-tp3]'),decorate)}catch(e){}busy=false}
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+})();
+</script>
 </body>
 </html>
