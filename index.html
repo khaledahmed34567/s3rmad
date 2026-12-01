@@ -8189,5 +8189,14 @@ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
   var ht=0;new MutationObserver(function(){if(ht)return;ht=setTimeout(function(){ht=0;try{harden()}catch(e){}},400)}).observe(document.body,{childList:true,subtree:true});
 }catch(e){}})();
 </script>
+<script id="tam-pack14-js">
+(function(){
+'use strict';
+/* Tam pack 14 (fix, layout only): the orders table keeps a 520px minimum width on phones, so the action chips ran off screen. Remove that minimum on narrow screens. No logic, no data. */
+var st=document.createElement('style');st.id='tp14-css';
+st.textContent='@media(max-width:640px){#main .tbl table[data-tp3]{min-width:0;width:100%}}';
+document.head.appendChild(st);
+})();
+</script>
 </body>
 </html>
