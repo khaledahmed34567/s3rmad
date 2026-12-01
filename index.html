@@ -8919,30 +8919,7 @@ new MutationObserver(function(){
 </script>
 
 
-<script id="sarmad-batch18">
-(function(){
-'use strict';
-/* f39: the FAQ search text survives a language switch and is applied again in the new language */
-var last='';
-function box(){return document.querySelector('.acc .rq-faq-q')}
-document.addEventListener('input',function(e){
-  var q=e.target;
-  if(!q||!q.classList||!q.classList.contains('rq-faq-q'))return;
-  last=q.value;
-},true);
-function apply(){
-  var q=box();
-  if(!q)return;
-  if(!last)return;
-  if(q.value===last)return;
-  q.value=last;
-  q.dispatchEvent(new Event('input',{bubbles:true}));
-}
-new MutationObserver(function(){apply()}).observe(document.body,{childList:true,subtree:true});
-new MutationObserver(function(){setTimeout(apply,60);setTimeout(apply,220)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-window.addEventListener('hashchange',function(){setTimeout(apply,120)});
-})();
-</script>
+
 
 
 <script id="sarmad-batch19b">
@@ -9065,6 +9042,116 @@ document.addEventListener('paste',function(e){
   t.value=v;
   t.dispatchEvent(new Event('input',{bubbles:true}));
 },true);
+})();
+</script>
+
+
+<style id="rq-b22-css">
+@media (max-width:760px){.auth{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
+.auth [data-act="forgot"]{margin:8px 0 0 0;margin-inline-start:auto;width:max-content;display:block}
+</style>
+<script id="sarmad-batch22-authfix">
+(function(){
+'use strict';
+/* the forgot-password chip sat in the last row of the sign-in card, under the fixed bottom tab bar,
+   so a tap on a phone landed on the tab bar instead of the chip. Put it under the password field. */
+function move(){
+  var fg=document.querySelector('[data-act="forgot"]');
+  if(!fg||fg.dataset.rqMv)return;
+  var pw=document.getElementById('l-pw')||document.getElementById('lx-pw');
+  if(!pw)return;
+  var field=pw.closest?pw.closest('.field'):null;
+  if(!field||!field.parentNode)return;
+  fg.dataset.rqMv='1';
+  field.parentNode.insertBefore(fg,field.nextSibling);
+}
+var busy=false;
+new MutationObserver(function(){if(busy)return;busy=true;try{move()}catch(e){}busy=false}).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('hashchange',function(){setTimeout(move,120)});
+move();
+})();
+</script>
+<script id="sarmad-batch22-faq">
+(function(){
+'use strict';
+/* the FAQ search text survives a language switch, and a query that only matches in the other
+   language still finds its question instead of leaving an empty list */
+var last='';
+function L2(ar,en){return (document.documentElement.lang||'ar').indexOf('en')===0?en:ar}
+function norm(s){return String(s||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase().replace(/\s+/g,' ').trim()}
+function qBox(){return document.querySelector('.acc .rq-faq-q')}
+function faqText(i,fallback){
+  try{
+    if(typeof FAQ!=='undefined'&&FAQ[i]&&FAQ[i].q&&FAQ[i].a){
+      var f=FAQ[i];
+      return [f.q.ar,f.q.en,f.a.ar,f.a.en].join(' ');
+    }
+  }catch(e){}
+  return fallback||'';
+}
+function pass(){
+  var q=qBox();
+  if(!q||!q.value.trim())return;
+  var acc=q.closest?q.closest('.acc'):null;
+  if(!acc)return;
+  var nq=norm(q.value),ds=[].slice.call(acc.querySelectorAll('details')),shown=0;
+  ds.forEach(function(d,i){
+    var hit=norm(faqText(i,d.textContent)).indexOf(nq)>-1;
+    if(hit){if(d.hasAttribute('hidden'))d.removeAttribute('hidden');shown++}
+    else if(!d.hasAttribute('hidden'))d.setAttribute('hidden','');
+  });
+  var n=acc.querySelector('.rq-faq-n');
+  if(n){var t=L2('نتائج البحث: ','Results: ')+shown+' / '+ds.length;if(n.textContent!==t)n.textContent=t}
+  var none=acc.querySelector('.rq-faq-none');
+  if(none){var no=shown===0;if(none.hidden===no)none.hidden=!no}
+}
+function apply(){
+  var q=qBox();
+  if(!q)return;
+  if(last&&q.value!==last){
+    q.value=last;
+    q.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  setTimeout(pass,0);
+}
+document.addEventListener('input',function(e){
+  var q=e.target;
+  if(!q||!q.classList||!q.classList.contains('rq-faq-q'))return;
+  last=q.value;
+  setTimeout(pass,0);
+},true);
+new MutationObserver(function(){apply()}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(function(){setTimeout(apply,60);setTimeout(apply,240)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+window.addEventListener('hashchange',function(){setTimeout(apply,140)});
+})();
+</script>
+<script id="sarmad-batch22-phone">
+(function(){
+'use strict';
+/* a phone value coming back from the saved signup draft can carry letters from before the
+   digits-only filter ran, so normalise it again whenever it is restored or focused */
+function clean(v){
+  var s=String(v||'').replace(/[^\d]/g,'');
+  if(s.length>10&&s.slice(0,2)==='20')s=s.slice(2);
+  if(s.length>10&&s.charAt(0)==='0')s=s.slice(1);
+  if(s.length>10)s=s.slice(0,10);
+  return s;
+}
+function fix(){
+  [].forEach.call(document.querySelectorAll('input[id*="phone"]'),function(el){
+    if(!el)return;
+    var w=clean(el.value);
+    if(w!==el.value)el.value=w;
+    if(!el.dataset.rqPhL){
+      el.dataset.rqPhL='1';
+      el.addEventListener('focus',function(){var x=clean(el.value);if(x!==el.value)el.value=x});
+    }
+  });
+}
+var busy=false;
+new MutationObserver(function(){if(busy)return;busy=true;try{fix()}catch(e){}busy=false}).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('hashchange',function(){setTimeout(fix,120)});
+setTimeout(fix,200);setTimeout(fix,900);fix();
 })();
 </script>
 
