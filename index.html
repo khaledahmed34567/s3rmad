@@ -8452,5 +8452,37 @@ var busy=false;function run(){if(busy)return;busy=true;try{wire()}catch(e){}busy
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
 })();
 </script>
+<style id="rq-b9-css">
+.rq-caps{display:block;margin-top:6px;font-size:.8rem;color:#b26a00}
+.rq-caps:empty{display:none}
+.rq-faq-cnt{font-size:.85rem;color:var(--muted,#666);margin:0 0 8px}
+</style>
+<script id="sarmad-batch9">
+(function(){
+'use strict';
+function L2(a,e){return (document.documentElement.lang||'ar').indexOf('en')===0?e:a}
+function caps(){
+  var p=document.getElementById('l-pw');if(!p||p.dataset.rqC)return;p.dataset.rqC='1';
+  var n=document.createElement('small');n.className='rq-caps';n.setAttribute('role','status');
+  var host=p.closest('.field')||p.parentNode;host.appendChild(n);
+  function set(e){var on=e.getModifierState&&e.getModifierState('CapsLock');var t=on?L2('زر الحروف الكبيرة (Caps Lock) شغّال','Caps Lock is on'):'';if(n.textContent!==t)n.textContent=t}
+  p.addEventListener('keydown',set);p.addEventListener('keyup',set);p.addEventListener('blur',function(){n.textContent=''});
+}
+function norm(){
+  var i=document.getElementById('news-email');if(!i||i.dataset.rqN)return;i.dataset.rqN='1';
+  i.addEventListener('blur',function(){var v=i.value.trim().toLowerCase();if(v!==i.value)i.value=v});
+}
+function cnt(){
+  var acc=document.querySelector('.acc');if(!acc)return;
+  var d=acc.querySelectorAll('details').length;if(!d)return;
+  var p=acc.querySelector('.rq-faq-cnt');
+  if(!p){p=document.createElement('p');p.className='rq-faq-cnt';var q=acc.querySelector('.rq-faq-n');acc.insertBefore(p,(q?q.nextSibling:acc.firstElementChild))}
+  var t=L2(d+' أسئلة شائعة',d+' common questions');if(p.textContent!==t)p.textContent=t;
+}
+var busy=false;function run(){if(busy)return;busy=true;try{caps();norm();cnt()}catch(e){}busy=false}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('hashchange',function(){setTimeout(run,80)});run();
+})();
+</script>
 </body>
 </html>
