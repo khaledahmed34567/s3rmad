@@ -8415,5 +8415,32 @@ window.addEventListener('hashchange',function(){setTimeout(run,80)});
 run();
 })();
 </script>
+<style id="rq-b8-css">
+.rq-hint{display:block;margin-top:6px;font-size:.8rem;color:#b3261e}
+.rq-hint:empty{display:none}
+input[aria-invalid="true"]{border-color:#b3261e!important}
+</style>
+<script id="sarmad-batch8">
+(function(){
+'use strict';
+function L2(a,e){return (document.documentElement.lang||'ar').indexOf('en')===0?e:a}
+var RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function setup(){
+  var i=document.getElementById('news-email');if(!i||i.dataset.rqV)return;i.dataset.rqV='1';
+  var h=document.createElement('small');h.className='rq-hint';h.id='rq-news-hint';h.setAttribute('role','alert');
+  var f=i.closest('form')||i.parentNode;f.parentNode.insertBefore(h,f.nextSibling);
+  i.setAttribute('aria-describedby','rq-news-hint');
+  function chk(show){var v=i.value.trim(),bad=v&&!RE.test(v);
+    i.setAttribute('aria-invalid',bad?'true':'false');
+    var t=bad&&show?L2('اكتب بريدًا صحيحًا مثل name@mail.com','Enter a valid email like name@mail.com'):'';
+    if(h.textContent!==t)h.textContent=t;return !bad}
+  i.addEventListener('blur',function(){chk(true)});
+  i.addEventListener('input',function(){if(i.getAttribute('aria-invalid')==='true')chk(true)});
+  f.addEventListener('submit',function(e){if(!chk(true)){e.preventDefault();e.stopImmediatePropagation()}},true);
+}
+var busy=false;function run(){if(busy)return;busy=true;try{setup()}catch(e){}busy=false}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
+})();
+</script>
 </body>
 </html>
