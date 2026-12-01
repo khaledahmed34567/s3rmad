@@ -8763,5 +8763,99 @@ snapshot();run();
 })();
 </script>
 
+
+<style id="rq-b16-css">
+.rq-errsum{margin:0 0 18px;padding:14px 16px;border:1px solid #b3261e;border-inline-start:5px solid #b3261e;border-radius:12px;background:color-mix(in srgb,#b3261e 8%,transparent);color:inherit}
+.rq-errsum:focus{outline:2px solid #b3261e;outline-offset:2px}
+.rq-errsum b{display:block;margin-bottom:8px;font-size:.98rem}
+.rq-errsum ul{margin:0;padding-inline-start:18px;display:flex;flex-wrap:wrap;gap:4px 18px;list-style:disc}
+.rq-errsum button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.rq-errsum button:hover{color:#b3261e}
+</style>
+<script id="sarmad-batch16">
+(function(){
+'use strict';
+function L2(ar,en){return (document.documentElement.lang||'ar').indexOf('en')===0?en:ar}
+/* f35: error summary when the signup form is submitted with missing or invalid fields */
+var bad=[],timer=0,last=null;
+function labelOf(f){
+  var t='';
+  if(f.id){var l=document.querySelector('label[for="'+f.id+'"]');if(l)t=(l.textContent||'').trim()}
+  if(!t){var w=f.closest?f.closest('label'):null;if(w)t=(w.textContent||'').trim()}
+  if(!t)t=(f.getAttribute('aria-label')||f.getAttribute('placeholder')||'').trim();
+  if(!t&&f.type==='checkbox')t=L2('الموافقة على الشروط','Accept the terms');
+  if(!t&&f.name)t=f.name;
+  t=t.replace(/\s+/g,' ').replace(/\s*\*\s*$/,'').trim();
+  return t||f.type;
+}
+function headText(n){
+  if((document.documentElement.lang||'ar').indexOf('en')===0)return 'Check '+n+' field'+(n>1?'s':'')+':';
+  if(n===1)return 'راجع حقلاً واحداً:';
+  if(n===2)return 'راجع حقلين:';
+  if(n<=10)return 'راجع '+n+' حقول:';
+  return 'راجع '+n+' حقلًا:';
+}
+function kill(){
+  var old=document.querySelector('.rq-errsum');
+  if(old)old.parentNode.removeChild(old);
+  last=null;
+}
+function show(form,fields){
+  if(!fields.length)return;
+  var uniq=[];
+  fields.forEach(function(f){if(uniq.indexOf(f)<0)uniq.push(f)});
+  kill();
+  var box=document.createElement('div');
+  box.className='rq-errsum';box.setAttribute('role','alert');box.tabIndex=-1;
+  var head=document.createElement('b');
+  head.textContent=headText(uniq.length);
+  var ul=document.createElement('ul');
+  uniq.forEach(function(f){
+    var li=document.createElement('li'),b=document.createElement('button');
+    b.type='button';b.textContent=labelOf(f);
+    b.addEventListener('click',function(){
+      try{f.scrollIntoView({block:'center'})}catch(e){}
+      try{f.focus({preventScroll:true})}catch(e){}
+    });
+    li.appendChild(b);ul.appendChild(li);
+  });
+  box.appendChild(head);box.appendChild(ul);
+  form.parentNode.insertBefore(box,form);
+  last={box:box,fields:uniq};
+  try{box.focus({preventScroll:false})}catch(e){}
+  try{box.scrollIntoView({block:'center'})}catch(e){}
+}
+document.addEventListener('invalid',function(e){
+  var f=e.target;
+  if(!f||!f.form)return;
+  bad.push(f);
+  clearTimeout(timer);
+  timer=setTimeout(function(){var list=bad.slice();bad=[];show(f.form,list)},0);
+},true);
+document.addEventListener('input',function(e){
+  if(!last)return;
+  var still=last.fields.filter(function(f){return !f.checkValidity()});
+  if(!still.length){kill();return}
+  if(still.length!==last.fields.length){last.fields=still}
+},true);
+new MutationObserver(function(){if(last&&!document.contains(last.box))last=null}).observe(document.body,{childList:true,subtree:true});
+
+/* f36: Enter in the FAQ search opens the first matching answer */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.keyCode!==13)return;
+  var q=e.target;
+  if(!q||!q.classList||!q.classList.contains('rq-faq-q'))return;
+  var acc=q.closest?q.closest('.acc'):null;
+  if(!acc)return;
+  var d=[].filter.call(acc.querySelectorAll('details'),function(x){return !x.hasAttribute('hidden')})[0];
+  if(!d)return;
+  e.preventDefault();
+  if(!d.open)d.open=true;
+  var s=d.querySelector('summary');
+  if(s){try{s.focus({preventScroll:true})}catch(err){}try{s.scrollIntoView({block:'nearest'})}catch(err){}}
+},false);
+})();
+</script>
+
 </body>
 </html>
