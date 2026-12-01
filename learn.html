@@ -6868,5 +6868,41 @@ function addRow(){
 new MutationObserver(function(){addRow()}).observe(document.body,{childList:true,subtree:true});
 })()}catch(e){if(window.console)console.warn("feat-tam-l5-js",e)}
 </script>
+<script id="feat-tam-l6-js">/* feat-tam-l6-js: "Hide finished lectures" switch in the course contents list of a lecture. When on, finished lectures (and unit titles with nothing left) are hidden, except the lecture you are reading. Shown only when at least one lecture is finished. Remembered on this device. */
+try{(function(){
+var KEY="sl_hidedone",on=false;
+try{on=localStorage.getItem(KEY)==="1"}catch(e){}
+function ar(){return document.documentElement.lang!=="en"&&document.documentElement.dir!=="ltr"}
+var css=document.createElement("style");
+css.textContent="#slHd{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:8px 0 4px;font:inherit;font-size:12.5px;font-weight:600;color:var(--green);background:var(--green3,transparent);border:1px solid var(--line,#d5dde3);border-radius:10px;padding:7px 10px;cursor:pointer;text-align:start}#slHd i{width:16px;height:16px;border-radius:4px;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;line-height:1;flex:0 0 auto}#v-lesson .lv-side.sl-hd a.lv-les.done:not(.on){display:none!important}#v-lesson .lv-side .lv-mod.sl-hdm{display:none!important}";
+document.head.appendChild(css);
+function label(n){return ar()?(on?"إظهار المحاضرات المنتهية":"إخفاء المحاضرات المنتهية")+" ("+n+")":(on?"Show finished lectures":"Hide finished lectures")+" ("+n+")"}
+function apply(){
+  var side=document.querySelector("#v-lesson .lv-side");if(!side)return;
+  var done=side.querySelectorAll("a.lv-les.done"),n=done.length,b=document.getElementById("slHd");
+  if(!n){if(b)b.remove();side.classList.remove("sl-hd");side.querySelectorAll(".lv-mod").forEach(function(m){m.classList.remove("sl-hdm")});return}
+  if(!b){
+    b=document.createElement("button");b.type="button";b.id="slHd";b.innerHTML="<i></i><span></span>";
+    b.addEventListener("click",function(){on=!on;try{localStorage.setItem(KEY,on?"1":"0")}catch(e){}apply()});
+    var first=side.querySelector(".lv-mod");if(first)side.insertBefore(b,first);else side.appendChild(b);
+  }
+  b.setAttribute("aria-pressed",on?"true":"false");b.querySelector("i").textContent=on?"✓":"";b.querySelector("span").textContent=label(n);
+  side.classList.toggle("sl-hd",on);
+  var kids=[].slice.call(side.children),mod=null,vis=0;
+  function close(){if(mod)mod.classList.toggle("sl-hdm",on&&vis===0)}
+  kids.forEach(function(k){
+    if(k.classList.contains("lv-mod")){close();mod=k;vis=0}
+    else if(k.classList.contains("lv-les")){if(!(on&&k.classList.contains("done")&&!k.classList.contains("on")))vis++}
+  });
+  close();
+}
+function boot(){
+  var v=document.getElementById("v-lesson");if(!v){setTimeout(boot,500);return}
+  new MutationObserver(function(){apply()}).observe(v,{childList:true});
+  apply();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-tam-l6-js",e)}
+</script>
 </body>
 </html>
