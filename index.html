@@ -9501,5 +9501,41 @@ document.addEventListener('input',function(e){
 })();
 </script>
 
+
+<script id="sarmad-batch25">
+(function(){
+'use strict';
+/* batch25: the forgot-password chip is a <button> with no type inside the sign-in form, so clicking it
+   submits the form, which surfaces the required-fields summary and steals focus from the modal that opens.
+   Fix: give the chip type="button", put focus in the first field of an opening modal, and hide a stray
+   summary that is not inside any form. */
+function chips(){
+  [].forEach.call(document.querySelectorAll('[data-act="forgot"]'),function(b){
+    if(b.tagName==='BUTTON'&&!b.hasAttribute('type'))b.setAttribute('type','button');
+  });
+}
+function modalFocus(){
+  var list=[].slice.call(document.querySelectorAll('.modal'));
+  for(var i=0;i<list.length;i++){
+    var m=list[i];
+    if(getComputedStyle(m).display==='none')continue;
+    if(!m.getBoundingClientRect().height)continue;
+    if(m.dataset.rqFocus)return;
+    m.dataset.rqFocus='1';
+    var f=m.querySelector('input:not([type="hidden"]):not([disabled]),button,select,textarea,a[href]');
+    if(f){try{f.focus({preventScroll:true})}catch(e){f.focus()}}
+    var es=document.querySelector('.rq-errsum');
+    if(es&&!m.contains(es)&&!es.closest('form')){es.setAttribute('aria-hidden','true');es.style.display='none'}
+    return;
+  }
+}
+var t=0;
+function run(){clearTimeout(t);t=setTimeout(function(){try{chips();modalFocus()}catch(e){}},60)}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+window.addEventListener('hashchange',function(){setTimeout(run,80)});
+run();
+})();
+</script>
+
 </body>
 </html>
