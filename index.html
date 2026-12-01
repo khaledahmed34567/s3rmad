@@ -8198,5 +8198,79 @@ st.textContent='@media(max-width:640px){#main .tbl table[data-tp3]{min-width:0;w
 document.head.appendChild(st);
 })();
 </script>
+<style id="rq-b3-css">
+@media(max-width:700px){
+ body{padding-inline-start:50px}
+ #rqt,#rqshare{inset-inline-start:6px;width:38px;height:38px}
+ #rqt{bottom:150px}#rqshare{bottom:196px}
+}
+.rq-skip{position:fixed;inset-inline-start:12px;top:-64px;z-index:100000;background:var(--card,#fff);color:var(--fg,#111);border:1px solid var(--line,#0003);border-radius:10px;padding:10px 16px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px #0003;transition:top .18s}
+.rq-skip:focus{top:12px}
+</style>
+<script id="sarmad-batch3">
+(function(){
+'use strict';
+function T2(ar,en){try{return T(ar,en)}catch(e){return ar}}
+function L2(ar,en){return (document.documentElement.lang||'ar').indexOf('en')===0?en:ar}
+function skipLink(){
+  if(document.querySelector('.rq-skip'))return;
+  var m=document.querySelector('main');
+  if(m){if(!m.id)m.id='rq-main';m.setAttribute('tabindex','-1')}
+  var a=document.createElement('a');a.className='rq-skip';a.href='#'+(m?m.id:'main');a.textContent=L2('تخطَّ إلى المحتوى','Skip to content');
+  document.body.insertBefore(a,document.body.firstElementChild||null);
+}
+function labels(){
+  var a=document.getElementById('rqt'),b=document.getElementById('rqshare');
+  var t1=L2('ارجع لأعلى الصفحة','Back to top'),t2=L2('شارك هذه الصفحة','Share this page');
+  if(a){if(a.getAttribute('aria-label')!==t1){a.setAttribute('aria-label',t1);a.setAttribute('title',t1)}}
+  if(b){if(b.getAttribute('aria-label')!==t2){b.setAttribute('aria-label',t2);b.setAttribute('title',t2)}}
+  var sk=document.querySelector('.rq-skip'),st=L2('تخطَّ إلى المحتوى','Skip to content');
+  if(sk&&sk.textContent!==st)sk.textContent=st;
+}
+function inputs(){
+  [].forEach.call(document.querySelectorAll('input'),function(i){
+    if(i.dataset.rqIn)return;i.dataset.rqIn='1';
+    var t=(i.type||'text').toLowerCase(),sig=((i.id||'')+' '+(i.name||'')+' '+(i.placeholder||'')).toLowerCase();
+    if(t==='email'||/mail|بريد/.test(sig)){
+      if(!i.getAttribute('autocomplete'))i.setAttribute('autocomplete','email');
+      i.setAttribute('inputmode','email');i.spellcheck=false;
+      if(!i.getAttribute('aria-label')&&!i.labels.length&&!i.placeholder)i.setAttribute('aria-label',T2('البريد الإلكتروني','Email'));
+    }else if(t==='tel'||/phone|tel|هاتف|موبايل|جوال/.test(sig)){
+      if(!i.getAttribute('autocomplete'))i.setAttribute('autocomplete','tel');
+      i.setAttribute('inputmode','tel');
+    }else if(/name|اسم/.test(sig)&&t==='text'){
+      if(!i.getAttribute('autocomplete'))i.setAttribute('autocomplete','name');
+    }
+  });
+}
+function faqState(){
+  var n=0;
+  [].forEach.call(document.querySelectorAll('.acc details'),function(d){
+    if(d.dataset.rqFaq)return;d.dataset.rqFaq='1';
+    var s=d.querySelector('summary');if(!s)return;
+    if(!d.id)d.id='rq-faq-'+(++n);
+    s.setAttribute('aria-controls',d.id);
+    s.setAttribute('aria-expanded',d.open?'true':'false');
+    d.addEventListener('toggle',function(){s.setAttribute('aria-expanded',d.open?'true':'false')});
+  });
+}
+function navState(){
+  var h=(location.hash||'#home').replace('#',''),done={};
+  [].forEach.call(document.querySelectorAll('nav a[href^="#"],.tabbar a[href^="#"],header a[href^="#"],.drawer a[href^="#"]'),function(a){
+    if(a.classList.contains('rq-skip'))return;
+    var t=(a.getAttribute('href')||'').replace('#','');
+    if(!t)return;
+    if(t===h&&!done[t]){done[t]=1;a.setAttribute('aria-current','page')}else a.removeAttribute('aria-current');
+  });
+}
+var busy=false;
+function run(){if(busy)return;busy=true;try{skipLink();labels();inputs();faqState();navState()}catch(e){}busy=false}
+window.addEventListener('hashchange',function(){setTimeout(run,60)});
+new MutationObserver(function(){run()}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('DOMContentLoaded',run);
+new MutationObserver(function(){try{labels()}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+run();
+})();
+</script>
 </body>
 </html>
