@@ -9669,5 +9669,48 @@ new MutationObserver(function(){
 })();
 </script>
 
+
+<style id="rq-b26-css">
+.wordmark{-webkit-mask-size:94% auto!important;mask-size:94% auto!important;-webkit-mask-position:center!important;mask-position:center!important;-webkit-mask-repeat:no-repeat!important;mask-repeat:no-repeat!important}
+.rq-fab-hidden{opacity:0!important;pointer-events:none!important;transition:opacity .25s ease}
+</style>
+<script id="sarmad-batch26">
+(function(){
+'use strict';
+/* the floating chat button sat on top of the footer wordmark and covered the first letter.
+   It steps out of the way while the wordmark is on screen. */
+function findFab(){
+  var els=[].slice.call(document.querySelectorAll('body div,body a,body button')).filter(function(el){
+    var s=getComputedStyle(el);
+    if(s.position!=='fixed')return false;
+    var r=el.getBoundingClientRect();
+    return r.width>=40&&r.width<=80&&r.height>=40&&r.height<=80&&(parseInt(s.zIndex||0)>=40);
+  });
+  return els[0]||null;
+}
+var io=null,watched=null;
+function wire(){
+  var wm=document.querySelector('.wordmark');
+  if(!wm||wm===watched)return;
+  var fab=findFab();
+  if(!fab)return;
+  watched=wm;
+  if(io)io.disconnect();
+  io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      var hide=e.isIntersecting;
+      if(hide&&!fab.classList.contains('rq-fab-hidden'))fab.classList.add('rq-fab-hidden');
+      else if(!hide&&fab.classList.contains('rq-fab-hidden'))fab.classList.remove('rq-fab-hidden');
+    });
+  },{threshold:0.15});
+  io.observe(wm);
+}
+var busy=false;
+new MutationObserver(function(){if(busy)return;busy=true;try{wire()}catch(e){}busy=false}).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('hashchange',function(){setTimeout(wire,150)});
+wire();
+})();
+</script>
+
 </body>
 </html>
