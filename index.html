@@ -3553,7 +3553,7 @@ function certPubView(c) {
   if (c.hours) rows.push([T('الساعات التدريبية', 'Training hours'), esc(c.hours)]);
   if (dt) rows.push([T('تاريخ الإصدار', 'Issue date'), esc(dt)]);
   rows.push([T('رمز التحقق', 'Verification code'), esc(c.id), true], [T('الحالة', 'Status'), T('صالحة', 'Valid')]);
-  return `<div class="cert-pub" style="max-width:640px;margin:0 auto">${vRes(true, T('سرمد تشهد بحصول هذا الشخص على الشهادة', 'Sarmad attests that this person holds this certificate'), T('بيانات صاحب الشهادة مشفّرة ومخفية حفاظًا على خصوصيته.', 'The holder\'s details are masked to protect their privacy.'), rows)}</div>`;
+  return `<div class="cert-pub" style="max-width:640px;margin:0 auto">${vRes(true, T('سرمد تشهد بحصول هذا الشخص على الشهادة', 'Sarmad attests that this person holds this certificate'), T('بيانات صاحب الشهادة مخفية جزئيًا للحفاظ على خصوصيته.', 'The holder\'s details are partially hidden to protect their privacy.'), rows)}</div>`;
 }
 function vCert(r) {
   const code = (r.id || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
@@ -4683,16 +4683,17 @@ function readFlags(){
   return fbDb.collection('settings').doc('site').get().then(function(s){ var d = s.exists ? s.data() : {}; return { portal: d.tamPortal === true, id: d.tamId === true }; }).catch(function(){ return { portal: false, id: false }; });
 }
 function tpLoad(){
-  var uid = S.user.id;
+  var uid = S.user.id;try{localStorage.removeItem('tp_draft')}catch(e){}
   return Promise.all([
     (TPX.flags ? TPX.flags() : readFlags()),
-    tdoc('profile').get().catch(function(){ return null; }),
-    fbDb.collection('coupons').doc('TAMKYC-' + uid).get().catch(function(){ return null; })
+    tdoc('profile').get(),
+    fbDb.collection('coupons').doc('TAMKYC-' + uid).get()
   ]).then(function(r){
     TP.flags = r[0]; var p = r[1] && r[1].exists ? r[1].data() : null;
-    TP.status = p ? (p.status || 'draft') : null; TP.prof = p;
+    TP.status = p ? (p.status || 'draft') : null; TP.prof = p; TP.readError = false;
     var c = r[2] && r[2].exists ? r[2].data() : null; TP.approved = !!(c && c.active === true && c.uid === uid);
-    var u = S.user, loc = {}; try { loc = JSON.parse(localStorage.getItem('tp_draft') || '{}'); } catch (e) {}
+    var u = S.user, loc = {}; try { loc = JSON.parse(localStorage.getItem('tp_draft_' + uid) || '{}'); } catch (e) {}
+    if(TP.owner !== uid){ TP.d = {}; TP.img = {front:null,back:null}; TP.owner = uid; }
     TP.d = Object.assign({ name: u.name || '', phone: u.phone || '', city: '', address: '' }, loc, TP.d);
     TP.loaded = true;
   });
@@ -4816,18 +4817,24 @@ function govOpts(){ return Object.keys(GOV).map(function(k){ return [k, GOV[k][l
 function curGen(n){ return TP.d.ovr && TP.d.ovr.gen && TP.d.gen ? TP.d.gen : (n.ok ? n.gender : ''); }
 function curGov(n){ return TP.d.ovr && TP.d.ovr.gov && TP.d.gov ? TP.d.gov : (n.ok ? n.gov : ''); }
 function head(t, d){ return '<h1 class="h1" style="font-size:clamp(1.7rem,5vw,2.3rem)">' + t + '</h1>' + (d ? '<p class="muted" style="margin:8px 0 18px">' + d + '</p>' : ''); }
+function tpState(){ return TP.approved ? 'approved' : (TP.status === 'approved' ? 'review' : TP.status); }
+function tpDashboard(){
+ var p=TP.prof||{},s=tpState(),msg=s==='approved'?T('حسابك موثّق. تقدر تتابع مدفوعاتك من تم.', 'Your account is verified. You can follow your payments in Tam.'):s==='rejected'?T('راجع السبب وحدّث بياناتك قبل إعادة الإرسال.', 'Read the reason and update your details before resubmitting.'):s==='revoked'?T('التوثيق غير فعّال. تواصل مع الدعم لمعرفة الخطوة التالية.', 'Verification is inactive. Contact support for the next step.'):T('طلبك محفوظ، والنتيجة تظهر هنا بعد المراجعة. لا تحتاج لإرسال طلب مكرر.', 'Your request is saved. The result appears here after review. You do not need a duplicate submission.');
+ var why=(s==='rejected'||s==='revoked')?String(p.reason||'').slice(0,500):'';
+ return '<section class="card" id="tp-dashboard" aria-label="'+T('لوحة متابعة تم','Tam status dashboard')+'" style="margin-bottom:18px;border-top:3px solid #0f6b52"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><h2 class="h2" style="margin:0">'+T('متابعة طلبك','Your application')+'</h2>'+statusBadge()+'</div><p style="margin:14px 0">'+msg+'</p>'+(why?'<div class="note" style="overflow-wrap:anywhere"><b>'+T('سبب القرار: ','Decision reason: ')+'</b>'+esc(why)+'</div>':'')+subDate()+'<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:14px"><button type="button" class="btn" data-tp="refresh"'+(TP.refreshing?' disabled':'')+'>'+T('تحديث الحالة','Refresh status')+'</button><a class="btn" href="#tam">'+T('مدفوعاتي في تم','My Tam payments')+'</a><a class="btn" href="mailto:contact@sarmad.qd.je">'+T('الدعم','Support')+'</a></div><p class="muted xs" style="margin-top:12px">'+T('هذه الصفحة خاصة بحسابك. لا تشارك رقمك القومي أو صور بطاقتك مع الدعم في الرسائل.','This page is private to your account. Do not send national ID details or photos to support in messages.')+'</p></section>';
+}
 function statusBadge(){
-  var s = TP.approved ? 'approved' : TP.status;
-  var map = { draft: [T('مسودة', 'Draft'), ''], submitted: [T('قيد المراجعة', 'Under review'), 'gold'], approved: [T('تم التحقق', 'Verified'), 'ok'], rejected: [T('مرفوض. حدّث بياناتك وأعد الإرسال', 'Rejected. Update your details and resubmit'), 'bad'] };
+  var s = tpState();
+  var map = { draft: [T('مسودة', 'Draft'), ''], submitted: [T('تم الإرسال', 'Submitted'), 'gold'], review: [T('قيد المراجعة', 'Under review'), 'gold'], revoked: [T('تم إلغاء التوثيق', 'Verification removed'), 'bad'], approved: [T('تم التحقق', 'Verified'), 'ok'], rejected: [T('مرفوض. حدّث بياناتك وأعد الإرسال', 'Rejected. Update your details and resubmit'), 'bad'] };
   var m = map[s]; return m ? '<span class="tag ' + m[1] + '">' + m[0] + '</span>' : '';
 }
 /* ---- request progress timeline (Sent, Review, Verified) ---- */
 function tlHtml(){
-  var s = TP.approved ? 'approved' : TP.status; if (s !== 'submitted' && s !== 'approved' && s !== 'rejected') return '';
-  var cur = s === 'approved' ? 3 : 1, bad = s === 'rejected';
+  var s = tpState(); if (s !== 'submitted' && s !== 'review' && s !== 'approved' && s !== 'rejected' && s !== 'revoked') return '';
+  var cur = s === 'approved' ? 3 : 1, bad = s === 'rejected' || s === 'revoked';
   var nm = [T('وصل الطلب', 'Request sent'), bad ? T('مرفوض', 'Rejected') : T('المراجعة', 'Under review'), T('تم التحقق', 'Verified')];
   var dots = nm.map(function(n, i){
-    var done = bad ? i === 0 : i < cur || (s === 'approved'), now = !bad && s === 'submitted' && i === 1, red = bad && i === 1;
+    var done = bad ? i === 0 : i < cur || (s === 'approved'), now = !bad && (s === 'submitted' || s === 'review') && i === 1, red = bad && i === 1;
     var bg = red ? '#c0392b' : (done ? 'var(--accent,#299472)' : (now ? 'var(--bg,#fff)' : 'var(--bg2,#eee)')), bd = red ? '#c0392b' : (done || now ? 'var(--accent,#299472)' : 'var(--line,#ddd)');
     var mark = red ? '\u2715' : (done ? '\u2713' : (i + 1));
     return '<div class="tp-tl-i" data-state="' + (red ? 'bad' : done ? 'done' : now ? 'now' : 'todo') + '" style="flex:1;text-align:center;position:relative"><span style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:' + bg + ';border:2px solid ' + bd + ';color:' + (red || done ? '#fff' : 'var(--fg,#222)') + ';font-weight:700;font-size:.85rem">' + mark + '</span><div class="xs ' + (done || now || red ? '' : 'muted') + '" style="margin-top:6px;font-weight:' + (now || red ? 700 : 400) + '">' + n + '</div></div>';
@@ -4837,8 +4844,8 @@ function tlHtml(){
 function subDate(){
   var s = TP.prof && TP.prof.submitted; if (!s) return '';
   var ms; try { ms = typeof s.toMillis === 'function' ? s.toMillis() : (typeof s === 'number' ? s : (s.seconds ? s.seconds * 1000 : 0)); } catch (e) { ms = 0; } if (!ms) return '';
-  var d = Math.floor((Date.now() - ms) / 86400000), ago = d <= 0 ? T('النهارده', 'today') : d === 1 ? T('امبارح', 'yesterday') : T('منذ ' + d + ' أيام', d + ' days ago');
-  return '<p class="muted xs" id="tp-subdate" style="margin:6px 0 0;text-align:center">' + T('تاريخ الإرسال', 'Sent on') + ': <b data-keep>' + fmtDate(ms) + '</b> (' + ago + ')</p>';
+  var d = Math.floor((Date.now() - ms) / 86400000), ago = d < 0 ? '' : d === 0 ? T('النهارده', 'today') : d === 1 ? T('امبارح', 'yesterday') : T('منذ ' + d + ' أيام', d + ' days ago');
+  return '<p class="muted xs" id="tp-subdate" style="margin:6px 0 0;text-align:center">' + T('تاريخ الإرسال', 'Sent on') + ': <b data-keep>' + fmtDate(ms) + '</b>' + (ago ? ' (' + ago + ')' : '') + '</p>';
 }
 function nidHint(v){
   var i = document.getElementById('tp-nid'); if (!i) return; var h = document.getElementById('tp-nidinfo');
@@ -4847,10 +4854,12 @@ function nidHint(v){
 }
 function tpRender(){
   var r = el(); if (!r || !TP.loaded) return; var h = '';
+  if(TP.readError){r.innerHTML=head(T('تعذر تحميل حالة طلبك','Could not load your status'))+'<div class="card"><p>'+T('لم نغيّر طلبك. جرّب تحديث الحالة عند عودة الاتصال.','Your application was not changed. Refresh when you are connected.')+'</p><button type="button" class="btn" data-tp="refresh">'+T('إعادة المحاولة','Try again')+'</button></div>';return;}
   if (!TP.flags.portal){
     h = head(T('بوابة تم', 'Tam portal'), T('قريبًا. هتقدر هنا تكمّل بياناتك وتفعّل حسابك في تم.', 'Coming soon. You will complete your details and activate your Tam account here.'));
     r.innerHTML = h; return;
   }
+  if (TP.step === 0 && (tpState()==='submitted'||tpState()==='review'||tpState()==='approved'||tpState()==='revoked')){r.innerHTML=tpDashboard()+tlHtml()+'<button type="button" class="btn" data-tp="wipe">'+T('حذف بيانات الطلب','Delete application data')+'</button>';return;}
   if (TP.step === 0){
     h = head(T('بوابة تم', 'Tam portal'), T('كمّل بياناتك مرة واحدة، وتم تسهّل عليك الدفع والمتابعة.', 'Complete your details once, and Tam makes paying and tracking easier.')) + (TP.status ? '<div class="row" style="margin-bottom:14px">' + T('حالة طلبك:', 'Your status:') + ' ' + statusBadge() + '</div>' : '') + tlHtml() + stepper()
       + '<div class="card stack" style="gap:14px"><div class="note">' + icon('lock') + '<span>' + (TP.flags.id ? T('بيانات البطاقة وصورها بتتحفظ بشكل خاص في حسابك. ما بتتنشرش، ومحدش يشوفها غير فريق سرمد المختص للمراجعة. تقدر تحذفها في أي وقت من هنا.', 'Your ID details and photos are stored privately in your account. They are never published and only the Sarmad review team can see them. You can delete them here at any time.') : T('بياناتك بتتحفظ بشكل خاص في حسابك ومحدش يشوفها غير فريق سرمد. تقدر تحذفها في أي وقت.', 'Your details are stored privately in your account, visible only to the Sarmad team. You can delete them at any time.')) + '</span></div>'
@@ -4878,7 +4887,7 @@ function tpRender(){
   } else {
     h = head(T('وصلنا طلبك', 'Request received'), T('بنراجع بياناتك. هتلاقي الحالة هنا.', 'We are reviewing your details. Your status will show here.')) + '<div class="card stack" style="gap:12px;text-align:center;justify-items:center"><span class="done-check" role="img" aria-label="ok"></span><div>' + statusBadge() + '</div><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn primary" href="#tam">' + T('رجوع لتم', 'Back to Tam') + '</a><button class="btn" type="button" data-tp="wipe">' + T('حذف بياناتي', 'Delete my data') + '</button></div></div>';
   }
-  r.innerHTML = h; try { fixDigits(r); } catch (e) {}
+  r.innerHTML = ((TP.status && TP.step === 0) || TP.step === 9 ? tpDashboard() : '') + h; try { fixDigits(r); } catch (e) {}
 }
 TPX.render = tpRender;
 
@@ -4886,7 +4895,7 @@ function err(id, m){ var e = document.getElementById('tp-e-' + id); if (e) e.tex
 function readForm(){
   ['name', 'nid', 'phone', 'city', 'address'].forEach(function(k){ var i = document.getElementById('tp-' + k); if (i) TP.d[k] = i.value.trim(); });
   var g = document.getElementById('tp-gen'), gv = document.getElementById('tp-gov'); if (g) TP.d.gen = g.value; if (gv) TP.d.gov = gv.value;
-  try { localStorage.setItem('tp_draft', JSON.stringify({ name: TP.d.name, phone: TP.d.phone, city: TP.d.city, address: TP.d.address })); } catch (e) {}
+  try { localStorage.setItem('tp_draft_' + S.user.id, JSON.stringify({ name: TP.d.name, phone: TP.d.phone, city: TP.d.city, address: TP.d.address })); } catch (e) {}
 }
 function validateStep1(){
   readForm(); var ok = true, d = TP.d, n = nidInfo(d.nid);
@@ -4915,15 +4924,21 @@ function submit(){
 }
 function doSubmit(n){
   TP.busy = true; tpRender(); var d = TP.d, uid = S.user.id;
-  var ops = [tdoc('profile').set({ name: d.name, nid: n.v, dob: n.dob, gender: (d.gen === 'm' || d.gen === 'f') ? d.gen : n.gender, gov: GOV[d.gov] ? d.gov : n.gov, phone: d.phone, city: d.city, address: d.address, consent: true, status: 'submitted', idFront: !!(TP.flags.id && TP.img.front), idBack: !!(TP.flags.id && TP.img.back), submitted: tsNow(), v: 1 })];
-  if (TP.flags.id){ ['front', 'back'].forEach(function(k){ ops.push(tdoc('id' + k.charAt(0).toUpperCase() + k.slice(1)).set({ img: TP.img[k].img, w: TP.img[k].w, h: TP.img[k].h, at: tsNow() })); }); }
-  Promise.all(ops).then(function(){ TP.status = 'submitted'; TP.busy = false; TP.step = 9; tpRender(); toast(T('تم إرسال بياناتك', 'Your details were sent')); try { sendReceipt('tam_received'); } catch (e) { } }).catch(function(){ TP.busy = false; tpRender(); err('sub', T('تعذر الإرسال. حاول تاني.', 'Could not send. Try again.')); });
+  var batch=fbDb.batch();batch.set(tdoc('profile'),{ name: d.name, nid: n.v, dob: n.dob, gender: (d.gen === 'm' || d.gen === 'f') ? d.gen : n.gender, gov: GOV[d.gov] ? d.gov : n.gov, phone: d.phone, city: d.city, address: d.address, consent: true, status: 'submitted', idFront: !!(TP.flags.id && TP.img.front), idBack: !!(TP.flags.id && TP.img.back), submitted: tsNow(), v: 1 }, {merge:true});
+  if (TP.flags.id){ ['front', 'back'].forEach(function(k){ batch.set(tdoc('id' + k.charAt(0).toUpperCase() + k.slice(1)),{ img: TP.img[k].img, w: TP.img[k].w, h: TP.img[k].h, at: tsNow() }); }); }
+  batch.commit().then(function(){ TP.status = 'submitted'; TP.prof={submitted:Date.now()}; TP.busy = false; TP.step = 9; tpRender(); toast(T('تم إرسال بياناتك', 'Your details were sent')); try { sendReceipt('tam_received'); } catch (e) { } }).catch(function(){ TP.busy = false; tpRender(); err('sub', T('تعذر الإرسال. حاول تاني.', 'Could not send. Try again.')); });
 }
-function wipe(){
-  if (!confirm(T('تحذف كل بياناتك وصور البطاقة من تم؟', 'Delete all your Tam details and ID photos?'))) return;
-  Promise.all(['profile', 'idFront', 'idBack'].map(function(n){ return tdoc(n).delete().catch(function(){}); })).then(function(){ TP.status = null; TP.img = { front: null, back: null }; TP.d.nid = ''; TP.d.consent = false; TP.step = 0; try { localStorage.removeItem('tp_draft'); } catch (e) {} tpRender(); toast(T('تم حذف بياناتك', 'Your data was deleted')); });
+async function wipe(){
+ if(TP.busy||!confirm(T('تحذف بياناتك وصور البطاقة من تم؟ التوثيق لا يُلغى من هذا الزر، تواصل مع الدعم لإلغائه.','Delete your Tam details and ID photos? This does not revoke verification. Contact support to revoke it.')))return;
+ TP.busy=true;
+ try { const b=fbDb.batch();['profile','idFront','idBack'].forEach(n=>b.delete(tdoc(n)));await b.commit();
+ TP.status=null;TP.prof=null;TP.img={front:null,back:null};TP.d={};TP.step=0;try{localStorage.removeItem('tp_draft_'+S.user.id)}catch(e){}toast(T('تم حذف بيانات الطلب وصوره','Application details and images deleted')); }
+ catch(e){toast(T('لم يكتمل الحذف. بياناتك لم تُحذف بالكامل، حاول مرة أخرى.','Deletion did not complete. Your details were not fully deleted. Try again.'));}
+ finally{TP.busy=false;tpRender();}
 }
+
 var ACTS = {
+  refresh: function(){if(TP.refreshing)return;TP.refreshing=true;tpLoad().then(function(){TP.readError=false;}).catch(function(){TP.readError=true;}).finally(function(){TP.refreshing=false;TP.loaded=true;tpRender();});},
   go1: function(){ var c = document.getElementById('tp-consent'); if (!c || !c.checked) return err('consent', T('لازم توافق للمتابعة.', 'You need to agree to continue.')); TP.d.consent = true; TP.step = 1; tpRender(); },
   back0: function(){ readForm(); TP.step = 0; tpRender(); },
   go2: function(){ if (!validateStep1()) return; TP.step = TP.flags.id ? 2 : 3; tpRender(); },
@@ -4966,7 +4981,7 @@ function vTamPortal(){
 }
 ROUTE.tamportal = vTamPortal;
 AFTER.push(function(r){
-  if (r.name === 'tamportal' && S.user){ TP.loaded = false; TP.step = 0; tpLoad().then(tpRender).catch(function(){ TP.flags = { portal: false, id: false }; TP.loaded = true; tpRender(); }); }
+  if (r.name === 'tamportal' && S.user){ TP.loaded = false; TP.step = 0; tpLoad().then(tpRender).catch(function(){ TP.readError=true; TP.loaded = true; tpRender(); }); }
   if (r.name === 'tam'){ var c = document.querySelector('.tam-hero .cta'); if (c && !c.querySelector('[href="#tamportal"]')) c.insertAdjacentHTML('beforeend', '<a class="btn" href="#tamportal">' + T('بوابة تم', 'Tam portal') + '</a>'); }
 });
 /*TESTHOOK*/
