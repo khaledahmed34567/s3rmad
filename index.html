@@ -8484,5 +8484,46 @@ new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
 window.addEventListener('hashchange',function(){setTimeout(run,80)});run();
 })();
 </script>
+<style id="rq-b10-css">
+.rq-faq-wrap{position:relative}
+.rq-faq-x{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-62%);display:none;background:none;border:0;color:var(--muted,#666);font:inherit;font-size:.85rem;cursor:pointer;padding:6px 8px}
+.rq-faq-x.on{display:block}
+.rq-faq-q{padding-inline-end:64px!important}
+.rq-faq-q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.rq-faq-none{margin:10px 0;padding:12px 14px;border:1px dashed var(--line,#0003);border-radius:10px;font-size:.9rem}
+.rq-faq-none a{color:var(--accent,#c8442b);font-weight:700}
+.rq-faq-none[hidden]{display:none}
+</style>
+<script id="sarmad-batch10">
+(function(){
+'use strict';
+function L2(a,e){return (document.documentElement.lang||'ar').indexOf('en')===0?e:a}
+function wire(){
+  var acc=document.querySelector('.acc');if(!acc)return;
+  var q=acc.querySelector('.rq-faq-q');if(!q||q.dataset.rqW)return;q.dataset.rqW='1';
+  q.setAttribute('enterkeyhint','search');
+  var w=document.createElement('div');w.className='rq-faq-wrap';q.parentNode.insertBefore(w,q);w.appendChild(q);
+  var x=document.createElement('button');x.type='button';x.className='rq-faq-x';x.textContent=L2('مسح','Clear');
+  x.setAttribute('aria-label',L2('مسح البحث','Clear search'));w.appendChild(x);
+  var none=document.createElement('p');none.className='rq-faq-none';none.hidden=true;none.setAttribute('role','status');
+  w.parentNode.insertBefore(none,w.nextSibling);
+  function upd(){
+    var on=!!q.value;if(x.classList.contains('on')!==on)x.classList.toggle('on',on);
+    var vis=[].filter.call(acc.querySelectorAll('details'),function(d){return !d.hasAttribute('hidden')}).length;
+    var no=on&&vis===0;
+    if(no){var t=L2('ما لقينا سؤال بالكلمة دي. ','No question matches that. ');if(none.dataset.t!==t){none.dataset.t=t;none.innerHTML='';none.appendChild(document.createTextNode(t));var a=document.createElement('a');a.href='#contact';a.textContent=L2('اسألنا مباشرة','Ask us directly');none.appendChild(a)}}
+    if(none.hidden===no)none.hidden=!no;
+  }
+  function lab(){var a=L2('مسح','Clear'),b=L2('مسح البحث','Clear search');if(x.textContent!==a)x.textContent=a;if(x.getAttribute('aria-label')!==b)x.setAttribute('aria-label',b);upd()}
+  new MutationObserver(lab).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  q.addEventListener('input',function(){setTimeout(upd,30)});
+  x.addEventListener('click',function(){q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));q.focus();upd()});
+  upd();
+}
+var busy=false;function run(){if(busy)return;busy=true;try{wire()}catch(e){}busy=false}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('hashchange',function(){setTimeout(run,100)});run();
+})();
+</script>
 </body>
 </html>
