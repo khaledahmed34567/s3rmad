@@ -7758,5 +7758,85 @@ var busy=false;function scan(){if(busy)return;busy=true;try{mountTam();var b=qs(
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>
+<script id="tam-pack3-js">
+(function(){
+'use strict';
+/* Tam pack 3a: buyer's own orders view. Reads only S.orders (the signed-in user's own orders, already loaded by the site). No writes, no rules change. */
+function t(a,e){return document.documentElement.lang!=='en'?a:e}
+function qs(s,r){return (r||document).querySelector(s)}
+function money(n){return fmtMoney(+n||0)}
+function say(m){try{toast(m)}catch(e){}}
+function ttl(o){return typeof o.title==='object'?L(o.title):(o.title||'')}
+function stOf(o){return o.status==='paid'?'paid':o.status==='rejected'?'rejected':'wait'}
+function stTxt(s){return s==='paid'?t('مدفوع','Paid'):s==='rejected'?t('مرفوض','Rejected'):t('قيد التأكيد','Awaiting confirmation')}
+var st=document.createElement('style');st.id='tp3-css';
+st.textContent='.tp3-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}.tp3-sum div{padding:12px;border-radius:14px;background:var(--accent-soft,rgba(41,148,114,.1));display:grid;gap:2px}.tp3-sum b{font-size:1.1rem}'
++'.tp3-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.tp3-bar input{flex:1;min-width:150px;font:inherit;padding:.6em .9em;border:1.5px solid var(--line,#ddd);border-radius:12px;background:var(--bg2,#fff);color:var(--fg)}.tp3-bar input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent)}'
++'.tp3-f{font:inherit;cursor:pointer;padding:.45em .9em;border-radius:99px;border:1.5px solid var(--line,#ddd);background:transparent;color:var(--fg)}.tp3-f[aria-pressed=true]{background:var(--accent);color:var(--accent-ink,#fff);border-color:var(--accent)}'
++'.tp3-d td{background:var(--bg2,rgba(0,0,0,.03))}.tp3-tl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.tp3-tl li{display:flex;gap:10px;align-items:baseline}.tp3-tl li::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none;transform:translateY(1px)}.tp3-tl li.no::before{background:var(--line,#bbb)}.tp3-tl li.bad::before{background:#c0392b}'
++'@media(max-width:640px){#main .tbl table[data-tp3] thead{display:none}#main .tbl table[data-tp3],#main .tbl table[data-tp3] tbody{display:block}#main .tbl table[data-tp3] tr[data-ref]{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:14px;margin-bottom:10px;border:1px solid var(--line,#ddd);border-radius:14px;background:var(--card,#fff)}#main .tbl table[data-tp3] tr[data-ref][hidden]{display:none}#main .tbl table[data-tp3] tr[data-ref] td{display:block;border:0;padding:0;min-width:0}#main .tbl table[data-tp3] tr[data-ref] td::before{content:attr(data-label);display:block;font-size:.72rem;color:var(--muted,#6b6b6b)}#main .tbl table[data-tp3] tr[data-ref] td:last-child{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}#main .tbl table[data-tp3] tr[data-ref] td:last-child::before{display:none}#main .tbl table[data-tp3] tr.tp3-d{display:block;margin:-6px 0 10px;border:1px solid var(--line,#ddd);border-radius:14px}#main .tbl table[data-tp3] tr.tp3-d[hidden]{display:none}#main .tbl table[data-tp3] tr.tp3-d td{display:block;padding:12px}}'
++'.tp3-none{padding:18px;text-align:center}#tam-rcpt3{display:none}@media print{body.tam-printing3>*:not(#tam-rcpt3){display:none!important}body.tam-printing3 #tam-rcpt3{display:block!important;color:#111;background:#fff;padding:32px;max-width:560px;margin:0 auto}#tam-rcpt3 table{width:100%;border-collapse:collapse;margin-top:18px}#tam-rcpt3 td{padding:9px 0;border-bottom:1px solid #ddd}}';
+document.head.appendChild(st);
+function byRef(ref){var a=(S.orders||[]);for(var i=0;i<a.length;i++)if(a[i].ref===ref)return a[i];return null}
+function tl(o){
+  var s=stOf(o),h='<ul class="tp3-tl"><li><span>'+t('تم استلام الطلب','Order received')+' <b>'+fmtDate(o.at)+'</b></span></li>';
+  if(o.resubAt)h+='<li><span>'+t('أُعيد رفع الإيصال','Receipt re-uploaded')+' <b>'+fmtDate(o.resubAt)+'</b></span></li>';
+  h+='<li class="'+(s==='wait'?'':'no')+'"><span>'+t('مراجعة الإيصال','Receipt review')+(s==='wait'?' <b>'+t('جارية الآن','in progress')+'</b>':'')+'</span></li>';
+  h+=s==='paid'?'<li><span>'+t('تم تأكيد الدفع','Payment confirmed')+(o.paidAt?' <b>'+fmtDate(o.paidAt)+'</b>':'')+'</span></li>':s==='rejected'?'<li class="bad"><span>'+t('تم رفض الإيصال. يمكنك إعادة رفعه.','Receipt rejected. You can upload it again.')+'</span></li>':'<li class="no"><span>'+t('تأكيد الدفع','Payment confirmation')+'</span></li>';
+  var base=+o.baseAmount||0,d=+o.discount||0;
+  return h+'</ul><div class="sm muted" style="margin-top:10px">'+(o.coupon?t('كوبون','Coupon')+': <b class="mono" dir="ltr">'+esc(o.coupon)+'</b> · ':'')+(d?t('الخصم','Discount')+': <b>'+money(d)+'</b>'+(base?' · '+t('قبل الخصم','Before discount')+': <b>'+money(base)+'</b>':''):'')+'</div>';
+}
+function printOrder(o){
+  var old=qs('#tam-rcpt3');if(old)old.remove();var s=stOf(o),d=+o.discount||0;
+  var h=document.createElement('div');h.id='tam-rcpt3';
+  var row=function(k,v){return '<tr><td>'+k+'</td><td>'+v+'</td></tr>'};
+  h.innerHTML='<h1 style="margin:0;font-size:1.4rem">'+t('إيصال طلب - بوابة تم','Order receipt - Tam Checkout')+'</h1><table>'
+  +row(t('المرجع','Reference'),'<b dir="ltr">'+esc(o.ref)+'</b>')+row(t('البند','Item'),esc(ttl(o)))+(d?row(t('الخصم','Discount'),money(d)):'')+row(t('المبلغ','Amount'),'<b>'+money(o.amount)+'</b>')+row(t('رسوم الربط','Integration fee'),t('مجانًا','Free'))+row(t('الحالة','Status'),stTxt(s))+row(t('تاريخ الطلب','Order date'),fmtDate(o.at))+(s==='paid'&&o.paidAt?row(t('تاريخ التأكيد','Confirmed on'),fmtDate(o.paidAt)):'')+'</table>'
+  +'<p style="margin-top:18px;font-size:.85rem;color:#555">'+(s==='paid'?t('الدفع مؤكد. الفاتورة الرسمية متاحة من صفحة المدفوعات.','Payment confirmed. The official invoice is available from the payments page.'):t('هذا إيصال استلام طلب وليس تأكيدًا للدفع.','This is an order acknowledgement, not a payment confirmation.'))+'</p>';
+  document.body.appendChild(h);document.body.classList.add('tam-printing3');
+  var done=function(){document.body.classList.remove('tam-printing3');setTimeout(function(){var e=qs('#tam-rcpt3');if(e)e.remove()},300)};
+  window.addEventListener('afterprint',done,{once:true});setTimeout(function(){try{window.print()}catch(e){done()}},50);
+}
+window.__tp3={printOrder:printOrder};
+function showImg(url){
+  if(!/^https:\/\//i.test(url||''))return;
+  var b=openModal('<div class="modal-h"><b>'+t('صورة الإيصال','Receipt image')+'</b><button class="ib" data-act="closeModal" aria-label="close">'+icon('x')+'</button></div><div class="modal-b"><img id="tp3-img" alt="'+t('صورة الإيصال المرفوعة','Uploaded receipt image')+'" style="max-width:100%;border-radius:12px" referrerpolicy="no-referrer"></div>');
+  qs('#tp3-img',b).src=url;
+}
+function decorate(table){
+  if(table.dataset.tp3)return;table.dataset.tp3='1';
+  var wrap=table.closest('.tbl')||table,orders=(S.orders||[]).slice();
+  var cnt={all:orders.length,paid:0,wait:0,rejected:0},paid=0;orders.forEach(function(o){var s=stOf(o);cnt[s]++;if(s==='paid')paid+=(+o.amount||0)});
+  var sum=document.createElement('div');sum.className='tp3-sum';sum.id='tp3-sum';
+  sum.innerHTML='<div><span class="muted xs">'+t('إجمالي المدفوع','Total paid')+'</span><b>'+money(paid)+'</b></div><div><span class="muted xs">'+t('مدفوعة','Paid')+'</span><b>'+cnt.paid+'</b></div><div><span class="muted xs">'+t('قيد التأكيد','Awaiting')+'</span><b>'+cnt.wait+'</b></div><div><span class="muted xs">'+t('مرفوضة','Rejected')+'</span><b>'+cnt.rejected+'</b></div>';
+  var bar=document.createElement('div');bar.className='tp3-bar';bar.id='tp3-bar';
+  var F=[['all',t('الكل','All')],['paid',t('مدفوعة','Paid')],['wait',t('قيد التأكيد','Awaiting')],['rejected',t('مرفوضة','Rejected')]];
+  bar.innerHTML='<input type="search" id="tp3-q" aria-label="'+t('ابحث بالمرجع أو البند','Search by reference or item')+'" placeholder="'+t('ابحث بالمرجع أو البند','Search by reference or item')+'">'+F.map(function(f,i){return '<button type="button" class="tp3-f" data-f="'+f[0]+'" aria-pressed="'+(i===0)+'">'+f[1]+' ('+cnt[f[0]]+')</button>'}).join('');
+  wrap.insertAdjacentElement('beforebegin',sum);wrap.insertAdjacentElement('beforebegin',bar);
+  var none=document.createElement('div');none.className='tp3-none muted';none.id='tp3-none';none.hidden=true;none.setAttribute('role','status');none.textContent=t('لا توجد طلبات مطابقة.','No matching orders.');wrap.insertAdjacentElement('afterend',none);
+  var heads=[].map.call(table.tHead.rows[0].cells,function(c){return c.textContent.trim()});[].forEach.call(table.tBodies[0].rows,function(r){[].forEach.call(r.cells,function(c,i){c.setAttribute('data-label',heads[i]||'')})});var cols=table.rows[0]?table.rows[0].cells.length:6,rows=[].slice.call(table.tBodies[0].rows);
+  rows.forEach(function(tr){
+    var ref=(tr.cells[0]||{}).textContent,o=byRef(ref);if(!o)return;tr.dataset.ref=ref;tr.dataset.st=stOf(o);
+    var last=tr.cells[tr.cells.length-1],A=function(txt,fn,cls){var b=document.createElement('button');b.type='button';b.className='chip '+(cls||'');b.textContent=txt;b.onclick=fn;last.appendChild(b);return b};
+    var d=document.createElement('tr');d.className='tp3-d';d.hidden=true;var td=document.createElement('td');td.colSpan=cols;td.innerHTML=tl(o);d.appendChild(td);tr.insertAdjacentElement('afterend',d);
+    var tg=A(t('التفاصيل','Details'),function(){d.hidden=!d.hidden;tg.setAttribute('aria-expanded',!d.hidden)});tg.setAttribute('aria-expanded','false');
+    A(t('إيصال','Receipt'),function(){printOrder(o)});
+    if(/^https:\/\//i.test(o.receipt||''))A(t('صورة الإيصال','Receipt image'),function(){showImg(o.receipt)});
+    A(t('نسخ المرجع','Copy ref'),function(){try{navigator.clipboard.writeText(o.ref).then(function(){say(t('تم نسخ المرجع','Reference copied'))},function(){say(t('تعذر النسخ','Copy failed'))})}catch(e){say(t('تعذر النسخ','Copy failed'))}});
+  });
+  var cur='all';
+  function apply(){
+    var q=(qs('#tp3-q').value||'').trim().toLowerCase(),n=0;
+    rows.forEach(function(tr){if(!tr.dataset.ref)return;var o=byRef(tr.dataset.ref),hit=(cur==='all'||tr.dataset.st===cur)&&(!q||(o.ref+' '+ttl(o)).toLowerCase().indexOf(q)>-1);tr.hidden=!hit;var nx=tr.nextElementSibling;if(nx&&nx.className==='tp3-d'&&!hit)nx.hidden=true;if(hit)n++});
+    none.hidden=n>0;
+  }
+  bar.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.tp3-f');if(!b)return;cur=b.dataset.f;[].forEach.call(bar.querySelectorAll('.tp3-f'),function(x){x.setAttribute('aria-pressed',x===b)});apply()});
+  qs('#tp3-q').addEventListener('input',apply);
+}
+var busy=false;
+function scan(){if(busy)return;busy=true;try{var tb=document.querySelectorAll('#main .tbl table');[].forEach.call(tb,function(x){var th=x.querySelector('th');if(th&&/^(المرجع|Reference)$/.test(th.textContent.trim())&&x.tBodies[0]&&x.querySelector('td.mono'))decorate(x)})}catch(e){}busy=false}
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+})();
+</script>
 </body>
 </html>
