@@ -8036,5 +8036,48 @@ var busy=false;function scan(){if(busy)return;busy=true;try{[].forEach.call(docu
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>
+<script id="tam-pack9-js">
+(function(){
+'use strict';
+/* Tam pack 9 (buyer): printable statement of confirmed payments for a date range (reads S.orders only, no writes), plus a guard that hides the student ID and its copy button when the account has no sid. Needs pack 3a. */
+function t(a,e){return document.documentElement.lang!=='en'?a:e}
+function qs(s,r){return (r||document).querySelector(s)}
+function money(n){return fmtMoney(+n||0)}
+function ms(v){return v&&v.toMillis?v.toMillis():typeof v==='number'?v:0}
+function ttl(o){return typeof o.title==='object'?L(o.title):(o.title||'')}
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+function inRange(f,to){var a=new Date(f+'T00:00:00').getTime(),b=new Date(to+'T23:59:59').getTime();if(!(a<=b))return null;
+  return (S.orders||[]).filter(function(o){var d=ms(o.paidAt)||ms(o.at);return o.status==='paid'&&d>=a&&d<=b}).sort(function(x,y){return (ms(x.paidAt)||ms(x.at))-(ms(y.paidAt)||ms(y.at))})}
+var st=document.createElement('style');st.id='tp9-css';
+st.textContent='.tp9{margin-bottom:14px}.tp9 .row9{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:8px}.tp9 label{display:grid;gap:4px;font-size:.85rem}.tp9 input{padding:.5em .7em}#tam-stmt9{display:none}@media print{body.tam-printing9>*:not(#tam-stmt9){display:none!important}body.tam-printing9 #tam-stmt9{display:block!important;color:#111;background:#fff;padding:32px;max-width:720px;margin:0 auto}#tam-stmt9 table{width:100%;border-collapse:collapse;margin-top:18px}#tam-stmt9 td,#tam-stmt9 th{padding:8px 4px;border-bottom:1px solid #ddd;text-align:start}}';
+document.head.appendChild(st);
+function printIt(list,f,to){
+  var old=qs('#tam-stmt9');if(old)old.remove();var tot=list.reduce(function(s,o){return s+(+o.amount||0)},0);
+  var h=document.createElement('div');h.id='tam-stmt9';
+  h.innerHTML='<h1 style="margin:0;font-size:1.4rem">'+t('كشف مدفوعات - بوابة تم','Payments statement - Tam Checkout')+'</h1><p>'+esc(f)+' → '+esc(to)+'</p><table><thead><tr><th>'+t('المرجع','Reference')+'</th><th>'+t('البند','Item')+'</th><th>'+t('تاريخ التأكيد','Confirmed on')+'</th><th>'+t('المبلغ','Amount')+'</th></tr></thead><tbody>'
+  +list.map(function(o){return '<tr><td dir="ltr">'+esc(o.ref)+'</td><td>'+esc(ttl(o))+'</td><td>'+fmtDate(o.paidAt||o.at)+'</td><td>'+money(o.amount)+'</td></tr>'}).join('')
+  +'</tbody><tfoot><tr><th colspan="3">'+t('الإجمالي','Total')+'</th><th>'+money(tot)+'</th></tr></tfoot></table><p style="margin-top:18px;font-size:.85rem;color:#555">'+t('الفواتير الرسمية متاحة من صفحة المدفوعات.','Official invoices are available from the payments page.')+'</p>';
+  document.body.appendChild(h);document.body.classList.add('tam-printing9');
+  var done=function(){document.body.classList.remove('tam-printing9');setTimeout(function(){var e=qs('#tam-stmt9');if(e)e.remove()},300)};
+  window.addEventListener('afterprint',done,{once:true});setTimeout(function(){try{window.print()}catch(e){done()}},50);
+}
+function decorate(table){
+  if(table.dataset.tp9)return;var sum=qs('#tp3-sum');if(!sum)return;table.dataset.tp9='1';
+  var to=iso(new Date()),f=iso(new Date(Date.now()-90*864e5));
+  var c=document.createElement('div');c.className='card tp9';c.id='tp9';
+  c.innerHTML='<h3 class="h3" style="margin:0">'+t('كشف مدفوعات للطباعة','Printable payments statement')+'</h3><div class="row9"><label>'+t('من','From')+'<input type="date" id="tp9-f" value="'+f+'"></label><label>'+t('إلى','To')+'<input type="date" id="tp9-t" value="'+to+'"></label><button type="button" class="btn sm" id="tp9-go">'+t('اطبع الكشف','Print statement')+'</button></div><p class="sm muted" id="tp9-n" role="status" style="margin:8px 0 0"></p>';
+  var anchor=qs('#tp4-mo')||sum;anchor.insertAdjacentElement('afterend',c);
+  function upd(){var l=inRange(qs('#tp9-f').value,qs('#tp9-t').value),n=qs('#tp9-n'),b=qs('#tp9-go');
+    if(!l){n.textContent=t('تاريخ البداية بعد تاريخ النهاية.','The start date is after the end date.');b.disabled=true;return null}
+    var tot=l.reduce(function(s,o){return s+(+o.amount||0)},0);b.disabled=!l.length;
+    n.textContent=l.length?t(l.length+' دفعة مؤكدة، الإجمالي '+money(tot),l.length+' confirmed payment(s), total '+money(tot)):t('لا توجد مدفوعات مؤكدة في هذه الفترة.','No confirmed payments in this period.');return l}
+  qs('#tp9-f').addEventListener('input',upd);qs('#tp9-t').addEventListener('input',upd);
+  qs('#tp9-go').onclick=function(){var l=upd();if(l&&l.length)printIt(l,qs('#tp9-f').value,qs('#tp9-t').value)};upd();
+}
+function guard(){[].forEach.call(document.querySelectorAll('aside [data-act="copy"]'),function(b){var v=b.dataset.v;if(v==='undefined'||v==='null'||v===''){var p=b.previousElementSibling;if(p&&p.hasAttribute('data-keep')&&/^(undefined|null)?$/.test(p.textContent.trim()))p.remove();b.remove()}})}
+var busy=false;function scan(){if(busy)return;busy=true;try{[].forEach.call(document.querySelectorAll('#main .tbl table[data-tp3]'),decorate);guard()}catch(e){}busy=false}
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+})();
+</script>
 </body>
 </html>
