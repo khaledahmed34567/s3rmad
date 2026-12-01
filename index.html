@@ -8918,5 +8918,31 @@ new MutationObserver(function(){
 })();
 </script>
 
+
+<script id="sarmad-batch18">
+(function(){
+'use strict';
+/* f39: the FAQ search text survives a language switch and is applied again in the new language */
+var last='';
+function box(){return document.querySelector('.acc .rq-faq-q')}
+document.addEventListener('input',function(e){
+  var q=e.target;
+  if(!q||!q.classList||!q.classList.contains('rq-faq-q'))return;
+  last=q.value;
+},true);
+function apply(){
+  var q=box();
+  if(!q)return;
+  if(!last)return;
+  if(q.value===last)return;
+  q.value=last;
+  q.dispatchEvent(new Event('input',{bubbles:true}));
+}
+new MutationObserver(function(){apply()}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(function(){setTimeout(apply,60);setTimeout(apply,220)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+window.addEventListener('hashchange',function(){setTimeout(apply,120)});
+})();
+</script>
+
 </body>
 </html>
