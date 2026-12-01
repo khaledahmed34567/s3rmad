@@ -6691,5 +6691,40 @@ window.__slOpenCards=wrappedFn;
 },400);
 })()}catch(e){if(window.console)console.warn("feat-round17-sarmad",e)}
 </script>
+<script id="feat-tam-l1-js">/* feat-tam-l1-js: two buttons on each certificate in "My certificates": copy the public verification link, and add the certificate to a LinkedIn profile (opens LinkedIn's add-certification form already filled in). */
+try{(function(){
+var BASE="https://sarmad.qd.je/#cert-";
+function ar(){return document.documentElement.lang!=="en"&&document.documentElement.dir!=="ltr"}
+function flash(b,txt,old){b.textContent=txt;setTimeout(function(){b.textContent=old},1600)}
+function copy(txt,done){try{navigator.clipboard.writeText(txt).then(done,done)}catch(e){done()}}
+function enhance(){
+  var list=document.getElementById("certList");if(!list)return;
+  list.querySelectorAll(".cert").forEach(function(row){
+    if(row.querySelector(".slL1"))return;
+    var code=row.querySelector(".code");if(!code)return;
+    var id=(code.textContent||"").split(" ")[0].trim();if(!/^[A-Za-z0-9_-]{6,}$/.test(id))return;
+    var title=(row.querySelector("b")||{}).textContent||"";
+    var wrap=document.createElement("span");wrap.className="slL1";wrap.style.cssText="display:inline-flex;gap:8px;flex-wrap:wrap;margin-inline-end:8px";
+    var c=document.createElement("button");c.type="button";c.className="btn done";
+    var l=document.createElement("button");l.type="button";l.className="btn done";
+    function lab(){c.textContent=ar()?"نسخ رابط التحقق":"Copy verify link";l.textContent=ar()?"أضفها إلى لينكدإن":"Add to LinkedIn"}
+    lab();
+    c.addEventListener("click",function(){var o=c.textContent;copy(BASE+id,function(){flash(c,ar()?"اتنسخ ✓":"Copied ✓",o)})});
+    l.addEventListener("click",function(){
+      var u="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name="+encodeURIComponent(title)+"&organizationName="+encodeURIComponent("Sarmad Learning")+"&certId="+encodeURIComponent(id)+"&certUrl="+encodeURIComponent(BASE+id);
+      window.open(u,"_blank","noopener");
+    });
+    wrap.appendChild(c);wrap.appendChild(l);
+    var first=row.querySelector("button");row.insertBefore(wrap,first||null);
+  });
+}
+function boot(){
+  var list=document.getElementById("certList");if(!list){setTimeout(boot,500);return}
+  new MutationObserver(function(){enhance()}).observe(list,{childList:true});
+  enhance();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-tam-l1-js",e)}
+</script>
 </body>
 </html>
