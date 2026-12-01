@@ -6962,5 +6962,37 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #courseBody div:has(> #slBtnRow) > :not(#slBtnRow){flex:1 1 100%}
 }
 </style>
+<script id="fix-tam-f2-js">/* fix-tam-f2-js: English screen labels that stayed in Arabic after switching to English: weekly goal title, "days to go" hint (it began with an Arabic word), change-password button, catalog "Sort" label, footer text, and the Close / Print buttons of the course and certificate windows. Arabic is unchanged. Text only. */
+try{(function(){
+var MAP=[
+ ["goalL","هدف الأسبوع","Weekly goal"],
+ ["prPw","تغيير كلمة السر","Change password"],
+ ["sortL","ترتيب","Sort"],
+ ["ftL","سرمد ليرننج · منصة الكورسات والمعمل","Sarmad Learning · courses and labs platform"],
+ ["cmClose","إغلاق","Close"],
+ ["certClose","إغلاق","Close"],
+ ["certPrint","طباعة / حفظ PDF","Print / Save PDF"]
+];
+function en(){return document.documentElement.lang==="en"}
+function setT(el,txt){if(el&&el.textContent!==txt)el.textContent=txt}
+function run(){
+  try{
+    var e=en();
+    MAP.forEach(function(m){var el=document.getElementById(m[0]);if(el)setT(el,e?m[2]:m[1])});
+    var f=document.querySelector(".lfoot a");if(f)setT(f,e?"Sarmad":"سرمد");
+    var h=document.getElementById("goalHint");
+    if(h&&e){var t=h.textContent;if(/^\s*فاضلك\s+/.test(t))setT(h,t.replace(/^\s*فاضلك\s+/,"").trim())}
+  }catch(x){}
+}
+function boot(){
+  run();
+  new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  var h=document.getElementById("goalHint");
+  if(h)new MutationObserver(run).observe(h,{childList:true,characterData:true,subtree:true});
+  setTimeout(run,1200);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("fix-tam-f2-js",e)}
+</script>
 </body>
 </html>
