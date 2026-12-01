@@ -9156,6 +9156,78 @@ setTimeout(fix,200);setTimeout(fix,900);fix();
 </script>
 
 
+<style id="rq-b21-css">
+mark.rq-cmd{background:color-mix(in srgb,var(--accent,#c8442b) 20%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.rq-ph-hint{display:block;margin-top:6px;font-size:.8rem}
+.rq-ph-hint.bad{color:#b3261e}
+</style>
+<script id="sarmad-batch21">
+(function(){
+'use strict';
+function L2(ar,en){return (document.documentElement.lang||'ar').indexOf('en')===0?en:ar}
+function set(el,t){if(el&&el.textContent!==t)el.textContent=t}
+/* f44: Egyptian mobile number check under the signup phone field */
+function phoneHint(){
+  var el=document.getElementById('s-phone');
+  if(!el||el.dataset.rqPh)return;
+  el.dataset.rqPh='1';
+  var h=document.createElement('small');h.className='rq-ph-hint';h.setAttribute('aria-live','polite');
+  (el.closest('.phone')||el).parentNode.appendChild(h);
+  function chk(){
+    var v=(el.value||'').replace(/\D/g,'');
+    if(!v){h.className='rq-ph-hint';set(h,'');el.removeAttribute('aria-invalid');return}
+    var ok=/^1[0125]\d{8}$/.test(v);
+    h.className='rq-ph-hint'+(ok?'':' bad');
+    set(h,ok?'':L2('رقم غير صحيح. يبدأ بـ 010 أو 011 أو 012 أو 015 ومجموعه 10 أرقام.','Not a valid number. It starts with 010, 011, 012 or 015 and is 10 digits.'));
+    if(ok)el.removeAttribute('aria-invalid');else el.setAttribute('aria-invalid','true');
+  }
+  el.addEventListener('blur',chk);
+  el.addEventListener('input',function(){if(h.textContent)chk()});
+  new MutationObserver(function(){if(h.textContent||el.getAttribute('aria-invalid'))chk()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+}
+/* f45: highlight the typed text inside the site search results */
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function unmark(list){
+  [].forEach.call(list.querySelectorAll('mark.rq-cmd'),function(m){m.replaceWith(document.createTextNode(m.textContent))});
+}
+function mark(list,q){
+  if(!q){unmark(list);return}
+  var re=new RegExp(esc(q),'gi');
+  [].forEach.call(list.querySelectorAll('.cmd-it>span:first-of-type'),function(sp){
+    var t=sp.textContent;
+    if(!re.test(t)){re.lastIndex=0;return}
+    re.lastIndex=0;
+    var f=document.createDocumentFragment(),last=0,m;
+    while((m=re.exec(t))){
+      if(m.index>last)f.appendChild(document.createTextNode(t.slice(last,m.index)));
+      var k=document.createElement('mark');k.className='rq-cmd';k.textContent=m[0];f.appendChild(k);
+      last=m.index+m[0].length;if(!m[0].length)re.lastIndex++;
+    }
+    if(last<t.length)f.appendChild(document.createTextNode(t.slice(last)));
+    sp.textContent='';sp.appendChild(f);
+  });
+}
+function sync(){
+  var q=document.getElementById('cmd-q'),list=document.getElementById('cmd-list');
+  if(!q||!list)return;
+  var v=q.value.trim();
+  if(list.dataset.rqQ===v)return;
+  list.dataset.rqQ=v;
+  mark(list,v);
+}
+var busy=false;
+new MutationObserver(function(){
+  if(busy)return;busy=true;
+  try{phoneHint();sync()}catch(e){}
+  busy=false;
+}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('input',function(e){
+  if(e.target&&e.target.id==='cmd-q')setTimeout(sync,0);
+},true);
+phoneHint();sync();
+})();
+</script>
+
 <script id="sarmad-b19">
 /* Sarmad batch19: every dialog has an accessible name, and interface labels follow the language.
    Attributes only. No layout, no colour, no copy, no focus logic (batch17 owns focus). */
