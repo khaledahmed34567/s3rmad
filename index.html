@@ -8944,5 +8944,71 @@ window.addEventListener('hashchange',function(){setTimeout(apply,120)});
 })();
 </script>
 
+
+<script id="sarmad-batch19">
+(function(){
+'use strict';
+/* f40: keep what was typed into the signup form (never the passwords) if the page re-renders or the visitor leaves and comes back */
+/* f41: remember the last email used on the sign-in form and fill it back in */
+var DK='rqSignupDraft', EK='rqLastEmail';
+function lsGet(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function ssGet(k){try{return sessionStorage.getItem(k)||''}catch(e){return ''}}
+function ssSet(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
+function ssDel(k){try{sessionStorage.removeItem(k)}catch(e){}}
+var FIELDS=['s-name','s-email','s-phone','pf-g','pf-b','pf-c'];
+function draft(){try{return JSON.parse(ssGet(DK)||'{}')}catch(e){return {}}}
+function save(){
+  var f=document.querySelector('form[data-form="signup"]');
+  if(!f)return;
+  var d={};
+  FIELDS.forEach(function(id){var el=document.getElementById(id);if(el&&el.value)d[id]=el.value});
+  ssSet(DK,JSON.stringify(d));
+}
+function restore(){
+  var f=document.querySelector('form[data-form="signup"]');
+  if(!f)return;
+  var d=draft();
+  FIELDS.forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    if(d[id]&&!el.value)el.value=d[id];
+  });
+}
+function restoreEmail(){
+  var el=document.getElementById('l-id');
+  if(!el||el.value)return;
+  var v=lsGet(EK);
+  if(v&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))el.value=v;
+}
+document.addEventListener('input',function(e){
+  var t=e.target;if(!t||!t.id)return;
+  if(t.closest&&t.closest('form[data-form="signup"]')&&FIELDS.indexOf(t.id)>-1)save();
+},true);
+document.addEventListener('change',function(e){
+  var t=e.target;if(!t||!t.id)return;
+  if(t.closest&&t.closest('form[data-form="signup"]')&&FIELDS.indexOf(t.id)>-1)save();
+},true);
+document.addEventListener('blur',function(e){
+  var t=e.target;
+  if(t&&t.id==='l-id'){var v=(t.value||'').trim();if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))lsSet(EK,v)}
+},true);
+document.addEventListener('submit',function(e){
+  var f=e.target;
+  if(!f||!f.matches||!f.matches('form[data-form="signup"]'))return;
+  var el=document.getElementById('s-email');
+  if(el&&el.value)lsSet(EK,el.value.trim());
+},true);
+function run(){
+  restore();
+  restoreEmail();
+  if(location.hash==='#complete'||location.hash==='#account')ssDel(DK);
+}
+var busy=false;
+new MutationObserver(function(){if(busy)return;busy=true;try{run()}catch(e){}busy=false}).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('hashchange',function(){setTimeout(run,120)});
+run();
+})();
+</script>
+
 </body>
 </html>
