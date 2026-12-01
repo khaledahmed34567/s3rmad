@@ -8148,5 +8148,46 @@ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
   var lt=0;new MutationObserver(function(){if(lt)return;lt=setTimeout(function(){lt=0;refresh()},250)}).observe(document.body,{childList:true,subtree:true});
 }catch(e){}})();
 </script>
+<script>
+/* feat-rq2: share-this-page button, preconnect hints, safe external links (Dec 1 build) */
+(function(){try{
+  var TT=function(a,e){try{return (typeof T==='function')?T(a,e):((document.documentElement.lang||'ar')==='ar'?a:e)}catch(x){return a}};
+  var st=document.createElement('style');
+  st.textContent='#rqshare{position:fixed;z-index:70;inset-inline-start:14px;bottom:136px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line,#0002);background:var(--card,#fff);color:var(--fg,#111);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px #0002;cursor:pointer}#rqshare svg{width:19px;height:19px}#rqshare:focus-visible{outline:2px solid var(--accent,#c8442b);outline-offset:3px}@media(max-width:700px){#rqshare{bottom:202px}}';
+  document.head.appendChild(st);
+
+  /* 3) share this page */
+  var sh=document.createElement('button');sh.id='rqshare';sh.type='button';
+  sh.setAttribute('aria-label',TT('شارك الصفحة','Share this page'));
+  sh.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M12 16V3M8 7l4-4 4 4"/></svg>';
+  document.body.appendChild(sh);
+  sh.addEventListener('click',function(){
+    var u=location.href,d=document.title||'';
+    function fb(){try{var ta=document.createElement('textarea');ta.value=u;ta.style.cssText='position:fixed;top:-200px';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(TT('تم نسخ الرابط','Link copied'))}catch(x){toast(TT('انسخ الرابط من شريط العنوان','Copy the link from the address bar'))}}
+    try{
+      if(navigator.share){navigator.share({title:d,url:u}).catch(function(){});return}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){try{toast(TT('تم نسخ الرابط','Link copied'))}catch(x){}}).catch(function(){fb()});return}
+    }catch(x){}
+    fb();
+  });
+
+  /* 4) preconnect to the origins the page always talks to */
+  [['https://www.gstatic.com',1],['https://firestore.googleapis.com',0],['https://identitytoolkit.googleapis.com',0]].forEach(function(p){
+    try{if(document.querySelector('link[rel=preconnect][href="'+p[0]+'"]'))return;var l=document.createElement('link');l.rel='preconnect';l.href=p[0];if(p[1])l.crossOrigin='';document.head.appendChild(l)}catch(x){}
+  });
+
+  /* 5) safe external links: no referrer leak, no window.opener (re-run on new content) */
+  function harden(){
+    var as=document.querySelectorAll('a[target="_blank"]');
+    for(var k=0;k<as.length;k++){var a=as[k];var rel=(a.getAttribute('rel')||'').split(/\s+/);
+      if(rel.indexOf('noopener')<0)rel.push('noopener');
+      if(rel.indexOf('noreferrer')<0)rel.push('noreferrer');
+      a.setAttribute('rel',rel.join(' ').trim())}
+  }
+  harden();
+  setTimeout(harden,1200);setTimeout(harden,3000);
+  var ht=0;new MutationObserver(function(){if(ht)return;ht=setTimeout(function(){ht=0;try{harden()}catch(e){}},400)}).observe(document.body,{childList:true,subtree:true});
+}catch(e){}})();
+</script>
 </body>
 </html>
