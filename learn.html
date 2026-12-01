@@ -6936,5 +6936,23 @@ function boot(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })()}catch(e){if(window.console)console.warn("feat-tam-l7-js",e)}
 </script>
+<script id="feat-tam-l8-js">/* feat-tam-l8-js: Ctrl+Enter (Cmd+Enter on Mac) sends the discussion post from the text box, same as the Send button, with a small hint under the box. Enter alone still makes a new line. */
+try{(function(){
+function ar(){return document.documentElement.lang!=="en"&&document.documentElement.dir!=="ltr"}
+function hint(){return ar()?"Ctrl + Enter للإرسال":"Ctrl + Enter to send"}
+function boot(){
+  var t=document.getElementById("diText"),s=document.getElementById("diSend");
+  if(!t||!s){setTimeout(boot,500);return}
+  var h=document.createElement("div");h.id="slDiHint";h.style.cssText="font-size:12px;color:var(--ink2,#666);margin:4px 2px 0";h.textContent=hint();
+  t.parentNode.insertBefore(h,t.nextSibling);
+  t.addEventListener("keydown",function(e){
+    if(e.key!=="Enter"||!(e.ctrlKey||e.metaKey)||e.isComposing||e.repeat)return;
+    e.preventDefault();if(!s.disabled)s.click();
+  });
+  new MutationObserver(function(){var x=hint();if(h.textContent!==x)h.textContent=x}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-tam-l8-js",e)}
+</script>
 </body>
 </html>
