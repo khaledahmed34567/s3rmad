@@ -8442,5 +8442,15 @@ var busy=false;function run(){if(busy)return;busy=true;try{setup()}catch(e){}bus
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
 })();
 </script>
+<style id="rq-b8fix-css">.rq-hint{color:#ff9d92!important}</style>
+<script id="sarmad-batch8fix">
+(function(){'use strict';
+function L2(a,e){return (document.documentElement.lang||'ar').indexOf('en')===0?e:a}
+function wire(){var i=document.getElementById('news-email'),h=document.getElementById('rq-news-hint');if(!i||!h||i.dataset.rqI)return;i.dataset.rqI='1';
+i.addEventListener('invalid',function(){var t=L2('اكتب بريدًا صحيحًا مثل name@mail.com','Enter a valid email like name@mail.com');i.setAttribute('aria-invalid','true');if(h.textContent!==t)h.textContent=t});}
+var busy=false;function run(){if(busy)return;busy=true;try{wire()}catch(e){}busy=false}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
+})();
+</script>
 </body>
 </html>
