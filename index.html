@@ -8306,5 +8306,77 @@ window.addEventListener('resize',run);
 watch();
 })();
 </script>
+<style id="rq-b4-css">
+.rq-faq-q{width:100%;box-sizing:border-box;padding:.6em .85em;border:1px solid var(--line,#0003);border-radius:10px;background:var(--card,#fff);color:var(--fg,#111);font:inherit;margin-bottom:10px}
+.rq-faq-n{margin:0 0 10px;font-size:.85rem;color:var(--muted,#666)}
+.acc details[hidden]{display:none}
+.rq-pw{display:inline-flex;align-items:center;gap:6px;margin-inline-start:8px;font-size:.85rem;background:none;border:0;color:var(--accent,#c8442b);cursor:pointer;padding:4px 2px;font:inherit}
+.rq-pw:focus-visible{outline:2px solid var(--accent,#c8442b);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion: reduce){
+ *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+</style>
+<script id="sarmad-batch4">
+(function(){
+'use strict';
+function L2(ar,en){return (document.documentElement.lang||'ar').indexOf('en')===0?en:ar}
+function norm(s){return String(s||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase().trim()}
+function faqSearch(){
+  var acc=document.querySelector('.acc');if(!acc)return;
+  if(acc.dataset.rqFq){return}
+  var box=acc.querySelector('.rq-faq-q'),n=acc.querySelector('.rq-faq-n');
+  if(!box){
+    acc.dataset.rqFq='1';
+    box=document.createElement('input');box.type='search';box.className='rq-faq-q';
+    box.setAttribute('aria-label',L2('ابحث في الأسئلة','Search the questions'));
+    box.placeholder=L2('ابحث في الأسئلة','Search the questions');
+    n=document.createElement('p');n.className='rq-faq-n';n.setAttribute('aria-live','polite');
+    acc.insertBefore(box,acc.firstElementChild);acc.insertBefore(n,box.nextSibling);
+    box.addEventListener('search',apply);
+  }
+  function items(){return [].slice.call(acc.querySelectorAll('details'))}
+  function apply(){
+    var q=norm(box.value),list=items(),shown=0;
+    list.forEach(function(d){
+      var hit=!q||norm(d.textContent).indexOf(q)>-1;
+      if(hit){if(d.hasAttribute('hidden'))d.removeAttribute('hidden');shown++;if(q&&!d.open)d.open=true}
+      else{if(!d.hasAttribute('hidden'))d.setAttribute('hidden','');if(d.open)d.open=false}
+    });
+    var tx=q?(L2('نتائج البحث: ','Results: ')+shown+' / '+list.length):'';
+    if(n.textContent!==tx)n.textContent=tx;
+  }
+  box.addEventListener('input',apply);
+  apply();
+}
+function pwToggle(){
+  [].forEach.call(document.querySelectorAll('input[type="password"]'),function(i){
+    if(i.dataset.rqPw)return;i.dataset.rqPw='1';
+    if(!i.getAttribute('autocomplete'))i.setAttribute('autocomplete','current-password');
+    i.spellcheck=false;
+    var b=document.createElement('button');b.type='button';b.className='rq-pw';
+    b.setAttribute('aria-pressed','false');b.textContent=L2('إظهار كلمة المرور','Show password');
+    b.addEventListener('click',function(){
+      var show=i.type==='password';i.type=show?'text':'password';
+      b.setAttribute('aria-pressed',show?'true':'false');
+      b.textContent=show?L2('إخفاء كلمة المرور','Hide password'):L2('إظهار كلمة المرور','Show password');
+      try{i.focus({preventScroll:true})}catch(e){}
+    });
+    if(i.parentNode)i.parentNode.insertBefore(b,i.nextSibling);
+  });
+}
+function loginFields(){
+  var id=document.getElementById('l-id');
+  if(id){if(!id.getAttribute('autocomplete'))id.setAttribute('autocomplete','username');id.spellcheck=false;
+    if(!id.getAttribute('aria-label')&&!id.placeholder)id.setAttribute('aria-label',L2('البريد الإلكتروني','Email'));}
+  var pw=document.getElementById('l-pw');
+  if(pw&&!pw.getAttribute('aria-label')&&!pw.placeholder)pw.setAttribute('aria-label',L2('كلمة المرور','Password'));
+}
+var busy=false;
+function run(){if(busy)return;busy=true;try{faqSearch();pwToggle();loginFields()}catch(e){}busy=false}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('hashchange',function(){setTimeout(run,80)});
+run();
+})();
+</script>
 </body>
 </html>
