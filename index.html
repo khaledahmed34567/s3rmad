@@ -803,7 +803,7 @@ img.art{width:100%;height:100%;object-fit:cover;display:block}img.art.ov{positio
   .lux-pin{position:static;height:auto;min-height:0}
   .lux-steps li{opacity:1}
 }
-</style><style>:root{--lux-ink:#16281c;--lux-ink2:#4a5b50;--lux-accent:#3f9468;--lux-eyebrow:#2f7d4f;}</style><style>.lux-copy .h2,.lux-steps li b{color:var(--lux-ink)!important}.lux-steps li span{color:var(--lux-ink2)!important}.lux-copy .eyebrow{color:var(--lux-eyebrow)!important;border-color:var(--lux-accent)!important}.lux-steps li.on{border-color:var(--lux-accent)!important}</style></head>
+</style><style>:root{--lux-ink:#1a1a1a;--lux-ink2:#4a453c;--lux-accent:#c8442b;--lux-eyebrow:#c8442b;}</style><style>.lux-copy .h2,.lux-steps li b{color:var(--lux-ink)!important}.lux-steps li span{color:var(--lux-ink2)!important}.lux-copy .eyebrow{color:var(--lux-eyebrow)!important;border-color:var(--lux-accent)!important}.lux-steps li.on{border-color:var(--lux-accent)!important}</style></head>
 <body>
 <div id="announce"></div><div id="hdr"></div><main id="main"></main><footer id="ftr"></footer>
 <div id="overlay"></div><div id="cookie"></div><div class="toasts" id="toasts" aria-live="polite"></div>
@@ -4545,112 +4545,56 @@ html[data-theme="dark"] #lab-frame,html.dark #lab-frame{background:#fff}
 <script>(function(){var V='2026-11-28-sep1';function chk(){try{fetch('/version.txt',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){if(t&&t.trim()&&t.trim()!==V)location.reload();}).catch(function(){})}catch(e){}}addEventListener('pageshow',function(e){if(e.persisted)chk()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();</script>
 <script id="lux-scene">
 (function(){
+  /* flat ink-and-vermilion illustration: UI -> API and data -> shield -> payment. No WebGL, no network, no gradients. */
+  var NS='http://www.w3.org/2000/svg';
+  var SVG='<svg id="luxArt" viewBox="0 0 440 620" role="img" aria-label="UI, API and data, protection, payment" xmlns="'+NS+'">'
+  +'<g id="luxLink" fill="none" stroke="#c9bfa8" stroke-width="2" stroke-dasharray="3 6"><path d="M220 150V200M220 306V352M220 458V520"/></g>'
+  +'<g class="lx-l" data-i="0"><rect x="60" y="20" width="320" height="130" rx="10" fill="#fffdf8" stroke="#1a1a1a" stroke-width="3"/><path d="M60 52H380" stroke="#1a1a1a" stroke-width="3"/><circle cx="82" cy="36" r="5" fill="#c8442b"/><circle cx="100" cy="36" r="5" fill="#1a1a1a"/><circle cx="118" cy="36" r="5" fill="#c9bfa8"/><rect x="84" y="70" width="272" height="16" rx="4" fill="#efe8d8"/><rect x="84" y="98" width="190" height="16" rx="4" fill="#efe8d8"/><rect x="84" y="126" width="76" height="14" rx="4" fill="#c8442b"/></g>'
+  +'<g class="lx-l" data-i="1"><rect x="100" y="200" width="70" height="30" rx="6" fill="none" stroke="#1a1a1a" stroke-width="3"/><rect x="185" y="200" width="70" height="30" rx="6" fill="none" stroke="#1a1a1a" stroke-width="3"/><rect x="270" y="200" width="70" height="30" rx="6" fill="#c8442b"/><path d="M135 230V250M220 230V250M305 230V250M135 250H305" fill="none" stroke="#1a1a1a" stroke-width="3"/><path d="M220 250V262" stroke="#1a1a1a" stroke-width="3"/><g fill="#1a1a1a"><path d="M150 266V296a70 14 0 0 0 140 0V266z"/><ellipse cx="220" cy="266" rx="70" ry="14" fill="#f7f3ea" stroke="#1a1a1a" stroke-width="3"/></g><path d="M150 281a70 14 0 0 0 140 0" fill="none" stroke="#f7f3ea" stroke-width="3"/></g>'
+  +'<g class="lx-l" data-i="2"><path d="M220 352l86 32v52c0 36-34 54-86 70c-52-16-86-34-86-70v-52z" fill="#1a1a1a"/><path d="M220 368l70 26v42c0 28-26 42-70 56c-44-14-70-28-70-56v-42z" fill="none" stroke="#f7f3ea" stroke-width="2"/><rect x="195" y="410" width="50" height="38" rx="5" fill="#c8442b"/><path d="M203 410v-10a17 17 0 0 1 34 0v10" fill="none" stroke="#f7f3ea" stroke-width="6"/><rect x="216" y="424" width="8" height="12" rx="2" fill="#f7f3ea"/></g>'
+  +'<g class="lx-l" data-i="3"><rect x="90" y="520" width="260" height="92" rx="12" fill="#c8442b"/><rect x="90" y="540" width="260" height="20" fill="#1a1a1a"/><rect x="112" y="573" width="36" height="24" rx="5" fill="#f7f3ea"/><rect x="250" y="577" width="76" height="8" rx="4" fill="#f7f3ea"/><rect x="280" y="591" width="46" height="8" rx="4" fill="#f7f3ea" opacity=".6"/></g>'
+  +'</svg>';
   function boot(sec){ if(sec.dataset.luxInit) return; sec.dataset.luxInit='1'; init(sec); }
   function init(sec){
-  var stage=document.getElementById('luxStage');
-  var steps=[].slice.call(sec.querySelectorAll('.lux-steps li'));
-  var reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function gl(){ try{ var c=document.createElement('canvas'); return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl'))); }catch(e){ return false; } }
-  function clamp01(v){ return v<0?0:v>1?1:v; }
-  function smooth(a,b,v){ var t=clamp01((v-a)/(b-a)); return t*t*(3-2*t); }
-  if(reduce||!gl()){ steps.forEach(function(s){ s.classList.add('on'); }); return; }
-  var p=0, target=0, started=false;
-  function progress(){
-    var r=sec.getBoundingClientRect(), vh=innerHeight||1;
-    var total=Math.max(1, r.height-vh);
-    return clamp01((-r.top)/total);
-  }
-  function onScroll(){ target=progress(); }
-  addEventListener('scroll', onScroll, {passive:true});
-  addEventListener('resize', onScroll);
-  onScroll();
-  function mount(){
-    if(started) return; started=true;
-    import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js').then(function(THREE){
-      var W=stage.clientWidth||innerWidth, H=stage.clientHeight||innerHeight;
-      var rn=new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'low-power'});
-      rn.setPixelRatio(Math.min(devicePixelRatio||1,1.5)); rn.setSize(W,H); rn.setClearAlpha(0);
-      stage.appendChild(rn.domElement);
-      var sc=new THREE.Scene(), cam=new THREE.PerspectiveCamera(40,W/H,.1,100); cam.position.set(0,0,8);
-      var gold=new THREE.MeshStandardMaterial({color:0x8fd2b2,metalness:.55,roughness:.3,flatShading:true,transparent:true});
-      var jade=new THREE.MeshStandardMaterial({color:0x3f9468,metalness:.3,roughness:.45,flatShading:true,transparent:true});
-      var glass=new THREE.MeshPhysicalMaterial({color:0x6fbf97,metalness:.1,roughness:.16,transparent:true,opacity:.35,flatShading:true});
-      var lineG=new THREE.LineBasicMaterial({color:0x3f9468,transparent:true,opacity:.5});
-      var lineGo=new THREE.LineBasicMaterial({color:0x3f9468,transparent:true,opacity:1});
-      var root=new THREE.Group(); sc.add(root);
-      var wide=W/H>1.1, baseX=wide?-1.75:0, baseY=wide?0:-1.55;
-      root.position.set(baseX,baseY,0); root.scale.setScalar(wide?1:.40);
-      var L0=new THREE.Group();
-      var edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.6,2.3,.02)), lineGo); L0.add(edges);
-      var barL=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.6,.30,.02)), lineG); barL.position.set(0,1.0,.02); L0.add(barL);
-      for(var i=0;i<3;i++){ var row=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.0,.18,.02)), lineG); row.position.set(0,.5-i*.42,.02); L0.add(row); }
-      var dot=new THREE.Mesh(new THREE.SphereGeometry(.045,10,10), gold); dot.position.set(-1.6,1.02,.09); L0.add(dot);
-      var L1=new THREE.Group(); var pts=[];
-      var nodes=[[-1.1,.7],[-.35,.7],[.45,.7],[1.15,.7],[-.75,-.2],[.05,-.2],[.85,-.2],[-.35,-.95],[.45,-.95]];
-      nodes.forEach(function(n){ var m=new THREE.Mesh(new THREE.OctahedronGeometry(.11,0), gold); m.position.set(n[0],n[1],0); L1.add(m); pts.push(new THREE.Vector3(n[0],n[1],0)); });
-      var segs=[]; [[0,1],[1,2],[2,3],[0,4],[1,5],[2,6],[3,6],[4,5],[5,6],[4,7],[5,7],[5,8],[6,8],[7,8]].forEach(function(e){ segs.push(pts[e[0]].clone(), pts[e[1]].clone()); });
-      L1.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segs), lineG));
-      var L2=new THREE.Group();
-      var sh=new THREE.Shape(); sh.moveTo(0,1.15); sh.lineTo(.95,.55); sh.lineTo(.82,-.35); sh.lineTo(0,-1.15); sh.lineTo(-.82,-.35); sh.lineTo(-.95,.55); sh.closePath();
-      var shieldGeo=new THREE.ExtrudeGeometry(sh,{depth:.14,bevelEnabled:false});
-      var shield=new THREE.Mesh(shieldGeo, new THREE.MeshStandardMaterial({color:0x5cb187,metalness:.15,roughness:.28,transparent:true,opacity:.18,flatShading:true,emissive:0x1b4d38,emissiveIntensity:.35})); L2.add(shield);
-      L2.add(new THREE.LineSegments(new THREE.EdgesGeometry(shieldGeo), lineGo));
-      var shTrim=new THREE.Mesh(shieldGeo, gold); shTrim.position.z=-.05; shTrim.scale.set(1.05,1.05,1); L2.add(shTrim);
-      var lockB=new THREE.Mesh(new THREE.BoxGeometry(.42,.34,.14), gold); lockB.position.set(0,-.06,.2); L2.add(lockB);
-      var lockT=new THREE.Mesh(new THREE.TorusGeometry(.15,.035,8,20,Math.PI), gold); lockT.position.set(0,.13,.2); L2.add(lockT);
-      var L3=new THREE.Group();
-      var card=new THREE.Mesh(new THREE.BoxGeometry(2.5,1.55,.07), new THREE.MeshStandardMaterial({color:0x3f9468,metalness:.35,roughness:.4,transparent:true,flatShading:true})); L3.add(card);
-      L3.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.56,1.61,.11)), lineGo));
-      var stripe=new THREE.Mesh(new THREE.BoxGeometry(2.5,.26,.02), gold); stripe.position.set(0,.42,.05); L3.add(stripe);
-      var chip=new THREE.Mesh(new THREE.BoxGeometry(.34,.26,.02), gold); chip.position.set(-.75,-.25,.05); L3.add(chip);
-      [L0,L1,L2,L3].forEach(function(l){ l.traverse(function(o){ if(o.material){ o.material=o.material.clone(); o.material.transparent=true; } }); root.add(l); });
-      var parts=new THREE.Group(); sc.add(parts);
-      var pmat=new THREE.MeshStandardMaterial({color:0x2f7d4f,metalness:.4,roughness:.4,transparent:true,opacity:.55});
-      for(var j=0;j<48;j++){ var d=new THREE.Mesh(new THREE.BoxGeometry(.05,.012,.012), pmat); var a=Math.random()*Math.PI*2, rr=1.6+Math.random()*2.6;
-        d.position.set(baseX+Math.cos(a)*rr, baseY+Math.sin(a)*rr*.75, -1.5+Math.random()*2.4); parts.add(d); }
-      sc.add(new THREE.AmbientLight(0xffffff,.85));
-      var k1=new THREE.DirectionalLight(0xf4fbf7,1.5); k1.position.set(4,5,7); sc.add(k1);
-      var k2=new THREE.DirectionalLight(0xd9f2e5,.65); k2.position.set(-5,-3,4); sc.add(k2);
-      var vis=false, t0=performance.now();
-      new IntersectionObserver(function(es){ es.forEach(function(e){ vis=e.isIntersecting; if(vis){ t0=performance.now(); } }); },{threshold:0}).observe(sec);
-      new ResizeObserver(function(){ var w2=stage.clientWidth||W,h2=stage.clientHeight||H; rn.setSize(w2,h2); cam.aspect=w2/h2; cam.updateProjectionMatrix();
-        var wd=w2/h2>1.1; var fit=wd?Math.min(1,Math.max(.62,h2/880)):1; root.position.x=wd?-1.75:0; root.position.y=wd?0:-1.55; root.scale.setScalar(wd?fit:.40); parts.scale.setScalar(wd?1:.72); pmat.opacity=wd?.55:.34; }).observe(stage);
-      function setLayer(l, op, z, lift, size){
-        l.visible = op>0.01;
-        l.traverse(function(o){ if(o.material && 'opacity' in o.material){ o.material.opacity = op; } });
-        l.position.z=z; l.position.y=lift; l.scale.setScalar((size||1)*(.9+op*.1));
-      }
-      function loop(t){
-        if(!document.contains(sec)) return;
-        requestAnimationFrame(loop);
-        p += (target-p)*.12;
-        if(vis){
-          var e=(t-t0)/1000; var vy=(stage.clientWidth/stage.clientHeight)>1.1?1:1.05;
-          var o0=smooth(0,.20,p), o1=smooth(.20,.44,p), o2=smooth(.44,.68,p), o3=smooth(.68,1,p);
-          var spread=.5+p*.9;
-          setLayer(L0,o0, 0.00, 1.55*vy+(1-o0)*-.30, .82);
-          setLayer(L1,o1, 0.14*spread, 0.55*vy+(1-o1)*-.30, .78);
-          setLayer(L2,o2, 0.28*spread, -0.55*vy+(1-o2)*-.30, .62);
-          setLayer(L3,o3, 0.42*spread, -1.62*vy+(1-o3)*-.30, .60);
-          root.rotation.y=-.34+p*.44+Math.sin(e*.25)*.02;
-          root.rotation.x=.20-p*.12;
-          cam.position.z=9.6-p*.9;
-          parts.rotation.z=e*.02; parts.position.y=Math.sin(e*.3)*.04;
-          rn.render(sc,cam);
-        }
-        var idx = p<.20?0 : p<.44?1 : p<.68?2 : 3;
-        steps.forEach(function(s,i){ s.classList.toggle('on', i<=idx); });
-      }
-      requestAnimationFrame(loop);
-    }).catch(function(){ steps.forEach(function(s){ s.classList.add('on'); }); });
-  }
-  new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ mount(); } }); },{rootMargin:'300px'}).observe(sec);
+    var stage=document.getElementById('luxStage'); if(!stage) return;
+    stage.innerHTML=SVG;
+    var layers=[].slice.call(stage.querySelectorAll('.lx-l'));
+    var link=stage.querySelector('#luxLink');
+    var steps=[].slice.call(sec.querySelectorAll('.lux-steps li'));
+    var reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function clamp01(v){ return v<0?0:v>1?1:v; }
+    function smooth(a,b,v){ var t=clamp01((v-a)/(b-a)); return t*t*(3-2*t); }
+    function progress(){ var r=sec.getBoundingClientRect(), vh=innerHeight||1; return clamp01((-r.top)/Math.max(1,r.height-vh)); }
+    var cuts=[[0,.2],[.2,.44],[.44,.68],[.68,1]];
+    function paint(p){
+      var idx=0;
+      layers.forEach(function(l,i){
+        var o=reduce?1:smooth(cuts[i][0],cuts[i][1],p);
+        l.style.opacity=o; l.style.transform='translateY('+((1-o)*18).toFixed(1)+'px)';
+        if(o>.5) idx=i;
+      });
+      link.style.opacity=reduce?1:clamp01(p*3);
+      if(reduce){ idx=3; }
+      steps.forEach(function(s,i){ s.classList.toggle('on', i<=idx); });
+    }
+    var p=0,target=0,raf=0;
+    function tick(){ p+=(target-p)*.18; if(Math.abs(target-p)<.002) p=target; paint(p); raf=(p===target)?0:requestAnimationFrame(tick); }
+    function onScroll(){ target=progress(); if(!raf) raf=requestAnimationFrame(tick); }
+    paint(reduce?1:progress()); p=target=progress();
+    if(!reduce){ addEventListener('scroll',onScroll,{passive:true}); addEventListener('resize',onScroll); }
   }
   var first=document.getElementById('luxsec');
   if(first) boot(first);
   new MutationObserver(function(){ var s2=document.getElementById('luxsec'); if(s2 && !s2.dataset.luxInit) boot(s2); }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<style id="lux-art-css">/* flat illustration, ink and vermilion (replaces the green 3D scene) */
+:root{--lux-ink:#1a1a1a;--lux-ink2:#4a453c;--lux-accent:#c8442b;--lux-eyebrow:#c8442b}
+#luxArt{position:absolute;display:block;width:min(44vw,460px);height:min(88vh,640px);top:50%;transform:translateY(-50%);inset-inline-end:clamp(18px,7vw,110px)}
+.lx-l{transition:none;will-change:opacity,transform}
+@media(max-width:900px){.lux-copy{margin-top:3vh}#luxArt{width:min(84vw,330px);height:min(32vh,290px);top:auto;bottom:1vh;transform:none;inset-inline-end:auto;inset-inline-start:50%;margin-inline-start:min(-42vw,-165px)}}
+@media (prefers-reduced-motion:reduce){.lx-l{opacity:1!important;transform:none!important}}
+</style>
 <style id="legal-sel-css">.legal-nocopy ::selection,.legal-nocopy::selection{background:#0f6b56;color:#fff}.legal-nocopy,.legal-nocopy *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:none}html[data-theme=dark] .legal-nocopy ::selection{background:#d9ae55;color:#1d1604}</style>
 <script id="tam-portal-js">
 (function(){
