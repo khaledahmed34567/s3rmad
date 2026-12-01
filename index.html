@@ -4657,7 +4657,7 @@ html[data-theme="dark"] #lab-frame,html.dark #lab-frame{background:#fff}
 'use strict';
 /* ---- Tam portal: personal data + ID card capture + code check. Both switches default OFF (settings/site.tamPortal / tamId). ---- */
 var GOV = {"01":["القاهرة","Cairo"],"02":["الإسكندرية","Alexandria"],"03":["بورسعيد","Port Said"],"04":["السويس","Suez"],"11":["دمياط","Damietta"],"12":["الدقهلية","Dakahlia"],"13":["الشرقية","Sharqia"],"14":["القليوبية","Qalyubia"],"15":["كفر الشيخ","Kafr El Sheikh"],"16":["الغربية","Gharbia"],"17":["المنوفية","Monufia"],"18":["البحيرة","Beheira"],"19":["الإسماعيلية","Ismailia"],"21":["الجيزة","Giza"],"22":["بني سويف","Beni Suef"],"23":["الفيوم","Fayoum"],"24":["المنيا","Minya"],"25":["أسيوط","Assiut"],"26":["سوهاج","Sohag"],"27":["قنا","Qena"],"28":["أسوان","Aswan"],"29":["الأقصر","Luxor"],"31":["البحر الأحمر","Red Sea"],"32":["الوادي الجديد","New Valley"],"33":["مطروح","Matrouh"],"34":["شمال سيناء","North Sinai"],"35":["جنوب سيناء","South Sinai"],"88":["مولود بالخارج","Born abroad"]};
-var TP = { step: 0, d: {}, img: { front: null, back: null }, flags: { portal: false, id: false }, status: null, approved: false, busy: false, loaded: false };
+var TP = { loadGeneration:0, step: 0, d: {}, img: { front: null, back: null }, flags: { portal: false, id: false }, status: null, approved: false, busy: false, loaded: false };
 var TPX = {};
 function el(){ return document.getElementById('tp-root'); }
 function digits(s){ return String(s || '').replace(/[\u0660-\u0669]/g, function(c){ return String(c.charCodeAt(0) - 1632); }).replace(/[\u06F0-\u06F9]/g, function(c){ return String(c.charCodeAt(0) - 1776); }); }
@@ -4682,21 +4682,25 @@ function tdoc(n){ return fbDb.collection('users').doc(S.user.id).collection('tam
 function readFlags(){
   return fbDb.collection('settings').doc('site').get().then(function(s){ var d = s.exists ? s.data() : {}; return { portal: d.tamPortal === true, id: d.tamId === true }; }).catch(function(){ return { portal: false, id: false }; });
 }
+function tpSame(uid,account){return !!(S.user&&S.user.id===uid&&fbAuth.currentUser===account&&account&&account.uid===uid);}
 function tpLoad(){
-  var uid = S.user.id;try{localStorage.removeItem('tp_draft')}catch(e){}
+  var uid = S.user.id, generation=++TP.loadGeneration, account=fbAuth.currentUser;
+  if(TP.owner!==uid){TP.d={};TP.img={front:null,back:null};TP.status=null;TP.prof=null;TP.approved=false;TP.busy=false;TP.refreshing=false;TP.owner=uid;}
+ try{localStorage.removeItem('tp_draft')}catch(e){}
   return Promise.all([
     (TPX.flags ? TPX.flags() : readFlags()),
     tdoc('profile').get(),
     fbDb.collection('coupons').doc('TAMKYC-' + uid).get()
   ]).then(function(r){
+    if(generation!==TP.loadGeneration||!tpSame(uid,account))return false;
     TP.flags = r[0]; var p = r[1] && r[1].exists ? r[1].data() : null;
     TP.status = p ? (p.status || 'draft') : null; TP.prof = p; TP.readError = false;
     var c = r[2] && r[2].exists ? r[2].data() : null; TP.approved = !!(c && c.active === true && c.uid === uid);
     var u = S.user, loc = {}; try { loc = JSON.parse(localStorage.getItem('tp_draft_' + uid) || '{}'); } catch (e) {}
     if(TP.owner !== uid){ TP.d = {}; TP.img = {front:null,back:null}; TP.owner = uid; }
     TP.d = Object.assign({ name: u.name || '', phone: u.phone || '', city: '', address: '' }, loc, TP.d);
-    TP.loaded = true;
-  });
+    TP.loaded = true;return true;
+  }).catch(function(e){if(generation!==TP.loadGeneration||!tpSame(uid,account))return false;throw e;});
 }
 
 /* ---- image helpers ---- */
@@ -4868,10 +4872,10 @@ function tpRender(){
   } else if (TP.step === 1){
     var n = nidInfo(TP.d.nid);
     h = head(T('بياناتك الشخصية', 'Your details')) + stepper() + '<div class="card stack" style="gap:14px">'
-      + fld('name', T('الاسم الكامل (3 كلمات على الأقل)', 'Full name (at least 3 words)'), TP.d.name)
+      + fld('name', T('الاسم الكامل (3 كلمات على الأقل)', 'Full name (at least 3 words)'), TP.d.name, { max: 200 })
       + fld('nid', T('الرقم القومي (14 رقمًا)', 'National ID number (14 digits)'), TP.d.nid, { dir: 'ltr', im: 'numeric', max: 14 })
       + fld('dob', T('تاريخ الميلاد (من الرقم القومي)', 'Birth date (from the national ID)'), n.ok ? n.dob : '', { dir: 'ltr', ro: true, req: false }) + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">' + csel('gen', T('النوع', 'Gender'), curGen(n), genOpts(), { ph: T('اختر النوع', 'Select gender') }) + csel('gov', T('محافظة الميلاد', 'Birth governorate'), curGov(n), govOpts(), { ph: T('اختر المحافظة', 'Select governorate') }) + '</div>'
-      + fld('phone', T('رقم الموبايل', 'Mobile number'), TP.d.phone, { dir: 'ltr', im: 'tel' }) + fld('city', T('المدينة', 'City'), TP.d.city) + fld('address', T('العنوان', 'Address'), TP.d.address)
+      + fld('phone', T('رقم الموبايل', 'Mobile number'), TP.d.phone, { dir: 'ltr', im: 'tel', max: 40 }) + fld('city', T('المدينة', 'City'), TP.d.city, { max: 200 }) + fld('address', T('العنوان', 'Address'), TP.d.address, { max: 1000 })
       + '<div class="row" style="gap:10px"><button class="btn" type="button" data-tp="back0">' + T('رجوع', 'Back') + '</button><button class="btn primary" type="button" data-tp="go2">' + T('التالي', 'Next') + '</button></div></div>';
   } else if (TP.step === 2 && TP.flags.id){
     var side = function(k, t){ var im = TP.img[k]; return '<div class="card stack" style="gap:10px"><b>' + t + '</b>' + (im ? '<div style="position:relative"><img src="' + im.img + '" alt="" id="tp-im-' + k + '" style="width:100%;border-radius:12px;border:1px solid var(--line,#ddd);' + (TP.hide ? 'filter:blur(14px)' : '') + '"></div>' + (qualityMsg(im).length ? '<div class="err">' + qualityMsg(im).join(' ') + '</div>' : '<div class="muted sm">' + T('الصورة واضحة.', 'Looks clear.') + '</div>') : '<div class="note">' + icon('card') + '<span>' + T('لسه ما صورتش.', 'Not captured yet.') + '</span></div>')
@@ -4905,40 +4909,44 @@ function validateStep1(){
   var ph = phoneOk(d.phone); ok = err('phone', ph ? '' : T('اكتب رقم موبايل مصري صحيح.', 'Enter a valid Egyptian mobile number.')) && ok; if (ph) d.phone = ph;
   ok = err('city', d.city ? '' : T('اكتب المدينة.', 'Enter your city.')) && ok;
   ok = err('address', d.address && d.address.length >= 6 ? '' : T('اكتب العنوان بالتفصيل.', 'Enter your full address.')) && ok;
+  [['name', 200, 'الاسم أطول من المسموح. اختصره.', 'The name is longer than allowed. Shorten it.'], ['phone', 40, 'رقم الموبايل أطول من المسموح.', 'The mobile number is longer than allowed.'], ['city', 200, 'اسم المدينة أطول من المسموح.', 'The city is longer than allowed.'], ['address', 1000, 'العنوان أطول من المسموح. اختصره.', 'The address is longer than allowed. Shorten it.']].forEach(function(x){ if (String(d[x[0]] || '').length > x[1]) ok = err(x[0], T(x[2], x[3])) && ok; });
   return ok;
 }
 function submit(){
   if (TP.busy) return; if (rstBlock('tam')) return; var d = TP.d, n = nidInfo(d.nid);
   if (!n.ok || !nameOk(d.name)) { TP.step = 1; tpRender(); return; }
   if (TP.flags.id && (!TP.img.front || !TP.img.back)) { TP.step = 2; tpRender(); return; }
+  var uid=S.user.id,account=fbAuth.currentUser,payload=Object.assign({},d),sent=false;
+  var once=function(){if(sent||!tpSame(uid,account)||TP.owner!==uid)return;sent=true;doSubmit(n,uid,account,payload);};
   var b = document.querySelector('[data-tp=submit]'), lab = b ? b.textContent : '', late = false;
   var rest = function(){ if (b && b.isConnected){ b.disabled = false; b.textContent = lab; } };
   if (b){ b.disabled = true; b.textContent = T('جارٍ التحقق...', 'Checking...'); }
   err('sub', T('جارٍ التحقق من حسابك...', 'Checking your account...'));
   var timer = setTimeout(function(){ late = true; rest(); err('sub', T('الاتصال بطيء. اضغط تأكيد مرة تانية.', 'Slow connection. Press Confirm again.')); }, 9000);
-  needActive(T('أكّد الكود اللي هيوصلك على بريدك لإرسال بياناتك.', 'Confirm the code sent to your email to send your details.'), function(){ doSubmit(n); }).then(function(ok){
+  needActive(T('أكّد الكود اللي هيوصلك على بريدك لإرسال بياناتك.', 'Confirm the code sent to your email to send your details.'), once).then(function(ok){
     clearTimeout(timer); if (late) return; rest();
-    if (ok === true) { err('sub', ''); doSubmit(n); }
+    if (ok === true) { err('sub', ''); once(); }
     else err('sub', T('أدخل الكود في النافذة المفتوحة لإرسال بياناتك.', 'Enter the code in the window that opened to send your details.'));
   }).catch(function(){ clearTimeout(timer); rest(); err('sub', T('حصلت مشكلة. حاول تاني.', 'Something went wrong. Try again.')); });
 }
-function doSubmit(n){
-  TP.busy = true; tpRender(); var d = TP.d, uid = S.user.id;
+function doSubmit(n,uid,account,payload){
+  if(TP.busy||!tpSame(uid,account)||TP.owner!==uid)return;
+  TP.busy = true; tpRender(); var d = payload;
   var batch=fbDb.batch();batch.set(tdoc('profile'),{ name: d.name, nid: n.v, dob: n.dob, gender: (d.gen === 'm' || d.gen === 'f') ? d.gen : n.gender, gov: GOV[d.gov] ? d.gov : n.gov, phone: d.phone, city: d.city, address: d.address, consent: true, status: 'submitted', idFront: !!(TP.flags.id && TP.img.front), idBack: !!(TP.flags.id && TP.img.back), submitted: tsNow(), v: 1 }, {merge:true});
   if (TP.flags.id){ ['front', 'back'].forEach(function(k){ batch.set(tdoc('id' + k.charAt(0).toUpperCase() + k.slice(1)),{ img: TP.img[k].img, w: TP.img[k].w, h: TP.img[k].h, at: tsNow() }); }); }
-  batch.commit().then(function(){ TP.status = 'submitted'; TP.prof={submitted:Date.now()}; TP.busy = false; TP.step = 9; tpRender(); toast(T('تم إرسال بياناتك', 'Your details were sent')); try { sendReceipt('tam_received'); } catch (e) { } }).catch(function(){ TP.busy = false; tpRender(); err('sub', T('تعذر الإرسال. حاول تاني.', 'Could not send. Try again.')); });
+  batch.commit().then(function(){if(!tpSame(uid,account))return; try{localStorage.removeItem('tp_draft_'+uid)}catch(e){} TP.status = 'submitted'; TP.prof={submitted:Date.now()}; TP.busy = false; TP.step = 9; tpRender(); toast(T('تم إرسال بياناتك', 'Your details were sent')); try { sendReceipt('tam_received'); } catch (e) { } }).catch(function(){if(!tpSame(uid,account))return; TP.busy = false; tpRender(); err('sub', T('تعذر الإرسال. حاول تاني.', 'Could not send. Try again.')); });
 }
 async function wipe(){
  if(TP.busy||!confirm(T('تحذف بياناتك وصور البطاقة من تم؟ التوثيق لا يُلغى من هذا الزر، تواصل مع الدعم لإلغائه.','Delete your Tam details and ID photos? This does not revoke verification. Contact support to revoke it.')))return;
- TP.busy=true;
- try { const b=fbDb.batch();['profile','idFront','idBack'].forEach(n=>b.delete(tdoc(n)));await b.commit();
- TP.status=null;TP.prof=null;TP.img={front:null,back:null};TP.d={};TP.step=0;try{localStorage.removeItem('tp_draft_'+S.user.id)}catch(e){}toast(T('تم حذف بيانات الطلب وصوره','Application details and images deleted')); }
- catch(e){toast(T('لم يكتمل الحذف. بياناتك لم تُحذف بالكامل، حاول مرة أخرى.','Deletion did not complete. Your details were not fully deleted. Try again.'));}
- finally{TP.busy=false;tpRender();}
+ var uid=S.user.id,account=fbAuth.currentUser;TP.busy=true;
+ try { const b=fbDb.batch();['profile','idFront','idBack'].forEach(n=>b.delete(tdoc(n)));await b.commit();if(!tpSame(uid,account))return;
+ TP.status=null;TP.prof=null;TP.img={front:null,back:null};TP.d={};TP.step=0;try{localStorage.removeItem('tp_draft_'+uid)}catch(e){}toast(T('تم حذف بيانات الطلب وصوره','Application details and images deleted')); }
+ catch(e){if(!tpSame(uid,account))return;toast(T('لم يكتمل الحذف. بياناتك لم تُحذف بالكامل، حاول مرة أخرى.','Deletion did not complete. Your details were not fully deleted. Try again.'));}
+ finally{if(tpSame(uid,account)){TP.busy=false;tpRender();}}
 }
 
 var ACTS = {
-  refresh: function(){if(TP.refreshing)return;TP.refreshing=true;tpLoad().then(function(){TP.readError=false;}).catch(function(){TP.readError=true;}).finally(function(){TP.refreshing=false;TP.loaded=true;tpRender();});},
+  refresh: function(){if(TP.refreshing)return;var uid=S.user.id,account=fbAuth.currentUser;TP.refreshing=true;tpLoad().then(function(applied){if(applied)TP.readError=false;}).catch(function(){if(tpSame(uid,account))TP.readError=true;}).finally(function(){if(!tpSame(uid,account))return;TP.refreshing=false;TP.loaded=true;tpRender();});},
   go1: function(){ var c = document.getElementById('tp-consent'); if (!c || !c.checked) return err('consent', T('لازم توافق للمتابعة.', 'You need to agree to continue.')); TP.d.consent = true; TP.step = 1; tpRender(); },
   back0: function(){ readForm(); TP.step = 0; tpRender(); },
   go2: function(){ if (!validateStep1()) return; TP.step = TP.flags.id ? 2 : 3; tpRender(); },
@@ -4981,7 +4989,7 @@ function vTamPortal(){
 }
 ROUTE.tamportal = vTamPortal;
 AFTER.push(function(r){
-  if (r.name === 'tamportal' && S.user){ TP.loaded = false; TP.step = 0; tpLoad().then(tpRender).catch(function(){ TP.readError=true; TP.loaded = true; tpRender(); }); }
+  if (r.name === 'tamportal' && S.user){ TP.loaded = false; TP.step = 0; tpLoad().then(function(applied){if(applied)tpRender();}).catch(function(){ TP.readError=true; TP.loaded = true; tpRender(); }); }
   if (r.name === 'tam'){ var c = document.querySelector('.tam-hero .cta'); if (c && !c.querySelector('[href="#tamportal"]')) c.insertAdjacentHTML('beforeend', '<a class="btn" href="#tamportal">' + T('بوابة تم', 'Tam portal') + '</a>'); }
 });
 /*TESTHOOK*/
