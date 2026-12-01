@@ -7980,5 +7980,34 @@ var busy=false;function scan(){if(busy)return;busy=true;try{[].forEach.call(docu
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>
+<script id="tam-pack5-js">
+(function(){
+'use strict';
+/* Tam pack 5 (buyer): buy-again link per order and a re-upload reminder banner. Needs pack 3a. No writes; reorder only navigates to the item page, no price is carried over. */
+function t(a,e){return document.documentElement.lang!=='en'?a:e}
+function qs(s,r){return (r||document).querySelector(s)}
+function byRef(ref){var a=(S.orders||[]);for(var i=0;i<a.length;i++)if(a[i].ref===ref)return a[i];return null}
+function target(o){
+  if(o.courseId&&/^[A-Za-z0-9_-]+$/.test(String(o.courseId)))return 'course-'+o.courseId;
+  if(o.plan&&/^(plus|pro)$/i.test(String(o.plan)))return 'pricing';
+  return '';
+}
+var st=document.createElement('style');st.id='tp5-css';
+st.textContent='.tp5-ban{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-radius:14px;margin-bottom:14px;background:#fdf0d5;color:#5b3d00;border:1px solid #f0d28a}.tp5-ban .btn{flex:none}';
+document.head.appendChild(st);
+function decorate(table){
+  if(table.dataset.tp5)return;var sum=qs('#tp3-sum');if(!sum)return;table.dataset.tp5='1';
+  var rows=[].slice.call(table.tBodies[0].rows).filter(function(r){return r.dataset.ref});
+  rows.forEach(function(tr){var o=byRef(tr.dataset.ref),h=o&&target(o);if(!h)return;var last=tr.cells[tr.cells.length-1],a=document.createElement('a');a.className='chip tp5-again';a.href='#'+h;a.textContent=t('اشترِ مرة أخرى','Buy again');last.appendChild(a)});
+  var rej=rows.filter(function(r){return r.dataset.st==='rejected'}).length;
+  if(rej){var b=document.createElement('div');b.className='tp5-ban';b.id='tp5-ban';b.setAttribute('role','status');
+    b.innerHTML='<span>'+t('عندك '+rej+' طلب مرفوض. ارفع إيصال التحويل من جديد ليتم مراجعته.','You have '+rej+' rejected order(s). Upload the transfer receipt again to have it reviewed.')+'</span><button type="button" class="btn sm" id="tp5-go">'+t('اعرض المرفوضة','Show rejected')+'</button>';
+    sum.insertAdjacentElement('beforebegin',b);
+    qs('#tp5-go',b).onclick=function(){var c=qs('.tp3-f[data-f="rejected"]');if(c)c.click();var r=rows.filter(function(x){return x.dataset.st==='rejected'})[0];if(r)r.scrollIntoView({block:'center'})}}
+}
+var busy=false;function scan(){if(busy)return;busy=true;try{[].forEach.call(document.querySelectorAll('#main .tbl table[data-tp3]'),decorate)}catch(e){}busy=false}
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+})();
+</script>
 </body>
 </html>
