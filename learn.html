@@ -7103,5 +7103,31 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })()}catch(e){if(window.console)console.warn("fix-tam-f5-js",e)}
 </script>
 
+<style id="fix-tam-f6-css">/* fix-tam-f6-css: long course names were cut off with an ellipsis on one line in the catalog and in My courses, so a reader on a desktop never saw the end of the name. From 601px up, in English, the name wraps onto as many lines as it needs and the card grows to fit. Arabic keeps the single line it has today, and phones are untouched. */
+@media (min-width:601px){
+html[lang="en"] #v-cat .item .tt b,html[lang="en"] #v-courses .item .tt b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.4}
+}
+</style>
+<script id="fix-tam-f6-js">/* fix-tam-f6-js: any course name still cut short gets its full text in a tooltip, so the name is always readable. */
+try{(function(){
+function run(){
+  try{
+    var ns=document.querySelectorAll("#v-cat .item .tt b, #v-courses .item .tt b, #v-cat .item .tt, #v-courses .item .tt");
+    for(var i=0;i<ns.length;i++){
+      var e=ns[i],t=(e.textContent||"").trim();
+      if(!t)continue;
+      if(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1){ if(e.getAttribute("title")!==t)e.setAttribute("title",t) }
+      else if(e.getAttribute("title"))e.removeAttribute("title");
+    }
+  }catch(x){}
+}
+function boot(){run();setTimeout(run,1200);setTimeout(run,3000);
+  var app=document.getElementById("app");
+  if(app){try{new MutationObserver(function(){setTimeout(run,150)}) .observe(app,{childList:true,subtree:true})}catch(x){}}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("fix-tam-f6-js",e)}
+</script>
+
 </body>
 </html>
