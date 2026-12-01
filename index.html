@@ -8857,5 +8857,66 @@ document.addEventListener('keydown',function(e){
 })();
 </script>
 
+
+<script id="sarmad-batch17">
+(function(){
+'use strict';
+/* f37/f38: Escape closes the drawer and modals, focus returns to the opener, Tab stays inside */
+var openerDrawer=null,openerModal=null;
+function isVisible(el){return !!(el&&(el.offsetWidth||el.offsetHeight||el.getClientRects().length))}
+function focusables(root){
+  var sel='a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  return [].filter.call(root.querySelectorAll(sel),function(el){return isVisible(el)&&el.getAttribute('aria-hidden')!=='true'});
+}
+function enter(root){
+  if(!root||root.dataset.rqFocus)return;
+  root.dataset.rqFocus='1';
+  if(!root.hasAttribute('tabindex'))root.setAttribute('tabindex','-1');
+  try{root.focus({preventScroll:true})}catch(e){}
+}
+function trap(e,root){
+  var f=focusables(root);
+  if(!f.length)return;
+  var first=f[0],last=f[f.length-1],a=document.activeElement;
+  if(!root.contains(a)){e.preventDefault();(e.shiftKey?last:first).focus();return}
+  if(e.shiftKey&&a===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&a===last){e.preventDefault();first.focus()}
+}
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-act="drawer"],[data-act="forgot"]'):null;
+  if(!t)return;
+  if(t.getAttribute('data-act')==='drawer')openerDrawer=t;else openerModal=t;
+},true);
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'||e.key==='Esc'){
+    var mb=document.getElementById('modal-back');
+    if(mb){e.preventDefault();e.stopPropagation();mb.parentNode.removeChild(mb);
+      if(openerModal&&document.contains(openerModal)){try{openerModal.focus({preventScroll:true})}catch(err){}}
+      openerModal=null;return}
+    var dr=document.getElementById('drawer');
+    if(dr){e.preventDefault();e.stopPropagation();dr.parentNode.removeChild(dr);
+      if(openerDrawer&&document.contains(openerDrawer)){try{openerDrawer.focus({preventScroll:true})}catch(err){}}
+      openerDrawer=null;return}
+    return;
+  }
+  if(e.key==='Tab'){
+    var mb2=document.getElementById('modal-back');
+    if(mb2){trap(e,mb2);return}
+    var dr2=document.getElementById('drawer');
+    if(dr2)trap(e,dr2);
+  }
+},true);
+var seen={modal:null,drawer:null};
+new MutationObserver(function(){
+  var mb=document.getElementById('modal-back');
+  var dr=document.getElementById('drawer');
+  if(mb&&!seen.modal){seen.modal=mb;enter(mb.querySelector('.modal')||mb)}
+  if(!mb)seen.modal=null;
+  if(dr&&!seen.drawer){seen.drawer=dr;enter(dr)}
+  if(!dr)seen.drawer=null;
+}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
