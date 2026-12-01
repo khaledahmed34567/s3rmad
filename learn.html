@@ -6726,5 +6726,55 @@ function boot(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })()}catch(e){if(window.console)console.warn("feat-tam-l1-js",e)}
 </script>
+<script id="feat-tam-l2-js">/* feat-tam-l2-js: "Print task" button in the lesson header. Prints the lesson title and the task being read (text, code, quiz question with its options) on a clean page, without the side panel, toolbar or buttons. */
+try{(function(){
+function ar(){return document.documentElement.lang!=="en"&&document.documentElement.dir!=="ltr"}
+var css=document.createElement("style");
+css.textContent="#slPrL{display:inline-flex;align-items:center;gap:7px;float:inline-end;margin-inline-start:10px;font:inherit;font-size:12.5px;font-weight:600;color:var(--green);background:var(--green3,transparent);border:1px solid var(--line,#d5dde3);border-radius:999px;padding:6px 12px;cursor:pointer}#slPrL svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#slPrintL{display:none}@media print{body.sl-prl>*,body.sl-prl>#certModal{display:none!important}body.sl-prl>#slPrintL{display:block!important;color:#000;background:#fff;padding:0;font-size:14px;line-height:1.7}#slPrintL h1{font-size:22px;margin:0 0 4px}#slPrintL .m{color:#444;font-size:12px;margin-bottom:14px}#slPrintL pre{white-space:pre-wrap;border:1px solid #bbb;padding:8px}#slPrintL .lv-opt{display:block;border:1px solid #999;border-radius:8px;padding:6px 10px;margin:6px 0;background:#fff;color:#000}}";
+document.head.appendChild(css);
+function build(){
+  var v=document.getElementById("v-lesson");if(!v)return null;
+  var h1=v.querySelector(".lv-h1"),st=v.querySelector(".lv-step");if(!h1||!st)return null;
+  var old=document.getElementById("slPrintL");if(old)old.remove();
+  var d=document.createElement("div");d.id="slPrintL";d.dir=document.documentElement.dir||"rtl";
+  var cr=v.querySelector(".lv-crumb"),cc=cr?cr.cloneNode(true):null;if(cc)cc.querySelectorAll("button").forEach(function(x){x.remove()});var cn=cc?cc.textContent.trim():"";
+  var m=document.createElement("div");m.className="m";m.textContent=cn+" · "+location.hostname;
+  var t=document.createElement("h1");t.textContent=h1.textContent;
+  var body=st.cloneNode(true);
+  body.querySelectorAll("button:not(.lv-opt),input,audio,video,iframe,.lv-mut,.lv-tag,#slCpCode,.slCodeCp,[data-lv]:not(.lv-opt)").forEach(function(x){x.remove()});
+  body.querySelectorAll(".lv-opt").forEach(function(x){x.removeAttribute("data-lv");x.removeAttribute("disabled")});
+  d.appendChild(m);d.appendChild(t);d.appendChild(body);
+  document.body.appendChild(d);return d;
+}
+function go(){
+  var d=build();if(!d)return;
+  document.body.classList.add("sl-prl");
+  var clean=function(){document.body.classList.remove("sl-prl");var x=document.getElementById("slPrintL");if(x)x.remove();window.removeEventListener("afterprint",clean)};
+  window.addEventListener("afterprint",clean);
+  try{window.print()}catch(e){clean()}
+}
+function inject(){
+  try{
+    var v=document.getElementById("v-lesson");if(!v)return;
+    var cr=v.querySelector(".lv-crumb");
+    if(!cr)return;
+    var b=v.querySelector("#slPrL");
+    if(!v.querySelector(".lv-step")){if(b)b.remove();return}
+    if(b){b.querySelector("span").textContent=ar()?"اطبع المهمة":"Print task";return}
+    b=document.createElement("button");b.type="button";b.id="slPrL";
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg><span></span>';
+    b.querySelector("span").textContent=ar()?"اطبع المهمة":"Print task";
+    b.addEventListener("click",go);
+    var rd=cr.querySelector("#slRd");if(rd&&rd.nextSibling)cr.insertBefore(b,rd.nextSibling);else cr.insertBefore(b,cr.firstChild);
+  }catch(e){}
+}
+function boot(){
+  var v=document.getElementById("v-lesson");if(!v){setTimeout(boot,500);return}
+  new MutationObserver(function(){inject()}).observe(v,{childList:true});
+  inject();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("feat-tam-l2-js",e)}
+</script>
 </body>
 </html>
