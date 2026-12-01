@@ -8272,5 +8272,39 @@ new MutationObserver(function(){try{labels()}catch(e){}}).observe(document.docum
 run();
 })();
 </script>
+<style id="rq-b6-css">
+@media(max-width:700px){
+ body{padding-inline-start:0!important}
+ #rqt,#rqshare{display:none!important}
+ .tabbar .rq-top-item{display:grid;justify-items:center;gap:2px;min-width:58px;font-size:.68rem;line-height:1.3;color:var(--muted);font-weight:var(--wh);background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
+ .tabbar .rq-top-item svg{width:25px;height:25px}
+ .tabbar .rq-top-item:focus-visible{outline:2px solid var(--accent,#c8442b);outline-offset:2px;border-radius:8px}
+}
+</style>
+<script id="sarmad-batch6">
+(function(){
+'use strict';
+function L2(a,e){return (document.documentElement.lang||'ar').indexOf('en')===0?e:a}
+function addTop(){
+  var tb=document.getElementById('tabbar');if(!tb)return;
+  if(!matchMedia('(max-width:700px)').matches){var old=tb.querySelector('.rq-top-item');if(old)old.remove();return}
+  if(tb.querySelector('.rq-top-item'))return;
+  var b=document.createElement('button');b.type='button';b.className='rq-top-item';
+  b.setAttribute('aria-label',L2('ارجع لأعلى الصفحة','Back to top'));
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>'+L2('أعلى','Top')+'</span>';
+  b.addEventListener('click',function(e){e.preventDefault();var rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(x){}try{window.scrollTo({top:0,behavior:rm?'auto':'smooth'})}catch(x){window.scrollTo(0,0)}});
+  tb.appendChild(b);
+}
+function run(){try{addTop()}catch(e){}}
+function watch(){
+  var tb=document.getElementById('tabbar');
+  if(tb&&!tb.dataset.rqObs){tb.dataset.rqObs='1';new MutationObserver(run).observe(tb,{childList:true})}
+  run();
+}
+new MutationObserver(watch).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('resize',run);
+watch();
+})();
+</script>
 </body>
 </html>
