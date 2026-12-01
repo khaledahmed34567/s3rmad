@@ -7068,5 +7068,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })()}catch(e){if(window.console)console.warn("fix-tam-f3-js",e)}
 </script>
 
+<style id="fix-tam-f4-css">/* fix-tam-f4-css: desktop layout of the note toolbar in the course window. The button row took almost the whole width and the "Not saved yet" status was crushed into a column about 40px wide that wrapped onto four lines, with "Print notes" wedged between rows. From 601px up the buttons now get the full width and wrap in clean rows, and the save status sits on its own line under them, unable to shrink below its text. The phone layout from fix-tam-f1-css is untouched. */
+@media (min-width:601px){
+#courseBody div:has(> #slBtnRow){flex-wrap:wrap!important;align-items:flex-start!important;row-gap:6px!important}
+#courseBody #slBtnRow{flex:1 1 100%!important;width:100%!important;box-sizing:border-box}
+#courseBody #slBtnRow > button,#courseBody #slBtnRow > a{flex:1 1 140px!important;min-width:0!important;box-sizing:border-box}
+#courseBody #slNoteTs{flex:0 0 auto!important;width:auto!important;max-width:none!important;height:auto!important;min-width:max-content;white-space:nowrap!important}
+}
+</style>
+
 </body>
 </html>
