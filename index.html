@@ -9025,5 +9025,48 @@ run();
 })();
 </script>
 
+
+<script id="sarmad-batch20">
+(function(){
+'use strict';
+/* f42: Enter in the sign-in email field moves on to the password instead of submitting a half-filled form */
+/* f43: the Egyptian phone field keeps digits only, drops a pasted +20 or leading 0, and stops at 10 digits */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'&&e.keyCode!==13)return;
+  var t=e.target;
+  if(!t||t.id!=='l-id')return;
+  if(!(t.value||'').trim())return;
+  var pw=document.getElementById('l-pw');
+  if(!pw)return;
+  e.preventDefault();
+  try{pw.focus()}catch(err){}
+},false);
+function clean(v){
+  var s=String(v||'').replace(/[^\d]/g,'');
+  if(s.length>10&&s.slice(0,2)==='20')s=s.slice(2);
+  if(s.length>10&&s.charAt(0)==='0')s=s.slice(1);
+  if(s.length>10)s=s.slice(0,10);
+  return s;
+}
+function norm(el){
+  if(!el||!el.id||el.id.indexOf('phone')<0)return;
+  var v=clean(el.value);
+  if(v!==el.value){el.value=v;try{el.setSelectionRange(v.length,v.length)}catch(e){}}
+}
+document.addEventListener('input',function(e){norm(e.target)},true);
+document.addEventListener('change',function(e){norm(e.target)},true);
+document.addEventListener('paste',function(e){
+  var t=e.target;
+  if(!t||!t.id||t.id.indexOf('phone')<0)return;
+  var txt=(e.clipboardData||window.clipboardData).getData('text');
+  if(!txt)return;
+  e.preventDefault();
+  var v=clean(t.value+txt);
+  t.value=v;
+  t.dispatchEvent(new Event('input',{bubbles:true}));
+},true);
+})();
+</script>
+
 </body>
 </html>
