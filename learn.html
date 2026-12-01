@@ -7077,5 +7077,31 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 }
 </style>
 
+<style id="fix-tam-f5-css">/* fix-tam-f5-css: the header wordmark stayed the Arabic logo image in English mode. In English the image is hidden and a text wordmark takes its place; in Arabic the logo image comes back. */
+html[lang="en"] .lgo img{display:none!important}
+.f5w{display:none;flex-direction:column;line-height:1;direction:ltr}
+html[lang="en"] .f5w{display:flex}
+.f5w b{font-size:19px;font-weight:900;letter-spacing:-.01em;color:var(--ink)}
+.f5w i{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);margin-top:3px}
+body.dark .f5w b,body.dark .f5w i{color:#fff}
+@media(max-width:600px){.f5w b{font-size:16px}.f5w i{font-size:8px;letter-spacing:.14em}}
+</style>
+<script id="fix-tam-f5-js">/* fix-tam-f5-js: adds the English text wordmark next to the header logo image so the stylesheet above can swap between them. */
+try{(function(){
+function run(){
+  try{
+    var a=document.querySelector(".lh-in > .lgo")||document.querySelector(".lgo");
+    if(!a)return;
+    var s=a.querySelector(".f5w");
+    if(!s){s=document.createElement("span");s.className="f5w";s.innerHTML='<b>Sarmad</b><i>Learning</i>';a.appendChild(s)}
+  }catch(x){}
+}
+function boot(){run();setTimeout(run,900);setTimeout(run,2600);
+  try{new MutationObserver(run).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]})}catch(x){}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("fix-tam-f5-js",e)}
+</script>
+
 </body>
 </html>
