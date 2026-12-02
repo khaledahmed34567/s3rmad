@@ -7348,24 +7348,24 @@ html[data-theme="dark"] .cov-fallback::after,.dark .cov-fallback::after{color:#b
 <script id="sl-covfix-js">
 (function(){
   if(window.__slCovFix) return; window.__slCovFix=1;
-  var RM = Element.prototype.remove;
-  Element.prototype.remove = function(){
-    try{
-      if(this && this.tagName === "IMG" && this.classList && this.classList.contains("cov") && this.parentNode){
-        var host = this.parentNode;
-        if(host.classList && !host.classList.contains("hascov")) host.classList.add("hascov");
-        var l = (document.documentElement.lang || "").toLowerCase();
-        var label = (l.indexOf("ar") === 0) ? "صورة الغلاف غير متاحة" : "Cover image unavailable";
-        var ph = document.createElement("div");
-        ph.className = "cov-fallback";
-        ph.setAttribute("role","img");
-        ph.setAttribute("aria-label", label);
-        ph.setAttribute("data-label", label);
-        host.insertBefore(ph, this);
-      }
-    }catch(e){}
-    return RM.apply(this, arguments);
-  };
+  /* capture phase runs before the page's own onerror, so the placeholder is in place
+     before the failed image is taken out of the row. Nothing native is wrapped. */
+  document.addEventListener('error', function(e){
+    var img = e && e.target;
+    if(!img || img.tagName !== 'IMG') return;
+    if(!img.classList || !img.classList.contains('cov')) return;
+    var host = img.parentNode;
+    if(!host || (host.querySelector && host.querySelector('.cov-fallback'))) return;
+    if(host.classList) host.classList.add('hascov');
+    var l = (document.documentElement.lang || '').toLowerCase();
+    var label = (l.indexOf('ar') === 0) ? 'صورة الغلاف غير متاحة' : 'Cover image unavailable';
+    var ph = document.createElement('div');
+    ph.className = 'cov-fallback';
+    ph.setAttribute('role','img');
+    ph.setAttribute('aria-label', label);
+    ph.setAttribute('data-label', label);
+    try{ host.insertBefore(ph, img); }catch(err){ host.appendChild(ph); }
+  }, true);
 })();
 </script>
 <style id="fix-tam-f11-css">/* fix-tam-f11-css: on a phone the course names on the Paths page were cut off with an ellipsis, and a student choosing a path could not read the name of a course in it. On phones the name now wraps instead, and any name still cut at a wider screen carries its full text as a tooltip. */
