@@ -9979,13 +9979,14 @@ style();
   function isEn(){ return (document.documentElement.lang||'ar').slice(0,2)==='en'; }
   function lbl(){ return isEn()?'Copy link to this question':'نسخ رابط السؤال'; }
   function doneLbl(){ return isEn()?'Link copied':'تم نسخ الرابط'; }
-  function url(id){ var u=new URL(location.href); u.searchParams.set('faq',id); return u.href; }
+  function key(d){ var t=((d.querySelector('summary')||{}).textContent||'').replace(/\s+/g,' ').trim(); var h=5381; for(var i=0;i<t.length;i++){ h=((h*33)^t.charCodeAt(i))>>>0; } return 'q'+h.toString(36); }
+  function url(d){ var u=new URL(location.href); u.searchParams.set('faq',key(d)); return u.href; }
   function addChip(d){
     if(!d||!d.id) return;
     var body=d.querySelector('div'); if(!body||body.querySelector('.rq-flink')) return;
     var b=document.createElement('button'); b.type='button'; b.className='rq-flink'; b.textContent=lbl();
     b.addEventListener('click',function(){
-      var t=url(d.id);
+      var t=url(d);
       var done=function(){ b.setAttribute('data-done','1'); b.textContent=doneLbl(); setTimeout(function(){ b.removeAttribute('data-done'); b.textContent=lbl(); },1600); };
       var fail=function(){ b.setAttribute('data-fail','1'); b.textContent=isEn()?'Could not copy':'تعذّر النسخ'; setTimeout(function(){ b.removeAttribute('data-fail'); b.textContent=lbl(); },1800); };
       var fallback=function(){
@@ -10012,10 +10013,20 @@ style();
   function scan(){ document.querySelectorAll('.acc details[id]').forEach(function(d){ if(d.open) addChip(d); }); }
   function relabel(){ document.querySelectorAll('.rq-flink').forEach(function(b){ if(!b.hasAttribute('data-done') && !b.hasAttribute('data-fail')) b.textContent=lbl(); }); }
   function deep(){
-    var m=location.search.match(/[?&]faq=(rq-faq-\d+)/); if(!m) return;
+    var m=location.search.match(/[?&]faq=([A-Za-z0-9_-]+)/); if(!m) return;
+    var want=m[1];
+    function find(){
+      var d=null;
+      if(/^rq-faq-\d+$/.test(want)) d=document.getElementById(want);
+      if(!d){
+        var ds=[].slice.call(document.querySelectorAll('.acc details'));
+        for(var i=0;i<ds.length;i++){ if(key(ds[i])===want){ d=ds[i]; break; } }
+      }
+      return d;
+    }
     var tries=0;
     (function go(){
-      var d=document.getElementById(m[1]);
+      var d=find();
       if(!d){ if(++tries<12) setTimeout(go,400); return; }
       d.open=true; addChip(d);
       setTimeout(function(){ try{ d.scrollIntoView({block:'center'}); }catch(e){} d.classList.add('rq-flash'); setTimeout(function(){ d.classList.remove('rq-flash'); },1700); },250);
