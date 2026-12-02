@@ -7155,5 +7155,53 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #v-disc .item .tt > span:not(:last-child){display:block}
 </style>
 
+<script id="rq-r83">
+/* feat-round83: the Learning panel's small controls get 44px targets, the dark-mode and text-size buttons get
+   real accessible names in the page language, and the dark-mode button reports whether dark is on. */
+(function(){
+'use strict';
+window.__rq83=true;
+var CSS=
+'#dkBtn,#fsBtn,#langBtn{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}'+
+'#pwToggle,#mSw,#tHelp,#slSkip,.lgo{min-height:44px;display:inline-flex;align-items:center;box-sizing:border-box}';
+function style(){
+  if(document.getElementById('sm-r83-css'))return;
+  var st=document.createElement('style');st.id='sm-r83-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+function isEN(){
+  var b=document.getElementById('langBtn');
+  if(b&&/^ع/.test((b.textContent||'').trim()))return true;
+  var h=(document.documentElement.getAttribute('lang')||'').toLowerCase();
+  return h.indexOf('en')===0;
+}
+function scan(){
+  try{style()}catch(e){}
+  var en=isEN();
+  var dk=document.getElementById('dkBtn');
+  if(dk){
+    var v=en?'Dark mode':'الوضع الليلي';
+    if(dk.getAttribute('aria-label')!==v)dk.setAttribute('aria-label',v);
+    var on=document.documentElement.classList.contains('dark')||document.body.classList.contains('dark');
+    var p=on?'true':'false';
+    if(dk.getAttribute('aria-pressed')!==p)dk.setAttribute('aria-pressed',p);
+  }
+  var fs=document.getElementById('fsBtn');
+  if(fs){var w=en?'Text size':'حجم الخط';if(fs.getAttribute('aria-label')!==w)fs.setAttribute('aria-label',w)}
+  var lg=document.getElementById('langBtn');
+  if(lg){var x=en?'Switch to Arabic':'Switch to English';if(lg.getAttribute('aria-label')!==x)lg.setAttribute('aria-label',x)}
+  var pw=document.getElementById('pwToggle');
+  if(pw&&!pw.getAttribute('aria-label'))pw.setAttribute('aria-label',en?'Show password':'إظهار كلمة المرور');
+}
+var t=0;
+function kick(){if(t)return;t=setTimeout(function(){t=0;scan()},60)}
+try{
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','lang']});
+  document.addEventListener('DOMContentLoaded',scan);
+  document.addEventListener('click',function(){setTimeout(scan,60)},true);
+}catch(e){}
+scan();
+})();
+</script>
 </body>
 </html>
