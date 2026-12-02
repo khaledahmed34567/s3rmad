@@ -8015,6 +8015,7 @@ if(old&&old.getAttribute("data-c")==cid&&old.getAttribute("data-l")==(ar()?"a":"
 if(old)old.remove();
 var A=ar(),d=document.createElement("div");d.id=RID;d.setAttribute("data-c",cid);d.setAttribute("data-l",A?"a":"e");
 d.innerHTML='<div class="csec">'+esc(A?"تقييمات الكورس":"Course reviews")+'</div>'
++'<p id="cmRevNote" role="status" aria-live="polite" style="font-size:12.5px;color:var(--green);margin:6px 0 0;min-height:1em"></p>'
 +'<div id="cmRevSum" style="font-size:12.5px;color:var(--ink2)">'+esc(A?"جارٍ التحميل…":"Loading…")+'</div>'
 +'<div id="cmRevOwn"></div><div id="cmRevList"></div><div id="cmRevForm"></div>';
 d.addEventListener("click",function(e){
@@ -8027,7 +8028,7 @@ var api=db();if(!api)return;
 api.collection("reviews").doc(cid+"_"+u.uid).delete().then(function(){
  var own=$("cmRevOwn");if(own)own.innerHTML="";
  var form=$("cmRevForm");if(form){form.innerHTML=formHtml(ar(),null);wire(cid,null)}
- var m=$("cmRevMsg");if(m){m.style.color="var(--green)";m.textContent=A?"اتحذف تقييمك.":"Your review was deleted."}
+ var n=$("cmRevNote");if(n){n.style.color="var(--green)";n.textContent=A?"اتحذف تقييمك.":"Your review was deleted."}
  fill(cid);
 },function(e2){var m=$("cmRevMsg");if(m){m.style.color="var(--red,#b3261e)";m.textContent=(A?"تعذر الحذف: ":"Could not delete: ")+((e2&&e2.code)||"")}});
 });
@@ -8105,5 +8106,72 @@ decorate();
 })()}catch(e){if(window.console)console.warn("feat-round115",e)}
 </script>
 
+<script id="feat-round116-js">/* feat-round116-js: in the discussions view, a learner sees their own post straight away with the قيد المراجعة tag until the team approves it, the same way their comment and their review already show. It reads only the learner's own documents and writes nothing */
+try{(function(){
+var BID="rqDiOwn";
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function app(){try{return firebase.app("learn")}catch(e){try{return firebase.apps&&firebase.apps.length?firebase.apps[0]:null}catch(x){return null}}}
+function db(){try{var a=app();return a?firebase.firestore(a):null}catch(e){return null}}
+function user(){try{var a=app();var u=a?firebase.auth(a).currentUser:null;return u||null}catch(e){return null}}
+function ms(v){try{if(!v)return 0;if(typeof v==="number")return v;if(v.toMillis)return v.toMillis();if(v.seconds)return v.seconds*1000}catch(e){}return 0}
+function date(v){try{var t=ms(v);if(!t)return"";var d=new Date(t),p=function(n){return (n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}catch(e){return""}}
+var SIG="",CACHE={id:"",rows:[]},OBS=null;
+function clear(){purge();SIG="";CACHE={id:"",rows:[]}}
+function purge(){try{Array.prototype.forEach.call(document.querySelectorAll("#discList [data-own]"),function(n){n.remove()})}catch(e){}}
+function rowHtml(x){
+ var A=ar();
+ return '<div class="item" data-own="1"><div class="ic">\u2709</div><div class="tt"><b>'+esc(x.name||(A?"طالب":"Student"))+'</b>'
+  +'<span>'+esc(String(x.text||"").slice(0,400))+'</span>'
+  +'<span class="chip2 gold" style="display:inline-block;width:auto;flex:0 0 auto;margin-top:4px">'+esc(A?"قيد المراجعة":"Under review")+'</span>'
+  +(date(x.at)?'<span style="opacity:.7">'+esc(date(x.at))+'</span>':'')+'</div></div>';
+}
+function insert(list){
+ var box=$("discList");if(!box||!list.length)return;
+ var tmp=document.createElement("div");
+ tmp.innerHTML=list.sort(function(a,b){return ms(b.at)-ms(a.at)}).map(rowHtml).join("");
+ purge();
+ var nodes=Array.prototype.slice.call(tmp.children);
+ for(var i=nodes.length-1;i>=0;i--)box.insertBefore(nodes[i],box.firstChild);
+}
+function watch(){
+ var box=$("discList");
+ if(!box||OBS)return;
+ try{OBS=new MutationObserver(function(){
+   var cur=$("diSel"),id=cur?String(cur.value||""):"";
+   if(!CACHE.rows.length||CACHE.id!==id)return;
+   if(!document.querySelector("#discList [data-own]"))insert(CACHE.rows);
+ });OBS.observe(box,{childList:true})}catch(e){}
+}
+function paint(){
+ var box=$("discList");if(!box)return;
+ var sel=$("diSel"),id=sel?String(sel.value||""):"",u=user();
+ if(!u||!id){clear();return}
+ var api=db();if(!api)return;
+ api.collection("comments").where("userId","==",u.uid).get().then(function(q){
+  var mine=[];q.forEach(function(d){var x=d.data()||{};if(String(x.postId||"")===id&&String(x.status||"pending")!=="approved")mine.push(x)});
+  var box2=$("discList");if(!box2)return;
+  var sel2=$("diSel"),id2=sel2?String(sel2.value||""):"";
+  if(id2!==id){return}
+  var sig=id+"|"+mine.map(function(x){return (x.text||"")}).join("~");
+  var old=document.querySelector("#discList [data-own]");
+  if(!mine.length){purge();SIG="";CACHE={id:"",rows:[]};return}
+  CACHE={id:id,rows:mine};
+  watch();
+  if(old&&SIG===sig)return;
+  SIG=sig;
+  insert(mine);
+ },function(){});
+}
+var t=null;
+function later(){if(t)clearTimeout(t);t=setTimeout(paint,250)}
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="diSel")later()});
+document.addEventListener("click",function(e){var t2=e.target;if(!t2||!t2.closest)return;if(t2.closest("#diSend")||t2.closest("#diSel")||t2.closest("#nvDisc"))later();if(t2.closest("#diSend"))setTimeout(paint,1500)});
+addEventListener("hashchange",function(){setTimeout(paint,600)});
+setTimeout(paint,2000);
+setTimeout(paint,4000);
+})()}catch(e){if(window.console)console.warn("feat-round116",e)}
+</script>
 </body>
 </html>
