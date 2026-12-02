@@ -10362,5 +10362,47 @@ function boot(){run();setTimeout(run,700);setTimeout(run,1800);setTimeout(run,35
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })()}catch(e){if(window.console)console.warn('tam-q5-js',e)}
 </script>
+<script id="tam-q8-js">/* tam-q8-js: keeps whatever amount and discount a merchant last typed in the Tam amount calculator, so coming back to the page does not mean typing them again. It leaves a quote link's own numbers alone, and clears itself when both boxes are emptied. Stored in this browser only. */
+try{(function(){
+var KEY='tam_q8_draft';
+function read(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');return (o&&typeof o==='object')?o:null}catch(e){return null}}
+function write(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function n(v){var x=parseFloat(String(v==null?'':v).replace(/,/g,'.').replace(/[^\d.]/g,''));return isFinite(x)&&x>0?x:0}
+function val(id){var e=document.getElementById(id);return e?e.value:''}
+function setv(e,v){e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))}
+function restored(){
+ var d=read();if(!d)return;
+ if(/^#tam\?/i.test(location.hash||''))return;
+ var a=document.getElementById('tp1-amt'),p=document.getElementById('tp1-pct');
+ if(!a||!p)return;
+ if(a.value||p.value)return;
+ if(!d.a&&!d.p)return;
+ if(d.a)setv(a,String(d.a));
+ if(d.p)setv(p,String(d.p));
+}
+function watch(){
+ var a=document.getElementById('tp1-amt'),p=document.getElementById('tp1-pct');
+ if(!a||!p||a.dataset.q8)return;
+ a.dataset.q8='1';p.dataset.q8='1';
+ var t=null;
+ var save=function(){
+  if(t)clearTimeout(t);
+  t=setTimeout(function(){
+   var av=n(a.value),pv=Math.min(100,n(p.value));
+   if(!av&&!pv){try{localStorage.removeItem(KEY)}catch(e){}}else{write({a:av,p:pv})}
+  },600);
+ };
+ a.addEventListener('input',save);p.addEventListener('input',save);
+ restored();
+}
+function run(){watch()}
+function boot(){run();setTimeout(run,700);setTimeout(run,1800);setTimeout(run,3500);
+ var m=document.getElementById('main')||document.body;
+ try{new MutationObserver(function(){setTimeout(run,120)}).observe(m,{childList:true,subtree:true})}catch(e){}
+ addEventListener('hashchange',function(){setTimeout(run,150)});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('tam-q8-js',e)}
+</script>
 </body>
 </html>
