@@ -11031,6 +11031,7 @@ document.addEventListener('click', function (e) {
 #rq-anq-admin .rq-a-row b{font-weight:600;text-align:end;word-break:break-word}
 #rq-anq-admin .rq-a-empty{font-size:13.5px;color:#6b6b6b;padding:6px 0}
 html.rq-anq-open,html.rq-anq-open body{overflow:hidden}
+#rq-anq-admin .rq-a-tile b.rq-a-na{color:#8a8a8a}
 </style>
 <script id="sarmad-anqudni">
 (function(){
@@ -11112,18 +11113,26 @@ async function getToken(){
   try{ if(typeof fbAuth!=='undefined'&&fbAuth&&fbAuth.currentUser) return await fbAuth.currentUser.getIdToken(); }catch(e){}
   return '';
 }
+function isNum(v){ return typeof v==='number' && isFinite(v) && v>=0; }
 function drawTiles(){
   var w=abox.querySelector('.rq-a-tiles'); if(!w)return;
   w.textContent='';
-  var s=astate.stats||{};
+  var s=astate.stats||{}, bad={}, miss=[];
+  if(Object.prototype.toString.call(s.unavailable)==='[object Array]'){ for(var u=0;u<s.unavailable.length;u++) bad[String(s.unavailable[u])]=1; }
+  if(s.errors&&typeof s.errors==='object'){ for(var ek in s.errors){ if(s.errors[ek]) bad[ek]=1; } }
   var defs=[['users','مستخدمين','Users'],['accidents','بلاغات حوادث','Accident reports'],['donors','متبرعين','Donors'],['records','سجلات محفوظة','Records saved']];
   for(var i=0;i<defs.length;i++){
     var t=el('div','rq-a-tile');
-    var v=(s[defs[i][0]]==null)?'—':String(s[defs[i][0]]);
-    t.appendChild(el('b',null,v));
+    var raw=s[defs[i][0]];
+    var okv=isNum(raw) && !bad[defs[i][0]];
+    t.appendChild(el('b',okv?null:'rq-a-na',okv?String(raw):'—'));
     var sp=el('span'); sp.setAttribute('data-a',defs[i][1]+'|'+defs[i][2]); sp.textContent=A(defs[i][1],defs[i][2]);
     t.appendChild(sp); w.appendChild(t);
+    if(!okv) miss.push(A(defs[i][1],defs[i][2]));
   }
+  var na=abox.querySelector('[data-s="na"]');
+  if(!na){ na=el('p','rq-a-msg'); na.setAttribute('data-s','na'); if(w.parentNode) w.parentNode.insertBefore(na,w.nextSibling); }
+  na.textContent = miss.length ? (A('مش متاح دلوقتي: ','Not available right now: ')+miss.join(A('، ',' , '))) : '';
 }
 async function loadStats(){
   if(!abox)return;
@@ -11138,10 +11147,10 @@ async function loadStats(){
     var r=await fetch(API+'/admin/stats',{headers:{authorization:'Bearer '+tk}});
     var j={}; try{ j=await r.json(); }catch(e){}
     if(r.status===200&&j&&j.ok){ astate.stats=j; drawTiles(); if(msg)msg.textContent=''; var u=abox.querySelector('[data-s="when"]'); if(u)u.textContent=A('آخر تحديث: ','Updated: ')+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}); }
-    else if(r.status===403&&j.why==='auth'){ if(msg)msg.textContent=A('الحساب ده مش أدمن.','This account is not an admin.'); }
-    else if(r.status===403){ if(msg)msg.textContent=A('الإدارة مش مفعّلة على السيرفر.','Admin is not enabled on the server.'); }
-    else { if(msg)msg.textContent=A('الأرقام مش متاحة دلوقتي.','Numbers are not available right now.'); }
-  }catch(e){ if(msg)msg.textContent=A('حصلت مشكلة في الاتصال.','Could not reach the server.'); }
+    else if(r.status===403&&j.why==='auth'){ astate.stats=null; drawTiles(); if(msg)msg.textContent=A('الحساب ده مش أدمن.','This account is not an admin.'); }
+    else if(r.status===403){ astate.stats=null; drawTiles(); if(msg)msg.textContent=A('الإدارة مش مفعّلة على السيرفر.','Admin is not enabled on the server.'); }
+    else { astate.stats=null; drawTiles(); if(msg)msg.textContent=A('الأرقام مش متاحة دلوقتي، والسيرفر رجّع خطأ.','The numbers are not available right now; the server returned an error.'); }
+  }catch(e){ astate.stats=null; drawTiles(); if(msg)msg.textContent=A('حصلت مشكلة في الاتصال.','Could not reach the server.'); }
   astate.busy=false; if(btn)btn.disabled=false;
 }
 function drawRec(data){
