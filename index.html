@@ -10656,7 +10656,9 @@ addEventListener('hashchange',function(){setTimeout(add,250)});
   function isEn(){ return (document.documentElement.lang||'ar').slice(0,2)==='en'; }
   function mk(){
     var tel = document.querySelector('#ftr a.rq-tel');
-    if(!tel || tel.parentNode.querySelector('a.rq-wa')) return;
+    if(!tel) return;
+    var host = (tel.closest && tel.closest('li')) || tel.parentNode;
+    if(!host || host.querySelector('a.rq-wa') || document.querySelector('#ftr a.rq-wa')) return;
     var num = (tel.getAttribute('href')||'').replace(/^tel:/,'').replace(/[^0-9]/g,'');
     if(num.length < 8) return;
     var a = document.createElement('a');
@@ -10666,7 +10668,7 @@ addEventListener('hashchange',function(){setTimeout(add,250)});
     a.rel = 'noopener';
     a.textContent = isEn() ? 'WhatsApp' : 'واتساب';
     a.setAttribute('aria-label', isEn() ? 'Message us on WhatsApp' : 'راسلنا على واتساب');
-    tel.parentNode.appendChild(a);
+    host.appendChild(a);
   }
   function relabel(){
     document.querySelectorAll('#ftr a.rq-wa').forEach(function(a){
@@ -10680,6 +10682,71 @@ addEventListener('hashchange',function(){setTimeout(add,250)});
     new MutationObserver(relabel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
+<style id="rq-pcopy-css">
+.rq-pcopy-wrap{display:inline-flex;align-items:center;gap:8px;vertical-align:middle}
+.rq-pcopy{display:inline-flex;align-items:center;gap:6px;margin-inline-start:0;padding:2px 9px;border:1px solid rgba(15,107,82,.35);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:11.5px;line-height:1.7;cursor:pointer;vertical-align:middle}
+.rq-pcopy:hover{background:rgba(15,107,82,.08)}
+.rq-pcopy[data-done="1"]{border-color:#0f6b52;color:#0f6b52}
+.rq-pcopy[data-fail="1"]{border-color:#c8442b;color:#c8442b}
+@media(max-width:600px){.rq-pcopy-wrap{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px}.rq-pcopy{font-size:11px;padding:2px 8px}}
+@media print{.rq-pcopy{display:none}}
+</style>
+<script id="rq-pcopy-js">
+(function(){
+  if(window.__rqPcopy) return; window.__rqPcopy = 1;
+  var LBL = {ar:'نسخ', en:'Copy'}, DONE = {ar:'تم النسخ', en:'Copied'}, FAIL = {ar:'تعذّر النسخ', en:'Could not copy'};
+  function isEn(){ return (document.documentElement.lang||'ar').slice(0,2)==='en'; }
+  function lang(){ return isEn() ? 'en' : 'ar'; }
+  function mk(){
+    var tel = document.querySelector('#ftr a.rq-tel');
+    if(!tel || tel.getAttribute('data-rqpcopy') || tel.parentNode.querySelector('.rq-pcopy')) return;
+    var num = (tel.getAttribute('href')||'').replace(/^tel:/,'') || tel.textContent.trim();
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rq-pcopy';
+    b.textContent = LBL[lang()];
+    b.setAttribute('aria-label', isEn() ? 'Copy the phone number' : 'نسخ رقم الهاتف');
+    b.addEventListener('click', function(){
+      var done = function(){ b.setAttribute('data-done','1'); b.textContent = DONE[lang()]; setTimeout(function(){ b.removeAttribute('data-done'); b.textContent = LBL[lang()]; }, 1600); };
+      var fail = function(){ b.setAttribute('data-fail','1'); b.textContent = FAIL[lang()]; setTimeout(function(){ b.removeAttribute('data-fail'); b.textContent = LBL[lang()]; }, 1800); };
+      var fallback = function(){
+        var ta = document.createElement('textarea');
+        ta.value = num; ta.setAttribute('readonly','');
+        ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none';
+        document.body.appendChild(ta);
+        var ok = false;
+        try{ ta.select(); try{ ta.setSelectionRange(0,num.length); }catch(e2){} ok = document.execCommand('copy'); }catch(e){ ok = false; }
+        try{ document.body.removeChild(ta); }catch(e){}
+        if(ok){ done(); } else { fail(); }
+      };
+      var tried = false;
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(num).then(function(){ done(); }, function(){ fallback(); });
+          tried = true;
+        }
+      }catch(e){ tried = false; }
+      if(!tried) fallback();
+    });
+    var w = document.createElement('span'); w.className = 'rq-pcopy-wrap';
+    tel.parentNode.insertBefore(w, tel); w.appendChild(tel); w.appendChild(b);
+    tel.setAttribute('data-rqpcopy','1');
+  }
+  function relabel(){
+    document.querySelectorAll('.rq-pcopy').forEach(function(b){
+      if(b.hasAttribute('data-done') || b.hasAttribute('data-fail')) return;
+      b.textContent = LBL[lang()];
+      b.setAttribute('aria-label', isEn() ? 'Copy the phone number' : 'نسخ رقم الهاتف');
+    });
+  }
+  function boot(){
+    mk();
+    new MutationObserver(mk).observe(document.body,{childList:true,subtree:true});
+    new MutationObserver(relabel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
 </body>
