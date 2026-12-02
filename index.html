@@ -9947,5 +9947,22 @@ html[dir="rtl"] #rq-prog{left:auto;right:0}
   }, true);
 })();
 </script>
+<script id="rq-print-js">
+(function(){
+  if(window.__rqPrint) return; window.__rqPrint=1;
+  var reopened = [];
+  window.addEventListener('beforeprint', function(){
+    reopened = [];
+    try{
+      var ds = document.querySelectorAll('.acc details');
+      for(var i=0;i<ds.length;i++){ if(!ds[i].open){ reopened.push(ds[i]); ds[i].open = true; } }
+    }catch(e){}
+  });
+  window.addEventListener('afterprint', function(){
+    for(var i=0;i<reopened.length;i++){ try{ reopened[i].open = false; }catch(e){} }
+    reopened = [];
+  });
+})();
+</script>
 </body>
 </html>
