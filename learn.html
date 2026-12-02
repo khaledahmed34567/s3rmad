@@ -1367,6 +1367,9 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       db.collection("coupons").doc("STU50-" + u.uid).get().catch(function(){ return null; })
     ]).then(function(r){
       var d = (r[0] && r[0].exists) ? r[0].data() : {};
+      /* feat-89b: the main site makes an account with a temporary password set its own password before it can work.
+         /learn reads the same flag on the same doc and hands the account back to that setup page. */
+      if (d && d.mustChange === true){ try { location.replace("https://www.sarmad.qd.je/#setup"); } catch(e){} return; }
       var enr = {}, prog = {}, orders = [], certs = [], labs = [], myLabs = {}, tasks = [], myTasks = {};
       if (r[1]) r[1].forEach(function(x){ enr[x.id] = 1; });
       if (r[2]) r[2].forEach(function(x){ var ls = (x.data().lessons)||{}; var n = 0; Object.keys(ls).forEach(function(k){ if (ls[k] && ls[k].done) n++; }); prog[x.id] = n; });
@@ -1376,7 +1379,9 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       if (r[6]) r[6].forEach(function(x){ myLabs[x.id] = x.data(); });
       if (r[7]) r[7].forEach(function(x){ tasks.push(Object.assign({ id:x.id }, x.data())); });
       if (r[8]) r[8].forEach(function(x){ myTasks[x.id] = x.data(); });
-      STU50 = 0; try { if (r[9] && r[9].exists){ var cd = r[9].data(); if (cd.active !== false && cd.uid === u.uid && +cd.percent > 0 && +cd.percent <= 90) STU50 = +cd.percent; } } catch(e){}
+      STU50 = 0; try { if (r[9] && r[9].exists){ var cd = r[9].data(); /* feat-89c: the Worker that charges requires active === true and accepts a percent up to 100. The page follows the
+         Worker exactly, so a discount is never shown here that checkout will not honour. */
+         if (cd.active === true && cd.uid === u.uid && +cd.percent > 0 && +cd.percent <= 100) STU50 = +cd.percent; } } catch(e){}
 
       var sub = null;
       orders.forEach(function(o){
@@ -1408,7 +1413,13 @@ body.dark .brand img{filter:brightness(0) invert(1)}
   function profileGate(u, d, existed){
     if (!u) return;
     var v2 = !!(d && d.student);
-    if (v2){ var st0 = (d.study || {}).stage; st0 = st0 === "university" ? "uni" : st0 === "graduate" ? "grad" : st0; if (d.studentV2 || !(st0 === "uni" || st0 === "grad")) return; }
+    var st0 = (d && d.study && d.study.stage) || "";
+    st0 = st0 === "university" ? "uni" : st0 === "graduate" ? "grad" : st0;
+    /* feat-89: the main site stores a learner as learner + study; /learn stores student + studentV2. One fact, two
+       vocabularies. A study record that already carries faculty and major is complete whoever wrote it, so never ask again. */
+    var done = !!(String((d && d.study && d.study.faculty) || "").trim() && String((d && d.study && d.study.major) || "").trim());
+    if (done && (v2 || !!(d && d.learner))) return;
+    if (v2){ if (d.studentV2 || !(st0 === "uni" || st0 === "grad")) return; }
     var mandatory = !v2 && (!existed || d.needProfile === true);
     var skipKey = (v2 ? "sl_prof2_skip_" : "sl_prof_skip_") + u.uid;
     if (!mandatory){ try { if (localStorage.getItem(skipKey)) return; } catch(e){} }
@@ -1673,7 +1684,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       row.appendChild(el("div","ic", mine ? "▶" : "◆"));
       var tt = el("div","tt");
       tt.appendChild(el("b", null, esc(lang === "ar" ? c.ar : c.en)));
-      var chips = '<span class="chip2' + (c.level === "intermediate" ? " gold" : "") + '">' + esc(t(c.level === "intermediate" ? "inter" : "beginner")) + '</span>'
+      var chips = '<span class="chip2' + (c.level !== "beginner" ? " gold" : "") + '">' + esc(t(c.level !== "beginner" ? "inter" : "beginner")) + '</span>'
         + '<span class="chip2 grey">' + c.hours + " " + esc(t("hoursU")) + '</span>'
         + (function(){ var L2 = courseLessons(id).length; return L2 ? '<span class="chip2 grey">' + L2 + " " + esc(t("lessonsAll")) + '</span>' : ''; })()
         + (c.status === "soon" ? '<span class="chip2 grey">' + esc(t("soon")) + '</span>' : '')
@@ -1712,7 +1723,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       var card = el("div","pathcard"); if (tr.cover) card.appendChild(covEl(tr.cover));
       var head = el("div","pathhead");
       head.appendChild(el("b", null, esc(lang === "ar" ? tr.ar : tr.en)));
-      head.appendChild(el("span", null, '<span class="chip2' + (tr.level === "intermediate" ? " gold" : "") + '">' + esc(t(tr.level === "intermediate" ? "inter" : "beginner")) + '</span><span class="chip2 grey">' + tr.courses.length + " " + esc(t("trackCourses")) + '</span>' + (tr.courses.every(function(cid){ var tt2 = courseLessons(cid).length; return tt2 > 0 && (D.prog[cid] || 0) >= tt2; }) ? '<span class="chip2">' + esc(t("trackDone")) + '</span>' : '')));
+      head.appendChild(el("span", null, '<span class="chip2' + (tr.level !== "beginner" ? " gold" : "") + '">' + esc(t(tr.level !== "beginner" ? "inter" : "beginner")) + '</span><span class="chip2 grey">' + tr.courses.length + " " + esc(t("trackCourses")) + '</span>' + (tr.courses.every(function(cid){ var tt2 = courseLessons(cid).length; return tt2 > 0 && (D.prog[cid] || 0) >= tt2; }) ? '<span class="chip2">' + esc(t("trackDone")) + '</span>' : '')));
       card.appendChild(head);
       card.appendChild(el("div", "", '<div style="font-size:12.5px;color:var(--ink2);margin-top:4px">' + esc(t("trackProg")) + " " + joined + "/" + tr.courses.length + (trAll ? " · " + done + "/" + trAll + " " + esc(t("totalU")) : "") + '</div>'));
       card.appendChild(el("div","bar", '<i style="width:' + (trAll ? Math.min(100, Math.round(done / trAll * 100)) : Math.round(joined / Math.max(1, tr.courses.length) * 100)) + '%"></i>'));
@@ -1929,7 +1940,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     var D = DATA || {};
     var h = (c.cover ? '<img class="cov" src="' + esc(c.cover) + '" alt="" decoding="async" onerror="this.remove()">' : '') + '<h3>' + esc(lang === "ar" ? c.ar : c.en) + '</h3>';
     h += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">'
-      + '<span class="chip2' + (c.level === "intermediate" ? " gold" : "") + '">' + esc(t(c.level === "intermediate" ? "inter" : "beginner")) + '</span>'
+      + '<span class="chip2' + (c.level !== "beginner" ? " gold" : "") + '">' + esc(t(c.level !== "beginner" ? "inter" : "beginner")) + '</span>'
       + '<span class="chip2 grey">' + c.hours + ' ' + esc(t("hoursU")) + '</span>'
       + (c.status === "soon" ? '<span class="chip2 grey">' + esc(t("soon")) + '</span>'
          : '<span class="chip2">' + esc(c.price ? (c.price + " " + (lang === "ar" ? "ج.م" : "EGP")) : t("free")) + '</span>')
@@ -3557,7 +3568,7 @@ if(old)old.remove();
 var r=pick(cid,C,T);if(!r||!r.rows.length)return;
 var A=ar(),h='<div class="csec">'+(r.title?(A?"التالي في المسار: ":"Next in this track: ")+esc(r.title):(A?"كورسات مناسبة لمستواك":"More at your level"))+'</div>';
 r.rows.forEach(function(w){var c=C[w.id],p=prog(w.id);
-var lvl=c.level=="intermediate"?(A?"متوسط":"Intermediate"):(A?"مبتدئ":"Beginner");
+var lvl=c.level!="beginner"?(A?"متوسط":"Intermediate"):(A?"مبتدئ":"Beginner");
 var st=c.status=="soon"?(A?"قريباً":"Soon"):(p.p>=100?(A?"مكتمل":"Done"):(p.p>0?p.p+"%":""));
 h+='<a href="/learn#course-'+esc(w.id)+'" data-id="'+esc(w.id)+'" style="display:flex;align-items:center;gap:10px;margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper);color:var(--ink);text-decoration:none">'
 +'<span style="flex:1;min-width:0"><b style="font-size:13.5px">'+esc(nm(c))+'</b><br><span style="font-size:12px;color:var(--ink2)">'+lvl+' · '+(c.hours||0)+' '+(A?"ساعة":"h")+'</span></span>'
