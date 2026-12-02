@@ -7774,5 +7774,18 @@ function boot(){run();setTimeout(run,900);setTimeout(run,1900);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })()}catch(e){if(window.console)console.warn('learn-q15-js',e)}
 </script>
+<style id="learn-q16-css">/* learn-q16-css: in the portal's dark mode four controls added for the notes work stayed white while their text turned light, so they read as blank. This gives those controls the same dark surface, border and text the portal already uses for its own inputs, and nothing else. It only applies under body.dark. */
+body.dark #learn-q9-btn,
+body.dark #learn-q10-btn,
+body.dark #learn-q13-in,
+body.dark #learn-q13-list button{background:#131a22;color:var(--ink,#e6eef5);border-color:var(--line,#26313b)}
+body.dark #learn-q9-btn:hover,
+body.dark #learn-q10-btn:hover,
+body.dark #learn-q13-list button:hover{background:#1a242e}
+body.dark #learn-q6-note textarea{background:#131a22;color:var(--ink,#e6eef5);border-color:var(--line,#26313b)}
+body.dark #learn-q13-in::placeholder{color:var(--ink2,#9fb0bd)}
+body.dark #learn-q13-list span{color:var(--ink2,#9fb0bd)}
+body.dark #learn-q13-st{color:var(--ink2,#9fb0bd)}
+</style>
 </body>
 </html>
