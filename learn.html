@@ -7368,5 +7368,23 @@ html[data-theme="dark"] .cov-fallback::after,.dark .cov-fallback::after{color:#b
   };
 })();
 </script>
+<style id="fix-tam-f11-css">/* fix-tam-f11-css: on a phone the course names on the Paths page were cut off with an ellipsis, and a student choosing a path could not read the name of a course in it. On phones the name now wraps instead, and any name still cut at a wider screen carries its full text as a tooltip. */
+@media(max-width:600px){
+#v-paths b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+}
+</style>
+<script id="fix-tam-f11-js">/* fix-tam-f11-js: gives a path card's course name its full text as a tooltip whenever it is still cut short. */
+try{(function(){
+function run(){try{
+ var bs=document.querySelectorAll("#v-paths b");
+ for(var i=0;i<bs.length;i++){var b=bs[i],t=(b.textContent||"").trim();if(!t)continue;
+  if(b.scrollWidth>b.clientWidth+2||b.scrollHeight>b.clientHeight+3){if(b.getAttribute("title")!==t)b.setAttribute("title",t)}
+  else if(b.getAttribute("title"))b.removeAttribute("title")}
+}catch(x){}}
+function boot(){run();setTimeout(run,1200);setTimeout(run,3000);
+ var app=document.getElementById("app");if(app){try{new MutationObserver(function(){setTimeout(run,150)}).observe(app,{childList:true,subtree:true})}catch(x){}}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("fix-tam-f11-js",e)}
+</script>
 </body>
 </html>
