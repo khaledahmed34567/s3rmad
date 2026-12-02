@@ -8173,7 +8173,7 @@ setTimeout(paint,2000);
 setTimeout(paint,4000);
 })()}catch(e){if(window.console)console.warn("feat-round116",e)}
 </script>
-<script id="feat-round117-js">/* feat-round117-js: the course page shows the learner their own activity on this course: how many lessons they have finished out of the course's lessons, and which ones are left, read from the progress the site already stores for them. Nothing is estimated: a lesson counts as finished only when the stored progress says done, and when there is no stored progress the card says so */
+<script id="feat-round117-js">/* feat-round117-js: the course page shows the learner their own activity on this course: how many lessons they have finished out of the course's lessons, which ones are left, and a button that opens the first lesson still unfinished, saying which lesson that is. When every lesson is finished the card says the course is complete and offers no button. Nothing is estimated: a lesson counts as finished only when the stored progress says done, and when there is no stored progress the card says so */
 try{(function(){
 var AID="rqAct",SIG="",BUSY=false;
 function $(i){return document.getElementById(i)}
@@ -8204,9 +8204,13 @@ function card(ls,done,left,has,c,A){
   return h;
  }
  if(!left.length){
-  h+='<p style="font-size:13px;margin:10px 0 0;color:var(--green)">'+esc(A?"خلصت كل دروس الكورس ✓":"You finished every lesson in this course ✓")+'</p></div>';
+  h+='<p style="font-size:13px;margin:10px 0 0;color:var(--green)">'+esc(A?"الكورس خلص: خلصت كل الدروس ✓":"Course complete: you finished every lesson ✓")+'</p></div>';
   return h;
  }
+ var nx=left[0];
+ h+='<div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
+  +'<button type="button" id="rqActGo" data-c="'+esc(c)+'" data-lid="'+esc(nx.id)+'" style="background:var(--green);color:#fff;border:0;border-radius:999px;padding:9px 20px;font:inherit;font-size:13px;font-weight:600;cursor:pointer">'+esc(A?"كمّل من هنا":"Continue here")+'</button>'
+  +'<span style="font-size:12.5px;color:var(--muted)">'+esc(A?"هيفتح: "+(nx.t||nx.id):"Opens: "+(nx.t||nx.id))+'</span></div>';
  h+='<p style="font-size:13px;margin:12px 0 4px;color:var(--muted)">'+esc(A?"اللي فاضل: "+left.length:"Left: "+left.length)+'</p>';
  h+='<ul style="margin:0;padding-inline-start:18px;font-size:13px;line-height:1.9">'
  +left.slice(0,8).map(function(l){return '<li>'+esc(l.t||l.id)+'</li>'}).join("")
@@ -8242,6 +8246,12 @@ function paint(force){
   place(card(ls,done,left,s.exists,c,ar()));
  },function(){BUSY=false});
 }
+document.addEventListener("click",function(e){
+ var b=e.target&&e.target.closest?e.target.closest("#rqActGo"):null;if(!b)return;
+ var c=b.getAttribute("data-c"),lid=b.getAttribute("data-lid");
+ if(!c||!lid)return;
+ try{location.hash="#learn-"+c+"-"+lid}catch(x){}
+},true);
 var t=null;
 function later(){if(t)clearTimeout(t);t=setTimeout(function(){paint(false)},300)}
 try{new MutationObserver(function(){later()}).observe(document.getElementById("courseBody")||document.body,{childList:true,subtree:true})}catch(e){}
