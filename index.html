@@ -10839,5 +10839,15 @@ new MutationObserver(function(){setTimeout(run,60);setTimeout(run,240)}).observe
 run();
 })();
 </script>
+<style id="rq-ftap-css">
+/* on phones every footer link gets a finger-sized row: 24px tall minimum, full column width,
+   with the old 10px gap folded into the row padding so the footer keeps its rhythm */
+@media (max-width:600px){
+  #ftr .ftr ul{gap:0}
+  #ftr .ftr ul li:not(.mono)>a,#ftr .ftr ul li:not(.mono)>button.linkbtn{
+    display:flex;align-items:center;min-height:24px;padding:5px 0;margin:0
+  }
+}
+</style>
 </body>
 </html>
