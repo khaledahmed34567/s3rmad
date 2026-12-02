@@ -8260,12 +8260,11 @@ setTimeout(function(){paint(false)},2500);
 setTimeout(function(){paint(false)},5000);
 })()}catch(e){if(window.console)console.warn("feat-round117",e)}
 </script>
-<script id="feat-round118-js">/* feat-round118-js: on the course page each lesson row in the content list shows whether the learner has finished it, with a tick and a small "مكتمل" chip, taken from the progress the site already stores. Rows that are not finished are left exactly as they are, and nothing is written */
+<script id="feat-round118-js">/* feat-round118-js: on the course page every lesson row the learner has already finished is marked as done, taken from the progress the site already stores: the row's title turns green, a green edge is drawn inside the row and the row gets a faint tint. The mark is drawn inside the row itself, so no row changes height and nothing shifts. Unfinished rows are left exactly as they are, and nothing is written */
 try{(function(){
 var ATTR="data-rqdone",SIG="",BUSY=false;
 function $(i){return document.getElementById(i)}
 function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function app(){try{return firebase.app("learn")}catch(e){try{return firebase.apps&&firebase.apps.length?firebase.apps[0]:null}catch(x){return null}}}
 function db(){try{var a=app();return a?firebase.firestore(a):null}catch(e){return null}}
 function user(){try{var a=app();return a?firebase.auth(a).currentUser:null}catch(e){return null}}
@@ -8274,25 +8273,24 @@ function cid(){
   var r=$("cmRev");if(r&&r.getAttribute("data-c"))return r.getAttribute("data-c");
   return localStorage.getItem("sl_last")||""}catch(e){return ""}}
 function rows(){try{return Array.prototype.slice.call(document.querySelectorAll("#courseBody .cles[data-lid]"))}catch(e){return []}}
-function clear(){rows().forEach(function(r){if(r.getAttribute(ATTR)){r.removeAttribute(ATTR);var m=r.querySelector("[data-rqdonechip]");if(m)m.remove();r.style.opacity=""}})}
+function off(r){
+ r.removeAttribute(ATTR);r.style.boxShadow="";r.style.background="";
+ var t=r.querySelector("span");if(t)t.style.color="";
+ r.removeAttribute("title");
+}
+function clear(){rows().forEach(function(r){if(r.getAttribute(ATTR))off(r)})}
 function mark(done){
- var A=ar();
+ var A=ar(),edge=A?"inset -3px 0 0 0 var(--green)":"inset 3px 0 0 0 var(--green)";
  rows().forEach(function(r){
-  var lid=r.getAttribute("data-lid"),isDone=!!done[lid];
-  var chip=r.querySelector("[data-rqdonechip]");
-  if(isDone&&!chip){
-   var sp=document.createElement("span");
-   sp.setAttribute("data-rqdonechip","1");
-   sp.className="chip2";
-   sp.style.cssText="margin-inline-start:8px;color:var(--green);border-color:var(--green);white-space:nowrap";
-   sp.textContent="\u2713 "+(A?"مكتمل":"Done");
-   r.appendChild(sp);
+  var lid=r.getAttribute("data-lid");
+  if(done[lid]){
+   var t=r.querySelector("span");
    r.setAttribute(ATTR,"1");
-  } else if(isDone&&chip){
-   chip.textContent="\u2713 "+(A?"مكتمل":"Done");
-  } else if(!isDone&&chip){
-   chip.remove();r.removeAttribute(ATTR);
-  }
+   r.style.boxShadow=edge;
+   r.style.background="rgba(34,139,84,.06)";
+   if(t)t.style.color="var(--green)";
+   r.setAttribute("title",A?"مكتمل":"Done");
+  } else if(r.getAttribute(ATTR)){ off(r); }
  });
 }
 function paint(force){
