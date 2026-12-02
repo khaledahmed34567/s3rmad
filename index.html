@@ -9767,5 +9767,39 @@ style();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
+<style id="rq-tel-css">
+#ftr a.rq-tel{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor;unicode-bidi:isolate;white-space:nowrap}
+#ftr a.rq-tel:hover{color:#0f6b52;border-bottom-color:#0f6b52}
+@media print{#ftr a.rq-tel{border-bottom:0}}
+</style>
+<script id="rq-tel-js">
+(function(){
+  if(window.__rqTel) return; window.__rqTel=1;
+  function isEn(){ return (document.documentElement.lang||'ar').slice(0,2)==='en'; }
+  function label(n){ return isEn()?('Call '+n):('اتصل بـ '+n); }
+  function mk(){
+    document.querySelectorAll('#ftr li.mono').forEach(function(li){
+      if(li.querySelector('a.rq-tel')) return;
+      var txt=(li.textContent||'').trim();
+      if(!/^\+?[0-9][0-9\s\-()]{6,}$/.test(txt)) return;
+      var tel=txt.replace(/[^0-9+]/g,'');
+      if(tel.replace(/[^0-9]/g,'').length<8) return;
+      var a=document.createElement('a');
+      a.className='rq-tel'; a.href='tel:'+tel; a.dir='ltr'; a.textContent=txt;
+      a.setAttribute('aria-label', label(txt));
+      li.textContent=''; li.appendChild(a);
+    });
+  }
+  function relabel(){
+    document.querySelectorAll('#ftr a.rq-tel').forEach(function(a){ a.setAttribute('aria-label', label(a.textContent.trim())); });
+  }
+  function boot(){
+    mk();
+    new MutationObserver(mk).observe(document.body,{childList:true,subtree:true});
+    new MutationObserver(relabel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
 </body>
 </html>
