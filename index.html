@@ -10630,5 +10630,43 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 addEventListener('hashchange',function(){setTimeout(add,250)});
 })()}catch(e){if(window.console)console.warn('tam-q14-js',e)}
 </script>
+<style id="rq-wa-css">
+#ftr a.rq-wa{display:flex;width:max-content;align-items:center;margin:6px 0 0;padding:2px 9px;border:1px solid rgba(15,107,82,.35);border-radius:999px;color:inherit;text-decoration:none;font-size:11.5px;line-height:1.7;white-space:nowrap}
+#ftr a.rq-wa:hover{background:rgba(15,107,82,.10);border-color:#0f6b52}
+@media(max-width:600px){#ftr a.rq-wa{margin-top:4px}}
+@media print{#ftr a.rq-wa{display:none}}
+</style>
+<script id="rq-wa-js">
+(function(){
+  if(window.__rqWa) return; window.__rqWa = 1;
+  function isEn(){ return (document.documentElement.lang||'ar').slice(0,2)==='en'; }
+  function mk(){
+    var tel = document.querySelector('#ftr a.rq-tel');
+    if(!tel || tel.parentNode.querySelector('a.rq-wa')) return;
+    var num = (tel.getAttribute('href')||'').replace(/^tel:/,'').replace(/[^0-9]/g,'');
+    if(num.length < 8) return;
+    var a = document.createElement('a');
+    a.className = 'rq-wa';
+    a.href = 'https://wa.me/' + num;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = isEn() ? 'WhatsApp' : 'واتساب';
+    a.setAttribute('aria-label', isEn() ? 'Message us on WhatsApp' : 'راسلنا على واتساب');
+    tel.parentNode.appendChild(a);
+  }
+  function relabel(){
+    document.querySelectorAll('#ftr a.rq-wa').forEach(function(a){
+      a.textContent = isEn() ? 'WhatsApp' : 'واتساب';
+      a.setAttribute('aria-label', isEn() ? 'Message us on WhatsApp' : 'راسلنا على واتساب');
+    });
+  }
+  function boot(){
+    mk();
+    new MutationObserver(mk).observe(document.body,{childList:true,subtree:true});
+    new MutationObserver(relabel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
 </body>
 </html>
