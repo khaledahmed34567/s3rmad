@@ -7503,5 +7503,55 @@ function boot(){run();setTimeout(run,700);setTimeout(run,1800);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })()}catch(e){if(window.console)console.warn('learn-q7-js',e)}
 </script>
+<style id="learn-q9-css">/* learn-q9-css: styles the copy-this-course's-notes button that sits under the lecture note box. Scoped to ids it creates. */
+#learn-q9-btn{font:inherit;font-size:12.5px;margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--bg2,#fff);color:var(--fg);cursor:pointer;min-height:40px}
+#learn-q9-msg{font-size:12px;color:var(--green,#299472);margin-inline-start:8px}
+</style>
+<script id="learn-q9-js">/* learn-q9-js: a button under the lecture note box that copies every note in this course, each with the lecture title it belongs to, so a student can paste their revision notes somewhere else. It only reads the notes the note box saved and the lecture titles already on the page; it writes nothing. */
+try{(function(){
+function isAr(){return (document.documentElement.lang||'').toLowerCase().indexOf('ar')===0}
+function tt(a,e){return isAr()?a:e}
+function ids(){var m=(location.hash||'').match(/^#learn-(.+)-([^-]+)$/);return m?{cid:m[1],lid:m[2]}:null}
+function note(cid,lid){try{return (localStorage.getItem('sl_lnote_'+cid+'_'+lid)||'').trim()}catch(e){return ''}}
+function titleOf(row){
+ var t=row.querySelector('span:nth-child(2)');
+ var s=t?t.textContent:(row.textContent||'');
+ return s.replace(/\s*\d+\s*(مهمة|tasks?)\s*$/i,'').replace(/\s+/g,' ').trim();
+}
+function build(){
+ var i=ids();if(!i)return '';
+ var rows=document.querySelectorAll('#v-lesson .lv-les[data-l]'),out=[];
+ for(var k=0;k<rows.length;k++){
+  var lid=rows[k].getAttribute('data-l');if(!lid)continue;
+  var n=note(i.cid,lid);if(!n)continue;
+  out.push('— '+titleOf(rows[k])+'\n'+n);
+ }
+ return out.join('\n\n');
+}
+function flash(msg){var m=document.getElementById('learn-q9-msg');if(!m)return;m.textContent=msg;setTimeout(function(){if(m.textContent===msg)m.textContent=''},2000)}
+function add(){
+ var box=document.getElementById('learn-q6-note');
+ if(!box||document.getElementById('learn-q9-btn'))return;
+ var b=document.createElement('button');b.type='button';b.id='learn-q9-btn';
+ b.textContent=tt('انسخ ملاحظات الكورس','Copy this course’s notes');
+ var m=document.createElement('span');m.id='learn-q9-msg';
+ b.onclick=function(){
+  var txt=build();
+  if(!txt){flash(tt('مفيش ملاحظات محفوظة في الكورس ده.','No saved notes in this course yet.'));return}
+  var ok=function(){flash(tt('اتنسخت ✓','Copied ✓'))},bad=function(){flash(tt('تعذر النسخ','Could not copy'))};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,bad);return}}catch(e){}
+  try{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok()}catch(e){bad()}
+ };
+ box.appendChild(b);box.appendChild(m);
+}
+function run(){add()}
+function boot(){run();setTimeout(run,800);setTimeout(run,1800);
+ var app=document.getElementById('app')||document.body;
+ try{new MutationObserver(function(){setTimeout(run,150)}).observe(app,{childList:true,subtree:true})}catch(e){}
+ addEventListener('hashchange',function(){setTimeout(run,200)});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('learn-q9-js',e)}
+</script>
 </body>
 </html>
