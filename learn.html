@@ -7954,7 +7954,8 @@ return '<div style="margin-top:10px;border:1px solid var(--line);border-radius:1
 +'<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="font-size:13px">'+esc(A?"تقييمك":"Your review")+'</b>'
 +(pub?'<span class="chip2">'+esc(A?"منشور":"Published")+'</span>':'<span class="chip2 gold">'+esc(A?"قيد المراجعة":"Under review")+'</span>')+'</div>'
 +'<div style="margin-top:6px;color:'+GOLD+';letter-spacing:1px;font-size:14px">'+st(o.rating)+'</div>'
-+(o.text?'<div style="font-size:13px;margin-top:6px;line-height:1.7">'+esc(o.text)+'</div>':'')+'</div>'}
++(o.text?'<div style="font-size:13px;margin-top:6px;line-height:1.7">'+esc(o.text)+'</div>':'')
++'<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-rvedit="1" style="background:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font:inherit;font-size:12.5px;color:var(--ink);cursor:pointer">'+esc(A?"تعديل":"Edit")+'</button><button type="button" data-rvdel="1" style="background:none;border:1px solid var(--line);border-radius:999px;padding:5px 14px;font:inherit;font-size:12.5px;color:var(--red,#b3261e);cursor:pointer">'+esc(A?"حذف تقييمي":"Delete my review")+'</button></div>'+'</div>'}
 function formHtml(A,o){var r=o?(+o.rating||0):0,i,h='<div style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--paper)">'
 +'<b style="font-size:13.5px">'+esc(A?"قيّم هذا الكورس":"Rate this course")+'</b>'
 +'<div id="cmRevStars" role="group" aria-label="'+esc(A?"عدد النجوم":"Star rating")+'" style="display:flex;justify-content:flex-start;gap:6px;margin-top:8px">';
@@ -8016,6 +8017,20 @@ var A=ar(),d=document.createElement("div");d.id=RID;d.setAttribute("data-c",cid)
 d.innerHTML='<div class="csec">'+esc(A?"تقييمات الكورس":"Course reviews")+'</div>'
 +'<div id="cmRevSum" style="font-size:12.5px;color:var(--ink2)">'+esc(A?"جارٍ التحميل…":"Loading…")+'</div>'
 +'<div id="cmRevOwn"></div><div id="cmRevList"></div><div id="cmRevForm"></div>';
+d.addEventListener("click",function(e){
+var t=e.target&&e.target.closest?e.target.closest("[data-rvedit],[data-rvdel]"):null;if(!t)return;
+var A=ar();
+if(t.hasAttribute("data-rvedit")){var ta=$("cmRevText");if(ta){try{ta.scrollIntoView({block:"center"});ta.focus()}catch(x){}}var m=$("cmRevMsg");if(m){m.style.color="var(--ink2)";m.textContent=A?"عدّل تقييمك هنا واضغط إرسال التقييم.":"Change it here and press Submit review."}return}
+var u=user();if(!u)return;
+if(!window.confirm(A?"حذف تقييمك نهائيًا؟ مش هيتعرض تاني.":"Delete your review for good? It will not be shown again."))return;
+var api=db();if(!api)return;
+api.collection("reviews").doc(cid+"_"+u.uid).delete().then(function(){
+ var own=$("cmRevOwn");if(own)own.innerHTML="";
+ var form=$("cmRevForm");if(form){form.innerHTML=formHtml(ar(),null);wire(cid,null)}
+ var m=$("cmRevMsg");if(m){m.style.color="var(--green)";m.textContent=A?"اتحذف تقييمك.":"Your review was deleted."}
+ fill(cid);
+},function(e2){var m=$("cmRevMsg");if(m){m.style.color="var(--red,#b3261e)";m.textContent=(A?"تعذر الحذف: ":"Could not delete: ")+((e2&&e2.code)||"")}});
+});
 var nx=$("cmNext");
 if(nx&&nx.parentNode===body)nx.parentNode.insertBefore(d,nx.nextSibling);else body.appendChild(d);
 fill(cid);
@@ -8025,6 +8040,69 @@ new MutationObserver(function(){paint()}).observe(cb||document.body,{childList:t
 addEventListener("hashchange",function(){setTimeout(paint,0)});
 paint();
 })()}catch(e){if(window.console)console.warn("feat-round114",e)}
+</script>
+
+<script id="feat-round115-js">/* feat-round115-js: every course card shows the average rating and how many approved reviews the course has, read from the same approved reviews the course page lists. A course with no approved reviews shows nothing extra, and nothing is written */
+try{(function(){
+var CACHE={},SIG="",WAIT={};
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function app(){try{return firebase.app("learn")}catch(e){try{return firebase.apps&&firebase.apps.length?firebase.apps[0]:null}catch(x){return null}}}
+function db(){try{var a=app();return a?firebase.firestore(a):null}catch(e){return null}}
+function stars(n){n=Math.max(0,Math.min(5,Math.round(+n||0)));var s="",i;for(i=0;i<5;i++)s+=i<n?"\u2605":"\u2606";return s}
+function render(cid){
+ var cards=document.querySelectorAll('[data-rqrv][data-c="'+cid+'"]'),r=CACHE[cid],i;
+ for(i=0;i<cards.length;i++){
+  var el=cards[i];
+  if(!r||!r.n){el.hidden=true;el.textContent="";continue}
+  el.hidden=false;
+  el.innerHTML='<span style="color:#c9a227;letter-spacing:1px">'+stars(r.avg)+'</span> <b>'+r.avg.toFixed(1)+'</b> <span>'+(ar()?"("+r.n+" تقييم)":"("+r.n+(r.n===1?" review":" reviews")+")")+'</span>';
+ }
+}
+function load(cid){
+ if(WAIT[cid])return; WAIT[cid]=1;
+ var api=db(); if(!api){WAIT[cid]=0;return}
+ api.collection("reviews").where("courseId","==",cid).where("status","==","approved").get().then(function(q){
+  var n=0,sum=0;
+  q.forEach(function(d){var x=d.data()||{};var v=+x.rating;if(v>0){sum+=v;n++}});
+  CACHE[cid]={n:n,avg:n?sum/n:0};
+  WAIT[cid]=0; render(cid);
+ },function(){WAIT[cid]=0});
+}
+function apply(card,cid){
+ var line=card.querySelector('[data-rqrv][data-c="'+cid+'"]');
+ if(!line){
+  line=document.createElement("div");
+  line.setAttribute("data-rqrv","1");line.setAttribute("data-c",cid);
+  line.style.cssText="flex:1 1 100%;width:100%;box-sizing:border-box;margin:8px 0 0;font-size:12.5px;color:var(--ink2);text-align:start";
+  var cov=card.querySelector("img.cov");
+  if(cov&&cov.parentNode===card&&cov.nextSibling)card.insertBefore(line,cov.nextSibling);else card.insertBefore(line,card.firstChild);
+ }
+ if(CACHE[cid]===undefined){line.textContent="";load(cid);return}
+ render(cid);
+}
+function decorate(){
+ var boxes=[$("catList"),$("courseList")],cards=[],sig=[];
+ boxes.forEach(function(b){ if(!b)return; Array.prototype.forEach.call(b.children,function(c){
+   var a=c.querySelector?c.querySelector('a[href^="/learn#course-"]'):null;
+   if(a){cards.push([c,a]);sig.push(a.getAttribute("href"))}
+ }) });
+ sig=sig.join("|");
+ if(sig===SIG)return;
+ SIG=sig;
+ cards.forEach(function(p){
+  var m=String(p[1].getAttribute("href")||"").match(/#course-([A-Za-z0-9_-]+)/);
+  if(m)apply(p[0],m[1]);
+ });
+}
+var t=null;
+function later(){if(t)clearTimeout(t);t=setTimeout(decorate,150)}
+[$("catList"),$("courseList")].forEach(function(b){ if(b) new MutationObserver(later).observe(b,{childList:true,subtree:false}) });
+addEventListener("hashchange",function(){setTimeout(decorate,300)});
+document.addEventListener("click",function(){setTimeout(decorate,400)});
+setTimeout(decorate,1500);
+decorate();
+})()}catch(e){if(window.console)console.warn("feat-round115",e)}
 </script>
 
 </body>
