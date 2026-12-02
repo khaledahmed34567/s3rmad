@@ -7935,5 +7935,97 @@ start();
 })();
 </script>
 
+<script id="feat-round114-js">/* feat-round114-js: the course page gets its student reviews. Approved reviews show with the average rating; a signed-in learner can rate the course 1-5 stars and leave a short opinion, and their own review shows for them straight away with a قيد المراجعة tag until the team approves it. Everyone else only ever reads approved reviews, and nothing is written until the learner presses submit */
+try{(function(){
+var RID="cmRev";
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function app(){try{return firebase.app("learn")}catch(e){try{return firebase.apps&&firebase.apps.length?firebase.apps[0]:null}catch(x){return null}}}
+function db(){try{var a=app();return a?firebase.firestore(a):null}catch(e){return null}}
+function user(){try{var a=app();var u=a?firebase.auth(a).currentUser:null;return u||null}catch(e){return null}}
+function cur(){try{return localStorage.getItem("sl_last")||""}catch(e){return ""}}
+function ms(v){try{if(!v)return 0;if(typeof v==="number")return v;if(v.toMillis)return v.toMillis();if(v.seconds)return v.seconds*1000}catch(e){}return 0}
+function st(n){n=Math.max(0,Math.min(5,Math.round(+n||0)));var s="",i;for(i=0;i<5;i++)s+=i<n?"\u2605":"\u2606";return s}
+var GOLD="#c9a227",NAME="";
+function ownHtml(o,A){if(!o)return"";
+var pub=String(o.status)==="approved";
+return '<div style="margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper)">'
++'<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="font-size:13px">'+esc(A?"تقييمك":"Your review")+'</b>'
++(pub?'<span class="chip2">'+esc(A?"منشور":"Published")+'</span>':'<span class="chip2 gold">'+esc(A?"قيد المراجعة":"Under review")+'</span>')+'</div>'
++'<div style="margin-top:6px;color:'+GOLD+';letter-spacing:1px;font-size:14px">'+st(o.rating)+'</div>'
++(o.text?'<div style="font-size:13px;margin-top:6px;line-height:1.7">'+esc(o.text)+'</div>':'')+'</div>'}
+function formHtml(A,o){var r=o?(+o.rating||0):0,i,h='<div style="margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--paper)">'
++'<b style="font-size:13.5px">'+esc(A?"قيّم هذا الكورس":"Rate this course")+'</b>'
++'<div id="cmRevStars" role="group" aria-label="'+esc(A?"عدد النجوم":"Star rating")+'" style="display:flex;justify-content:flex-start;gap:6px;margin-top:8px">';
+for(i=1;i<=5;i++)h+='<button type="button" data-s="'+i+'" aria-label="'+i+'" style="background:none;border:0;padding:0 2px;font-size:22px;line-height:1;cursor:pointer;color:'+(i<=r?GOLD:"#c8cdd2")+'">\u2605</button>';
+h+='</div><textarea id="cmRevText" rows="2" maxlength="400" placeholder="'+esc(A?"رأيك (اختياري)":"Your opinion (optional)")+'" style="width:100%;box-sizing:border-box;margin-top:8px;font-family:inherit;font-size:13.5px;min-height:60px">'+(o&&o.text?esc(o.text):"")+'</textarea>'
++'<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" id="cmRevSend" class="btn done">'+esc(A?"إرسال التقييم":"Submit review")+'</button><span id="cmRevMsg" style="font-size:12.5px;color:var(--green)"></span></div></div>';return h}
+function wire(cid,own){
+var box=$("cmRevStars"),ta=$("cmRevText"),btn=$("cmRevSend"),msg=$("cmRevMsg");
+if(!box||!btn||!ta)return;
+var A=ar(),RATE=own?(+own.rating||0):0;
+function paint(){Array.prototype.forEach.call(box.children,function(b,i){b.style.color=(i+1)<=RATE?GOLD:"#c8cdd2"})}
+paint();
+box.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("[data-s]"):null;if(!b)return;RATE=+b.getAttribute("data-s");paint()});
+btn.addEventListener("click",function(){
+var v=String(ta.value||"").trim(),u=user();
+if(!RATE){msg.style.color="var(--red)";msg.textContent=A?"اختر عدد النجوم.":"Pick a star rating.";return}
+if(!u){msg.style.color="var(--red)";msg.textContent=A?"سجّل الدخول الأول.":"Sign in first.";return}
+btn.disabled=true;msg.style.color="var(--green)";msg.textContent="";
+var api=db();if(!api){btn.disabled=false;return}
+var payload={courseId:cid,userId:u.uid,name:NAME||String(u.email||"").split("@")[0],rating:RATE,text:v.slice(0,400),status:"pending",at:firebase.firestore.FieldValue.serverTimestamp()};
+api.collection("reviews").doc(cid+"_"+u.uid).set(payload).then(function(){
+btn.disabled=false;msg.textContent=A?"شكرًا! تقييمك ظاهر لك بس لحد ما الفريق يراجعه.":"Thanks! Only you see it until the team reviews it.";
+var o=$("cmRevOwn");if(o)o.innerHTML=ownHtml({rating:RATE,text:v.slice(0,400),status:"pending"},A);
+},function(){btn.disabled=false;msg.style.color="var(--red)";msg.textContent=A?"تعذر الإرسال، جرّب تاني.":"Could not send. Try again."})})}
+function fill(cid){try{
+var sum=$("cmRevSum"),own=$("cmRevOwn"),list=$("cmRevList"),form=$("cmRevForm");
+if(!sum||!list||!own||!form)return;
+var A=ar(),api=db();if(!api)return;
+api.collection("reviews").where("courseId","==",cid).where("status","==","approved").get().then(function(q){
+var rows=[];q.forEach(function(d){rows.push(d.data())});
+rows.sort(function(a,b){return ms(b.at)-ms(a.at)});
+if(!$("cmRev")||$("cmRev").getAttribute("data-c")!=cid)return;
+var avg=rows.length?rows.reduce(function(a,x){return a+(+x.rating||0)},0)/rows.length:0;
+sum.innerHTML=rows.length?('<span style="color:'+GOLD+';letter-spacing:1px">'+st(avg)+'</span> <b>'+avg.toFixed(1)+'</b> <span>'+(A?"("+rows.length+" تقييم)":"("+rows.length+(rows.length==1?" review":" reviews")+")")+'</span>'):'';
+list.innerHTML=rows.length?rows.map(function(x){return '<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper);margin-top:8px"><div style="display:flex;justify-content:space-between;gap:10px"><b style="font-size:13.5px">'+esc(x.name||"")+'</b><span style="color:'+GOLD+';letter-spacing:1px;font-size:14px">'+st(x.rating)+'</span></div>'+(x.text?'<div style="font-size:13px;margin-top:6px;line-height:1.7">'+esc(x.text)+'</div>':'')+'</div>'}).join(''):('<div style="font-size:12.5px;color:var(--ink2);margin-top:6px">'+esc(A?"لا توجد تقييمات بعد.":"No reviews yet.")+'</div>');
+},function(){sum.textContent=""});
+var u=user();
+if(!u){own.innerHTML="";form.innerHTML="";return}
+var uid=u.uid;
+Promise.all([
+api.collection("users").doc(uid).get().catch(function(){return null}),
+api.collection("reviews").doc(cid+"_"+uid).get().catch(function(){return null})
+]).then(function(r){
+if(!$("cmRev")||$("cmRev").getAttribute("data-c")!=cid)return;
+var ud=r[0],od=r[1],A2=ar();
+NAME=(ud&&ud.exists&&(ud.data().name||""))||u.displayName||String(u.email||"").split("@")[0];
+var o=(od&&od.exists)?od.data():null;
+own.innerHTML=ownHtml(o,A2);
+form.innerHTML=formHtml(A2,o);wire(cid,o);
+},function(){});
+}catch(e){}}
+function paint(){try{
+var body=$("courseBody");if(!body)return;
+var cid=cur(),old=$(RID);
+if(!cid||!body.children.length){if(old)old.remove();return}
+if(old&&old.getAttribute("data-c")==cid&&old.getAttribute("data-l")==(ar()?"a":"e"))return;
+if(old)old.remove();
+var A=ar(),d=document.createElement("div");d.id=RID;d.setAttribute("data-c",cid);d.setAttribute("data-l",A?"a":"e");
+d.innerHTML='<div class="csec">'+esc(A?"تقييمات الكورس":"Course reviews")+'</div>'
++'<div id="cmRevSum" style="font-size:12.5px;color:var(--ink2)">'+esc(A?"جارٍ التحميل…":"Loading…")+'</div>'
++'<div id="cmRevOwn"></div><div id="cmRevList"></div><div id="cmRevForm"></div>';
+var nx=$("cmNext");
+if(nx&&nx.parentNode===body)nx.parentNode.insertBefore(d,nx.nextSibling);else body.appendChild(d);
+fill(cid);
+}catch(e){}}
+var cb=$("courseBody");
+new MutationObserver(function(){paint()}).observe(cb||document.body,{childList:true,subtree:!cb});
+addEventListener("hashchange",function(){setTimeout(paint,0)});
+paint();
+})()}catch(e){if(window.console)console.warn("feat-round114",e)}
+</script>
+
 </body>
 </html>
