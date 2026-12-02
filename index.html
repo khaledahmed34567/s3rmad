@@ -9980,7 +9980,7 @@ style();
   function lbl(){ return isEn()?'Copy link to this question':'نسخ رابط السؤال'; }
   function doneLbl(){ return isEn()?'Link copied':'تم نسخ الرابط'; }
   function key(d){ var t=((d.querySelector('summary')||{}).textContent||'').replace(/\s+/g,' ').trim(); var h=5381; for(var i=0;i<t.length;i++){ h=((h*33)^t.charCodeAt(i))>>>0; } return 'q'+h.toString(36); }
-  function url(d){ var u=new URL(location.href); u.searchParams.set('faq',key(d)); return u.href; }
+  function url(d){ var u=new URL(location.href); u.searchParams.set('faq', d.id || key(d)); if(d.id) u.searchParams.set('q', key(d)); return u.href; }
   function addChip(d){
     if(!d||!d.id) return;
     var body=d.querySelector('div'); if(!body||body.querySelector('.rq-flink')) return;
@@ -10013,14 +10013,17 @@ style();
   function scan(){ document.querySelectorAll('.acc details[id]').forEach(function(d){ if(d.open) addChip(d); }); }
   function relabel(){ document.querySelectorAll('.rq-flink').forEach(function(b){ if(!b.hasAttribute('data-done') && !b.hasAttribute('data-fail')) b.textContent=lbl(); }); }
   function deep(){
-    var m=location.search.match(/[?&]faq=([A-Za-z0-9_-]+)/); if(!m) return;
-    var want=m[1];
+    var qm=location.search.match(/[?&]q=([A-Za-z0-9_-]+)/);
+    var fm=location.search.match(/[?&]faq=([A-Za-z0-9_-]+)/);
+    if(!qm && !fm) return;
+    var wantQ=qm?qm[1]:null, wantF=fm?fm[1]:null;
     function find(){
-      var d=null;
-      if(/^rq-faq-\d+$/.test(want)) d=document.getElementById(want);
-      if(!d){
-        var ds=[].slice.call(document.querySelectorAll('.acc details'));
-        for(var i=0;i<ds.length;i++){ if(key(ds[i])===want){ d=ds[i]; break; } }
+      var ds=[].slice.call(document.querySelectorAll('.acc details'));
+      var d=null, i;
+      if(wantQ){ for(i=0;i<ds.length;i++){ if(key(ds[i])===wantQ){ d=ds[i]; break; } } }
+      if(!d && wantF){
+        if(/^rq-faq-\d+$/.test(wantF)) d=document.getElementById(wantF);
+        else { for(i=0;i<ds.length;i++){ if(key(ds[i])===wantF){ d=ds[i]; break; } } }
       }
       return d;
     }
