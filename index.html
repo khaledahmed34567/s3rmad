@@ -9880,5 +9880,30 @@ html[dir="rtl"] #rq-prog{left:auto;right:0}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
+<style id="rq-keys-css">
+.acc summary:focus-visible{outline:2px solid var(--accent,#c8442b);outline-offset:3px;border-radius:8px}
+</style>
+<script id="rq-keys-js">
+(function(){
+  if(window.__rqKeys) return; window.__rqKeys=1;
+  document.addEventListener('keydown',function(e){
+    var t=e.target;
+    if(!t||t.tagName!=='SUMMARY') return;
+    var acc=t.closest('.acc'); if(!acc) return;
+    var items=[].slice.call(acc.querySelectorAll('summary'));
+    var i=items.indexOf(t); if(i<0) return;
+    var n=-1;
+    if(e.key==='ArrowDown'||e.key==='Down') n=i+1;
+    else if(e.key==='ArrowUp'||e.key==='Up') n=i-1;
+    else if(e.key==='Home') n=0;
+    else if(e.key==='End') n=items.length-1;
+    else return;
+    if(n<0||n>=items.length) return;
+    e.preventDefault();
+    items[n].focus();
+    try{ items[n].scrollIntoView({block:'nearest'}); }catch(err){}
+  },true);
+})();
+</script>
 </body>
 </html>
