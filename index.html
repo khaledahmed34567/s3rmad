@@ -2469,13 +2469,139 @@ vHome = function () {
 /* ============================================================
    SARMAD — render loop, actions, forms, boot
    ============================================================ */
+/* ============================================================
+   Admin — certificate approval, served as #admin-certs
+   ============================================================ */
+window.__rq88 = true;
+const AC = { role: null, me: null, wired: false };
+function acShow(id) {
+  ['ac-gate', 'ac-denied', 'ac-panel'].forEach(k => { const el = document.getElementById(k); if (el) el.hidden = (k !== id); });
+}
+function acNoindex(on) {
+  let m = document.getElementById('ac-robots');
+  if (on) {
+    if (!m) { m = document.createElement('meta'); m.id = 'ac-robots'; m.setAttribute('name', 'robots'); m.setAttribute('content', 'noindex,nofollow'); document.head.appendChild(m); }
+  } else if (m) { m.remove(); }
+}
+async function acRole(u) {
+  if (!u) return null;
+  const email = String(u.email || '').toLowerCase();
+  if (u.emailVerified && email === 'khaledahmedelbrbary80@gmail.com') return { role: 'super', name: T('الأدمن الرئيسي', 'Main admin') };
+  try { const d = await fbDb.collection('admins').doc(email).get(); if (d.exists && d.data().status !== 'revoked') return { role: 'admin', name: d.data().name || email }; } catch (e) { }
+  try { const d = await fbDb.collection('admins').doc(u.uid).get(); if (d.exists && d.data().status !== 'revoked') return { role: 'admin', name: d.data().name || u.uid }; } catch (e) { }
+  return null;
+}
+function vAdminCerts() {
+  return `<section class="sec" style="padding-top:34px"><div class="wrap" style="max-width:960px">
+    <div class="sec-head" style="margin-bottom:16px"><div><h1 class="h3" style="margin:0">${T('اعتماد الشهادات', 'Certificates approval')}</h1><p class="muted sm" style="margin:6px 0 0">${T('صفحة إدارية، مش جزء من المتجر.', 'Admin page, not part of the storefront.')}</p></div></div>
+    <div class="card" id="ac-gate" hidden>
+      <p class="muted" style="margin:0">${T('سجّل الدخول بحساب الأدمن، وبعدها تشوف الشهادات اللي مستنية الاعتماد.', 'Sign in with the admin account to see the certificates waiting for approval.')}</p>
+      <div class="row"><button class="btn" type="button" data-ac="login">${T('تسجيل الدخول', 'Sign in')}</button></div>
+    </div>
+    <div class="card" id="ac-denied" hidden>
+      <h2 class="h3" style="margin:0">${T('الحساب ده مش أدمن', 'This account is not an admin')}</h2>
+      <p class="muted" style="margin:0">${T('الحساب المسجّل دخوله مش من ضمن الأدمنز، فالصفحة ما بتحمّلش أي شهادات.', 'The signed-in account is not an admin, so no certificates are loaded.')}</p>
+      <p class="muted sm" id="ac-whoami" style="margin:0"></p>
+    </div>
+    <div class="card" id="ac-panel" hidden>
+      <div class="row" style="justify-content:space-between;align-items:center;margin-top:0">
+        <h2 class="h3" style="margin:0">${T('شهادات مستنية الاعتماد', 'Certificates waiting for approval')}</h2>
+        <span class="muted sm" id="ac-who2"></span>
+      </div>
+      <div id="ac-list"></div>
+      <p class="muted sm" id="ac-err" role="status" aria-live="polite"></p>
+      <p class="muted sm" id="ac-ok" role="status" aria-live="polite"></p>
+      <p class="muted xs" style="margin:0">${T('الاعتماد بيسجّل الشهادة كـ approved ويكتب نسخة عامة مختصرة في certpub عشان أي حد يقدر يتحقق منها. مفيش تعديل ولا حذف من هنا.', 'Approving marks the certificate approved and writes a short public copy to certpub so anyone can verify it. Nothing here edits or deletes a certificate.')}</p>
+    </div>
+  </div></section>`;
+}
+async function acLoad() {
+  const box = document.getElementById('ac-list'); if (!box) return;
+  const err = document.getElementById('ac-err'); if (err) err.textContent = '';
+  const ok = document.getElementById('ac-ok'); if (ok) ok.textContent = '';
+  box.innerHTML = `<p class="muted">${T('جارٍ التحميل...', 'Loading...')}</p>`;
+  try {
+    const snap = await fbDb.collection('certs').where('status', '==', 'pending').get();
+    const rows = []; snap.forEach(d => rows.push(Object.assign({ id: d.id }, d.data())));
+    if (!rows.length) { box.innerHTML = `<p class="muted">${T('مفيش شهادات مستنية الاعتماد دلوقتي.', 'No certificates are waiting for approval right now.')}</p>`; return; }
+    rows.sort((a, b) => toMs(a.at) - toMs(b.at));
+    box.innerHTML = '<div style="overflow:auto"><table class="tbl"><thead><tr>'
+      + `<th>${T('صاحب الشهادة', 'Holder')}</th><th>${T('الدورة', 'Course')}</th><th>${T('الساعات', 'Hours')}</th><th>${T('الطلب', 'Requested')}</th><th></th>`
+      + '</tr></thead><tbody>'
+      + rows.map(r => '<tr>'
+        + `<td>${esc(r.nameAr || r.name || r.nameEn || '-')}</td>`
+        + `<td>${esc(r.courseAr || r.courseEn || '-')}</td>`
+        + `<td>${esc(r.hours || 0)}</td>`
+        + `<td>${esc(fmtDate(toMs(r.at)))}</td>`
+        + `<td><button class="btn sm" type="button" data-ac="approve" data-code="${esc(r.id)}">${T('اعتماد', 'Approve')}</button></td>`
+        + '</tr>').join('')
+      + '</tbody></table></div>';
+  } catch (e) {
+    box.innerHTML = '';
+    if (err) err.textContent = T('تعذر تحميل الشهادات: ', 'Could not load certificates: ') + (e && e.code ? e.code : (e && e.message) || '');
+  }
+}
+async function acApprove(code, btn) {
+  if (!code || (btn && btn.disabled)) return;
+  if (btn) btn.disabled = true;
+  const err = document.getElementById('ac-err'), ok = document.getElementById('ac-ok');
+  if (err) err.textContent = ''; if (ok) ok.textContent = '';
+  try {
+    const ref = fbDb.collection('certs').doc(code);
+    const snap = await ref.get();
+    if (!snap.exists) throw new Error('missing');
+    const c = snap.data();
+    if (c.status !== 'pending') throw new Error('not-pending');
+    const holderAr = c.nameAr || c.name || '', holderEn = c.nameEn || c.name || '';
+    /* the public copy goes first: if the rules do not allow it, nothing changes and the admin sees why */
+    await fbDb.collection('certpub').doc(code).set({ status: 'approved', revoked: false, courseAr: c.courseAr || '', courseEn: c.courseEn || c.courseAr || '', hours: Number(c.hours) || 0, at: toMs(c.at), nameMaskAr: certMask(holderAr), nameMaskEn: certMask(holderEn) }, { merge: true });
+    await ref.set({ status: 'approved', approvedAt: firebase.firestore.FieldValue.serverTimestamp(), approvedBy: (AC.me && AC.me.email) || (AC.me && AC.me.uid) || '' }, { merge: true });
+    if (ok) ok.textContent = T('تم اعتماد الشهادة ', 'Certificate approved: ') + code;
+    await acLoad();
+  } catch (e) {
+    const m = (e && e.message) || '';
+    if (err) err.textContent = m === 'not-pending' ? T('الشهادة دي مش مستنية اعتماد خلاص.', 'That certificate is no longer pending.') : m === 'missing' ? T('الشهادة مش موجودة.', 'That certificate does not exist.') : T('تعذر الاعتماد: ', 'Could not approve: ') + (e && e.code ? e.code : m);
+    if (btn) btn.disabled = false;
+  }
+}
+async function acEnter() {
+  acNoindex(true);
+  const u = fbAuth && fbAuth.currentUser;
+  if (!u) { acShow('ac-gate'); return; }
+  AC.me = u;
+  const who = document.getElementById('ac-who2');
+  if (who) who.textContent = T('الحساب: ', 'Account: ') + (u.email || u.uid);
+  acShow('ac-panel');
+  AC.role = await acRole(u);
+  if (!AC.role) {
+    const w = document.getElementById('ac-whoami'); if (w) w.textContent = T('الحساب: ', 'Account: ') + (u.email || u.uid);
+    acShow('ac-denied'); return;
+  }
+  if (who) who.textContent = T('الحساب: ', 'Account: ') + (u.email || u.uid) + ' — ' + AC.role.name;
+  await acLoad();
+}
+function acWire() {
+  const main = document.getElementById('main');
+  if (!main || main.__acWired) return;
+  main.__acWired = 1;
+  main.addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('[data-ac]'); if (!b) return;
+    const a = b.getAttribute('data-ac');
+    if (a === 'login') { S.next = 'admin-certs'; go('login'); }
+    else if (a === 'approve') { acApprove(b.getAttribute('data-code'), b); }
+  });
+  if (fbAuth) fbAuth.onAuthStateChanged(function () { if (String(location.hash).indexOf('#admin-certs') === 0) acEnter(); });
+}
+AFTER.push(function (r) { if (r && r.name === 'admin-certs') { acWire(); acEnter(); } else { acNoindex(false); } });
+
 const ROUTE = {
   home: vHome, services: vServices, apps: vApps, tam: vTam, pricing: vPricing, about: vAbout, contact: vContact,
   platform: vPlatform, post: vPost, learning: vLearning, course: vCourse, learn: vLearn,
-  app: vApp, login: vLogin, signup: vSignup, complete: vComplete, account: vAccount, privacy: () => vLegal('privacy'), terms: () => vLegal('terms')
+  app: vApp, login: vLogin, signup: vSignup, complete: vComplete, account: vAccount, privacy: () => vLegal('privacy'), terms: () => vLegal('terms'),
+  'admin-certs': vAdminCerts
 };
 function routeTitle(r) {
-  const m = { home: T('سرمد للتصميم البرمجي', 'Sarmad Software Design'), services: T('الخدمات', 'Services'), apps: T('التطبيقات', 'Apps'), tam: T('تم - بوابة الدفع', 'Tam Payments'), pricing: T('الأسعار', 'Pricing'), gift: T('ساعد غيرك', 'Help someone'), about: T('من نحن', 'About'), contact: T('تواصل معنا', 'Contact'), platform: T('سرمد بلاتفورم', 'Sarmad Platform'), learning: T('سرمد ليرننج', 'Sarmad Learning'), login: T('تسجيل الدخول', 'Sign in'), signup: T('إنشاء حساب', 'Create account'), account: T('حسابي', 'My account'), app: (APPS.find(a => a.id === r.id) ? L(APPS.find(a => a.id === r.id).name) : T('تطبيق', 'App')), complete: T('أكمل بياناتك', 'Complete your details'), lxlogin: T('دخول المتعلم', 'Learner sign in'), lxsignup: T('حساب متعلم جديد', 'New learner account'), lxcomplete: T('أكمل بيانات الدراسة', 'Complete study details'), track: T('مسار', 'Track'), test: T('قياس المستوى', 'Level test'), privacy: T('الخصوصية', 'Privacy'), terms: T('الشروط', 'Terms') };
+  const m = { home: T('سرمد للتصميم البرمجي', 'Sarmad Software Design'), services: T('الخدمات', 'Services'), apps: T('التطبيقات', 'Apps'), tam: T('تم - بوابة الدفع', 'Tam Payments'), pricing: T('الأسعار', 'Pricing'), gift: T('ساعد غيرك', 'Help someone'), about: T('من نحن', 'About'), contact: T('تواصل معنا', 'Contact'), platform: T('سرمد بلاتفورم', 'Sarmad Platform'), learning: T('سرمد ليرننج', 'Sarmad Learning'), login: T('تسجيل الدخول', 'Sign in'), signup: T('إنشاء حساب', 'Create account'), account: T('حسابي', 'My account'), app: (APPS.find(a => a.id === r.id) ? L(APPS.find(a => a.id === r.id).name) : T('تطبيق', 'App')), complete: T('أكمل بياناتك', 'Complete your details'), 'admin-certs': T('اعتماد الشهادات', 'Certificates approval'), lxlogin: T('دخول المتعلم', 'Learner sign in'), lxsignup: T('حساب متعلم جديد', 'New learner account'), lxcomplete: T('أكمل بيانات الدراسة', 'Complete study details'), track: T('مسار', 'Track'), test: T('قياس المستوى', 'Level test'), privacy: T('الخصوصية', 'Privacy'), terms: T('الشروط', 'Terms') };
   let t = m[r.name];
   if (r.name === 'post') { const p = POSTS.find(x => x.id === r.id); t = p && L(p.t); }
   if (r.name === 'course' || r.name === 'learn') { const c = COURSES.find(x => x.id === (r.id || r.cid)); t = c && L(c.t); }
