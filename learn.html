@@ -8171,6 +8171,7 @@ document.addEventListener("click",function(e){var t2=e.target;if(!t2||!t2.closes
 addEventListener("hashchange",function(){setTimeout(paint,600)});
 setTimeout(paint,2000);
 setTimeout(paint,4000);
+try{new MutationObserver(function(){if(CACHE.rows.length)insert(CACHE.rows)}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]})}catch(e){}
 })()}catch(e){if(window.console)console.warn("feat-round116",e)}
 </script>
 <script id="feat-round117-js">/* feat-round117-js: the course page shows the learner their own activity on this course: how many lessons they have finished out of the course's lessons, how much course time is still ahead (summed from the minutes the page prints for each unfinished lesson), which ones are left, and a button that opens the first lesson still unfinished, saying which lesson that is. When every lesson is finished the card says the course is complete and offers no button. Nothing is estimated: a lesson counts as finished only when the stored progress says done, and when there is no stored progress the card says so */
@@ -8240,7 +8241,7 @@ function paint(force){
  if(!u||!c){var o=$(AID);if(o)o.remove();SIG="";return}
  var ls=lessons();
  if(!ls.length){var o2=$(AID);if(o2)o2.remove();return}
- var sig=c+"|"+u.uid+"|"+ls.map(function(l){return l.id}).join(",");
+ var sig=c+"|"+u.uid+"|"+ar()+"|"+ls.map(function(l){return l.id}).join(",");
  if(!force&&sig===SIG&&$(AID))return;
  if(BUSY)return;BUSY=true;
  var api=db();if(!api){BUSY=false;return}
@@ -8281,7 +8282,7 @@ function cid(){
   return localStorage.getItem("sl_last")||""}catch(e){return ""}}
 function rows(){try{return Array.prototype.slice.call(document.querySelectorAll("#courseBody .cles[data-lid]"))}catch(e){return []}}
 function off(r){
- r.removeAttribute(ATTR);r.style.boxShadow="";r.style.background="";
+ r.removeAttribute(ATTR);r.removeAttribute("data-rqdt");r.style.boxShadow="";r.style.background="";
  var t=r.querySelector("span");if(t)t.style.color="";
  r.removeAttribute("title");
 }
@@ -8296,7 +8297,8 @@ function mark(done){
    r.style.boxShadow=edge;
    r.style.background="rgba(34,139,84,.06)";
    if(t)t.style.color="var(--green)";
-   r.setAttribute("title",A?"مكتمل":"Done");
+   var ttl=A?"مكتمل":"Done";
+   if(r.getAttribute("data-rqdt")!==ttl){r.setAttribute("data-rqdt",ttl);r.setAttribute("title",ttl)}
   } else if(r.getAttribute(ATTR)){ off(r); }
  });
 }
@@ -8304,7 +8306,7 @@ function paint(force){
  var rs=rows();if(!rs.length)return;
  var u=user(),c=cid();
  if(!u||!c){clear();SIG="";return}
- var sig=c+"|"+u.uid+"|"+rs.map(function(r){return r.getAttribute("data-lid")}).join(",");
+ var sig=c+"|"+u.uid+"|"+ar()+"|"+rs.map(function(r){return r.getAttribute("data-lid")}).join(",");
  if(!force&&sig===SIG)return;
  if(BUSY)return;BUSY=true;
  var api=db();if(!api){BUSY=false;return}
@@ -8391,7 +8393,7 @@ function paint(force){
  var u=user(),c=cid();
  if(!u||!c){clear();SIG="";return}
  var A=ar();
- var sig=c+"|"+u.uid+"|"+A+"|"+rs.map(function(r){return r.getAttribute("data-lid")}).join(",");
+ var sig=c+"|"+u.uid+"|"+A+"|"+rs.map(function(r){return r.getAttribute("data-lid")+"~"+titleOf(r)}).join(",");
  if(!force&&sig===SIG)return;
  if(BUSY)return;BUSY=true;
  var api=db();if(!api){BUSY=false;return}
