@@ -10117,5 +10117,113 @@ function boot(){run();setTimeout(run,700);setTimeout(run,1800);setTimeout(run,35
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })()}catch(e){if(window.console)console.warn('tam-q1-js',e)}
 </script>
+<style id="tam-q2-css">/* tam-q2-css: styles for the saved-calculations list and for the printable summary sheet that the new buttons on the Tam amount calculator open. Scoped to ids this block creates, plus one print rule that only applies while the sheet is open. Nothing else on the page is touched. */
+#tam-q2-list{display:grid;gap:6px;margin-top:10px}
+#tam-q2-list .q2-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 10px;border:1px dashed var(--line,#ccc);border-radius:10px;font-size:.85rem}
+#tam-q2-list .q2-num{font-weight:700;white-space:nowrap}
+#tam-q2-list .q2-act{display:flex;gap:6px;flex:0 0 auto}
+#tam-q2-list button{font:inherit;font-size:.8rem;padding:6px 10px;border-radius:9px;border:1px solid var(--line,#ccc);background:var(--bg2,#fff);color:var(--fg);cursor:pointer;min-height:36px}
+#tam-q2-empty{color:var(--muted,#6b6b6b);font-size:.8rem;margin-top:8px}
+#tam-q2-sheet{display:none}
+@media print{body.tam-q2-print>*:not(#tam-q2-sheet){display:none!important}
+body.tam-q2-print #tam-q2-sheet{display:block!important;color:#111;background:#fff;padding:28px;max-width:520px;margin:0 auto;font-family:inherit}
+#tam-q2-sheet h2{font-size:1.15rem;margin:0 0 4px}
+#tam-q2-sheet .q2-sub{font-size:.8rem;color:#555}
+#tam-q2-sheet table{width:100%;border-collapse:collapse;margin-top:14px}
+#tam-q2-sheet td{padding:9px 0;border-bottom:1px solid #ddd;font-size:.9rem}
+#tam-q2-sheet td:last-child{text-align:end}
+#tam-q2-sheet .q2-tot td{font-weight:800;border-bottom:0;padding-top:12px}
+}
+</style>
+<script id="tam-q2-js">/* tam-q2-js: adds "save calculation" and "print summary" to the Tam amount calculator, lists the saved calculations under it, and prints a short one-page summary of the numbers. Everything is stored in this browser only; nothing is sent anywhere. */
+try{(function(){
+var KEY='tam_q2_saved';
+function isAr(){return (document.documentElement.lang||'').toLowerCase().indexOf('ar')===0}
+function tt(a,e){return isAr()?a:e}
+function n(v){var x=parseFloat(String(v==null?'':v).replace(/,/g,'.').replace(/[^\d.]/g,''));return isFinite(x)&&x>0?x:0}
+function fmt(x){try{return Number(x).toLocaleString(isAr()?'ar-EG':'en-US',{maximumFractionDigits:2})}catch(e){return String(x)}}
+function cur(){try{if(typeof L==='function'&&typeof SITE!=='undefined')return L(SITE.currency)}catch(e){}return isAr()?'ج.م':'EGP'}
+function read(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function write(a){try{localStorage.setItem(KEY,JSON.stringify(a.slice(0,5)))}catch(e){}}
+function calcNow(){var a=n((document.getElementById('tp1-amt')||{}).value),p=Math.min(100,n((document.getElementById('tp1-pct')||{}).value));
+ var d=Math.round(a*p)/100;return {a:a,p:p,d:d,t:Math.max(0,a-d)}}
+function flash(btn,txt){if(!btn)return;if(!btn.dataset.q2l)btn.dataset.q2l=btn.textContent;btn.textContent=txt;clearTimeout(btn._q2t);btn._q2t=setTimeout(function(){btn.textContent=btn.dataset.q2l},1800)}
+function useRow(o){var a=document.getElementById('tp1-amt'),p=document.getElementById('tp1-pct');if(!a||!p)return;
+ a.value=String(o.a);p.value=String(o.p);
+ a.dispatchEvent(new Event('input',{bubbles:true}));p.dispatchEvent(new Event('input',{bubbles:true}));
+ try{a.scrollIntoView({block:'center'})}catch(e){}}
+function renderList(){
+ var box=document.getElementById('tam-q2-list');if(!box)return;
+ var a=read(),sig=JSON.stringify(a)+'|'+isAr();
+ if(box.dataset.sig===sig)return;
+ box.dataset.sig=sig;box.innerHTML='';
+ if(!a.length){var e=document.createElement('div');e.id='tam-q2-empty';
+  e.textContent=tt('مفيش حسابات محفوظة لسه.','No saved calculations yet.');box.appendChild(e);return}
+ a.forEach(function(o,i){
+  var row=document.createElement('div');row.className='q2-row';
+  var num=document.createElement('span');num.className='q2-num';
+  num.textContent=(o.p?fmt(o.a)+' − '+fmt(o.p)+'% = ':'')+fmt(o.t)+' '+cur();
+  var act=document.createElement('span');act.className='q2-act';
+  var u=document.createElement('button');u.type='button';u.textContent=tt('استخدم','Use');
+  u.onclick=function(){useRow(o)};
+  var x=document.createElement('button');x.type='button';x.setAttribute('aria-label',tt('حذف','Delete'));x.textContent='×';
+  x.onclick=function(){var l=read();l.splice(i,1);write(l);renderList()};
+  act.appendChild(u);act.appendChild(x);
+  row.appendChild(num);row.appendChild(act);box.appendChild(row);
+ });
+}
+function printSheet(){
+ var c=calcNow();if(!c.a){flash(document.getElementById('tam-q2-save'),tt('اكتب المبلغ أولًا','Enter an amount first'));return}
+ var old=document.getElementById('tam-q2-sheet');if(old)old.remove();
+ var d=new Date().toLocaleDateString(isAr()?'ar-EG':'en-GB',{year:'numeric',month:'long',day:'numeric'});
+ var w=document.createElement('div');w.id='tam-q2-sheet';
+ w.innerHTML='<h2>'+tt('ملخص حساب','Calculation summary')+'</h2><div class="q2-sub">'+tt('سرمد · تم — حاسبة المبلغ','Sarmad · Tam — amount calculator')+'</div>'
+  +'<table><tr><td>'+tt('المبلغ','Amount')+'</td><td>'+fmt(c.a)+' '+cur()+'</td></tr>'
+  +'<tr><td>'+tt('خصم الكوبون','Coupon discount')+(c.p?' ('+fmt(c.p)+'%)':'')+'</td><td>'+fmt(c.d)+' '+cur()+'</td></tr>'
+  +'<tr><td>'+tt('رسوم الربط','Integration fee')+'</td><td>'+tt('مجانًا','Free')+'</td></tr>'
+  +'<tr class="q2-tot"><td>'+tt('الإجمالي','Total')+'</td><td>'+fmt(c.t)+' '+cur()+'</td></tr></table>'
+  +'<div class="q2-sub" style="margin-top:14px">'+d+'</div>'
+  +'<div class="q2-sub" style="margin-top:6px">'+tt('أرقام تقديرية من حاسبة المبلغ، والتأكيد النهائي في صفحة الدفع.','Figures are estimates from the amount calculator; the final total is confirmed on the payment page.')+'</div>';
+ document.body.appendChild(w);
+ document.body.classList.add('tam-q2-print');syncPrintable();
+ var done=function(){document.body.classList.remove('tam-q2-print');syncPrintable();setTimeout(function(){var e=document.getElementById('tam-q2-sheet');if(e)e.remove()},300)};
+ window.addEventListener('afterprint',done,{once:true});
+ setTimeout(function(){try{window.print()}catch(e){done()}},50);
+}
+var bodyFlag=false;
+function syncPrintable(){
+ try{var c=document.body.classList;
+  var need=c.contains('tam-q2-print')||c.contains('tam-printing')||c.contains('tam-printing3');
+  if(need&&!c.contains('printable')){c.add('printable');bodyFlag=true}
+  else if(!need&&bodyFlag&&c.contains('printable')){c.remove('printable');bodyFlag=false}
+ }catch(e){}
+}
+function addUi(){
+ var cp=document.getElementById('tp1-cp');
+ if(!cp||document.getElementById('tam-q2-save'))return;
+ var row=document.createElement('div');row.className='row';row.style.cssText='margin-top:8px;gap:8px;flex-wrap:wrap';
+ var s=document.createElement('button');s.type='button';s.className=cp.className;s.id='tam-q2-save';
+ s.textContent=tt('حفظ الحساب','Save calculation');
+ s.onclick=function(){var c=calcNow();if(!c.a){flash(s,tt('اكتب المبلغ أولًا','Enter an amount first'));return}
+  var l=read().filter(function(o){return !(o.a===c.a&&o.p===c.p)});
+  l.unshift({a:c.a,p:c.p,d:c.d,t:c.t,at:Date.now()});write(l);renderList();flash(s,tt('تم الحفظ','Saved'))};
+ var p=document.createElement('button');p.type='button';p.className=cp.className;p.id='tam-q2-print';
+ p.textContent=tt('طباعة الملخص','Print summary');p.onclick=printSheet;
+ row.appendChild(s);row.appendChild(p);
+ if(cp.parentNode)cp.parentNode.parentNode.appendChild(row);
+ var box=document.createElement('div');box.id='tam-q2-list';
+ box.setAttribute('aria-live','polite');
+ if(cp.parentNode)cp.parentNode.parentNode.appendChild(box);
+ renderList();
+}
+function run(){addUi();renderList()}
+function boot(){run();try{new MutationObserver(syncPrintable).observe(document.body,{attributes:true,attributeFilter:['class']})}catch(e){}setTimeout(run,700);setTimeout(run,1800);setTimeout(run,3500);
+ var m=document.getElementById('main')||document.body;
+ try{new MutationObserver(function(){setTimeout(run,120)}).observe(m,{childList:true,subtree:true})}catch(e){}
+ addEventListener('hashchange',function(){setTimeout(run,150)});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('tam-q2-js',e)}
+</script>
 </body>
 </html>
