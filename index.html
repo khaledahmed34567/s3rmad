@@ -3037,9 +3037,11 @@ ROUTE.whatsnew = vWhatsNew;
   lang = ls.get('lang', 'ar'); applyLang(); applyTheme();
   try {
     if (fbAuth) { const wait = new Promise(r => setTimeout(r, 7000)); await Promise.race([(async () => { try { await fbAuth.getRedirectResult(); } catch (e) { } await authReady; })(), wait]); }
-    await loadRemote();
-    await loadState();
   } catch (e) { }
+  /* the signed-in session comes from the local Firebase session, never from the network: load it first, then let the remote fetch fail on its own so it can never leave a signed-in user looking signed out */
+  try { S.user = await DB.me(); } catch (e) { }
+  try { await loadRemote(); } catch (e) { }
+  try { await loadState(); } catch (e) { }
   await loadExtras(); startAnalytics(); renderAll(); renderSupport();
   if (!fbAuth) toast(T('تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد تحميل الصفحة.', 'Could not reach the server. Check your connection and reload.'));
 })();
