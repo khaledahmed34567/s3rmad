@@ -9714,5 +9714,22 @@ wire();
 })();
 </script>
 
+<script id="rq-r84">
+/* feat-round84: the page's only share control gets a 44px target instead of 42. */
+(function(){
+'use strict';
+window.__rq84=true;
+var CSS='#rqshare{min-width:44px;min-height:44px;width:44px;height:44px;box-sizing:border-box}';
+function style(){
+  if(document.getElementById('sm-r84-css'))return;
+  var st=document.createElement('style');st.id='sm-r84-css';st.textContent=CSS;
+  (document.head||document.documentElement).appendChild(st);
+}
+var t=0;
+function kick(){if(t)return;t=setTimeout(function(){t=0;style()},50)}
+try{new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',style)}catch(e){}
+style();
+})();
+</script>
 </body>
 </html>
