@@ -7887,11 +7887,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 if(window.__rqLW)return; window.__rqLW={};
 function en(){ return (document.documentElement.lang||'ar').indexOf('ar')!==0; }
 function first(n){ n=String(n||'').replace(/\s+/g,' ').trim(); if(!n||n.indexOf('@')>=0)return ''; return n.split(' ')[0].slice(0,24); }
-var last='', seen=false, was=false, tm=0;
+var last='', seen=false, was=false, tm=0, docName='';
+function loadDoc(u){ try{ var a=firebase.app('learn'); firebase.firestore(a).collection('users').doc(u.uid).get().then(function(s){ var d=s&&s.exists?s.data():null; docName=first(d&&d.name); if(docName)last=docName; }).catch(function(){}); }catch(e){} }
 function nameNow(u){
   var n='', d=document.getElementById('dName');
   if(d){ var x=(d.textContent||'').trim(), k=x.search(/[،,]/); n=k>=0?first(x.slice(k+1)):''; }
-  if(!n&&u) n=first(u.displayName);
+  if(!n) n=docName; if(!n&&u) n=first(u.displayName);
   return n;
 }
 function cap(){ var u=null; try{ u=firebase.app('learn').auth().currentUser; }catch(e){} var n=nameNow(u); if(n)last=n; return n; }
@@ -7904,11 +7905,11 @@ function toast(msg){
   clearTimeout(tm); tm=setTimeout(function(){ if(t.parentNode)t.remove(); },3400);
 }
 function changed(u){
-  var isIn=!!u;
+  var isIn=!!u; if(isIn) loadDoc(u);
   if(!seen){ seen=true; was=isIn; if(isIn) setTimeout(cap,1500); return; }
   if(isIn&&!was){
     was=true;
-    var tries=0; (function go(){ var n=nameNow(u); tries++; if(!n&&tries<6){ setTimeout(go,400); return; } if(n)last=n;
+    var tries=0; (function go(){ var n=nameNow(u); tries++; if(!n&&tries<12){ setTimeout(go,400); return; } if(n)last=n;
       toast(n?(en()?('Welcome back, '+n):('أهلًا بعودتك يا '+n)):(en()?'Welcome back':'أهلًا بعودتك')); })();
   }else if(!isIn&&was){
     was=false; var m=last;
