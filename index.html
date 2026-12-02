@@ -11654,9 +11654,12 @@ if(d.answer)h+='<textarea id="rqA_'+E(x.__id)+'" rows="2" maxlength="600" placeh
 h+='<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">';
 d.acts.forEach(function(a){h+='<button type="button" class="btn sm" data-rqw="'+a[0]+'" data-k="'+d.k+'" data-id="'+E(x.__id)+'">'+E(T2(a[1],a[2]))+'</button>'});
 h+='</div></div>';return h}
-function loadAll(){
+var CNT=0;
+function clearIfLoading(){var s=$("rqStatus");if(!s)return;var t=String(s.textContent||"");if(t.indexOf("جارٍ")===0||t.indexOf("Loading")===0)status("","")}
+function loadAll(silent){
 var api=db();if(!api){status(T2("قاعدة البيانات مش متاحة في الصفحة دي.","The database is not available on this page."),"err");return}
-status(T2("جارٍ التحميل...","Loading..."),"");
+if(!silent)status(T2("جارٍ التحميل...","Loading..."),"");
+CNT=DEF.length;
 DEF.forEach(function(d){
  var box=$("rqL_"+d.k);if(!box)return;
  box.innerHTML='<p class="muted sm">'+E(T2("جارٍ التحميل...","Loading..."))+'</p>';
@@ -11664,9 +11667,11 @@ DEF.forEach(function(d){
   var rows=[];q.forEach(function(doc){var o=doc.data()||{};o.__id=doc.id;if(d.match(o))rows.push(o)});
   rows.sort(function(a,b){return ms(b.at)-ms(a.at)});
   setN(d.k,rows.length);
+  if(--CNT<=0)clearIfLoading();
   box.innerHTML=rows.length?rows.map(function(x){return rowHtml(d,x)}).join(""):'<p class="muted sm">'+E(T2("مفيش حاجة مستنية هنا.","Nothing is waiting here."))+'</p>';
  },function(e){
   setN(d.k,null);
+  if(--CNT<=0)clearIfLoading();
   var code=(e&&e.code)||(e&&e.message)||"error";
   box.innerHTML='<p class="sm" style="color:var(--warn);margin:0">'+E(T2("تعذر تحميل ","Could not load ")+d.k+": "+code)+(code==="permission-denied"?'<br><span class="xs">'+E(T2("الحساب ده مش أدمن، أو القواعد رفضت القراءة. القوائم دي بتتقرأ بحساب الأدمن بس.","This account is not an admin, or the rules refused the read. Only the admin account reads these lists."))+'</span>':"")+'</p>';
   status(T2("مش كل القوائم اتحمّلت. اتأكد إنك داخل بحساب الأدمن.","Some lists could not load. Make sure you are signed in as the admin."),"err");
@@ -11684,7 +11689,7 @@ api.collection(k).doc(id).update(patch).then(function(){
   var got=s.exists?String(s.data().status||""):"(missing)";
   if(got===st)status(T2("تم الحفظ: ","Saved: ")+k+"/"+id+" → "+got,"ok");
   else status(T2("اتحفظ الطلب لكن الحالة المقروءة ","The write went through but the stored status reads ")+got+T2(" مش "," not ")+st,"err");
-  loadAll();
+  loadAll(true);
  });
 }).catch(function(e){
  var code=(e&&e.code)||(e&&e.message)||"error";
@@ -11709,7 +11714,7 @@ var c=$("rqTabCerts"),r=$("rqTabRev");if(!c||!r)return;
 c.hidden=(k!=="certs");r.hidden=(k!=="rev");
 var bs=document.querySelectorAll("#rqTabs [data-rqt]");
 Array.prototype.forEach.call(bs,function(b){var on=b.getAttribute("data-rqt")===k;if(on)b.classList.add("primary");else b.classList.remove("primary")});
-if(k==="rev")loadAll();
+if(k==="rev")loadAll(false);
 }
 function mount(){
 var panel=$("ac-panel");if(!panel)return;
