@@ -9847,5 +9847,38 @@ style();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
+<style id="rq-prog-css">
+#rq-prog{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent,#c8442b);z-index:90;pointer-events:none;transition:width .12s linear}
+html[dir="rtl"] #rq-prog{left:auto;right:0}
+#rq-prog[hidden]{display:none}
+@media print{#rq-prog{display:none}}
+</style>
+<script id="rq-prog-js">
+(function(){
+  if(window.__rqProg) return; window.__rqProg=1;
+  var el=null,tick=false;
+  function ensure(){ if(!el){ el=document.createElement('div'); el.id='rq-prog'; el.setAttribute('aria-hidden','true'); (document.body||document.documentElement).appendChild(el);} return el; }
+  function calc(){
+    tick=false; var b=ensure();
+    var doc=document.documentElement;
+    var max=(doc.scrollHeight||0)-window.innerHeight;
+    if(max<=40){ b.hidden=true; b.style.width='0'; return; }
+    b.hidden=false;
+    var y=window.pageYOffset||doc.scrollTop||0;
+    var pct=Math.max(0,Math.min(100,(y/max)*100));
+    b.style.width=pct.toFixed(2)+'%';
+  }
+  function req(){ if(!tick){ tick=true; (window.requestAnimationFrame||function(f){setTimeout(f,16)})(calc); } }
+  function boot(){
+    ensure();
+    window.addEventListener('scroll',req,{passive:true});
+    window.addEventListener('resize',req);
+    window.addEventListener('orientationchange',req);
+    new MutationObserver(req).observe(document.getElementById('main')||document.body,{childList:true,subtree:false});
+    req();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
 </body>
 </html>
