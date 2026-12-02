@@ -6983,7 +6983,10 @@ var MAP=[
  ["ftL","سرمد ليرننج · منصة الكورسات والمعمل","Sarmad Learning · courses and labs platform"],
  ["cmClose","إغلاق","Close"],
  ["certClose","إغلاق","Close"],
- ["certPrint","طباعة / حفظ PDF","Print / Save PDF"]
+ ["certPrint","طباعة / حفظ PDF","Print / Save PDF"],
+ ["rqAnqFoot","انجدني","Anqudni"],
+ ["rqAnqT","انجدني","Anqudni"],
+ ["rqAnqD","تطبيق الطوارئ اللي بيبعت موقعك للي بتحبهم","The emergency app that tells the people you trust where you are"]
 ];
 function en(){return document.documentElement.lang==="en"}
 function setT(el,txt){if(el&&el.textContent!==txt)el.textContent=txt}
@@ -8462,6 +8465,37 @@ addEventListener("hashchange",function(){SIG="";later()});
 setTimeout(function(){paint(false)},2500);
 setTimeout(function(){paint(false)},5200);
 })()}catch(e){if(window.console)console.warn("feat-round120",e)}
+</script>
+
+<script id="feat-round121-js">/* feat-round121-js: the learning portal links to Anqudni the way the other Sarmad portals do: a plain link in the footer beside the "سرمد" link and a tile in the dashboard's "روح على" grid, both pointing at https://www.sarmad.qd.je/#anqudni in the same tab. The labels follow the page language through the fix-tam-f2-js map. Nothing else changes and nothing is written */
+try{(function(){
+var URLX="https://www.sarmad.qd.je/#anqudni";
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function foot(){
+ var f=document.querySelector(".lfoot");if(!f||$("rqAnqFoot"))return;
+ var old=f.querySelector('a[href="/"]')||f.querySelector("a");
+ var wrap=document.createElement("span");
+ wrap.id="rqAnqWrap";wrap.style.cssText="display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap";
+ if(old){f.insertBefore(wrap,old);wrap.appendChild(old)}else f.appendChild(wrap);
+ var a=document.createElement("a");a.id="rqAnqFoot";a.href=URLX;a.textContent=ar()?"انجدني":"Anqudni";
+ wrap.appendChild(a);
+}
+function tile(){
+ var h=$("hGo");if(!h||$("rqAnqTile"))return;
+ var sec=h.parentNode,grid=sec?sec.querySelector(".grid"):null;if(!grid)return;
+ var a=document.createElement("a");
+ a.id="rqAnqTile";a.className="tile";a.href=URLX;
+ a.style.cssText="text-decoration:none;color:inherit";
+ var b=document.createElement("b");b.id="rqAnqT";b.textContent=ar()?"انجدني":"Anqudni";
+ var s=document.createElement("span");s.id="rqAnqD";s.textContent=ar()?"تطبيق الطوارئ اللي بيبعت موقعك للي بتحبهم":"The emergency app that tells the people you trust where you are";
+ a.appendChild(b);a.appendChild(s);grid.appendChild(a);
+}
+function run(){try{foot();tile()}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();
+setTimeout(run,1500);
+setTimeout(run,4000);
+})()}catch(e){if(window.console)console.warn("feat-round121",e)}
 </script>
 </body>
 </html>
