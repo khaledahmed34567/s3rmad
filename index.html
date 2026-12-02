@@ -9824,6 +9824,7 @@ style();
 .rq-flink{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:3px 10px;border:1px solid rgba(15,107,82,.35);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1.7;cursor:pointer}
 .rq-flink:hover{background:rgba(15,107,82,.08)}
 .rq-flink[data-done="1"]{border-color:#0f6b52;color:#0f6b52}
+.rq-flink[data-fail="1"]{border-color:#c8442b;color:#c8442b}
 .rq-flash{animation:rqFlash 1.6s ease-out}
 @keyframes rqFlash{0%{background:rgba(15,107,82,.16)}100%{background:transparent}}
 @media print{.rq-flink{display:none}}
@@ -9842,12 +9843,30 @@ style();
     b.addEventListener('click',function(){
       var t=url(d.id);
       var done=function(){ b.setAttribute('data-done','1'); b.textContent=doneLbl(); setTimeout(function(){ b.removeAttribute('data-done'); b.textContent=lbl(); },1600); };
-      try{ navigator.clipboard.writeText(t).then(done,done); }catch(e){ done(); }
+      var fail=function(){ b.setAttribute('data-fail','1'); b.textContent=isEn()?'Could not copy':'تعذّر النسخ'; setTimeout(function(){ b.removeAttribute('data-fail'); b.textContent=lbl(); },1800); };
+      var fallback=function(){
+        var ta=document.createElement('textarea');
+        ta.value=t; ta.setAttribute('readonly','');
+        ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none';
+        document.body.appendChild(ta);
+        var ok=false;
+        try{ ta.select(); try{ ta.setSelectionRange(0,t.length); }catch(e2){} ok=document.execCommand('copy'); }catch(e){ ok=false; }
+        try{ document.body.removeChild(ta); }catch(e){}
+        if(ok){ done(); } else { fail(); }
+      };
+      var tried=false;
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(t).then(function(){ done(); }, function(){ fallback(); });
+          tried=true;
+        }
+      }catch(e){ tried=false; }
+      if(!tried) fallback();
     });
     body.appendChild(b);
   }
   function scan(){ document.querySelectorAll('.acc details[id]').forEach(function(d){ if(d.open) addChip(d); }); }
-  function relabel(){ document.querySelectorAll('.rq-flink').forEach(function(b){ if(!b.hasAttribute('data-done')) b.textContent=lbl(); }); }
+  function relabel(){ document.querySelectorAll('.rq-flink').forEach(function(b){ if(!b.hasAttribute('data-done') && !b.hasAttribute('data-fail')) b.textContent=lbl(); }); }
   function deep(){
     var m=location.search.match(/[?&]faq=(rq-faq-\d+)/); if(!m) return;
     var tries=0;
