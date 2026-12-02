@@ -11610,5 +11610,152 @@ scan();
 })()}catch(e){ if(window.console)console.warn('feat-92',e); }
 </script>
 
+<script id="rq-review-js">/* rq-review-js: a moderation tab beside the certificates on the admin page. It lists the course reviews, the comments and the learner questions that are waiting for a decision, with approve and reject for reviews and comments and answer and close for questions. It writes exactly the lowercase statuses the readers test for, and when the database refuses a write it says so plainly instead of looking like it worked */
+try{(function(){
+function $(i){return document.getElementById(i)}
+function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function T2(a,b){try{return T(a,b)}catch(e){return a}}
+function db(){try{return fbDb}catch(e){try{return firebase.firestore()}catch(x){return null}}}
+function ms(v){try{if(!v)return 0;if(typeof v==="number")return v;if(v.toMillis)return v.toMillis();if(v.seconds)return v.seconds*1000}catch(e){}return 0}
+function when(v){try{if(!ms(v))return "-";var d=new Date(ms(v)),p=function(n){return (n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}catch(e){return "-"}}
+var DEF=[
+ {k:"reviews",ar:"تقييمات الكورسات",en:"Course reviews",match:function(x){return String(x.status||"pending")==="pending"},
+  meta:function(x){return (x.courseId||"")+(x.rating?" · "+x.rating+"/5":"")},
+  body:function(x){return x.text||""},
+  acts:[["approved","اعتماد","Approve"],["rejected","رفض","Reject"]]},
+ {k:"comments",ar:"التعليقات",en:"Comments",match:function(x){return String(x.status||"pending")==="pending"},
+  meta:function(x){return x.postId||""},
+  body:function(x){return x.text||""},
+  acts:[["approved","اعتماد","Approve"],["rejected","رفض","Reject"]]},
+ {k:"qa",ar:"أسئلة المتعلمين",en:"Learner questions",match:function(x){return String(x.status||"open")==="open"},
+  meta:function(x){return (x.courseId||"")+(x.lessonId?" · "+x.lessonId:"")},
+  body:function(x){return x.q||""},answer:true,
+  acts:[["answered","إجابة","Answer"],["closed","إغلاق","Close"]]}
+];
+function status(text,kind){var s=$("rqStatus");if(!s)return;
+s.style.color=kind==="err"?"var(--warn)":kind==="ok"?"var(--accent)":"var(--muted)";s.textContent=text||""}
+function setN(k,n){var e=$("rqN_"+k);if(e)e.textContent=(n===null?"!":"("+n+")");total()}
+function total(){var t=0,bad=false;DEF.forEach(function(d){var e=$("rqN_"+d.k);var v=e?e.textContent:"";if(v==="!")bad=true;else t+=(parseInt(v.replace(/\D/g,""))||0)});
+var g=$("rqTotal");if(g){g.textContent=bad?"!":(t?String(t):"");g.style.display=(t||bad)?"inline-block":"none"}}
+function revHtml(){
+var h='<p class="muted sm" style="margin:0 0 10px">'+E(T2("كل اللي مستني قرار، الأحدث الأول. القائمة بتقرأ المجموعة كلها وبتعرض المستني بس. الاعتماد بيكتب approved والرفض بيكتب rejected، والسؤال بيتكتب answered مع الرد أو closed.","Everything waiting for a decision, newest first. The list reads the whole collection and shows only what is waiting. Approve writes approved, reject writes rejected, and a question gets answered with the reply, or closed."))+'</p>'
++'<p class="xs" id="rqStatus" role="status" aria-live="polite" style="margin:0 0 8px;min-height:1em"></p>';
+DEF.forEach(function(d){
+ h+='<div class="card" style="padding:14px;margin-top:10px"><div class="row" style="justify-content:space-between;align-items:center;margin-top:0">'
+  +'<h3 class="h3" style="margin:0;font-size:1.05rem">'+E(T2(d.ar,d.en))+' <span class="xs muted" id="rqN_'+d.k+'"></span></h3>'
+  +'</div><div id="rqL_'+d.k+'"></div></div>'});
+return h}
+function rowHtml(d,x){
+var h='<div class="card" style="padding:12px;margin-top:8px;background:var(--bg2,#f7f9fb)">';
+h+='<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:0"><b class="sm">'+E(x.name||"-")+'</b><span class="xs muted">'+E(when(x.at))+'</span></div>';
+var m=d.meta(x);if(m)h+='<p class="xs muted" style="margin:2px 0 0" dir="ltr">'+E(m)+'</p>';
+h+='<p class="sm" style="margin:6px 0 0;white-space:pre-wrap">'+E(d.body(x))+'</p>';
+if(d.answer)h+='<textarea id="rqA_'+E(x.__id)+'" rows="2" maxlength="600" placeholder="'+E(T2("اكتب الرد","Write the answer"))+'" style="width:100%;box-sizing:border-box;margin-top:8px;font-family:inherit;font-size:13px"></textarea>';
+h+='<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">';
+d.acts.forEach(function(a){h+='<button type="button" class="btn sm" data-rqw="'+a[0]+'" data-k="'+d.k+'" data-id="'+E(x.__id)+'">'+E(T2(a[1],a[2]))+'</button>'});
+h+='</div></div>';return h}
+function loadAll(){
+var api=db();if(!api){status(T2("قاعدة البيانات مش متاحة في الصفحة دي.","The database is not available on this page."),"err");return}
+status(T2("جارٍ التحميل...","Loading..."),"");
+DEF.forEach(function(d){
+ var box=$("rqL_"+d.k);if(!box)return;
+ box.innerHTML='<p class="muted sm">'+E(T2("جارٍ التحميل...","Loading..."))+'</p>';
+ api.collection(d.k).get().then(function(q){
+  var rows=[];q.forEach(function(doc){var o=doc.data()||{};o.__id=doc.id;if(d.match(o))rows.push(o)});
+  rows.sort(function(a,b){return ms(b.at)-ms(a.at)});
+  setN(d.k,rows.length);
+  box.innerHTML=rows.length?rows.map(function(x){return rowHtml(d,x)}).join(""):'<p class="muted sm">'+E(T2("مفيش حاجة مستنية هنا.","Nothing is waiting here."))+'</p>';
+ },function(e){
+  setN(d.k,null);
+  var code=(e&&e.code)||(e&&e.message)||"error";
+  box.innerHTML='<p class="sm" style="color:var(--warn);margin:0">'+E(T2("تعذر تحميل ","Could not load ")+d.k+": "+code)+(code==="permission-denied"?'<br><span class="xs">'+E(T2("الحساب ده مش أدمن، أو القواعد رفضت القراءة. القوائم دي بتتقرأ بحساب الأدمن بس.","This account is not an admin, or the rules refused the read. Only the admin account reads these lists."))+'</span>':"")+'</p>';
+  status(T2("مش كل القوائم اتحمّلت. اتأكد إنك داخل بحساب الأدمن.","Some lists could not load. Make sure you are signed in as the admin."),"err");
+ });
+});
+}
+function write(k,id,st,btn,extra){
+var api=db();if(!api)return;
+if(btn)btn.disabled=true;
+status(T2("جارٍ الحفظ...","Saving..."),"");
+var patch={status:st};
+if(extra)for(var p in extra)if(Object.prototype.hasOwnProperty.call(extra,p))patch[p]=extra[p];
+api.collection(k).doc(id).update(patch).then(function(){
+ return api.collection(k).doc(id).get().then(function(s){
+  var got=s.exists?String(s.data().status||""):"(missing)";
+  if(got===st)status(T2("تم الحفظ: ","Saved: ")+k+"/"+id+" → "+got,"ok");
+  else status(T2("اتحفظ الطلب لكن الحالة المقروءة ","The write went through but the stored status reads ")+got+T2(" مش "," not ")+st,"err");
+  loadAll();
+ });
+}).catch(function(e){
+ var code=(e&&e.code)||(e&&e.message)||"error";
+ var m=T2("تعذر الحفظ: ","Could not save: ")+k+"/"+id+" — "+code;
+ if(code==="permission-denied")m+=T2(". مفيش حاجة اتغيرت. القواعد لسه ما بتسمحش بالتحديث ده."," . Nothing was changed. The rules do not allow this update yet.");
+ status(m,"err");
+ if(btn)btn.disabled=false;
+});
+}
+function onClick(e){
+var b=e.target&&e.target.closest?e.target.closest("[data-rqw]"):null;if(!b)return;
+var k=b.getAttribute("data-k"),id=b.getAttribute("data-id"),st=b.getAttribute("data-rqw"),extra=null;
+if(st==="answered"){
+ var ta=$("rqA_"+id),v=ta?String(ta.value||"").trim():"";
+ if(!v){status(T2("اكتب الرد الأول قبل ما تحفظ الإجابة.","Write the answer before saving it."),"err");if(ta)ta.focus();return}
+ extra={answer:v.slice(0,600)};
+}
+write(k,id,st,b,extra);
+}
+function show(k){
+var c=$("rqTabCerts"),r=$("rqTabRev");if(!c||!r)return;
+c.hidden=(k!=="certs");r.hidden=(k!=="rev");
+var bs=document.querySelectorAll("#rqTabs [data-rqt]");
+Array.prototype.forEach.call(bs,function(b){var on=b.getAttribute("data-rqt")===k;if(on)b.classList.add("primary");else b.classList.remove("primary")});
+if(k==="rev")loadAll();
+}
+function mount(){
+var panel=$("ac-panel");if(!panel)return;
+if($("rqTabs"))return;
+var bar=document.createElement("div");bar.id="rqTabs";
+bar.className="row";bar.style.cssText="gap:8px;margin:0 0 12px;flex-wrap:wrap";
+bar.innerHTML='<button type="button" class="btn sm primary" data-rqt="certs">'+E(T2("الشهادات","Certificates"))+'</button>'
+ +'<button type="button" class="btn sm" data-rqt="rev">'+E(T2("المراجعة","Moderation"))+' <span id="rqTotal" style="display:none;margin-inline-start:4px;background:var(--warn);color:#fff;border-radius:999px;padding:0 7px;font-size:11px"></span></button>';
+var certs=document.createElement("div");certs.id="rqTabCerts";
+while(panel.firstChild)certs.appendChild(panel.firstChild);
+var rev=document.createElement("div");rev.id="rqTabRev";rev.hidden=true;rev.innerHTML=revHtml();
+panel.appendChild(bar);panel.appendChild(certs);panel.appendChild(rev);
+bar.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("[data-rqt]"):null;if(!b)return;show(b.getAttribute("data-rqt"))});
+rev.addEventListener("click",onClick);
+show("certs");
+}
+try{AFTER.push(function(r){if(r&&r.name==="admin-certs")setTimeout(mount,0)})}catch(e){}
+addEventListener("hashchange",function(){if(String(location.hash).indexOf("#admin-certs")===0)setTimeout(mount,60)});
+setTimeout(function(){if(String(location.hash).indexOf("#admin-certs")===0)mount()},1500);
+})()}catch(e){if(window.console)console.warn("rq-review",e)}
+</script>
+
+<script id="rq-cmtrefresh-js">/* rq-cmtrefresh-js: after a reader posts a comment, the comments list reloads straight away, so their own comment appears at once with the قيد المراجعة tag instead of waiting for a page reload. It only reloads when the write actually went through, which shows as the comment box being cleared */
+try{(function(){
+if(window.__rqCmtRefresh)return; window.__rqCmtRefresh=1;
+function key(){try{return parse().key}catch(e){return null}}
+function wrap(){
+ try{
+  if(typeof A==="undefined"||!A||typeof A.cmtSend!=="function"||A.cmtSend.__rqRefresh)return;
+  var orig=A.cmtSend;
+  var w=function(el){
+   var k0=key(),ta0=document.getElementById("cmt-t"),before=ta0?String(ta0.value||""):"";
+   var out=orig.apply(this,arguments);
+   var p=(out&&typeof out.then==="function")?out:Promise.resolve();
+   p.then(function(){setTimeout(function(){try{
+     var ta=document.getElementById("cmt-t");
+     if(before&&ta&&!String(ta.value||"").trim()&&key()===k0)render();
+   }catch(e){}},400)},function(){});
+   return out;
+  };
+  w.__rqRefresh=1; A.cmtSend=w;
+ }catch(e){}
+}
+wrap();setTimeout(wrap,1200);setTimeout(wrap,3500);setTimeout(wrap,8000);
+})()}catch(e){if(window.console)console.warn("rq-cmtrefresh",e)}
+</script>
+
 </body>
 </html>
