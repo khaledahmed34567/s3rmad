@@ -7386,5 +7386,40 @@ function boot(){run();setTimeout(run,1200);setTimeout(run,3000);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })()}catch(e){if(window.console)console.warn("fix-tam-f11-js",e)}
 </script>
+<style id="learn-q3-css">/* learn-q3-css: nothing here changes how the page looks. It only gives the lecture row inside the course card a pointer when a search result opens it, so it reads as the thing that was just picked. */
+#courseBody .cles.hl{cursor:pointer}
+</style>
+<script id="learn-q3-js">/* learn-q3-js: a lecture that shows up in search results now opens that lecture when you press Open, instead of stopping at the course card. The course card is still built first with the lecture highlighted, so the course and its other lectures stay one tap away through the card's own Course details link; the card is then closed and the lecture opened. Nothing else about search changes. */
+try{(function(){
+function cidFromHref(h){var m=String(h||'').match(/#learn-(.+)-[^-]+$/);return m?m[1]:''}
+function openFromCard(){
+ try{
+  var hl=document.querySelector('#courseBody .cles.hl[data-lid]');
+  var op=document.getElementById('cmOpen');
+  var cm=document.getElementById('courseModal');
+  if(!hl||!op||!cm)return;
+  var lid=hl.getAttribute('data-lid'),cid=cidFromHref(op.getAttribute('href'));
+  if(!cid||!lid)return;
+  var target='learn-'+cid+'-'+lid;
+  if(location.hash==='#'+target)return;
+  cm.classList.add('hidden');
+  location.hash=target;
+  setTimeout(function(){
+   var lv=document.getElementById('v-lesson');
+   if(!lv||lv.classList.contains('hidden')){cm.classList.remove('hidden')}
+  },700);
+ }catch(x){}
+}
+document.addEventListener('click',function(e){
+ try{
+  var b=e.target&&e.target.closest?e.target.closest('#searchList .item button'):null;
+  if(!b)return;
+  var row=b.closest('.item');
+  if(!row||!/✎/.test(row.textContent||''))return;
+  Promise.resolve().then(openFromCard);
+ }catch(x){}
+},true);
+})()}catch(e){if(window.console)console.warn('learn-q3-js',e)}
+</script>
 </body>
 </html>
