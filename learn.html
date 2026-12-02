@@ -7302,5 +7302,32 @@ window.__r90=1;
 <style id="fix-tam-f10-css">/* fix-tam-f10-css: the "Download my study data" button sat edge to edge with "Change password" in English, so they read as one merged control. 8px gap, the spacing the rest of that card uses. */
 #slDataDl{margin-inline-start:8px}
 </style>
+<script>
+/* r91: on the password step with the email box empty, the message is right but focus had nowhere to go - the
+   page focuses #email, which is inside the hidden email step, so focus stayed in the password field. This
+   switches back to the email step before the page's own handler runs, so the page's message and its own
+   focus call both land where they should. Nothing else about the flow changes. */
+try{(function(){
+if(window.__r91)return;
+function $(i){return document.getElementById(i)}
+function back(){
+  try{
+    var em=$("email"),se=$("stepEmail"),sp=$("stepPw");
+    if(!em||!se||!sp)return;
+    if((em.value||"").replace(/\s+/g,""))return;
+    if(sp.classList.contains("hidden"))return;
+    sp.classList.add("hidden");
+    se.classList.remove("hidden");
+  }catch(e){}
+}
+function boot(){
+  var b=$("pwBtn"),p=$("pw");
+  if(b)b.addEventListener("click",back,true);
+  if(p)p.addEventListener("keydown",function(e){if(e.key==="Enter")back()},true);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+window.__r91=1;
+})()}catch(e){if(window.console)console.warn("r91",e)}
+</script>
 </body>
 </html>
