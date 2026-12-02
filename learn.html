@@ -7651,5 +7651,94 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #slLesFiltX,#slHlFiltX{position:relative!important}
 #slLesFiltX::after,#slHlFiltX::after{content:"";position:absolute;inset:-7px;border-radius:999px}
 </style>
+<style id="learn-q13-css">/* learn-q13-css: styles the search box that finds a word across the lecture notes of the course you are in, and the short list of matching lectures under it. Scoped to ids it creates. */
+#learn-q13{margin-top:10px}
+#learn-q13-in{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:9px 12px;min-height:40px;border:1px solid var(--line,#ccc);border-radius:10px;background:var(--bg2,#fff);color:var(--fg)}
+#learn-q13-in:focus-visible{outline:2px solid var(--green2,#299472);outline-offset:1px}
+#learn-q13-st{font-size:12px;color:var(--ink2,#4c5f6d);margin-top:6px;min-height:15px}
+#learn-q13-list{display:grid;gap:6px;margin-top:6px}
+#learn-q13-list button{font:inherit;font-size:12.5px;text-align:start;padding:8px 10px;min-height:40px;border:1px solid var(--line,#ccc);border-radius:10px;background:var(--bg2,#fff);color:var(--fg);cursor:pointer}
+#learn-q13-list button:hover{background:var(--green3,#eef7f2)}
+#learn-q13-list b{display:block;font-size:12.5px;margin-bottom:2px}
+#learn-q13-list span{display:block;font-size:11.5px;color:var(--ink2,#4c5f6d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<script id="learn-q13-js">/* learn-q13-js: a search box under the note box that finds a word across every lecture note in the course you are in and lists the lectures that match, so a student with notes in many lectures can find one. It only reads notes the note box already saved and lecture titles already on the page; it writes nothing. */
+try{(function(){
+function isAr(){return (document.documentElement.lang||'').toLowerCase().indexOf('ar')===0}
+function tt(a,e){return isAr()?a:e}
+function ids(){var m=(location.hash||'').match(/^#learn-(.+)-([^-]+)$/);return m?{cid:m[1],lid:m[2]}:null}
+function note(cid,lid){try{return (localStorage.getItem('sl_lnote_'+cid+'_'+lid)||'').trim()}catch(e){return ''}}
+function titleOf(row){
+ var t=row.querySelector('span:nth-child(2)');
+ var s=t?t.textContent:(row.textContent||'');
+ return s.replace(/\s*\d+\s*(مهمة|tasks?)\s*$/i,'').replace(/\s+/g,' ').trim();
+}
+function rows(){return document.querySelectorAll('#v-lesson .lv-les[data-l]')}
+function find(q){
+ var i=ids();if(!i||!q)return [];
+ var out=[],rs=rows();
+ for(var k=0;k<rs.length;k++){
+  var lid=rs[k].getAttribute('data-l');if(!lid)continue;
+  var n=note(i.cid,lid);if(!n)continue;
+  var t=titleOf(rs[k]);
+  if((n+' '+t).toLowerCase().indexOf(q)>-1)out.push({lid:lid,t:t,n:n});
+ }
+ return out;
+}
+function snippet(n,q){
+ var low=n.toLowerCase(),at=low.indexOf(q);
+ if(at<0)return n.slice(0,70);
+ var from=Math.max(0,at-24);
+ return (from>0?'…':'')+n.slice(from,from+70).replace(/\s+/g,' ').trim();
+}
+function render(){
+ var box=document.getElementById('learn-q13');if(!box)return;
+ var inp=document.getElementById('learn-q13-in'),st=document.getElementById('learn-q13-st'),list=document.getElementById('learn-q13-list');
+ if(!inp||!st||!list)return;
+ var q=(inp.value||'').trim().toLowerCase();
+ if(!q){st.textContent='';list.innerHTML='';return}
+ var hits=find(q);
+ if(!hits.length){st.textContent=tt('مفيش ملاحظة فيها الكلمة دي.','No note in this course has that word.');list.innerHTML='';return}
+ st.textContent=hits.length+(hits.length===1?tt(' محاضرة فيها الكلمة',' lecture matches'):tt(' محاضرات فيها الكلمة',' lectures match'));
+ list.innerHTML='';
+ hits.slice(0,8).forEach(function(h){
+  var b=document.createElement('button');b.type='button';
+  var t=document.createElement('b');t.textContent=h.t;
+  var s=document.createElement('span');s.textContent=snippet(h.n,q);
+  b.appendChild(t);b.appendChild(s);
+  b.onclick=function(){
+   var rs=rows();
+   for(var k=0;k<rs.length;k++){
+    if(rs[k].getAttribute('data-l')===h.lid){rs[k].click();return}
+   }
+  };
+  list.appendChild(b);
+ });
+}
+function add(){
+ var box=document.getElementById('learn-q6-note');
+ if(!box||document.getElementById('learn-q13'))return;
+ var w=document.createElement('div');w.id='learn-q13';
+ var inp=document.createElement('input');inp.id='learn-q13-in';inp.type='search';
+ inp.setAttribute('autocomplete','off');
+ inp.setAttribute('placeholder',tt('ابحث في ملاحظات الكورس','Search this course’s notes'));
+ inp.setAttribute('aria-label',tt('ابحث في ملاحظات الكورس','Search this course’s notes'));
+ var st=document.createElement('div');st.id='learn-q13-st';st.setAttribute('aria-live','polite');
+ var list=document.createElement('div');list.id='learn-q13-list';
+ var tm=null;
+ inp.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(render,140)});
+ inp.addEventListener('keydown',function(e){if(e.key==='Escape'){inp.value='';render()}});
+ w.appendChild(inp);w.appendChild(st);w.appendChild(list);
+ box.appendChild(w);
+}
+function run(){add()}
+function boot(){run();setTimeout(run,800);setTimeout(run,1800);
+ var app=document.getElementById('app')||document.body;
+ try{new MutationObserver(function(){setTimeout(run,150)}).observe(app,{childList:true,subtree:true})}catch(e){}
+ addEventListener('hashchange',function(){setTimeout(run,200);var i=document.getElementById('learn-q13-in');if(i){i.value='';var l=document.getElementById('learn-q13-list');if(l)l.innerHTML='';var s=document.getElementById('learn-q13-st');if(s)s.textContent=''}});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('learn-q13-js',e)}
+</script>
 </body>
 </html>
