@@ -7129,5 +7129,26 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })()}catch(e){if(window.console)console.warn("fix-tam-f6-js",e)}
 </script>
 
+<script id="fix-tam-f7-js">/* fix-tam-f7-js: every day cell in the 15-week study calendar carried its date and minutes only in a native title, which a screen reader and a keyboard user never reach and a touch screen cannot show. Each cell now also carries the same text as its accessible name. */
+try{(function(){
+function run(){
+  try{
+    var sec=document.getElementById("slCal"); if(!sec)return;
+    var cs=sec.querySelectorAll("div[data-i]");
+    for(var i=0;i<cs.length;i++){
+      var c=cs[i],t=c.getAttribute("title");
+      if(!t){continue}
+      if(c.getAttribute("aria-label")!==t)c.setAttribute("aria-label",t);
+      if(c.getAttribute("role")!=="img")c.setAttribute("role","img");
+    }
+  }catch(x){}
+}
+function boot(){run();setTimeout(run,1200);setTimeout(run,3000);setInterval(run,20000);
+  try{new MutationObserver(function(){setTimeout(run,120)}).observe(document.body,{childList:true,subtree:true})}catch(x){}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})()}catch(e){if(window.console)console.warn("fix-tam-f7-js",e)}
+</script>
+
 </body>
 </html>
