@@ -11680,12 +11680,13 @@ function selCount(){var n=0;for(var k in SEL)if(SEL[k])n++;return n}
 function bulkBar(){
  if(MODE!=="pending")return "";
  var n=selCount();
- return '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px">'
+ return '<div class="row" id="rqBulkRow" style="gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px">'
   +'<span class="xs muted" id="rqSelN">'+E(T2("المحدد: ","Selected: "))+n+'</span>'
+  +'<div id="rqBulkBtns" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'
   +'<button type="button" class="btn sm" data-rqb="approved"'+(n?"":" disabled")+'>'+E(T2("اعتماد المحدد","Approve selected"))+'</button>'
   +'<button type="button" class="btn sm" data-rqb="rejected"'+(n?"":" disabled")+'>'+E(T2("رفض المحدد","Reject selected"))+'</button>'
   +'<button type="button" class="btn sm" data-rqb="clear"'+(n?"":" disabled")+'>'+E(T2("إلغاء التحديد","Clear selection"))+'</button>'
-  +'</div>'}
+  +'</div></div>'}
 function refreshBulk(){var b=$("rqBulk");if(b)b.innerHTML=bulkBar()}
 function modeBar(){
 return '<div class="row" style="gap:8px;margin:0 0 8px;flex-wrap:wrap">'
@@ -11838,8 +11839,15 @@ var bs=document.querySelectorAll("#rqTabs [data-rqt]");
 Array.prototype.forEach.call(bs,function(b){var on=b.getAttribute("data-rqt")===k;if(on)b.classList.add("primary");else b.classList.remove("primary")});
 if(k==="rev")loadAll(false);
 }
+function css(){
+ if(document.getElementById("rqBulkCss"))return;
+ var st=document.createElement("style");st.id="rqBulkCss";
+ st.textContent="@media (max-width:560px){#rqBulkRow{gap:6px!important}#rqBulkRow #rqSelN{flex:0 0 100%;margin:0}#rqBulkBtns{flex:1 1 100%;flex-wrap:nowrap!important;gap:6px!important}#rqBulkBtns .btn{flex:1 1 0;min-width:0;padding:7px 4px;font-size:12px;white-space:nowrap}}";
+ (document.head||document.documentElement).appendChild(st);
+}
 function mount(){
 var panel=$("ac-panel");if(!panel)return;
+css();
 if($("rqTabs"))return;
 var bar=document.createElement("div");bar.id="rqTabs";
 bar.className="row";bar.style.cssText="gap:8px;margin:0 0 12px;flex-wrap:wrap";
