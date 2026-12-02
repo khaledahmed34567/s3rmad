@@ -7878,5 +7878,50 @@ function boot(){hook();setTimeout(hook,700);setTimeout(hook,1600);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })()}catch(e){if(window.console)console.warn('learn-q17-js',e)}
 </script>
+<script id="rq-learn-welcome-js">
+/* feat-85: Learning portal. A real sign-in shows a welcome by first name, a sign-out shows a farewell
+   by name, Arabic or English, in a small flat toast. A restored session on reload shows nothing.
+   Adds a block only: no existing code, the hero and its fonts are untouched. */
+(function(){
+'use strict';
+if(window.__rqLW)return; window.__rqLW={};
+function en(){ return (document.documentElement.lang||'ar').indexOf('ar')!==0; }
+function first(n){ n=String(n||'').replace(/\s+/g,' ').trim(); if(!n||n.indexOf('@')>=0)return ''; return n.split(' ')[0].slice(0,24); }
+var last='', seen=false, was=false, tm=0;
+function nameNow(u){
+  var n='', d=document.getElementById('dName');
+  if(d){ var x=(d.textContent||'').trim(), k=x.search(/[،,]/); n=k>=0?first(x.slice(k+1)):''; }
+  if(!n&&u) n=first(u.displayName);
+  return n;
+}
+function cap(){ var u=null; try{ u=firebase.app('learn').auth().currentUser; }catch(e){} var n=nameNow(u); if(n)last=n; return n; }
+document.addEventListener('click',function(){ cap(); },true);
+function toast(msg){
+  var o=document.getElementById('rq-lw-toast'); if(o)o.remove();
+  var t=document.createElement('div'); t.id='rq-lw-toast'; t.setAttribute('role','status'); t.setAttribute('aria-live','polite');
+  t.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:99999;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:12px;background:var(--ink,#161615);color:var(--paper,#fff);font-size:15px;font-weight:600;line-height:1.6;box-shadow:0 6px 24px rgba(0,0,0,.25);text-align:center';
+  t.textContent=msg; t.dir=en()?'ltr':'rtl'; document.body.appendChild(t);
+  clearTimeout(tm); tm=setTimeout(function(){ if(t.parentNode)t.remove(); },3400);
+}
+function changed(u){
+  var isIn=!!u;
+  if(!seen){ seen=true; was=isIn; if(isIn) setTimeout(cap,1500); return; }
+  if(isIn&&!was){
+    was=true;
+    var tries=0; (function go(){ var n=nameNow(u); tries++; if(!n&&tries<6){ setTimeout(go,400); return; } if(n)last=n;
+      toast(n?(en()?('Welcome back, '+n):('أهلًا بعودتك يا '+n)):(en()?'Welcome back':'أهلًا بعودتك')); })();
+  }else if(!isIn&&was){
+    was=false; var m=last;
+    toast(m?(en()?('Goodbye, '+m+'. See you soon.'):('مع السلامة يا '+m+'، نشوفك قريب')):(en()?'Signed out':'تم تسجيل الخروج'));
+  }
+}
+window.__rqLW.changed=changed;
+function start(){
+  try{ firebase.app('learn').auth().onAuthStateChanged(changed); }catch(e){ setTimeout(start,500); }
+}
+start();
+})();
+</script>
+
 </body>
 </html>
