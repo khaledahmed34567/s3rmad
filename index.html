@@ -9985,5 +9985,20 @@ html[dir="rtl"] #rq-prog{left:auto;right:0}
   }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
+<script id="rq-esc-js">
+(function(){
+  if(window.__rqFaqEsc) return; window.__rqFaqEsc=1;
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape' && e.key !== 'Esc') return;
+    var q = e.target;
+    if(!q || !q.classList || !q.classList.contains('rq-faq-q')) return;
+    if(!q.value) return;
+    e.preventDefault();
+    q.value = '';
+    q.dispatchEvent(new Event('input', {bubbles:true}));
+    try{ q.focus(); }catch(err){}
+  }, true);
+})();
+</script>
 </body>
 </html>
