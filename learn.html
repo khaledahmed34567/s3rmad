@@ -2434,32 +2434,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     var script = '<script>' + code + '<\/script>';
     var harness = '<script>(function(){window.addEventListener("message",function(e){var d=e.data||{};if(d.type!=="lab-tests")return;var out=[];(d.tests||[]).forEach(function(t){try{var v=Function("return ("+t.expr+")")();out.push({ok:!!v,name:t.name,got:String(v).slice(0,120)});}catch(err){out.push({ok:false,name:t.name,err:String(err&&err.message||err).slice(0,120)});}});parent.postMessage({type:"lab-result",results:out,id:d.id},"*");});})();<\/script>';
     var t = tpl.trim();
-    if (t.indexOf("<script>
-/* r90: correction to r83. r83 gave the "sign in with password" link the accessible name "Show password",
-   which is not what that control does - it switches the card to the password step. The link's own visible
-   text is the correct name, so this block keeps the name equal to the visible label in the page language. */
-try{(function(){
-if(window.__r90)return;
-function fix(){
-  try{
-    var b=document.getElementById('pwToggle');if(!b)return;
-    var t=(b.textContent||'').replace(/\s+/g,' ').trim();
-    if(!t)return;
-    if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t);
-  }catch(e){}
-}
-var q=0;
-function kick(){if(q)return;q=1;setTimeout(function(){q=0;fix()},60)}
-try{
-  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['lang','class']});
-  document.addEventListener('click',function(){setTimeout(fix,80)},true);
-  document.addEventListener('DOMContentLoaded',fix);
-}catch(e){}
-fix();
-window.__r90=1;
-})()}catch(e){if(window.console)console.warn("r90",e)}
-</script>
-</body>") >= 0) return t.replace("</body>", script + harness + "</body>");
+    if (t.indexOf("</body>") >= 0) return t.replace("</body>", script + harness + "</body>");
     if (/^<!doctype/i.test(t) || /^<html/i.test(t)) return t + script + harness;
     return head + t + script + harness;
   }
@@ -7298,6 +7273,31 @@ function boot(){wire("backBtn");wire("backBtn2");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 window.__r86=1;
 })()}catch(e){if(window.console)console.warn("r86",e)}
+</script>
+<script>
+/* r90: correction to r83. r83 gave the "sign in with password" link the accessible name "Show password",
+   which is not what that control does - it switches the card to the password step. The link's own visible
+   text is the correct name, so this block keeps the name equal to the visible label in the page language. */
+try{(function(){
+if(window.__r90)return;
+function fix(){
+  try{
+    var b=document.getElementById('pwToggle');if(!b)return;
+    var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+    if(!t)return;
+    if(b.getAttribute('aria-label')!==t)b.setAttribute('aria-label',t);
+  }catch(e){}
+}
+var q=0;
+function kick(){if(q)return;q=1;setTimeout(function(){q=0;fix()},60)}
+try{
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['lang','class']});
+  document.addEventListener('click',function(){setTimeout(fix,80)},true);
+  document.addEventListener('DOMContentLoaded',fix);
+}catch(e){}
+fix();
+window.__r90=1;
+})()}catch(e){if(window.console)console.warn("r90",e)}
 </script>
 </body>
 </html>
