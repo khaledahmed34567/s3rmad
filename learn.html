@@ -7787,5 +7787,96 @@ body.dark #learn-q13-in::placeholder{color:var(--ink2,#9fb0bd)}
 body.dark #learn-q13-list span{color:var(--ink2,#9fb0bd)}
 body.dark #learn-q13-st{color:var(--ink2,#9fb0bd)}
 </style>
+<script id="learn-q17-js">/* learn-q17-js: adds "Copy task link" beside the lesson link button. The portal can already open a lecture at a given task (#learn-course-lesson-N, it reads that on load), but nothing produced such a link, so a shared lesson link always dropped the reader on task 1. This copies the link for the task on screen, and if the browser refuses the clipboard it shows the link to copy by hand instead of pretending it worked. */
+try{(function(){
+function isAr(){return (document.documentElement.lang||'').toLowerCase().indexOf('ar')===0}
+function tt(a,e){return isAr()?a:e}
+function $i(i){return document.getElementById(i)}
+function ids(){
+ var m=(location.hash||'').match(/^#learn-(.+)-([^-]+)$/);
+ return m?{cid:m[1],lid:m[2]}:null;
+}
+function step(){
+ var on=document.querySelector('#v-lesson .lv-pill.on');
+ if(!on)return 0;
+ var i=parseInt(on.getAttribute('data-i'),10);
+ return isFinite(i)?i+1:0;
+}
+function link(){
+ var i=ids();if(!i)return '';
+ var s=step();if(!s)return '';
+ return location.origin+'/learn#learn-'+i.cid+'-'+i.lid+'-'+s;
+}
+function done(b,ok,url){
+ var old=tt('انسخ رابط المهمة','Copy task link');
+ if(ok){b.textContent=tt('اتنسخ ✓','Copied ✓');setTimeout(function(){try{b.textContent=old}catch(e){}},1500);return}
+ var box=$i('learn-q17-fb');
+ if(!box){
+  box=document.createElement('div');box.id='learn-q17-fb';box.style.cssText='margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+  var inp=document.createElement('input');inp.type='text';inp.readOnly=true;inp.id='learn-q17-url';
+  inp.style.cssText='flex:1 1 220px;min-width:0;font:inherit;font-size:12px;padding:6px 9px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)';
+  inp.setAttribute('dir','ltr');
+  var lab=document.createElement('span');lab.id='learn-q17-fbtxt';lab.style.cssText='font-size:12px;color:var(--ink2)';
+  box.appendChild(inp);box.appendChild(lab);
+  b.parentNode.appendChild(box);
+ }
+ $i('learn-q17-url').value=url;
+ $i('learn-q17-fbtxt').textContent=tt('المتصفح رفض النسخ، انسخ الرابط ده يدويًا:','Your browser blocked copying, copy this link instead:');
+ $i('learn-q17-url').focus();$i('learn-q17-url').select();
+ b.textContent=old;
+}
+function tryCopy(txt,cb){
+ var settled=false;
+ function fin(ok){if(settled)return;settled=true;cb(ok)}
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(txt).then(function(){fin(true)},function(){fin(manual(txt))});
+   setTimeout(function(){fin(false)},1200);
+   return;
+  }
+ }catch(e){}
+ fin(manual(txt));
+ function manual(t){
+  try{var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';
+   document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();return !!ok}catch(e){return false}
+ }
+}
+function hook(){
+ var b=$i('learn-q17-btn');
+ var lk0=$i('slLnkBtn');
+ if(b&&lk0&&lk0.parentNode&&b.previousElementSibling!==lk0)lk0.insertAdjacentElement('afterend',b);
+ var want0=tt('انسخ رابط المهمة','Copy task link');
+ if(b&&b.textContent!==want0&&b.textContent.indexOf('اتنسخ')<0&&b.textContent.indexOf('Copied')<0)b.textContent=want0;
+ var nav=document.querySelector('#v-lesson .lv-nav');
+ if(!nav||!ids())return;
+ if(!b){
+  b=document.createElement('button');
+  b.type='button';b.id='learn-q17-btn';b.className='btn';
+  b.style.cssText='margin-inline-start:8px;font-size:12px;padding:4px 9px';
+  b.onclick=function(ev){
+   try{
+    ev.preventDefault();
+    var u=link();if(!u)return;
+    var fb=$i('learn-q17-fb');if(fb)fb.remove();
+    tryCopy(u,function(ok){done(b,ok,u)});
+   }catch(e){}
+  };
+  var lk=$i('slLnkBtn');
+  if(lk&&lk.parentNode)lk.insertAdjacentElement('afterend',b);else nav.appendChild(b);
+ }
+ var want=tt('انسخ رابط المهمة','Copy task link');
+ if(b.textContent!==want&&b.textContent.indexOf('اتنسخ')<0&&b.textContent.indexOf('Copied')<0)b.textContent=want;
+ if(b.getAttribute('aria-label')!==want)b.setAttribute('aria-label',want);
+ if(b.getAttribute('title')!==want)b.setAttribute('title',want);
+}
+function boot(){hook();setTimeout(hook,700);setTimeout(hook,1600);
+ try{new MutationObserver(function(){hook()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ try{new MutationObserver(function(){hook()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','class']})}catch(e){}
+ var lg=$i('langBtn');if(lg)lg.addEventListener('click',function(){setTimeout(hook,80)});
+ addEventListener('hashchange',function(){setTimeout(function(){var fb=$i('learn-q17-fb');if(fb)fb.remove();hook()},250)});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('learn-q17-js',e)}
+</script>
 </body>
 </html>
