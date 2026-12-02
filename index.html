@@ -10291,5 +10291,76 @@ function boot(){run();setTimeout(run,700);setTimeout(run,1800);setTimeout(run,35
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })()}catch(e){if(window.console)console.warn('tam-q4-js',e)}
 </script>
+<style id="tam-q5-css">/* tam-q5-css: styles the print-the-QR-card button and the card it prints. Scoped to ids this block creates, plus one print rule that only applies while the card is open. */
+#tam-q5-wrap{margin-top:10px}
+#tam-q5-card{display:none}
+@media print{body.tam-q5-print>*:not(#tam-q5-sheet){display:none!important}
+body.tam-q5-print #tam-q5-sheet{display:block!important;color:#111;background:#fff;padding:24px;max-width:420px;margin:0 auto;font-family:inherit;text-align:center}
+#tam-q5-sheet h2{font-size:1.1rem;margin:0 0 2px}
+#tam-q5-sheet .q5-sub{font-size:.82rem;color:#555}
+#tam-q5-sheet .q5-qr{margin:16px auto 10px}
+#tam-q5-sheet .q5-code{font-size:1.3rem;font-weight:800;letter-spacing:.06em;margin-top:6px}
+#tam-q5-sheet .q5-link{font-size:.72rem;color:#555;word-break:break-all;margin-top:6px}
+#tam-q5-sheet .q5-scan{font-size:.95rem;font-weight:700;margin-top:12px}
+}
+</style>
+<script id="tam-q5-js">/* tam-q5-js: adds "print a QR card" to the Tam QR tool. It prints one card a merchant can stick on a counter: the QR at a readable size, the code in big letters, the link and a scan-to-pay line. Nothing is sent anywhere and nothing else on the page changes. */
+try{(function(){
+function isAr(){return (document.documentElement.lang||'').toLowerCase().indexOf('ar')===0}
+function tt(a,e){return isAr()?a:e}
+function codeOf(){
+ var v=String(((document.getElementById('tp1-code')||{}).value)||'').trim();
+ var m=v.match(/(?:#pay-|^)([A-Za-z0-9_-]{3,40})\/?$/);
+ return m?m[1].toUpperCase():'';
+}
+function flash(btn,txt){if(!btn)return;if(!btn.dataset.q5l)btn.dataset.q5l=btn.textContent;btn.textContent=txt;clearTimeout(btn._q5t);btn._q5t=setTimeout(function(){btn.textContent=btn.dataset.q5l},1900)}
+function printCard(){
+ var btn=document.getElementById('tam-q5-print'),code=codeOf();
+ if(!code){flash(btn,tt('اكتب الكود أولًا','Enter the code first'));return}
+ var url='https://www.sarmad.qd.je/#pay-'+code;
+ var cv=null;
+ try{if(window.__tp1&&typeof window.__tp1.qrCanvas==='function')cv=window.__tp1.qrCanvas(url,480)}catch(e){}
+ if(!cv){flash(btn,tt('تعذر الرسم','Could not draw it'));return}
+ var old=document.getElementById('tam-q5-sheet');if(old)old.remove();
+ var s=document.createElement('div');s.id='tam-q5-sheet';
+ s.innerHTML='<h2>'+tt('دفع عبر تم','Pay with Tam')+'</h2><div class="q5-sub">'+tt('سرمد · تم','Sarmad · Tam')+'</div>'
+  +'<div class="q5-qr"></div>'
+  +'<div class="q5-code">'+code+'</div>'
+  +'<div class="q5-link">'+url+'</div>'
+  +'<div class="q5-scan">'+tt('امسح الرمز للدفع','Scan the code to pay')+'</div>';
+ var holder=s.querySelector('.q5-qr');
+ cv.style.cssText='width:240px;height:240px;border:1px solid #dce8e2;border-radius:12px;background:#fff';
+ holder.appendChild(cv);
+ document.body.appendChild(s);
+ document.body.classList.add('tam-q5-print');
+ var hadPrintable=document.body.classList.contains('printable');
+ if(!hadPrintable)document.body.classList.add('printable');
+ var done=function(){
+  document.body.classList.remove('tam-q5-print');
+  if(!hadPrintable)document.body.classList.remove('printable');
+  setTimeout(function(){var e=document.getElementById('tam-q5-sheet');if(e)e.remove()},300);
+ };
+ window.addEventListener('afterprint',done,{once:true});
+ setTimeout(function(){try{window.print()}catch(e){done()}},50);
+}
+function addUi(){
+ var qr=document.getElementById('tp1-qrbox');
+ if(!qr||document.getElementById('tam-q5-wrap'))return;
+ var w=document.createElement('div');w.id='tam-q5-wrap';
+ var b=document.createElement('button');b.type='button';b.className='btn';b.id='tam-q5-print';
+ b.textContent=tt('طباعة كارت QR','Print a QR card');
+ b.onclick=printCard;
+ w.appendChild(b);
+ if(qr.parentNode)qr.parentNode.insertBefore(w,qr.nextSibling);
+}
+function run(){addUi()}
+function boot(){run();setTimeout(run,700);setTimeout(run,1800);setTimeout(run,3500);
+ var m=document.getElementById('main')||document.body;
+ try{new MutationObserver(function(){setTimeout(run,120)}).observe(m,{childList:true,subtree:true})}catch(e){}
+ addEventListener('hashchange',function(){setTimeout(run,150)});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('tam-q5-js',e)}
+</script>
 </body>
 </html>
