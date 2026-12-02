@@ -10055,5 +10055,67 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })()}catch(e){if(window.console)console.warn('fix-tam-f12-js',e)}
 </script>
 
+<style id="tam-q1-css">/* tam-q1-css: keeps the new "copy quote link" button the same size as the button beside it and lets the pair wrap on a narrow phone instead of running off the card. Nothing else on the page is touched. */
+#tam-q1-copy{max-width:100%}
+@media(max-width:420px){#tp1-cp,#tam-q1-copy{flex:1 1 auto}}
+</style>
+<script id="tam-q1-js">/* tam-q1-js: adds a "copy quote link" button beside the Tam amount calculator's result button, and fills the calculator when a link made by that button is opened. The app's router reads the whole hash as the view name, so a #tam?amt=..&pct=.. hash is turned back into #tam here before the view is drawn. */
+try{(function(){
+var pending=null,mine=false;
+function isAr(){return (document.documentElement.lang||'').toLowerCase().indexOf('ar')===0}
+function n(v){var x=parseFloat(String(v==null?'':v).replace(/,/g,'.').replace(/[^\d.]/g,''));return isFinite(x)&&x>0?x:0}
+function grab(){
+ var m=(location.hash||'').match(/^#tam\?(.+)$/i);if(!m)return null;
+ var o={},q=m[1].split('&');
+ for(var i=0;i<q.length;i++){var p=q[i].split('='),k=decodeURIComponent(p[0]||''),v=decodeURIComponent((p[1]||'').replace(/\+/g,' '));
+  if(k==='amt')o.amt=n(v);else if(k==='pct')o.pct=Math.min(100,n(v));}
+ return (o.amt===undefined&&o.pct===undefined)?null:o;
+}
+function setVal(el,v){mine=true;el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));mine=false}
+function fill(){
+ if(!pending)return;
+ var a=document.getElementById('tp1-amt'),b=document.getElementById('tp1-pct');
+ if(!a||!b)return;
+ var wa=pending.amt===undefined?'':String(pending.amt),wb=pending.pct===undefined?'':String(pending.pct);
+ if(a.value===wa&&b.value===wb)return;
+ if(!a.dataset.q1){a.dataset.q1='1';b.dataset.q1='1';
+  a.addEventListener('input',function(){if(!mine)pending=null});
+  b.addEventListener('input',function(){if(!mine)pending=null});}
+ setVal(a,wa);setVal(b,wb);
+}
+function unwind(){
+ var p=grab();if(!p)return;
+ pending=p;
+ try{history.replaceState(null,'',location.pathname+location.search+'#tam')}catch(e){try{location.hash='tam'}catch(x){}}
+ try{window.dispatchEvent(new HashChangeEvent('hashchange'))}catch(e){try{window.dispatchEvent(new Event('hashchange'))}catch(x){}}
+ fill();
+}
+function flash(btn,txt){var back=btn.textContent;btn.textContent=txt;setTimeout(function(){if(btn.textContent===txt)btn.textContent=back},2000)}
+function put(txt,btn,ok,err){
+ try{navigator.clipboard.writeText(txt).then(function(){flash(btn,ok)},function(){flash(btn,err)})}catch(e){flash(btn,err)}
+}
+function addBtn(){
+ var cp=document.getElementById('tp1-cp');
+ if(!cp||document.getElementById('tam-q1-copy'))return;
+ var b=document.createElement('button');
+ b.type='button';b.id='tam-q1-copy';b.className=cp.className;
+ b.textContent=isAr()?'نسخ رابط العرض':'Copy quote link';
+ b.onclick=function(){
+  var a=document.getElementById('tp1-amt'),p=document.getElementById('tp1-pct'),amt=n(a&&a.value);
+  if(!amt){flash(b,isAr()?'اكتب المبلغ أولًا':'Enter an amount first');return}
+  var u='https://www.sarmad.qd.je/#tam?amt='+encodeURIComponent(amt)+'&pct='+encodeURIComponent(Math.min(100,n(p&&p.value)));
+  put(u,b,isAr()?'تم نسخ الرابط':'Link copied',isAr()?'تعذر النسخ':'Copy failed');
+ };
+ if(cp.parentNode)cp.parentNode.appendChild(b);
+}
+function run(){unwind();addBtn();fill()}
+function boot(){run();setTimeout(run,700);setTimeout(run,1800);setTimeout(run,3500);
+ var m=document.getElementById('main')||document.body;
+ try{new MutationObserver(function(){setTimeout(run,120)}).observe(m,{childList:true,subtree:true})}catch(e){}
+ addEventListener('hashchange',function(){setTimeout(run,150)});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('tam-q1-js',e)}
+</script>
 </body>
 </html>
