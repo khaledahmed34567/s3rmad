@@ -10404,5 +10404,87 @@ function boot(){run();setTimeout(run,700);setTimeout(run,1800);setTimeout(run,35
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })()}catch(e){if(window.console)console.warn('tam-q8-js',e)}
 </script>
+<style id="tam-q14-css">/* tam-q14-css: styles the work-backwards box inside the amount calculator: two fields and a one-line answer. Scoped to ids it creates. */
+#tam-q14{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line,#ccc)}
+#tam-q14 h4{margin:0 0 4px;font-size:.95rem}
+#tam-q14 p.hint{margin:0 0 10px;font-size:.8rem;color:var(--muted,#6b6b6b)}
+#tam-q14 .f{display:grid;gap:6px;margin-bottom:10px}
+#tam-q14 input{font:inherit;padding:.7em .9em;border:1.5px solid var(--line,#ddd);border-radius:12px;background:var(--bg2,#fff);color:var(--fg);min-height:44px}
+#tam-q14 input:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:1px}
+#tam-q14-out{font-size:.92rem;line-height:1.7}
+#tam-q14-out b{font-weight:800}
+#tam-q14-out .bad{color:#b26a00}
+#tam-q14-use{margin-top:8px;min-height:44px}
+</style>
+<script id="tam-q14-js">/* tam-q14-js: a work-backwards box in the amount calculator. Enter what the customer should pay after a coupon and the coupon percent, and it says which amount to type in the calculator above. It only reads and writes the calculator's own amount field; no storage, no network. */
+try{(function(){
+function isEn(){return (document.documentElement.lang||'').toLowerCase().indexOf('en')===0}
+function tt(a,e){return isEn()?e:a}
+function $(i){return document.getElementById(i)}
+function curLabel(){
+ try{var l=document.querySelector('label[for="tp1-amt"]');
+  if(l){var m=(l.textContent||'').match(/\(([^)]+)\)/);if(m&&m[1].trim())return m[1].trim()}}catch(e){}
+ return tt('جنيه','EGP');
+}
+function fmt(n){
+ var s=(Math.round(n*100)/100).toFixed(2);
+ s=s.replace(/\.00$/,'').replace(/(\.\d)0$/,'$1');
+ return s;
+}
+function n2(v){var s=String(v==null?'':v).replace(/[^\d.\-]/g,'');if(!s||s==='-'||s==='.')return NaN;var x=parseFloat(s);return isFinite(x)?x:NaN}
+function render(){
+ var t=$('tam-q14-tot'),p=$('tam-q14-pct'),o=$('tam-q14-out'),u=$('tam-q14-use');
+ if(!t||!p||!o)return;
+ var tv=n2(t.value),pv=n2(p.value);
+ if(p.value.trim()==='')pv=0;
+ if(u)u.hidden=true;
+ if(!(tv>0)||isNaN(tv)){o.innerHTML='<span class="hint">'+tt('اكتب المبلغ المطلوب بعد الخصم.','Enter the amount the customer should pay.')+'</span>';return}
+ if(isNaN(pv)||pv<0){o.textContent=tt('نسبة الخصم غير صحيحة.','That discount is not a number.');return}
+ if(pv>=100){o.innerHTML='<span class="bad">'+tt('الخصم لازم يكون أقل من 100% عشان يفضل مبلغ تدفعه.','A discount of 100% or more leaves nothing to pay.')+'</span>';return}
+ var amt=tv/(1-pv/100),disc=amt-tv,c=curLabel();
+ o.innerHTML='<div>'+tt('اكتب في خانة المبلغ: ','Type this in the amount field: ')+'<b>'+fmt(amt)+' '+c+'</b></div>'
+  +'<div style="font-size:.85rem;color:var(--muted,#6b6b6b)">'+tt('يعني الخصم ','Discount ')+fmt(disc)+' '+c+' · '+tt('العميل يدفع ','customer pays ')+fmt(tv)+' '+c+'</div>';
+ if(u)u.hidden=false;
+}
+function use(){
+ var t=$('tam-q14-tot'),p=$('tam-q14-pct'),a=$('tp1-amt');
+ if(!t||!p||!a)return;
+ var tv=n2(t.value),pv=n2(p.value);if(p.value.trim()==='')pv=0;
+ if(!(tv>0)||!(pv>=0)||pv>=100)return;
+ var amt=Math.round(tv/(1-pv/100)*100)/100;
+ a.value=fmt(amt);
+ try{a.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}
+ var d=$('tp1-pct');
+ if(d){d.value=fmt(pv);try{d.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}}
+}
+function add(){
+ var res=$('tp1-res');if(!res||$('tam-q14'))return;
+ var card=res.closest?res.closest('.card'):null;if(!card)return;
+ var w=document.createElement('div');w.id='tam-q14';
+ var h=document.createElement('h4');h.textContent=tt('حساب بالعكس','Work backwards');
+ var hh=document.createElement('p');hh.className='hint';
+ hh.textContent=tt('عايز العميل يدفع مبلغ معيّن بعد الخصم؟ اكتبه هنا واعرف المبلغ اللي تكتبه فوق.','Want the customer to pay an exact amount after the coupon? Enter it here to get the amount to type above.');
+ var f1=document.createElement('div');f1.className='f';
+ var l1=document.createElement('label');l1.setAttribute('for','tam-q14-tot');l1.textContent=tt('العميل يدفع','Customer pays');
+ var i1=document.createElement('input');i1.id='tam-q14-tot';i1.setAttribute('inputmode','decimal');i1.setAttribute('dir','ltr');i1.setAttribute('autocomplete','off');i1.setAttribute('placeholder','1000');
+ f1.appendChild(l1);f1.appendChild(i1);
+ var f2=document.createElement('div');f2.className='f';
+ var l2=document.createElement('label');l2.setAttribute('for','tam-q14-pct');l2.textContent=tt('خصم الكوبون %','Coupon discount %');
+ var i2=document.createElement('input');i2.id='tam-q14-pct';i2.setAttribute('inputmode','decimal');i2.setAttribute('dir','ltr');i2.setAttribute('autocomplete','off');i2.setAttribute('placeholder','20');
+ f2.appendChild(l2);f2.appendChild(i2);
+ var out=document.createElement('div');out.id='tam-q14-out';out.setAttribute('aria-live','polite');
+ var useBtn=document.createElement('button');useBtn.type='button';useBtn.id='tam-q14-use';useBtn.className='btn';useBtn.hidden=true;
+ useBtn.textContent=tt('اكتب المبلغ في الحاسبة','Use this amount');
+ w.appendChild(h);w.appendChild(hh);w.appendChild(f1);w.appendChild(f2);w.appendChild(out);w.appendChild(useBtn);
+ card.appendChild(w);
+ i1.addEventListener('input',render);i2.addEventListener('input',render);
+ useBtn.addEventListener('click',use);
+ render();
+}
+function boot(){add();setTimeout(add,700);setTimeout(add,1600);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+addEventListener('hashchange',function(){setTimeout(add,250)});
+})()}catch(e){if(window.console)console.warn('tam-q14-js',e)}
+</script>
 </body>
 </html>
