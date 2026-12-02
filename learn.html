@@ -7740,5 +7740,39 @@ function boot(){run();setTimeout(run,800);setTimeout(run,1800);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })()}catch(e){if(window.console)console.warn('learn-q13-js',e)}
 </script>
+<script id="learn-q15-js">/* learn-q15-js: gives each task dot in a lecture a name a screen reader can read - "Task 2 of 3, done" or "Task 2 of 3, current" - and marks the current one as the current step. It only sets attributes on dots the page already draws; it changes no text, no class and no behaviour. */
+try{(function(){
+function isAr(){return (document.documentElement.lang||'').toLowerCase().indexOf('ar')===0}
+function label(i,total,done,cur){
+ if(isAr()){
+  var base='المهمة '+(i+1)+' من '+total;
+  return cur?base+'، الحالية':(done?base+'، مكتملة':base);
+ }
+ var b='Task '+(i+1)+' of '+total;
+ return cur?b+', current':(done?b+', done':b);
+}
+function run(){
+ var dots=document.querySelectorAll('#v-lesson .lv-pill');
+ if(!dots.length)return;
+ var total=dots.length;
+ for(var k=0;k<total;k++){
+  var d=dots[k];
+  var done=/\bok\b/.test(d.className||'');
+  var cur=/\bon\b/.test(d.className||'');
+  var want=label(k,total,done,cur);
+  if(d.getAttribute('aria-label')!==want)d.setAttribute('aria-label',want);
+  if(cur){if(d.getAttribute('aria-current')!=='step')d.setAttribute('aria-current','step')}
+  else if(d.hasAttribute('aria-current'))d.removeAttribute('aria-current');
+  if(!d.getAttribute('title'))d.setAttribute('title',want);
+ }
+}
+function boot(){run();setTimeout(run,900);setTimeout(run,1900);
+ var v=document.getElementById('v-lesson')||document.body;
+ try{new MutationObserver(function(){run()}).observe(v,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
+ addEventListener('hashchange',function(){setTimeout(run,250)});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('learn-q15-js',e)}
+</script>
 </body>
 </html>
