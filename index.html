@@ -1522,6 +1522,8 @@ const phoneErr = () => T('رقم غير صحيح. يجب أن يبدأ بـ 010 
 const showPhone = p => (p ? p.replace('+20', '+20 ') : '');
 
 window.__rq85 = true;
+  window.__rq86=true;
+  window.__rq87=true;
 async function pendTake(email) {
   try { const all = ls.get('pend', {}) || {}; const k = String(email || '').trim().toLowerCase(); if (!k || !all[k]) return null; const v = all[k]; delete all[k]; ls.set('pend', all); return v; } catch (e) { return null; }
 }
@@ -1606,10 +1608,11 @@ const DB = {
     const u = cu(), ex = await this.myCert(c.id); if (ex) return ex.id;
     const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code = 'CRT-' + Array.from(crypto.getRandomValues(new Uint8Array(10)), x => A[x % A.length]).join('');
     const p = (S.user && S.user.profile) || {};
-    await fbDb.collection('certs').doc(code).set({ userId: u.uid, name: (S.user && S.user.name) || u.displayName || '', nameAr: (S.user && S.user.name) || u.displayName || '', nameEn: nameEn || '', sid: (S.user && S.user.sid) || '', courseId: c.id, courseAr: c.t.ar, courseEn: c.t.en || c.t.ar, hours: c.hours || 0, status: 'pending', revoked: false, at: tsNow() });
+    await fbDb.collection('certs').doc(code).set({ userId: u.uid, name: (S.user && S.user.name) || u.displayName || '', nameAr: (S.user && S.user.name) || u.displayName || '', nameEn: nameEn || '', sid: (S.user && S.user.sid) || '', courseId: c.id, courseAr: c.t.ar, courseEn: c.t.en || c.t.ar, hours: c.hours || 0, status: 'pending', revoked: false, at: tsNow() }); try { await fbDb.collection('certpub').doc(code).set({ status: 'pending', revoked: false, courseAr: c.t.ar, courseEn: c.t.en || c.t.ar, hours: c.hours || 0, at: tsNow(), nameMaskAr: certMask((S.user && S.user.name) || u.displayName || ''), nameMaskEn: certMask(nameEn || (S.user && S.user.name) || u.displayName || '') }, { merge: true }); } catch (e) { }
     return code;
   },
   async invoice(ref) { const d = await fbDb.collection('invoices').doc(ref).get(); return d.exists ? { id: d.id, ...d.data(), paidAt: toMs(d.data().paidAt) } : null; },
+  async invoicePub(ref) { const d = await fbDb.collection('invoicepub').doc(ref).get(); return d.exists ? { id: d.id, ...d.data(), paidAt: toMs(d.data().paidAt) } : null; },
   async cert(code) { const d = await fbDb.collection('certs').doc(code).get(); return d.exists ? { id: d.id, ...d.data(), at: toMs(d.data().at) } : null; },
   async myAid() {
     const u = fbAuth && fbAuth.currentUser; if (!u) return null;
@@ -3554,7 +3557,7 @@ function certMask(s) { const w = String(s || '').trim().split(/\s+/).filter(Bool
 /* public verification gets ONLY display fields (masked name, course, hours, date, status): never userId, sid, email or the real name. Reads certpub/{code} only for public verification. The owner keeps the full certificate. */
 async function _certLoad(code) {
   const u = fbAuth && fbAuth.currentUser;
-  if (u) { try { const f = await DB.cert(code); if (f && f.userId === u.uid) return f; } catch (e) { } }
+  if (u) { try { const f = await DB.cert(code); if (f && f.userId === u.uid) { try { fbDb.collection('certpub').doc(code).set({ status: f.status || 'pending', revoked: !!f.revoked, courseAr: f.courseAr || '', courseEn: f.courseEn || '', hours: f.hours || 0, at: f.at || tsNow(), nameMaskAr: certMask(f.nameAr || f.name || ''), nameMaskEn: certMask(f.nameEn || f.name || '') }, { merge: true }).catch(() => { }); } catch (e) { } return f; } } catch (e) { } }
   let p = null;
   try { const d = await fbDb.collection('certpub').doc(code).get(); if (d.exists) { const x = d.data(); p = { id: d.id, status: x.status, revoked: x.revoked, courseAr: x.courseAr, courseEn: x.courseEn, hours: x.hours, at: x.at, mAr: x.nameMaskAr, mEn: x.nameMaskEn }; } } catch (e) { }
   if (!p) return null;
@@ -3722,7 +3725,7 @@ function vInvoice(r) {
   if (o.status !== 'paid') return `<section class="wrap" style="padding-block:50px;max-width:720px">${certState('', T('الفاتورة بعد تأكيد الدفع', 'Invoice after payment confirmation'), T('ستتاح الفاتورة هنا بمجرد مراجعة الإيصال وتأكيد طلبك.', 'The invoice will be available here once your receipt is reviewed and your order confirmed.'))}</section>`;
   const u = S.user, title = typeof o.title === 'object' ? L(o.title) : o.title, base = +o.baseAmount || +o.amount + (+o.discount || 0), disc = +o.discount || 0, total = +o.amount, when = o.paidAt || o.at;
   const vurl = baseUrl() + '#verify-' + o.ref;
-  if (!vInvoice._p) vInvoice._p = {}; if (!vInvoice._p[o.ref]) { vInvoice._p[o.ref] = 1; try { fbDb.collection('invoices').doc(o.ref).set({ status: 'paid', title, amount: total, paidAt: when || Date.now(), name: u.name || '', userId: u.id || '', ref: o.ref }, { merge: true }).catch(() => { }); } catch (e) { } }
+  if (!vInvoice._p) vInvoice._p = {}; if (!vInvoice._p[o.ref]) { vInvoice._p[o.ref] = 1; try { fbDb.collection('invoices').doc(o.ref).set({ status: 'paid', title, amount: total, paidAt: when || Date.now(), name: u.name || '', userId: u.id || '', ref: o.ref }, { merge: true }).catch(() => { }); } catch (e) { } try { fbDb.collection('invoicepub').doc(o.ref).set({ ref: o.ref, status: 'paid', title, amount: total, paidAt: when || Date.now(), nameMask: maskName(u.name || ''), at: Date.now() }, { merge: true }).catch(() => { }); } catch (e) { } }
   const row = (k, v) => `<div class="inv-r"><span class="muted">${k}</span><b>${v}</b></div>`;
   return `<section class="wrap" style="padding-block:34px;max-width:860px"><div class="inv" id="inv-sheet">
     <header class="inv-h"><div><span class="logo" style="--lw:150px"></span><p class="xs muted" style="margin-top:8px">${T('سرمد للتصميم البرمجي', 'Sarmad Software Design')}<br>${esc(SITE.contact.email)}</p></div>
@@ -3740,15 +3743,21 @@ const maskName = n => String(n || '').split(/\s+/).filter(Boolean).map(w => w.le
 function verifyForm(v) { return `<form class="row noprint" data-vform style="gap:8px;margin-top:18px;justify-content:center"><input class="inp mono" dir="ltr" name="ref" value="${esc(v || '')}" placeholder="CRT-XXXXXXXXXX / TAM-XXXXXX" style="max-width:260px" autocomplete="off"><button class="btn" type="submit">${T('تحقق', 'Verify')}</button></form>`; }
 document.addEventListener('submit', e => { const f = e.target.closest && e.target.closest('[data-vform]'); if (!f) return; e.preventDefault(); const v = (f.ref.value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (v) go('verify-' + v); });
 const vRes = (ok, h, p, rows) => `<div class="vres ${ok ? 'ok' : 'bad'}"><div class="vres-h"><span class="vres-i">${ok ? icon('check') : '!'}</span><div><h2 class="h2" style="margin:0">${h}</h2><p class="muted" style="margin:4px 0 0">${p}</p></div></div>${rows ? `<div class="vres-b">${rows.map(r => `<div class="inv-r"><span class="muted">${r[0]}</span><b${r[2] ? ' class="mono" dir="ltr"' : ''}>${r[1]}</b></div>`).join('')}</div>` : ''}</div>`;
+async function _invLoad(ref) {
+  const u = fbAuth && fbAuth.currentUser;
+  if (u) { try { const f = await DB.invoice(ref); if (f && f.userId === u.uid) return f; } catch (e) { } }
+  try { const p = await DB.invoicePub(ref); if (p) return { id: p.id, _pub: true, status: p.status, title: p.title, amount: p.amount, paidAt: p.paidAt, name: p.nameMask || '' }; } catch (e) { }
+  return null;
+}
 function vVerify(r) {
   const ref = (r.id || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
   if (/^CRT-/.test(ref)) { go('cert-' + ref); return ''; }
   const isCert = false;
-  DB.invoice(ref).then(i => {
+  _invLoad(ref).then(i => {
     const box = $('#vbox'); if (!box) return;
     if (!i) { box.innerHTML = vRes(false, T('فاتورة غير موجودة', 'Invoice not found'), T('لم نجد فاتورة بهذا الرقم. تأكد من الرقم أو امسح الرمز مرة أخرى.', 'No invoice with this number. Check it or scan the code again.')) + verifyForm(ref); return; }
     const ok = i.status === 'paid';
-    box.innerHTML = vRes(ok, ok ? T('فاتورة صحيحة وصادرة من سرمد', 'Valid invoice issued by Sarmad') : T('فاتورة ملغاة', 'Voided invoice'), ok ? T('هذه الفاتورة مسجّلة في منظومة سرمد.', 'This invoice is recorded in the Sarmad system.') : T('لم تعد هذه الفاتورة صالحة.', 'This invoice is no longer valid.'), [[T('رقم الفاتورة', 'Invoice no.'), esc(i.id), 1], [T('البند', 'Item'), esc(i.title || '')], [T('المبلغ', 'Amount'), fmtMoney(+i.amount || 0)], [T('تاريخ الدفع', 'Payment date'), fmtDate(i.paidAt)], [T('العميل', 'Customer'), esc(maskName(i.name))]]) + verifyForm(ref);
+    box.innerHTML = vRes(ok, ok ? T('فاتورة صحيحة وصادرة من سرمد', 'Valid invoice issued by Sarmad') : T('فاتورة ملغاة', 'Voided invoice'), ok ? T('هذه الفاتورة مسجّلة في منظومة سرمد.', 'This invoice is recorded in the Sarmad system.') : T('لم تعد هذه الفاتورة صالحة.', 'This invoice is no longer valid.'), [[T('رقم الفاتورة', 'Invoice no.'), esc(i.id), 1], [T('البند', 'Item'), esc(i.title || '')], [T('المبلغ', 'Amount'), fmtMoney(+i.amount || 0)], [T('تاريخ الدفع', 'Payment date'), fmtDate(i.paidAt)], [T('العميل', 'Customer'), esc(i._pub ? (i.name || '') : maskName(i.name))]]) + verifyForm(ref);
     fixDigits(box);
   }).catch(() => { const b = $('#vbox'); if (b) b.innerHTML = `<p class="muted">${T('تعذر التحقق الآن.', 'Could not verify now.')}</p>` + verifyForm(ref); });
   return `<section class="wrap" style="padding-block:40px;max-width:640px"><div class="center" style="text-align:center;margin-bottom:18px"><span class="logo" style="--lw:130px;margin:0 auto;color:var(--brand,#0f6b52)"></span><p class="muted xs" style="margin-top:8px">${T('التحقق من المستندات الصادرة عن سرمد', 'Verify documents issued by Sarmad')}</p></div><div id="vbox"><div class="spin" style="margin:60px auto"></div></div></section>`;
