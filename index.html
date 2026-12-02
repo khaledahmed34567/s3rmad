@@ -9905,5 +9905,28 @@ html[dir="rtl"] #rq-prog{left:auto;right:0}
   },true);
 })();
 </script>
+<script id="rq-faqgo-js">
+(function(){
+  if(window.__rqFaqGo) return; window.__rqFaqGo=1;
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter') return;
+    var q = e.target;
+    if(!q || !q.classList || !q.classList.contains('rq-faq-q')) return;
+    var acc = q.closest ? q.closest('.acc') : null;
+    if(!acc) return;
+    var ds = [].slice.call(acc.querySelectorAll('details')).filter(function(d){
+      if(d.hidden) return false;
+      var s = getComputedStyle(d);
+      return s.display !== 'none' && s.visibility !== 'hidden';
+    });
+    if(!ds.length) return;
+    e.preventDefault();
+    var d = ds[0];
+    d.open = true;
+    try{ var sm = d.querySelector('summary'); if(sm) sm.focus({preventScroll:true}); }catch(err){}
+    try{ d.scrollIntoView({block:'center'}); }catch(err){}
+  }, true);
+})();
+</script>
 </body>
 </html>
