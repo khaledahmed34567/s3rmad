@@ -10000,5 +10000,20 @@ html[dir="rtl"] #rq-prog{left:auto;right:0}
   }, true);
 })();
 </script>
+<script id="rq-escq-js">
+(function(){
+  if(window.__rqFaqEscQ) return; window.__rqFaqEscQ=1;
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape' && e.key !== 'Esc') return;
+    var t = e.target;
+    if(!t || t.tagName !== 'SUMMARY') return;
+    var d = t.parentElement;
+    if(!d || d.tagName !== 'DETAILS' || !d.open) return;
+    e.preventDefault();
+    d.open = false;
+    try{ t.focus(); }catch(err){}
+  }, true);
+})();
+</script>
 </body>
 </html>
