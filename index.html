@@ -9801,5 +9801,51 @@ style();
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
 </script>
+<style id="rq-flink-css">
+.rq-flink{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:3px 10px;border:1px solid rgba(15,107,82,.35);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1.7;cursor:pointer}
+.rq-flink:hover{background:rgba(15,107,82,.08)}
+.rq-flink[data-done="1"]{border-color:#0f6b52;color:#0f6b52}
+.rq-flash{animation:rqFlash 1.6s ease-out}
+@keyframes rqFlash{0%{background:rgba(15,107,82,.16)}100%{background:transparent}}
+@media print{.rq-flink{display:none}}
+</style>
+<script id="rq-flink-js">
+(function(){
+  if(window.__rqFlink) return; window.__rqFlink=1;
+  function isEn(){ return (document.documentElement.lang||'ar').slice(0,2)==='en'; }
+  function lbl(){ return isEn()?'Copy link to this question':'نسخ رابط السؤال'; }
+  function doneLbl(){ return isEn()?'Link copied':'تم نسخ الرابط'; }
+  function url(id){ var u=new URL(location.href); u.searchParams.set('faq',id); return u.href; }
+  function addChip(d){
+    if(!d||!d.id) return;
+    var body=d.querySelector('div'); if(!body||body.querySelector('.rq-flink')) return;
+    var b=document.createElement('button'); b.type='button'; b.className='rq-flink'; b.textContent=lbl();
+    b.addEventListener('click',function(){
+      var t=url(d.id);
+      var done=function(){ b.setAttribute('data-done','1'); b.textContent=doneLbl(); setTimeout(function(){ b.removeAttribute('data-done'); b.textContent=lbl(); },1600); };
+      try{ navigator.clipboard.writeText(t).then(done,done); }catch(e){ done(); }
+    });
+    body.appendChild(b);
+  }
+  function scan(){ document.querySelectorAll('.acc details[id]').forEach(function(d){ if(d.open) addChip(d); }); }
+  function relabel(){ document.querySelectorAll('.rq-flink').forEach(function(b){ if(!b.hasAttribute('data-done')) b.textContent=lbl(); }); }
+  function deep(){
+    var m=location.search.match(/[?&]faq=(rq-faq-\d+)/); if(!m) return;
+    var tries=0;
+    (function go(){
+      var d=document.getElementById(m[1]);
+      if(!d){ if(++tries<12) setTimeout(go,400); return; }
+      d.open=true; addChip(d);
+      setTimeout(function(){ try{ d.scrollIntoView({block:'center'}); }catch(e){} d.classList.add('rq-flash'); setTimeout(function(){ d.classList.remove('rq-flash'); },1700); },250);
+    })();
+  }
+  function boot(){
+    scan(); deep();
+    document.addEventListener('toggle', function(e){ var d=e.target; if(d&&d.tagName==='DETAILS'&&d.open) addChip(d); }, true);
+    new MutationObserver(relabel).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
 </body>
 </html>
