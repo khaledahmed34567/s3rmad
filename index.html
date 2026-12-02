@@ -11363,5 +11363,44 @@ try{
 }catch(e){}
 })();
 </script>
+<script id="rq-welcome-js">
+/* feat-83: every sign-in gets a welcome by first name and every sign-out a farewell by name,
+   in the site's own toast, Arabic or English. Session restore on reload shows nothing. */
+(function(){
+'use strict';
+if(window.__rqWelcome)return; window.__rqWelcome=1;
+var last='';
+function en(){ return (document.documentElement.lang||'ar').indexOf('en')===0; }
+function first(n){ n=String(n||'').replace(/\s+/g,' ').trim(); if(!n||n.indexOf('@')>=0)return ''; return n.split(' ')[0].slice(0,24); }
+function cur(){
+  var n='';
+  try{ if(typeof S!=='undefined'&&S&&S.user&&S.user.name) n=first(S.user.name); }catch(e){}
+  if(!n){ try{ if(typeof fbAuth!=='undefined'&&fbAuth&&fbAuth.currentUser) n=first(fbAuth.currentUser.displayName); }catch(e){} }
+  if(n) last=n; return n;
+}
+document.addEventListener('click',function(){ cur(); },true);
+try{ if(typeof fbAuth!=='undefined'&&fbAuth) fbAuth.onAuthStateChanged(function(){ cur(); }); }catch(e){}
+var WEL={'أهلًا بعودتك':1,'Welcome back':1,'أهلًا بك':2,'Welcome':2};
+var BYE={'تم تسجيل الخروج':1,'Signed out':1};
+function fix(t){
+  if(t.getAttribute('data-rq-w'))return;
+  var x=(t.textContent||'').trim();
+  if(WEL[x]){
+    var n=cur(); t.setAttribute('data-rq-w','1'); if(!n)return;
+    if(WEL[x]===2) t.textContent=en()?('Welcome, '+n):('أهلًا بك يا '+n); else t.textContent=en()?('Welcome back, '+n):('أهلًا بعودتك يا '+n);
+  }else if(BYE[x]){
+    var m=cur()||last; t.setAttribute('data-rq-w','1'); if(!m)return;
+    t.textContent=en()?('Goodbye, '+m+'. See you soon.'):('مع السلامة يا '+m+'، نشوفك قريب');
+  }
+}
+function start(){
+  var box=document.getElementById('toasts'); if(!box){ setTimeout(start,400); return; }
+  new MutationObserver(function(ms){
+    ms.forEach(function(m){ [].forEach.call(m.addedNodes,function(n){ if(n.nodeType===1&&n.classList.contains('toast'))fix(n); }); });
+  }).observe(box,{childList:true});
+}
+start(); cur();
+})();
+</script>
 </body>
 </html>
