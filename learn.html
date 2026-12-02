@@ -1408,7 +1408,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
   function profileGate(u, d, existed){
     if (!u) return;
     var v2 = !!(d && d.student);
-    if (v2){ var st0 = (d.study || {}).stage; if (d.studentV2 || !(st0 === "uni" || st0 === "grad")) return; }
+    if (v2){ var st0 = (d.study || {}).stage; st0 = st0 === "university" ? "uni" : st0 === "graduate" ? "grad" : st0; if (d.studentV2 || !(st0 === "uni" || st0 === "grad")) return; }
     var mandatory = !v2 && (!existed || d.needProfile === true);
     var skipKey = (v2 ? "sl_prof2_skip_" : "sl_prof_skip_") + u.uid;
     if (!mandatory){ try { if (localStorage.getItem(skipKey)) return; } catch(e){} }
