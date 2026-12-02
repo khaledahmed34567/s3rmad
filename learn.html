@@ -7421,5 +7421,60 @@ document.addEventListener('click',function(e){
 },true);
 })()}catch(e){if(window.console)console.warn('learn-q3-js',e)}
 </script>
+<style id="learn-q6-css">/* learn-q6-css: styles the note box this block adds under a lecture. Scoped to ids it creates. */
+#learn-q6-note{margin-top:18px;padding:14px;border:1px dashed var(--line,#ccc);border-radius:14px;background:var(--paper,#fff)}
+#learn-q6-note b{display:block;font-size:14px;margin-bottom:8px}
+#learn-q6-note textarea{width:100%;min-height:84px;font:inherit;font-size:13.5px;padding:10px;border:1px solid var(--line,#ccc);border-radius:10px;background:var(--bg2,#fff);color:var(--fg);resize:vertical}
+#learn-q6-note .q6-st{font-size:12px;color:var(--green,#299472);margin-top:6px;min-height:16px}
+#learn-q6-note .q6-st.warn{color:#b26a00}
+</style>
+<script id="learn-q6-js">/* learn-q6-js: a note box under every lecture, saved in this browser as you type. Course-level notes already exist on the course card; this keeps a note with the lecture it belongs to, so coming back to the lecture brings the note back with it. Nothing is sent anywhere. */
+try{(function(){
+var PREF='sl_lnote_';
+function isAr(){return (document.documentElement.lang||'').toLowerCase().indexOf('ar')===0}
+function tt(a,e){return isAr()?a:e}
+function ids(){
+ var m=(location.hash||'').match(/^#learn-(.+)-([^-]+)$/);
+ return m?{cid:m[1],lid:m[2]}:null;
+}
+function keyOf(i){return PREF+i.cid+'_'+i.lid}
+function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function build(i){
+ var main=document.querySelector('#v-lesson .lv-main');
+ if(!main||document.getElementById('learn-q6-note'))return;
+ var box=document.createElement('div');box.id='learn-q6-note';
+ var h=document.createElement('b');h.textContent=tt('ملاحظاتي على هذه المحاضرة','My note on this lecture');
+ var ta=document.createElement('textarea');ta.setAttribute('dir','auto');
+ ta.placeholder=tt('اكتب ملاحظتك هنا…','Write your note here…');
+ ta.value=get(keyOf(i));
+ var st=document.createElement('div');st.className='q6-st';
+ box.appendChild(h);box.appendChild(ta);box.appendChild(st);
+ main.appendChild(box);
+ var t=null;
+ ta.addEventListener('input',function(){
+  if(t)clearTimeout(t);
+  t=setTimeout(function(){
+   try{set(keyOf(i),ta.value);st.className='q6-st';st.textContent=tt('محفوظ ✓','Saved ✓');
+    setTimeout(function(){if(st.textContent)st.textContent=''},1600)}catch(e){st.className='q6-st warn';st.textContent=tt('تعذر الحفظ','Could not save')}
+  },500);
+ });
+}
+function run(){
+ var i=ids();if(!i)return;
+ var box=document.getElementById('learn-q6-note');
+ if(box){var ta=box.querySelector('textarea');var want=get(keyOf(i));
+  if(ta&&document.activeElement!==ta&&ta.value!==want){ta.value=want}
+  return}
+ build(i);
+}
+function boot(){run();setTimeout(run,600);setTimeout(run,1500);
+ var app=document.getElementById('app')||document.body;
+ try{new MutationObserver(function(){setTimeout(run,150)}).observe(app,{childList:true,subtree:true})}catch(e){}
+ addEventListener('hashchange',function(){setTimeout(run,200)});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('learn-q6-js',e)}
+</script>
 </body>
 </html>
