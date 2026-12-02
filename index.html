@@ -11454,5 +11454,51 @@ new MutationObserver(function(){ if(!q)q=requestAnimationFrame(scan); }).observe
 scan();
 })();
 </script>
+<script id="rq-acct-adapt-js">
+/* feat-86: one account, one shape on screen. A student who signed up on /learn stored whatsapp, a flat city,
+   birthYear and short stage names (prep, sec, uni, grad). The site reads phone, profile.city and stage names
+   like university. This maps the /learn shape to the site shape for DISPLAY only. It never writes to the
+   account document. Where both shapes exist the site's own value wins. */
+(function(){
+'use strict';
+if(window.__rqAdapt)return; window.__rqAdapt=1;
+var STG={prep:'prep',sec:'secondary',uni:'university',grad:'graduate',other:'other'};
+function adapt(u){
+  if(!u||typeof u!=='object'||u.__rqA)return u;
+  var o=Object.assign({},u); o.__rqA=1;
+  try{
+    if(!o.phone&&o.whatsapp&&typeof normPhone==='function'){ var p=normPhone(o.whatsapp); if(p)o.phone=p; }
+    var pr=Object.assign({},o.profile||{});
+    if(!pr.city&&o.city&&!o.outsideEgypt)pr.city=String(o.city);
+    o.profile=pr;
+    if(o.study&&typeof o.study==='object'){
+      var st=Object.assign({},o.study);
+      if(STG[st.stage])st.stage=STG[st.stage];
+      if(typeof st.year==='string'&&/^\d+$/.test(st.year))st.year=+st.year;
+      o.study=st;
+    }
+  }catch(e){ return u; }
+  return o;
+}
+window.__rqAdapt=adapt;
+function hook(){
+  if(typeof DB==='undefined'||!DB||typeof DB.me!=='function'){ setTimeout(hook,300); return; }
+  if(DB.me.__rq)return;
+  var orig=DB.me; var w=async function(){ var r=await orig.apply(DB,arguments); return adapt(r); }; w.__rq=1; DB.me=w;
+}
+hook();
+function note(){
+  try{
+    var b=document.getElementById('pf-b'); if(!b||b.getAttribute('data-rq-by'))return;
+    var by=typeof S!=='undefined'&&S.user&&S.user.birthYear; if(!by||b.value)return;
+    b.setAttribute('data-rq-by','1');
+    var p=document.createElement('p'); p.className='muted sm'; p.style.margin='4px 0 0';
+    p.textContent=(document.documentElement.lang||'ar').indexOf('en')===0?('Birth year on file: '+by+'. Pick the full date.'):('سنة الميلاد المسجلة: '+by+'. اختر التاريخ كامل.');
+    b.parentNode.appendChild(p);
+  }catch(e){}
+}
+var q=0; new MutationObserver(function(){ if(!q)q=requestAnimationFrame(function(){ q=0; note(); }); }).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
