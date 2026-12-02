@@ -7553,5 +7553,99 @@ function boot(){run();setTimeout(run,800);setTimeout(run,1800);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })()}catch(e){if(window.console)console.warn('learn-q9-js',e)}
 </script>
+<style id="learn-q10-css">/* learn-q10-css: styles the print-this-course's-notes button that sits beside the copy button under the lecture note box, and the clean sheet that is printed. Scoped to ids it creates. */
+#learn-q10-btn{font:inherit;font-size:12.5px;margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--bg2,#fff);color:var(--fg);cursor:pointer;min-height:40px;margin-inline-start:8px}
+#learn-q10-msg{font-size:12px;color:var(--green,#299472);margin-inline-start:8px}
+#learn-q10-print{padding:24px;background:#fff;color:#000;font-family:inherit}
+#learn-q10-print h2{margin:0 0 4px;font-size:20px}
+#learn-q10-print .q10-sub{margin:0 0 18px;font-size:12.5px;color:#555}
+#learn-q10-print .q10-it{margin:0 0 14px;page-break-inside:avoid}
+#learn-q10-print .q10-t{font-size:14.5px;font-weight:700;margin:0 0 4px}
+#learn-q10-print .q10-n{font-size:13.5px;line-height:1.9;white-space:pre-wrap;margin:0}
+</style>
+<script id="learn-q10-js">/* learn-q10-js: a "print this course's notes" button beside the copy button under the lecture note box. It builds a clean sheet of every lecture note in the course, each under the lecture title it belongs to, prints it, then removes it. It only reads notes the note box already saved and titles already on the page; it writes nothing to storage. */
+try{(function(){
+function isAr(){return (document.documentElement.lang||'').toLowerCase().indexOf('ar')===0}
+function tt(a,e){return isAr()?a:e}
+function ids(){var m=(location.hash||'').match(/^#learn-(.+)-([^-]+)$/);return m?{cid:m[1],lid:m[2]}:null}
+function note(cid,lid){try{return (localStorage.getItem('sl_lnote_'+cid+'_'+lid)||'').trim()}catch(e){return ''}}
+function titleOf(row){
+ var t=row.querySelector('span:nth-child(2)');
+ var s=t?t.textContent:(row.textContent||'');
+ return s.replace(/\s*\d+\s*(مهمة|tasks?)\s*$/i,'').replace(/\s+/g,' ').trim();
+}
+function courseName(){
+ var t=document.querySelector('#v-lesson .lv-ct');
+ var s=t?(t.textContent||'').trim():'';
+ return s||tt('ملاحظات الكورس','Course notes');
+}
+function items(){
+ var i=ids();if(!i)return [];
+ var rows=document.querySelectorAll('#v-lesson .lv-les[data-l]'),out=[];
+ for(var k=0;k<rows.length;k++){
+  var lid=rows[k].getAttribute('data-l');if(!lid)continue;
+  var n=note(i.cid,lid);if(!n)continue;
+  out.push({t:titleOf(rows[k]),n:n});
+ }
+ return out;
+}
+function flash(msg){var m=document.getElementById('learn-q10-msg');if(!m)return;m.textContent=msg;setTimeout(function(){if(m.textContent===msg)m.textContent=''},2000)}
+function build(list){
+ var old=document.getElementById('learn-q10-print');if(old)old.remove();
+ var d=document.createElement('div');
+ d.id='learn-q10-print';
+ d.setAttribute('dir',isAr()?'rtl':'ltr');
+ var h=document.createElement('h2');h.textContent=courseName();d.appendChild(h);
+ var sub=document.createElement('p');sub.className='q10-sub';
+ sub.textContent=list.length+' '+(list.length===1?tt('محاضرة فيها ملاحظات','lecture with notes'):tt('محاضرات فيها ملاحظات','lectures with notes'));
+ d.appendChild(sub);
+ for(var i=0;i<list.length;i++){
+  var it=document.createElement('div');it.className='q10-it';
+  var t=document.createElement('p');t.className='q10-t';t.textContent=list[i].t;
+  var n=document.createElement('p');n.className='q10-n';n.textContent=list[i].n;
+  it.appendChild(t);it.appendChild(n);d.appendChild(it);
+ }
+ d.style.display='none';
+ document.body.appendChild(d);
+ return d;
+}
+function clean(){
+ try{var d=document.getElementById('learn-q10-print');if(d)d.remove()}catch(e){}
+ try{var c=document.getElementById('learn-q10-pcss');if(c)c.remove()}catch(e){}
+ window.removeEventListener('afterprint',clean);
+}
+function printIt(){
+ var list=items();
+ if(!list.length){flash(tt('مفيش ملاحظات محفوظة في الكورس ده.','No saved notes in this course yet.'));return}
+ var d=build(list);
+ if(!d){clean();return}
+ var st=document.createElement('style');st.id='learn-q10-pcss';
+ st.textContent='@media print{body>*{display:none!important}#learn-q10-print{display:block!important;color:#000;background:#fff;padding:0;margin:0}}';
+ document.head.appendChild(st);
+ window.addEventListener('afterprint',clean);
+ flash(tt('بيتطبع…','Printing…'));
+ try{window.print()}catch(e){clean();return}
+ setTimeout(clean,1500);
+}
+function add(){
+ var box=document.getElementById('learn-q6-note');
+ if(!box||document.getElementById('learn-q10-btn'))return;
+ var b=document.createElement('button');b.type='button';b.id='learn-q10-btn';
+ b.textContent=tt('اطبع ملاحظات الكورس','Print this course’s notes');
+ b.onclick=printIt;
+ var m=document.createElement('span');m.id='learn-q10-msg';
+ var anchor=document.getElementById('learn-q9-msg');
+ if(anchor&&anchor.parentNode===box){box.insertBefore(b,anchor);box.insertBefore(m,anchor)}
+ else{box.appendChild(b);box.appendChild(m)}
+}
+function run(){add()}
+function boot(){run();setTimeout(run,800);setTimeout(run,1800);
+ var app=document.getElementById('app')||document.body;
+ try{new MutationObserver(function(){setTimeout(run,150)}).observe(app,{childList:true,subtree:true})}catch(e){}
+ addEventListener('hashchange',function(){setTimeout(run,200)});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('learn-q10-js',e)}
+</script>
 </body>
 </html>
