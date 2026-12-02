@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>اعتماد الشهادات - سرمد</title>
+<style>
+  :root{--brand:#0f6b52;--ink:#14201c;--muted:#5d6a5f;--line:#dfe6e1;--bg:#f6f8f6;--card:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:32px 20px 64px}
+  header.top{display:flex;align-items:center;gap:12px;padding-block:8px 24px}
+  .mark{width:34px;height:34px;border-radius:9px;background:var(--brand);display:grid;place-items:center;color:#fff;font-weight:700}
+  h1{font-size:1.5rem;margin:0}
+  .sub{color:var(--muted);font-size:.95rem;margin:6px 0 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  label{display:block;font-size:.9rem;margin:12px 0 6px;color:var(--muted)}
+  input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:inherit}
+  input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;border:1px solid var(--brand);background:var(--brand);color:#fff;font:inherit;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--brand)}
+  .btn[disabled]{opacity:.55;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .err{color:#a11;font-size:.95rem;margin-top:12px;min-height:1.4em}
+  .ok{color:var(--brand);font-size:.95rem;margin-top:12px}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{text-align:start;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:.85rem;color:var(--muted);font-weight:600}
+  .empty{color:var(--muted);padding:18px 0}
+  .who{font-size:.9rem;color:var(--muted);margin-top:4px}
+  .hide{display:none}
+  .note{font-size:.85rem;color:var(--muted);margin-top:14px}
+  code{background:#eef3ef;padding:2px 6px;border-radius:6px;font-size:.9em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark">س</div>
+    <div>
+      <h1>اعتماد الشهادات</h1>
+      <p class="sub">Certificates approval - Sarmad</p>
+    </div>
+  </header>
+
+  <section id="gate" class="card">
+    <p class="sub" style="margin-top:0">سجّل الدخول بحساب الأدمن، وبعدها تشوف الشهادات اللي مستنية الاعتماد.</p>
+    <div class="row">
+      <button id="gbtn" class="btn" type="button">الدخول بحساب جوجل</button>
+      <button id="togglePw" class="btn ghost" type="button">الدخول بالبريد وكلمة المرور</button>
+    </div>
+    <form id="pwform" class="hide" autocomplete="on">
+      <label for="em">البريد الإلكتروني</label>
+      <input id="em" name="email" type="email" dir="ltr" required autocomplete="username">
+      <label for="pw">كلمة المرور</label>
+      <input id="pw" name="password" type="password" dir="ltr" required autocomplete="current-password">
+      <div class="row"><button class="btn" type="submit">دخول</button></div>
+    </form>
+    <div id="gerr" class="err" role="status" aria-live="polite"></div>
+  </section>
+
+  <section id="denied" class="card hide">
+    <h2 style="font-size:1.15rem;margin:0">الحساب ده مش أدمن</h2>
+    <p class="sub">الحساب المسجّل دخوله مش من ضمن الأدمنز، فالصفحة ما بتحمّلش أي شهادات.</p>
+    <div class="who" id="whoami"></div>
+    <div class="row"><button id="out1" class="btn ghost" type="button">تسجيل خروج</button></div>
+  </section>
+
+  <section id="panel" class="card hide">
+    <div class="row" style="margin-top:0;justify-content:space-between">
+      <div>
+        <h2 style="font-size:1.15rem;margin:0">شهادات مستنية الاعتماد</h2>
+        <div class="who" id="who2"></div>
+      </div>
+      <button id="out2" class="btn ghost" type="button">تسجيل خروج</button>
+    </div>
+    <div id="listbox"><div class="empty">جارٍ التحميل...</div></div>
+    <div id="perr" class="err" role="status" aria-live="polite"></div>
+    <div id="pok" class="ok" role="status" aria-live="polite"></div>
+    <p class="note">الاعتماد بيسجّل الشهادة كـ <code>approved</code> ويكتب نسخة عامة مختصرة (اسم مقنّع، الدورة، الساعات، التاريخ) في <code>certpub</code> عشان أي حد يقدر يتحقق منها. مفيش تعديل ولا حذف من هنا.</p>
+  </section>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+  'use strict';
+  var SUPER = 'khaledahmedelbrbary80@gmail.com';
+  var CONFIG = {
+    apiKey: "AIzaSyDwo9ylUI7cq7DodekA0vM7iMw-6COp3BI",
+    authDomain: "saemad-8a204.firebaseapp.com",
+    projectId: "saemad-8a204",
+    storageBucket: "saemad-8a204.firebasestorage.app",
+    messagingSenderId: "676932025599",
+    appId: "1:676932025599:web:dc5a0a5302a353ad3a60ca"
+  };
+  firebase.initializeApp(CONFIG);
+  var auth = firebase.auth(), db = firebase.firestore();
+  var $ = function (id) { return document.getElementById(id); };
+  var role = null, me = null, busy = false;
+
+  function certMask(s) {
+    var w = String(s || '').trim().split(/\s+/).filter(Boolean).map(function (x) {
+      var a = Array.from(x);
+      return a.length < 2 ? a[0] + '•••' : a[0] + '•'.repeat(Math.min(4, Math.max(2, a.length - 2))) + (a.length > 2 ? a[a.length - 1] : '');
+    });
+    return w.join(' ') || '••••';
+  }
+  function toMs(v) { return v && v.toMillis ? v.toMillis() : typeof v === 'number' ? v : 0; }
+  function fmtDate(ms) {
+    if (!ms) return '-';
+    try { return new Date(ms).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return '-'; }
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function show(which) {
+    ['gate', 'denied', 'panel'].forEach(function (k) { $(k).classList.toggle('hide', k !== which); });
+  }
+
+  // Same test the Firestore rules use: the main admin email with a verified address, or an admins/{uid} doc not revoked.
+  async function resolveRole(u) {
+    if (!u) return null;
+    var email = String(u.email || '').toLowerCase();
+    if (u.emailVerified && email === SUPER) return { role: 'super', name: 'الأدمن الرئيسي' };
+    try {
+      var byEmail = email ? await db.collection('admins').doc(email).get() : null;
+      if (byEmail && byEmail.exists && byEmail.data().status !== 'revoked') return { role: 'admin', name: byEmail.data().name || email };
+    } catch (e) { }
+    try {
+      var byUid = await db.collection('admins').doc(u.uid).get();
+      if (byUid.exists && byUid.data().status !== 'revoked') return { role: 'admin', name: byUid.data().name || u.uid };
+    } catch (e) { }
+    return null;
+  }
+
+  async function boot(u) {
+    if (busy) return;
+    busy = true;
+    try {
+      role = await resolveRole(u);
+      me = u;
+      if (!role) {
+        $('whoami').textContent = u ? ('الحساب: ' + (u.email || u.uid)) : '';
+        show('denied');
+        return;
+      }
+      $('who2').textContent = 'الحساب: ' + (u.email || u.uid) + ' - ' + role.name;
+      show('panel');
+      await loadPending();
+    } finally { busy = false; }
+  }
+
+  async function loadPending() {
+    $('listbox').innerHTML = '<div class="empty">جارٍ التحميل...</div>';
+    $('perr').textContent = '';
+    try {
+      var snap = await db.collection('certs').where('status', '==', 'pending').get();
+      var rows = [];
+      snap.forEach(function (d) { rows.push(Object.assign({ id: d.id }, d.data())); });
+      if (!rows.length) { $('listbox').innerHTML = '<div class="empty">مفيش شهادات مستنية الاعتماد دلوقتي.</div>'; return; }
+      rows.sort(function (a, b) { return toMs(a.at) - toMs(b.at); });
+      var h = '<table><thead><tr><th>صاحب الشهادة</th><th>الدورة</th><th>الساعات</th><th>الطلب</th><th></th></tr></thead><tbody>';
+      rows.forEach(function (r) {
+        h += '<tr data-code="' + esc(r.id) + '">' +
+          '<td>' + esc(r.nameAr || r.name || r.nameEn || '-') + '</td>' +
+          '<td>' + esc(r.courseAr || r.courseEn || '-') + '</td>' +
+          '<td>' + esc(r.hours || 0) + '</td>' +
+          '<td>' + esc(fmtDate(toMs(r.at))) + '</td>' +
+          '<td><button class="btn approve" type="button" data-code="' + esc(r.id) + '">اعتماد</button></td>' +
+          '</tr>';
+      });
+      $('listbox').innerHTML = h + '</tbody></table>';
+    } catch (e) {
+      $('perr').textContent = 'تعذر تحميل الشهادات: ' + (e && e.code ? e.code : (e && e.message) || 'خطأ');
+      $('listbox').innerHTML = '';
+    }
+  }
+
+  async function approve(code, btn) {
+    if (!code || btn.disabled) return;
+    btn.disabled = true;
+    $('perr').textContent = ''; $('pok').textContent = '';
+    try {
+      var ref = db.collection('certs').doc(code);
+      var snap = await ref.get();
+      if (!snap.exists) throw new Error('missing');
+      var c = snap.data();
+      if (c.status !== 'pending') throw new Error('not-pending');
+      var holder = c.nameAr || c.name || '';
+      var holderEn = c.nameEn || c.name || '';
+      // The public copy goes first: if the rules are not yet the ones that allow it, nothing changes and the admin sees why.
+      await db.collection('certpub').doc(code).set({
+        status: 'approved',
+        revoked: false,
+        courseAr: c.courseAr || '',
+        courseEn: c.courseEn || c.courseAr || '',
+        hours: Number(c.hours) || 0,
+        at: toMs(c.at) || Date.now(),
+        nameMaskAr: certMask(holder),
+        nameMaskEn: certMask(holderEn)
+      }, { merge: true });
+      await ref.set({ status: 'approved', approvedAt: firebase.firestore.FieldValue.serverTimestamp(), approvedBy: (me && me.email) || (me && me.uid) || '' }, { merge: true });
+      $('pok').textContent = 'تم اعتماد الشهادة ' + code + ' ونشرت النسخة العامة المختصرة.';
+      await loadPending();
+    } catch (e) {
+      var m = (e && e.message) || '';
+      $('perr').textContent = m === 'not-pending' ? 'الشهادة دي مش مستنية اعتماد خلاص.' : m === 'missing' ? 'الشهادة مش موجودة.' : 'تعذر الاعتماد: ' + (e && e.code ? e.code : m || 'خطأ');
+      btn.disabled = false;
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button.approve');
+    if (b) { approve(b.getAttribute('data-code'), b); }
+  });
+  $('togglePw').addEventListener('click', function () { $('pwform').classList.toggle('hide'); });
+  $('pwform').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('gerr').textContent = '';
+    auth.signInWithEmailAndPassword($('em').value.trim(), $('pw').value).catch(function (err) {
+      $('gerr').textContent = 'تعذر الدخول: ' + (err && err.code ? err.code : 'خطأ');
+    });
+  });
+  $('gbtn').addEventListener('click', function () {
+    $('gerr').textContent = '';
+    var p = new firebase.auth.GoogleAuthProvider();
+    p.setCustomParameters({ prompt: 'select_account' });
+    auth.signInWithPopup(p).catch(function (err) { $('gerr').textContent = 'تعذر الدخول: ' + (err && err.code ? err.code : 'خطأ'); });
+  });
+  ['out1', 'out2'].forEach(function (id) {
+    $(id).addEventListener('click', function () { auth.signOut(); });
+  });
+
+  auth.onAuthStateChanged(function (u) {
+    if (!u) { role = null; me = null; $('whoami').textContent = ''; show('gate'); return; }
+    boot(u);
+  });
+})();
+</script>
+</body>
+</html>
