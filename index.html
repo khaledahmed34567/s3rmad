@@ -9964,5 +9964,26 @@ html[dir="rtl"] #rq-prog{left:auto;right:0}
   });
 })();
 </script>
+<script id="rq-keep-js">
+(function(){
+  if(window.__rqFaqKeep) return; window.__rqFaqKeep=1;
+  var last = '';
+  document.addEventListener('input', function(e){
+    var q = e.target;
+    if(q && q.classList && q.classList.contains('rq-faq-q')) last = q.value || '';
+  }, true);
+  function restore(){
+    if(!last) return;
+    var q = document.querySelector('.acc .rq-faq-q');
+    if(!q || q.value === last) return;
+    q.value = last;
+    q.dispatchEvent(new Event('input', {bubbles:true}));
+  }
+  new MutationObserver(function(){
+    if(!last) return;
+    [40,150,400,900].forEach(function(ms){ setTimeout(restore, ms); });
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
 </body>
 </html>
