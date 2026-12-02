@@ -8323,5 +8323,100 @@ setTimeout(function(){paint(false)},2600);
 setTimeout(function(){paint(false)},5200);
 })()}catch(e){if(window.console)console.warn("feat-round118",e)}
 </script>
+
+<script id="feat-round119-js">/* feat-round119-js: a lecture the learner started but has not finished stops looking identical to one never opened. The course page marks that row (amber edge inside the row, faint tint, no height change) and a line under the activity card names the lecture and how many of its tasks are done, taken from the progress the site already stores. Nothing is invented: a row is marked only when stored progress has at least one finished task or answered question and the lecture is not done, and the task total comes from the course's own lesson data */
+try{(function(){
+var ATTR="data-rqpart",AID="rqPart",SIG="",BUSY=false,EDGE_A="inset -3px 0 0 0 #c08a12",EDGE_B="inset 3px 0 0 0 #c08a12";
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function app(){try{return firebase.app("learn")}catch(e){try{return firebase.apps&&firebase.apps.length?firebase.apps[0]:null}catch(x){return null}}}
+function db(){try{var a=app();return a?firebase.firestore(a):null}catch(e){return null}}
+function user(){try{var a=app();return a?firebase.auth(a).currentUser:null}catch(e){return null}}
+function cid(){
+ try{var h=String(location.hash||""),m=h.match(/^#course-([A-Za-z0-9_.-]+)/);if(m)return m[1];
+  var r=$("cmRev");if(r&&r.getAttribute("data-c"))return r.getAttribute("data-c");
+  return localStorage.getItem("sl_last")||""}catch(e){return ""}}
+function rows(){try{return Array.prototype.slice.call(document.querySelectorAll("#courseBody .cles[data-lid]"))}catch(e){return []}}
+function titleOf(r){var s=r.querySelector("span");return s?String(s.textContent||"").trim():""}
+function off(r){
+ r.removeAttribute(ATTR);r.style.boxShadow="";r.style.background="";r.removeAttribute("title");r.removeAttribute("data-rqttl");var t=r.querySelector("span");if(t)t.style.color="";
+}
+function clear(){rows().forEach(function(r){if(r.getAttribute(ATTR))off(r)});var e=$(AID);if(e)e.remove()}
+function mark(part){
+ var A=ar(),edge=A?EDGE_A:EDGE_B,ttl=A?"بدأته ولسه مخلصتوش":"Started, not finished";
+ rows().forEach(function(r){
+  var lid=r.getAttribute("data-lid");
+  if(part[lid]){
+   if(r.getAttribute(ATTR)!=="1"){
+    r.setAttribute(ATTR,"1");
+    r.style.boxShadow=edge;
+    r.style.background="rgba(192,138,18,.07)";
+    var t=r.querySelector("span");if(t)t.style.color="#8a6209";
+   }
+   if(r.getAttribute("data-rqttl")!==ttl){r.setAttribute("data-rqttl",ttl);r.setAttribute("title",ttl)}
+  } else if(r.getAttribute(ATTR)){ off(r); }
+ });
+}
+function line(part,c,A){
+ var ks=Object.keys(part);
+ if(!ks.length)return null;
+ var txt=ks.slice(0,2).map(function(lid){
+  var p=part[lid],k=0,doneN=0;
+  while(p.steps&&p.steps[String(k)]){k++}
+  Object.keys(p.steps||{}).forEach(function(j){if(p.steps[j])doneN++});
+  var where=A?("خلصت "+doneN+" مهمة وواقف عند المهمة "+(k+1)):("you finished "+doneN+" task"+(doneN===1?"":"s")+" and stopped at task "+(k+1));
+  return "«"+(p.t||lid)+"» — "+where;
+ }).join(A?"، ":"; ");
+ var more=ks.length>2?(A?" و"+(ks.length-2)+" غيرهم":" and "+(ks.length-2)+" more"):"";
+ var head=A?"بدأت ولسه مخلصتوش: ":"Started but not finished: ";
+ var sig=encodeURIComponent(txt+more);
+ return ['<div id="'+AID+'" data-c="'+esc(c)+'" data-sig="'+sig+'" style="margin-top:10px;border-inline-start:3px solid #c08a12;background:rgba(192,138,18,.06);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.8;color:var(--muted)">'
+  +'<b style="color:#8a6209;font-weight:600">'+esc(head)+'</b>'+esc(txt+more)+'</div>',sig];
+}
+function place(html,sig){
+ var body=$("courseBody");if(!body)return;
+ var old=$(AID);
+ if(!html){if(old)old.remove();return}
+ if(old){if(old.getAttribute("data-sig")!==sig)old.outerHTML=html;return}
+ var card=$("rqAct"),rev=$("cmRev"),t=document.createElement("div");
+ t.innerHTML=html;var node=t.firstChild;
+ if(card&&card.parentNode===body)body.insertBefore(node,card.nextSibling);
+ else if(rev&&rev.parentNode===body)body.insertBefore(node,rev);
+ else body.appendChild(node);
+}
+function paint(force){
+ var rs=rows();
+ if(!rs.length){var e=$(AID);if(e)e.remove();SIG="";return}
+ var u=user(),c=cid();
+ if(!u||!c){clear();SIG="";return}
+ var A=ar();
+ var sig=c+"|"+u.uid+"|"+A+"|"+rs.map(function(r){return r.getAttribute("data-lid")}).join(",");
+ if(!force&&sig===SIG)return;
+ if(BUSY)return;BUSY=true;
+ var api=db();if(!api){BUSY=false;return}
+ api.collection("users").doc(u.uid).collection("progress").doc(c).get().then(function(s){
+  var pr=s.exists?(s.data().lessons||{}):{},part={};
+  rs.forEach(function(r){
+   var lid=r.getAttribute("data-lid"),p=pr[lid];
+   if(!p||p.done)return;
+   var n=0;Object.keys(p.steps||{}).forEach(function(k){if(p.steps[k])n++});
+   var q=Object.keys(p.sq||{}).length;
+   if(n>0||q>0)part[lid]={t:titleOf(r),steps:p.steps||{}};
+  });
+  if(cid()!==c){BUSY=false;return}
+  SIG=sig;BUSY=false;
+  mark(part);var L=line(part,c,A);place(L?L[0]:"",L?L[1]:"");
+ },function(){BUSY=false});
+}
+var t=null;
+function later(){if(t)clearTimeout(t);t=setTimeout(function(){paint(false)},300)}
+try{new MutationObserver(function(){later()}).observe(document.getElementById("courseBody")||document.body,{childList:true,subtree:true})}catch(e){}
+try{new MutationObserver(function(){later()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]})}catch(e){}
+addEventListener("hashchange",function(){SIG="";later()});
+setTimeout(function(){paint(false)},2700);
+setTimeout(function(){paint(false)},5400);
+})()}catch(e){if(window.console)console.warn("feat-round119",e)}
+</script>
 </body>
 </html>
