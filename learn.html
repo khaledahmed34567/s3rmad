@@ -8260,5 +8260,63 @@ setTimeout(function(){paint(false)},2500);
 setTimeout(function(){paint(false)},5000);
 })()}catch(e){if(window.console)console.warn("feat-round117",e)}
 </script>
+<script id="feat-round118-js">/* feat-round118-js: on the course page each lesson row in the content list shows whether the learner has finished it, with a tick and a small "مكتمل" chip, taken from the progress the site already stores. Rows that are not finished are left exactly as they are, and nothing is written */
+try{(function(){
+var ATTR="data-rqdone",SIG="",BUSY=false;
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function app(){try{return firebase.app("learn")}catch(e){try{return firebase.apps&&firebase.apps.length?firebase.apps[0]:null}catch(x){return null}}}
+function db(){try{var a=app();return a?firebase.firestore(a):null}catch(e){return null}}
+function user(){try{var a=app();return a?firebase.auth(a).currentUser:null}catch(e){return null}}
+function cid(){
+ try{var h=String(location.hash||""),m=h.match(/^#course-([A-Za-z0-9_.-]+)/);if(m)return m[1];
+  var r=$("cmRev");if(r&&r.getAttribute("data-c"))return r.getAttribute("data-c");
+  return localStorage.getItem("sl_last")||""}catch(e){return ""}}
+function rows(){try{return Array.prototype.slice.call(document.querySelectorAll("#courseBody .cles[data-lid]"))}catch(e){return []}}
+function clear(){rows().forEach(function(r){if(r.getAttribute(ATTR)){r.removeAttribute(ATTR);var m=r.querySelector("[data-rqdonechip]");if(m)m.remove();r.style.opacity=""}})}
+function mark(done){
+ var A=ar();
+ rows().forEach(function(r){
+  var lid=r.getAttribute("data-lid"),isDone=!!done[lid];
+  var chip=r.querySelector("[data-rqdonechip]");
+  if(isDone&&!chip){
+   var sp=document.createElement("span");
+   sp.setAttribute("data-rqdonechip","1");
+   sp.className="chip2";
+   sp.style.cssText="margin-inline-start:8px;color:var(--green);border-color:var(--green);white-space:nowrap";
+   sp.textContent="\u2713 "+(A?"مكتمل":"Done");
+   r.appendChild(sp);
+   r.setAttribute(ATTR,"1");
+  } else if(isDone&&chip){
+   chip.textContent="\u2713 "+(A?"مكتمل":"Done");
+  } else if(!isDone&&chip){
+   chip.remove();r.removeAttribute(ATTR);
+  }
+ });
+}
+function paint(force){
+ var rs=rows();if(!rs.length)return;
+ var u=user(),c=cid();
+ if(!u||!c){clear();SIG="";return}
+ var sig=c+"|"+u.uid+"|"+rs.map(function(r){return r.getAttribute("data-lid")}).join(",");
+ if(!force&&sig===SIG)return;
+ if(BUSY)return;BUSY=true;
+ var api=db();if(!api){BUSY=false;return}
+ api.collection("users").doc(u.uid).collection("progress").doc(c).get().then(function(s){
+  var pr=s.exists?(s.data().lessons||{}):{},done={};
+  Object.keys(pr).forEach(function(k){if(pr[k]&&pr[k].done)done[k]=1});
+  if(cid()!==c){BUSY=false;return}
+  SIG=sig;BUSY=false;mark(done);
+ },function(){BUSY=false});
+}
+var t=null;
+function later(){if(t)clearTimeout(t);t=setTimeout(function(){paint(false)},250)}
+try{new MutationObserver(function(){later()}).observe(document.getElementById("courseBody")||document.body,{childList:true,subtree:true})}catch(e){}
+addEventListener("hashchange",function(){SIG="";later()});
+setTimeout(function(){paint(false)},2600);
+setTimeout(function(){paint(false)},5200);
+})()}catch(e){if(window.console)console.warn("feat-round118",e)}
+</script>
 </body>
 </html>
