@@ -11177,7 +11177,7 @@ function drawRec(data){
     var p=FL[keys[i]]||['حقل آخر','Other field'];
     var n=el('i'); n.setAttribute('data-a',p[0]+'|'+p[1]); n.textContent=A(p[0],p[1]);
     var vt=vtext(keys[i],h[keys[i]]);
-    var b=el('b'); if(vt[0]!==vt[1]) b.setAttribute('data-a',vt[0]+'|'+vt[1]); b.textContent=A(vt[0],vt[1]);
+    var b=el('b'); if(/^[\x20-\x7E]+$/.test(vt[0])){ b.setAttribute('dir','ltr'); b.style.unicodeBidi='isolate'; } if(vt[0]!==vt[1]) b.setAttribute('data-a',vt[0]+'|'+vt[1]); b.textContent=A(vt[0],vt[1]);
     row.appendChild(n); row.appendChild(b);
     out.appendChild(row);
   }
