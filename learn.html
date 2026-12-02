@@ -7203,5 +7203,53 @@ try{
 scan();
 })();
 </script>
+<script id="rq-r85">
+/* r85: sign-in errors are tied to the field they are about - the three sign-in fields point at #msg with aria-describedby, and the field the error concerns is marked aria-invalid until the student types in it. Round 95 already gives #msg role=status and aria-live=polite; this block does not touch #msg's role or politeness, it only adds the field state. */
+try{(function(){
+if(window.__r85)return;
+function $(i){return document.getElementById(i)}
+var F=["email","code","pw"];
+function link(){
+  F.forEach(function(id){
+    var e=$(id);if(!e)return;
+    var d=(e.getAttribute("aria-describedby")||"").split(/\s+/).filter(Boolean);
+    if(d.indexOf("msg")<0){d.push("msg");e.setAttribute("aria-describedby",d.join(" "))}
+  });
+}
+function vis(id){var e=$(id);return !!(e&&!e.classList.contains("hidden"))}
+function owner(){
+  if(vis("stepPw")&&$("pw"))return $("pw");
+  if(vis("stepCode")&&$("code"))return $("code");
+  if(vis("stepEmail")&&$("email"))return $("email");
+  var ae=document.activeElement;
+  if(ae&&F.indexOf(ae.id)>=0)return ae;
+  return $("email");
+}
+function apply(){
+  try{
+    var m=$("msg");if(!m)return;
+    var err=/(^|\s)err(\s|$)/.test(m.className||"")&&(m.textContent||"").replace(/\s+/g,"").length>0;
+    var own=owner();
+    F.forEach(function(id){
+      var e=$(id);if(!e)return;
+      if(err&&e===own){if(e.getAttribute("aria-invalid")!=="true")e.setAttribute("aria-invalid","true")}
+      else if(e.hasAttribute("aria-invalid"))e.removeAttribute("aria-invalid");
+    });
+  }catch(x){}
+}
+function boot(){
+  link();
+  F.forEach(function(id){
+    var e=$(id);if(!e)return;
+    e.addEventListener("input",function(){if(e.hasAttribute("aria-invalid"))e.removeAttribute("aria-invalid")});
+  });
+  var m=$("msg");
+  if(m){try{new MutationObserver(apply).observe(m,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["class"]})}catch(x){}}
+  apply();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+window.__r85=1;
+})()}catch(e){if(window.console)console.warn("r85",e)}
+</script>
 </body>
 </html>
