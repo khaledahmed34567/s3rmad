@@ -11563,5 +11563,52 @@ function wrapDB(){
 wrapForm(); wrapDB();
 })();
 </script>
+<script id="rq-acct-summary-js">
+/* feat-92: the account page shows a read-only summary of the study record and the learner details already on file,
+   so a student who signed up on /learn sees their details at a glance instead of only a form. Nothing is written and
+   nothing is editable here. It rebuilds only when the content or the language changes. */
+try{(function(){
+if(window.__rqAcctSum)return; window.__rqAcctSum=1;
+function T2(a,b){ try{ return T(a,b); }catch(e){ return a; } }
+function esc2(s){ try{ return esc(s); }catch(e){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); } }
+function rows(){
+  var u=(typeof S!=='undefined'&&S.user)||{}, st=u.study||{}, l=u.learner||{}, out=[];
+  var stg=''; try{ if(typeof STAGES==='function'){ var f=STAGES().filter(function(x){return x[0]===st.stage;})[0]; stg=f?f[1]:''; } }catch(e){}
+  if(stg) out.push([T2('المرحلة الدراسية','Education stage'), stg]);
+  if(st.institution) out.push([T2('الجامعة أو المدرسة','University or school'), st.institution]);
+  if(st.faculty) out.push([T2('الكلية','Faculty'), st.faculty]);
+  if(st.major) out.push([T2('التخصص','Major'), st.major]);
+  if(st.year) out.push([T2('السنة الدراسية','Year'), String(st.year)]);
+  if(st.gradyear) out.push([T2('سنة التخرج','Graduation year'), String(st.gradyear)]);
+  if(l.job) out.push([T2('المجال','Field'), l.job]);
+  if(l.exp) out.push([T2('الخبرة','Experience'), l.exp]);
+  if(l.goal) out.push([T2('الهدف','Goal'), l.goal]);
+  if(l.time) out.push([T2('وقت المذاكرة','Study time'), l.time]);
+  if(l.interests && l.interests.length) out.push([T2('الاهتمامات','Interests'), l.interests.join('، ')]);
+  return out;
+}
+var sig='';
+function build(){
+  var form=document.querySelector('#main form[data-form=profile]');
+  var old=document.getElementById('rq-acct-sum');
+  if(!form){ if(old)old.remove(); sig=''; return; }
+  var r=rows();
+  if(!r.length){ if(old)old.remove(); sig=''; return; }
+  var s=(document.documentElement.lang||'ar')+'|'+JSON.stringify(r);
+  if(s===sig && old) return;
+  sig=s;
+  var h='<section class="card" id="rq-acct-sum" style="max-width:560px;margin-bottom:18px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><b>'+esc2(T2('ملفك الدراسي','Your study record'))+'</b><span class="tag">'+esc2(T2('محفوظ','On file'))+'</span></div><div class="list" style="margin-top:10px">'+
+    r.map(function(x){ return '<div><span class="muted">'+esc2(x[0])+'</span><b>'+esc2(x[1])+'</b></div>'; }).join('')+
+    '</div><p class="xs muted" style="margin:10px 0 0">'+esc2(T2('هذه هي البيانات المحفوظة في حسابك. تعدّلها من النموذج تحت.','This is what is saved on your account. Change it in the form below.'))+'</p></section>';
+  if(old){ old.outerHTML=h; } else { form.insertAdjacentHTML('beforebegin',h); }
+}
+var q=0;
+function scan(){ if(q)return; q=requestAnimationFrame(function(){ q=0; try{ build(); }catch(e){} }); }
+try{ new MutationObserver(scan).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+addEventListener('hashchange',function(){ setTimeout(scan,60); });
+scan();
+})()}catch(e){ if(window.console)console.warn('feat-92',e); }
+</script>
+
 </body>
 </html>
