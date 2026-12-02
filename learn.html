@@ -8420,5 +8420,48 @@ setTimeout(function(){paint(false)},2700);
 setTimeout(function(){paint(false)},5400);
 })()}catch(e){if(window.console)console.warn("feat-round119",e)}
 </script>
+
+<script id="feat-round120-js">/* feat-round120-js: in a lecture's course contents list, a lecture the learner has started but not finished says how far in they are, e.g. "3 من 20 مهمة" instead of a flat task count, taken from the progress the site already stores. Finished lectures keep the site's own check mark and untouched lectures keep the plain count. The line is replaced in place, so no row changes height, and nothing is written */
+try{(function(){
+var ATTR="data-rqlvp",SIG="",BUSY=false;
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function app(){try{return firebase.app("learn")}catch(e){try{return firebase.apps&&firebase.apps.length?firebase.apps[0]:null}catch(x){return null}}}
+function db(){try{var a=app();return a?firebase.firestore(a):null}catch(e){return null}}
+function user(){try{var a=app();return a?firebase.auth(a).currentUser:null}catch(e){return null}}
+function cid(){try{return localStorage.getItem("sl_last")||""}catch(e){return ""}}
+function rows(){try{return Array.prototype.slice.call(document.querySelectorAll(".lv-side .lv-les[data-l]"))}catch(e){return []}}
+function paint(force){
+ var rs=rows();if(!rs.length)return;
+ var u=user(),c=cid();
+ if(!u||!c){SIG="";return}
+ var A=ar();
+ var sig=c+"|"+u.uid+"|"+A+"|"+rs.map(function(r){return r.getAttribute("data-l")}).join(",");
+ if(!force&&sig===SIG)return;
+ if(BUSY)return;BUSY=true;
+ var api=db();if(!api){BUSY=false;return}
+ api.collection("users").doc(u.uid).collection("progress").doc(c).get().then(function(s){
+  var pr=s.exists?(s.data().lessons||{}):{};
+  SIG=sig;BUSY=false;
+  rows().forEach(function(r){
+   var lid=r.getAttribute("data-l"),sm=r.querySelector("small");if(!sm)return;
+   if(r.getAttribute(ATTR)!=="1"){r.setAttribute(ATTR,"1");r.setAttribute("data-rqo",sm.textContent)}
+   var orig=r.getAttribute("data-rqo")||"",tot=(orig.match(/\d+/)||[0])[0]*1;
+   var p=pr[lid],n=0;
+   if(p&&!p.done){Object.keys(p.steps||{}).forEach(function(k){if(p.steps[k])n++})}
+   var want=(n>0&&tot>0)?(A?n+" من "+tot+" مهمة":n+" of "+tot+" tasks"):orig;
+   if(sm.textContent!==want)sm.textContent=want;
+  });
+ },function(){BUSY=false});
+}
+var t=null;
+function later(){if(t)clearTimeout(t);t=setTimeout(function(){paint(false)},300)}
+try{new MutationObserver(function(){later()}).observe(document.getElementById("v-lesson")||document.body,{childList:true,subtree:true})}catch(e){}
+try{new MutationObserver(function(){later()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]})}catch(e){}
+addEventListener("hashchange",function(){SIG="";later()});
+setTimeout(function(){paint(false)},2500);
+setTimeout(function(){paint(false)},5200);
+})()}catch(e){if(window.console)console.warn("feat-round120",e)}
+</script>
 </body>
 </html>
