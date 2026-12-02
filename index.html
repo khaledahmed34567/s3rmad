@@ -11193,20 +11193,6 @@ function adminGate(){
   if(astate.token){ g.style.display='none'; m.style.display=''; return; }
   g.style.display=''; m.style.display='none';
 }
-async function signIn(){
-  var g=abox.querySelector('[data-s="gate"]');
-  var em=g.querySelector('[data-s="gemail"]'), pw=g.querySelector('[data-s="gpw"]'), msg=g.querySelector('.rq-a-msg');
-  var btn=g.querySelector('[data-s="signin"]');
-  var e=String(em.value||'').trim(), p=String(pw.value||'');
-  if(!e||!p){ msg.textContent=A('اكتب الإيميل وكلمة السر.','Enter email and password.'); return; }
-  if(typeof fbAuth==='undefined'||!fbAuth||typeof fbAuth.signInWithEmailAndPassword!=='function'){ msg.textContent=A('الدخول مش متاح هنا.','Sign in is not available here.'); return; }
-  btn.disabled=true; msg.textContent=A('بيدخل…','Signing in…');
-  try{ await fbAuth.signInWithEmailAndPassword(e,p); }
-  catch(err){ btn.disabled=false; msg.textContent=A('الإيميل أو كلمة السر غلط.','Wrong email or password.'); return; }
-  astate.token=await getToken();
-  btn.disabled=false; if(pw)pw.value='';
-  adminGate(); loadStats();
-}
 function adminOpen(){
   if(abox){ adminGate(); return; }
   abox=el('div'); abox.id='rq-anq-admin';
@@ -11216,16 +11202,15 @@ function adminOpen(){
   var ttl=el('span'); ttl.setAttribute('data-a','انجدني · الإدارة|Anqudni · Admin'); ttl.textContent=A('انجدني · الإدارة','Anqudni · Admin');
   bar.appendChild(back); bar.appendChild(ttl);
   var body=el('div','rq-a-body'), wrap=el('div','rq-a-wrap');
-  /* gate */
+  /* gate: no credentials here; the site's own session is used */
   var gate=el('div','rq-a-card'); gate.setAttribute('data-s','gate');
-  var gh=el('h3'); gh.setAttribute('data-a','دخول الإدارة|Admin sign in'); gh.textContent=A('دخول الإدارة','Admin sign in'); gate.appendChild(gh);
-  var gs=el('p','rq-a-sub'); gs.setAttribute('data-a','سجّل دخول بحساب الإدارة عشان تشوف الأرقام.|Sign in with the admin account to see the numbers.'); gs.textContent=A('سجّل دخول بحساب الإدارة عشان تشوف الأرقام.','Sign in with the admin account to see the numbers.'); gate.appendChild(gs);
-  var ge=el('input','rq-a-in'); ge.type='email'; ge.setAttribute('data-s','gemail'); ge.setAttribute('data-ap','البريد الإلكتروني|Email'); ge.setAttribute('autocomplete','username'); ge.placeholder=A('البريد الإلكتروني','Email'); gate.appendChild(ge);
-  var gp=el('input','rq-a-in'); gp.type='password'; gp.setAttribute('data-s','gpw'); gp.setAttribute('data-ap','كلمة السر|Password'); gp.setAttribute('autocomplete','current-password'); gp.placeholder=A('كلمة السر','Password'); gp.style.marginTop='8px'; gate.appendChild(gp);
-  var gb=el('button','rq-a-btn'); gb.type='button'; gb.setAttribute('data-s','signin'); gb.setAttribute('data-a','دخول|Sign in'); gb.textContent=A('دخول','Sign in'); var gbw=el('div'); gbw.style.cssText='display:flex;margin-top:10px'; gbw.appendChild(gb); gate.appendChild(gbw);
+  var gh=el('h3'); gh.setAttribute('data-a','محتاج تسجيل دخول|Sign-in needed'); gh.textContent=A('محتاج تسجيل دخول','Sign-in needed'); gate.appendChild(gh);
+  var gs=el('p','rq-a-sub'); gs.setAttribute('data-a','سجّل دخولك على الموقع الأول|Sign in on the main site first'); gs.textContent=A('سجّل دخولك على الموقع الأول','Sign in on the main site first'); gate.appendChild(gs);
+  var gbw=el('div'); gbw.style.cssText='display:flex;margin-top:10px';
+  var gb=el('button','rq-a-btn'); gb.type='button'; gb.setAttribute('data-s','tologin'); gb.setAttribute('data-a','روح لتسجيل الدخول|Go to sign in'); gb.textContent=A('روح لتسجيل الدخول','Go to sign in');
+  gb.addEventListener('click',function(){ location.hash='#login'; });
+  gbw.appendChild(gb); gate.appendChild(gbw);
   var gm=el('p','rq-a-msg'); gate.appendChild(gm);
-  gb.addEventListener('click',signIn);
-  gp.addEventListener('keydown',function(e){ if(e.key==='Enter') signIn(); });
   wrap.appendChild(gate);
   /* main */
   var main=el('div'); main.setAttribute('data-s','main'); main.style.display='none';
@@ -11255,6 +11240,7 @@ function adminOpen(){
   oe.addEventListener('keydown',function(e){ if(e.key==='Enter') openRecord(); });
   astate.token=''; drawTiles();
   getToken().then(function(t){ astate.token=t||''; adminGate(); if(t) loadStats(); });
+  try{ if(typeof fbAuth!=='undefined'&&fbAuth&&fbAuth.onAuthStateChanged&&!window.__rqAnqAuth){ window.__rqAnqAuth=1; fbAuth.onAuthStateChanged(function(){ if(abox) getToken().then(function(t){ astate.token=t||''; adminGate(); if(t) loadStats(); }); }); } }catch(e){}
 }
 function sync(){
   var h=(location.hash||'').toLowerCase();
