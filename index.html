@@ -1933,7 +1933,8 @@ async function fsBuf(id) { const { parts, type } = await fsParts(id); return awa
 /* ============================================================
    SARMAD — views (part 1): home, services, apps, tam, pricing, about, contact, legal
    ============================================================ */
-const arrow = () => icon('arrow', 'flip');
+const arrow = () => icon('arrow', 'flip');const anqPulse = (sz) => '<svg viewBox="0 0 100 100" width="' + sz + '" height="' + sz + '" aria-hidden="true"><path d="M10 50 L30 50 L39 30 L50 70 L59 42 L90 42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 const pageHead = (eyebrow, title, lead, extra = '') => `<section class="sec" style="padding-bottom:clamp(28px,4vw,48px)"><div class="wrap"><span class="eyebrow">${eyebrow}</span><h1 class="h1" style="max-width:20ch">${title}</h1>${lead ? `<p class="lead" style="margin-top:20px">${lead}</p>` : ''}${extra}</div></section>`;
 const secHead = (eyebrow, title, lead, right = '') => `<div class="sec-head"><div><span class="eyebrow">${eyebrow}</span><h2 class="h2">${title}</h2>${lead ? `<p class="lead" style="margin-top:14px">${lead}</p>` : ''}</div>${right}</div>`;
 const checks = arr => `<ul style="list-style:none;padding:0;margin:0;display:grid;gap:12px">${arr.map(x => `<li style="display:flex;gap:12px;align-items:flex-start"><span style="color:var(--accent);margin-top:.2em">${icon('check')}</span><span>${esc(x)}</span></li>`).join('')}</ul>`;
@@ -2045,13 +2046,34 @@ function vHome() {
 
   <section class="sec inv"><div class="wrap">${secHead(T('منظومة سرمد', 'The Sarmad ecosystem'), T('بوابات تعمل بحساب واحد', 'Portals that run on one account'), T('سجّل مرة واحدة، ثم اربط ما تريد من البوابات من صفحة حسابك.', 'Sign up once, then link the portals you want from your account page.'))}
     <div class="grid g4">
+            <a class="portal" href="#anqudni"><span class="big">ANQUDNI</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#e50d06">${anqPulse(28)}</div><h3 class="h3">${T('انجدني', 'Anqudni')}</h3><p class="muted sm">${T('تطبيق الطوارئ: زر SOS يبعت مكانك، بطاقة طبية، أرقام طوارئ ومستشفيات.', 'The emergency app: SOS with your place, a medical card, emergency numbers and hospitals.')}</p><span class="go">${T('افتح', 'Open')} ${arrow()}</span></a>
       <a class="portal" href="#platform"><span class="big">PLATFORM</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--line)">${icon('pen')}</div><h3 class="h3">${T('سرمد بلاتفورم', 'Sarmad Platform')}</h3><p class="muted sm">${T('مدونتنا: مقالات في الأمن والهندسة والمدفوعات.', 'Our blog: articles on security, engineering and payments.')}</p><span class="go">${T('اقرأ', 'Read')} ${arrow()}</span></a>
       <a class="portal" href="/learn"><span class="big">LEARNING</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--line)">${icon('book')}</div><h3 class="h3">${T('سرمد ليرننج', 'Sarmad Learning')}</h3><p class="muted sm">${T('كورسات بالفيديو والصوت والنص وPDF مع اختبارات ومهام.', 'Courses with video, audio, text and PDF, plus quizzes and tasks.')}</p><span class="go">${T('تعلّم', 'Learn')} ${arrow()}</span></a>
       <a class="portal" href="#tam"><span class="big">TAM</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)">${icon('card')}</div><h3 class="h3">${T('تم', 'Tam')}</h3><p class="muted sm">${T('بوابة الدفع الخاصة بنا، مربوطة مجانًا بمشروعك.', 'Our own payment gateway, connected to your project for free.')}</p><span class="go">${T('اعرف أكثر', 'Learn more')} ${arrow()}</span></a>
       <a class="portal" href="#apps"><span class="big">APPS</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--line)">${icon('download')}</div><h3 class="h3">${T('التطبيقات', 'Apps')}</h3><p class="muted sm">${T('تطبيقات من أعمالنا لويندوز وماك ولينكس وأندرويد والويب.', 'Apps from our work for Windows, macOS, Linux, Android and web.')}</p><span class="go">${T('حمّل', 'Download')} ${arrow()}</span></a>
     </div></div></section>
 
-  <section class="sec"><div class="wrap">${secHead(T('من أعمالنا', 'Our work'), T('تطبيقات جاهزة للتحميل', 'Apps ready to download'), T('اختر نظامك وحمّل مباشرة. الأزرار المعطلة تعني أن النسخة قادمة.', 'Pick your system and download directly. Disabled buttons mean the build is coming.'), `<a class="link" href="#apps">${T('كل التطبيقات', 'All apps')} ${arrow()}</a>`)}
+    <section class="sec" id="anq-home"><div class="wrap"><div class="split" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center;gap:clamp(20px,3vw,44px)">
+    <div class="stack" style="gap:14px">
+      <span class="eyebrow">ANQUDNI</span>
+      <h2 class="h2">${T('انجدني: تطبيق الطوارئ', 'Anqudni: the emergency app')}</h2>
+      <p class="lead">${T('زر SOS يبعت مكانك للي تثق فيهم، وبطاقة طبية يقرأها المسعف، وأرقام الطوارئ ومستشفيات مصر على الخريطة. البطاقة والأرقام شغالة من غير نت.', 'An SOS button that sends your place to the people you trust, a medical card a responder can read, and emergency numbers with Egypt hospitals on the map. The card and the numbers work with no connection.')}</p>
+      <div class="grid g3" style="gap:10px">
+        <div class="card" style="padding:14px"><b class="sm">${T('زر SOS', 'SOS button')}</b><p class="muted sm" style="margin:4px 0 0">${T('ضغطة ثانيتين ورسالة جاهزة.', 'A two-second hold and the message is ready.')}</p></div>
+        <div class="card" style="padding:14px"><b class="sm">${T('بطاقة طبية', 'Medical card')}</b><p class="muted sm" style="margin:4px 0 0">${T('فصيلة الدم والحساسية والرقم.', 'Blood type, allergies and a contact.')}</p></div>
+        <div class="card" style="padding:14px"><b class="sm">${T('مستشفيات', 'Hospitals')}</b><p class="muted sm" style="margin:4px 0 0">${T('704 مستشفى في مصر.', '704 hospitals across Egypt.')}</p></div>
+      </div>
+      <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:4px"><a class="btn primary" href="#anqudni">${T('افتح انجدني', 'Open Anqudni')} ${arrow()}</a></div>
+      <div class="row sm muted" style="gap:16px;flex-wrap:wrap;margin-top:2px"><span>${T('كمان في سرمد:', 'Also in Sarmad:')}</span><a class="link" href="/learn">${T('سرمد ليرننج', 'Sarmad Learning')}</a><a class="link" href="https://raqeem.qd.je/">${T('رقيم', 'Raqeem')}</a></div>
+    </div>
+    <div class="card stack" style="gap:14px;align-items:center;text-align:center;padding:clamp(20px,3vw,32px)">
+      <div style="width:112px;height:112px;border-radius:26px;display:grid;place-items:center;background:#e50d06">${anqPulse(64)}</div>
+      <div><h3 class="h3" style="margin:0">${T('انجدني', 'Anqudni')}</h3><p class="muted sm" style="margin:6px 0 0">${T('أندرويد · مجاني', 'Android · free')}</p></div>
+      <p class="muted sm" style="margin:0">${T('من غير تسجيل للاستخدام الأساسي: الأرقام والبطاقة والمستشفيات مفتوحة.', 'No sign-up for the basics: numbers, the card and hospitals are open.')}</p>
+    </div>
+  </div></div></section>
+
+<section class="sec"><div class="wrap">${secHead(T('من أعمالنا', 'Our work'), T('تطبيقات جاهزة للتحميل', 'Apps ready to download'), T('اختر نظامك وحمّل مباشرة. الأزرار المعطلة تعني أن النسخة قادمة.', 'Pick your system and download directly. Disabled buttons mean the build is coming.'), `<a class="link" href="#apps">${T('كل التطبيقات', 'All apps')} ${arrow()}</a>`)}
     <div class="grid g2">${APPS.slice(0, 4).map(appCard).join('')}</div></div></section>
 
   <section class="sec alt"><div class="wrap">${secHead(T('طريقة العمل', 'How we work'), T('ست مراحل من الفكرة إلى الدعم', 'Six stages from idea to support'))}
