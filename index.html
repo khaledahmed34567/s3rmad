@@ -10849,5 +10849,78 @@ run();
   }
 }
 </style>
+<style id="rq-cferr-css">
+.rq-cf-err{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 12px;padding:11px 13px;border:1px solid #b3261e;border-radius:10px;background:rgba(179,38,30,.07);color:var(--fg,#111);font-size:.9rem}
+.rq-cf-err b{font-weight:600}
+.rq-cf-err button{font:inherit;background:none;border:1px solid currentColor;border-radius:999px;padding:6px 14px;min-height:32px;color:var(--accent,#c8442b);cursor:pointer}
+.rq-cf-err a{color:var(--accent,#c8442b)}
+.rq-cf-err button:focus-visible,.rq-cf-err a:focus-visible{outline:2px solid var(--accent,#c8442b);outline-offset:2px}
+</style>
+<script id="sarmad-cferr">
+(function(){
+'use strict';
+/* if sending the request fails (network, backend), the visitor is told and given a way out
+   instead of the button appearing to do nothing. Nothing is retried behind their back. */
+var formId='contact-form';
+function L2(a,e){return (document.documentElement.lang||'ar').indexOf('en')===0?e:a}
+function form(){return document.getElementById(formId)}
+function box(){return document.querySelector('.rq-cf-err')}
+function links(){
+  var m=document.querySelector('#ftr a[href^="mailto:"]'), w=document.querySelector('#ftr a.rq-wa');
+  return {mail:m?m.getAttribute('href'):null, wa:w?w.getAttribute('href'):null};
+}
+function clear(){var b=box(); if(b&&b.parentNode)b.parentNode.removeChild(b)}
+function show(){
+  var f=form(); if(!f||box())return;
+  var btn=f.querySelector('button[type=submit]'); if(!btn)return;
+  var row=btn.closest('.row')||btn.parentNode;
+  var n=document.createElement('div'); n.className='rq-cf-err'; n.setAttribute('role','alert');
+  var s=document.createElement('b'); s.textContent=L2('لسه مقدرناش نأكد إن طلبك وصل.','We could not confirm your request went through.');
+  var t=document.createElement('span'); t.textContent=L2('جرّب تاني، أو ابعتلنا على واتساب أو البريد. كل اللي كتبته محفوظ.','Try again, or message us on WhatsApp or email. Everything you typed is kept.');
+  var again=document.createElement('button'); again.type='button'; again.textContent=L2('جرّب تاني','Try again');
+  again.addEventListener('click',function(){
+    clear();
+    try{ if(f.requestSubmit)f.requestSubmit(); else btn.click(); }catch(e){}
+  });
+  n.appendChild(s); n.appendChild(t); n.appendChild(again);
+  var l=links();
+  if(l.wa){var a=document.createElement('a'); a.href=l.wa; a.target='_blank'; a.rel='noopener'; a.textContent=L2('واتساب','WhatsApp'); n.appendChild(a)}
+  if(l.mail){var m=document.createElement('a'); m.href=l.mail; m.textContent=L2('البريد','Email'); n.appendChild(m)}
+  if(row.parentNode)row.parentNode.insertBefore(n,row);
+  var iv=setInterval(function(){
+    if(!form()||document.querySelector('#main .card .ic')){clearInterval(iv);clear()}
+  },800);
+}
+function wrap(){
+  try{
+    if(typeof DB==='undefined'||!DB||DB.__rqFailWrap||!DB.sendMessage)return;
+    var orig=DB.sendMessage;
+    DB.sendMessage=function(){
+      var p=orig.apply(this,arguments);
+      if(p&&p.then)return p.then(function(r){clear();return r},function(e){show();throw e});
+      return p;
+    };
+    DB.__rqFailWrap=1;
+  }catch(e){}
+}
+function hook(){
+  var f=form();
+  if(f&&!f.dataset.rqErr){
+    f.dataset.rqErr='1';
+    f.addEventListener('submit',function(){
+      setTimeout(function(){
+        var b=box(); if(b)return;
+        if(form()&&!document.querySelector('#main .card .ic'))show();
+      },12000);
+    },true);
+  }
+  wrap();
+}
+var busy=false;
+function run(){if(busy)return;busy=true;try{hook()}catch(e){}busy=false}
+new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
+run();
+})();
+</script>
 </body>
 </html>
