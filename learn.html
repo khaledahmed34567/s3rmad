@@ -7251,5 +7251,27 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.__r85=1;
 })()}catch(e){if(window.console)console.warn("r85",e)}
 </script>
+<script id="rq-r86">
+/* r86: the two "change email" buttons in the sign-in card put focus back into the email field. Each button hides the step it sits in, which is the element that had focus, so focus used to drop to the body and the next Tab restarted from the top of the page. Focus only moves when the click came from inside the sign-in card, so nothing else on the page is affected. */
+try{(function(){
+if(window.__r86)return;
+function $(i){return document.getElementById(i)}
+function wire(btnId){
+  var b=$(btnId),e=$("email"),card=$("loginWrap");
+  if(!b||!e)return;
+  b.addEventListener("click",function(){
+    setTimeout(function(){
+      try{
+        var a=document.activeElement;
+        if(!a||a===document.body||a===b||(card&&card.contains(a)))e.focus();
+      }catch(x){}
+    },0);
+  });
+}
+function boot(){wire("backBtn");wire("backBtn2");}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+window.__r86=1;
+})()}catch(e){if(window.console)console.warn("r86",e)}
+</script>
 </body>
 </html>
