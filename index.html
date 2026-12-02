@@ -11457,8 +11457,9 @@ scan();
 <script id="rq-acct-adapt-js">
 /* feat-86: one account, one shape on screen. A student who signed up on /learn stored whatsapp, a flat city,
    birthYear and short stage names (prep, sec, uni, grad). The site reads phone, profile.city and stage names
-   like university. This maps the /learn shape to the site shape for DISPLAY only. It never writes to the
-   account document. Where both shapes exist the site's own value wins. */
+   like university. Reading: this maps the /learn shape to the site shape for DISPLAY only. Writing: when the user
+   presses Save, the study stage is stored with the short names /learn reads (sec, uni, grad; prep, primary, other
+   unchanged). Nothing is written otherwise. Where both shapes exist the site's own value wins. */
 (function(){
 'use strict';
 if(window.__rqAdapt)return; window.__rqAdapt=1;
@@ -11481,12 +11482,25 @@ function adapt(u){
   return o;
 }
 window.__rqAdapt=adapt;
+var SHORT={secondary:'sec',university:'uni',graduate:'grad'};
+function shortStudy(st){ if(st&&typeof st==='object'&&SHORT[st.stage]){ return Object.assign({},st,{stage:SHORT[st.stage]}); } return st; }
+function hookWrite(){
+  if(typeof DB==='undefined'||!DB){ setTimeout(hookWrite,300); return; }
+  if(typeof DB.updateProfile==='function'&&!DB.updateProfile.__rqS){
+    var up=DB.updateProfile; var w=function(patch){ try{ if(patch&&patch.study)patch=Object.assign({},patch,{study:shortStudy(patch.study)}); }catch(e){} return up.call(DB,patch); }; w.__rqS=1;
+    w.__rq=up.__rq; w.__prev=up; DB.updateProfile=w;
+  }
+  if(typeof DB.register==='function'&&!DB.register.__rqS){
+    var rg=DB.register; var w2=function(a){ try{ if(a&&a.study)a=Object.assign({},a,{study:shortStudy(a.study)}); }catch(e){} return rg.call(DB,a); }; w2.__rqS=1; DB.register=w2;
+  }
+}
+window.__rqShortStudy=shortStudy;
 function hook(){
   if(typeof DB==='undefined'||!DB||typeof DB.me!=='function'){ setTimeout(hook,300); return; }
   if(DB.me.__rq)return;
   var orig=DB.me; var w=async function(){ var r=await orig.apply(DB,arguments); return adapt(r); }; w.__rq=1; DB.me=w;
 }
-hook();
+hook(); hookWrite();
 function note(){
   try{
     var b=document.getElementById('pf-b'); if(!b||b.getAttribute('data-rq-by'))return;
