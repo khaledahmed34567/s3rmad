@@ -11102,14 +11102,25 @@ function adminClose(){
 function el(tag,cls,txt){ var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; }
 function lab(ar,en){ var n=el('span'); n.setAttribute('data-a',ar+'|'+(en||ar)); n.textContent=A(ar,en||ar); return n; }
 var FL = {
-  bt:['فصيلة الدم','Blood type'], dob:['تاريخ الميلاد','Date of birth'],
-  h_alD:['حساسية أدوية','Drug allergies'], h_alF:['حساسية أطعمة','Food allergies'],
-  h_heart:['مشاكل قلب','Heart condition'], h_diab:['سكري','Diabetes'],
-  meds:['أدوية','Medications'], ecName:['اسم الطوارئ','Emergency name'], ecPhone:['تليفون الطوارئ','Emergency phone'],
-  h_ins:['تأمين','Insurance'], allergies:['حساسية','Allergies'], notes:['ملاحظات','Notes'],
-  'donor.gov':['محافظة التبرع','Donor governorate'], 'donor.last':['آخر تبرع','Last donation']
+  bt:['فصيلة الدم','Blood type'], dob:['تاريخ الميلاد','Date of birth'], gender:['النوع','Gender'], age:['العمر','Age'],
+  height:['الطول (سم)','Height (cm)'], weight:['الوزن (كجم)','Weight (kg)'],
+  h_alD:['حساسية أدوية','Drug allergies'], h_alF:['حساسية طعام','Food allergies'], h_alO:['حساسية أخرى','Other allergies'], allergies:['حساسية','Allergies'],
+  meds:['أدوية','Medications'], h_thin:['مميعات الدم','Blood thinners'],
+  h_heart:['أمراض القلب','Heart disease'], h_bp:['الضغط','Blood pressure'], h_diab:['السكر','Diabetes'], h_asthma:['الربو','Asthma'], h_epi:['الصرع','Epilepsy'],
+  h_kidney:['الكلى','Kidney'], h_liver:['الكبد','Liver'], h_bleed:['أمراض الدم أو النزيف','Blood or bleeding disorder'], h_immune:['المناعة','Immune'], h_preg:['حمل','Pregnancy'],
+  conditions:['أمراض مزمنة','Chronic conditions'], h_implant:['أجهزة مزروعة','Implanted devices'], surg:['عمليات سابقة','Past surgeries'],
+  h_smoke:['مدخن','Smoker'], h_disab:['إعاقة أو احتياج خاص','Disability or special need'], h_aids:['نظارة / سماعة / طرف صناعي','Glasses / hearing aid / prosthesis'], h_lang:['لغة التواصل','Preferred language'],
+  ecName:['اسم الطوارئ','Emergency contact'], ecPhone:['تليفون الطوارئ','Emergency phone'], h_ec2n:['جهة اتصال ثانية','Second contact'], h_ec2p:['رقم جهة الاتصال الثانية','Second contact number'],
+  doctor:['الطبيب','Doctor'], h_hosp:['مستشفى مفضل','Preferred hospital'], h_ins:['رقم التأمين الصحي','Insurance number'], notes:['ملاحظات','Notes']
 };
-function kname(k){ var p=FL[k]; if(p)return A(p[0],p[1]); return k; }
+var FLORDER=Object.keys(FL);
+var YN={h_thin:1,h_heart:1,h_bp:1,h_diab:1,h_asthma:1,h_epi:1,h_kidney:1,h_liver:1,h_bleed:1,h_immune:1,h_preg:1,h_smoke:1};
+function vtext(k,v){
+  var x=String(v).trim();
+  if(YN[k]){ if(x==='y') return ['نعم','Yes']; if(x==='n') return ['لا','No']; }
+  if(k==='gender'){ if(x==='m') return ['ذكر','Male']; if(x==='f') return ['أنثى','Female']; }
+  return [x,x];
+}
 async function getToken(){
   try{ if(typeof fbAuth!=='undefined'&&fbAuth&&fbAuth.currentUser) return await fbAuth.currentUser.getIdToken(); }catch(e){}
   return '';
@@ -11159,12 +11170,15 @@ function drawRec(data){
   out.textContent='';
   var h=(data&&data.health)||{};
   var keys=Object.keys(h).filter(function(k){ var v=h[k]; return v!=null&&String(v).trim()!==''; });
+  keys.sort(function(a,b){ var i=FLORDER.indexOf(a), j=FLORDER.indexOf(b); return (i<0?999:i)-(j<0?999:j); });
   if(!keys.length){ out.appendChild(el('div','rq-a-empty',A('مفيش حاجة محفوظة في السجل ده.','Nothing is saved in this record.'))); return; }
   for(var i=0;i<keys.length;i++){
     var row=el('div','rq-a-row');
-    var n=el('i'); n.setAttribute('data-a',(FL[keys[i]]?FL[keys[i]][0]+'|'+FL[keys[i]][1]:''));
-    if(FL[keys[i]]){ n.textContent=kname(keys[i]); } else { n.textContent=keys[i]; }
-    row.appendChild(n); row.appendChild(el('b',null,String(h[keys[i]])));
+    var p=FL[keys[i]]||['حقل آخر','Other field'];
+    var n=el('i'); n.setAttribute('data-a',p[0]+'|'+p[1]); n.textContent=A(p[0],p[1]);
+    var vt=vtext(keys[i],h[keys[i]]);
+    var b=el('b'); if(vt[0]!==vt[1]) b.setAttribute('data-a',vt[0]+'|'+vt[1]); b.textContent=A(vt[0],vt[1]);
+    row.appendChild(n); row.appendChild(b);
     out.appendChild(row);
   }
 }
