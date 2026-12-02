@@ -1521,9 +1521,13 @@ function normPhone(raw) {
 const phoneErr = () => T('رقم غير صحيح. يجب أن يبدأ بـ 010 أو 011 أو 012 أو 015 (ويمكنك حذف الصفر الأول).', 'Invalid number. It must start with 010, 011, 012 or 015 (the leading zero is optional).');
 const showPhone = p => (p ? p.replace('+20', '+20 ') : '');
 
+window.__rq85 = true;
+async function pendTake(email) {
+  try { const all = ls.get('pend', {}) || {}; const k = String(email || '').trim().toLowerCase(); if (!k || !all[k]) return null; const v = all[k]; delete all[k]; ls.set('pend', all); return v; } catch (e) { return null; }
+}
 async function ensureUserDoc(u, extra = {}) {
   const ref = udoc(u.uid), snap = await ref.get();
-  if (!snap.exists) { const rb = ls.get('ref', ''); await ref.set({ name: u.displayName || '', email: u.email || '', photo: u.photoURL || '', phone: '', links: DEFAULT_LINKS, created: tsNow(), ...(/^SRM-[A-Z2-9]{8}$/.test(rb) ? { refBy: rb } : {}), ...extra }); }
+  if (!snap.exists) { const rb = ls.get('ref', ''); const pd = await pendTake(u.email); await ref.set({ name: (pd && pd.name) || u.displayName || '', email: u.email || '', photo: u.photoURL || '', phone: (pd && pd.phone) || '', links: DEFAULT_LINKS, created: tsNow(), ...(/^SRM-[A-Z2-9]{8}$/.test(rb) ? { refBy: rb } : {}), ...(pd && pd.profile ? { profile: pd.profile } : {}), ...extra }); }
   return ref;
 }
 /* unique public user id (SRM-XXXXXXXX), reserved in ids/{code} so two users can never share one */
@@ -1546,7 +1550,12 @@ const DB = {
     try { cred = await fbAuth.createUserWithEmailAndPassword(email.trim(), password); }
     catch (e) { throw new Error(e.code === 'auth/email-already-in-use' ? 'exists' : e.code === 'auth/weak-password' ? 'weak' : 'fail'); }
     await cred.user.updateProfile({ displayName: name.trim() });
-    await udoc(cred.user.uid).set({ name: name.trim(), email: email.trim().toLowerCase(), phone: phone || '', profile: profile || {}, links: DEFAULT_LINKS, created: tsNow(), ...(/^SRM-[A-Z2-9]{8}$/.test(ls.get('ref', '')) ? { refBy: ls.get('ref', '') } : {}) });
+    const em = email.trim().toLowerCase();
+    try { const all = ls.get('pend', {}) || {}; all[em] = { name: name.trim(), phone: phone || '', profile: profile || {} }; ls.set('pend', all); } catch (e) { }
+    const ubody = { name: name.trim(), email: em, phone: phone || '', profile: profile || {}, links: DEFAULT_LINKS, created: tsNow(), ...(/^SRM-[A-Z2-9]{8}$/.test(ls.get('ref', '')) ? { refBy: ls.get('ref', '') } : {}) };
+    let wok = false;
+    for (let i = 0; i < 3 && !wok; i++) { try { await udoc(cred.user.uid).set(ubody); wok = true; } catch (e) { if (i === 2) throw new Error('created'); await new Promise(r => setTimeout(r, 400)); } }
+    await pendTake(em);
     try { await otpSend('email'); } catch (e) { }
     try { sendReceipt('welcome'); } catch (e) { }
     return this.me();
@@ -2635,7 +2644,7 @@ const FORMS = {
     if (!ph) { err.textContent = phoneErr(); return; }
     if (d.get('password') !== d.get('password2')) { err.textContent = T('كلمتا المرور غير متطابقتين.', 'Passwords do not match.'); return; }
     try { await DB.register({ name: d.get('name'), email: d.get('email'), phone: ph, password: d.get('password'), profile: { gender: d.get('gender'), birth: d.get('birth'), city: d.get('city') } }); await afterAuth('main', T('تم إنشاء حسابك', 'Your account is ready')); }
-    catch (e) { err.textContent = e.message === 'exists' ? T('هذا البريد مسجل بالفعل. سجّل الدخول.', 'This email is already registered. Sign in.') : e.message === 'weak' ? T('كلمة المرور ضعيفة.', 'The password is too weak.') : T('تعذر إنشاء الحساب. حاول مرة أخرى.', 'Could not create the account. Try again.'); }
+    catch (e) { if (e.message === 'created') { err.innerHTML = T('اتعمل حسابك خلاص، بس حفظ بياناتك ماكملش. ', 'Your account was created, but saving your details did not finish. ') + '<a href="#login">' + T('سجّل الدخول', 'Sign in') + '</a>' + T(' وهنكمّل بياناتك معاك.', ' and we will finish setting it up with you.'); return; } err.textContent = e.message === 'exists' ? T('هذا البريد مسجل بالفعل. سجّل الدخول.', 'This email is already registered. Sign in.') : e.message === 'weak' ? T('كلمة المرور ضعيفة.', 'The password is too weak.') : T('تعذر إنشاء الحساب. حاول مرة أخرى.', 'Could not create the account. Try again.'); }
   },
   async complete(f) {
     const d = new FormData(f), err = $('#auth-err'), ph = normPhone(d.get('phone'));
@@ -3328,7 +3337,7 @@ Object.assign(FORMS, {
     try {
       await DB.register({ name: d.get('name'), email: d.get('email'), phone: ph, password: d.get('password'), profile: { gender: d.get('gender'), birth: d.get('birth'), city: d.get('city') } });
       await DB.updateProfile({ study: st.data, learner: readLearner(d) }); await DB.setLink('learning', true); await afterAuth('lx', T('تم إنشاء حساب المتعلم', 'Learner account created'));
-    } catch (e) { err.textContent = e.message === 'exists' ? T('هذا البريد مسجل بالفعل. سجّل الدخول.', 'This email is already registered. Sign in.') : e.message === 'weak' ? T('كلمة المرور ضعيفة.', 'The password is too weak.') : T('تعذر إنشاء الحساب. حاول مرة أخرى.', 'Could not create the account. Try again.'); }
+    } catch (e) { if (e.message === 'created') { err.innerHTML = T('اتعمل حسابك خلاص، بس حفظ بياناتك ماكملش. ', 'Your account was created, but saving your details did not finish. ') + '<a href="#login">' + T('سجّل الدخول', 'Sign in') + '</a>' + T(' وهنكمّل بياناتك معاك.', ' and we will finish setting it up with you.'); return; } err.textContent = e.message === 'exists' ? T('هذا البريد مسجل بالفعل. سجّل الدخول.', 'This email is already registered. Sign in.') : e.message === 'weak' ? T('كلمة المرور ضعيفة.', 'The password is too weak.') : T('تعذر إنشاء الحساب. حاول مرة أخرى.', 'Could not create the account. Try again.'); }
   },
   async lxcomplete(f) {
     const d = new FormData(f), err = $('#auth-err'), patch = {};
