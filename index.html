@@ -11622,7 +11622,7 @@ scan();
 })()}catch(e){ if(window.console)console.warn('feat-92',e); }
 </script>
 
-<script id="rq-review-js">/* rq-review-js: a moderation tab beside the certificates on the admin page. It lists the course reviews, the comments and the learner questions that are waiting for a decision, with approve and reject for reviews and comments and answer and close for questions. It writes exactly the lowercase statuses the readers test for, and when the database refuses a write it says so plainly instead of looking like it worked */
+<script id="rq-review-js">/* rq-review-js: a moderation tab beside the certificates on the admin page. It lists the course reviews, the comments and the learner questions that are waiting for a decision, with approve and reject for reviews and comments and answer and close for questions. A second view lists what was rejected and deletes an item for good after a confirm that names it. It writes exactly the lowercase statuses the readers test for, and when the database refuses a write it says so plainly instead of looking like it worked */
 try{(function(){
 function $(i){return document.getElementById(i)}
 function E(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -11631,11 +11631,11 @@ function db(){try{return fbDb}catch(e){try{return firebase.firestore()}catch(x){
 function ms(v){try{if(!v)return 0;if(typeof v==="number")return v;if(v.toMillis)return v.toMillis();if(v.seconds)return v.seconds*1000}catch(e){}return 0}
 function when(v){try{if(!ms(v))return "-";var d=new Date(ms(v)),p=function(n){return (n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}catch(e){return "-"}}
 var DEF=[
- {k:"reviews",ar:"تقييمات الكورسات",en:"Course reviews",match:function(x){return String(x.status||"pending")==="pending"},
+ {k:"reviews",ar:"تقييمات الكورسات",en:"Course reviews",match:function(x){return MODE==="rejected"?String(x.status||"")==="rejected":String(x.status||"pending")==="pending"},
   meta:function(x){return (x.courseId||"")+(x.rating?" · "+x.rating+"/5":"")},
   body:function(x){return x.text||""},
   acts:[["approved","اعتماد","Approve"],["rejected","رفض","Reject"]]},
- {k:"comments",ar:"التعليقات",en:"Comments",match:function(x){return String(x.status||"pending")==="pending"},
+ {k:"comments",ar:"التعليقات",en:"Comments",match:function(x){return MODE==="rejected"?String(x.status||"")==="rejected":String(x.status||"pending")==="pending"},
   meta:function(x){return x.postId||""},
   body:function(x){return x.text||""},
   acts:[["approved","اعتماد","Approve"],["rejected","رفض","Reject"]]},
@@ -11644,13 +11644,20 @@ var DEF=[
   body:function(x){return x.q||""},answer:true,
   acts:[["answered","إجابة","Answer"],["closed","إغلاق","Close"]]}
 ];
+var MODE="pending",ROWS={};
 function status(text,kind){var s=$("rqStatus");if(!s)return;
 s.style.color=kind==="err"?"var(--warn)":kind==="ok"?"var(--accent)":"var(--muted)";s.textContent=text||""}
 function setN(k,n){var e=$("rqN_"+k);if(e)e.textContent=(n===null?"!":"("+n+")");total()}
 function total(){var t=0,bad=false;DEF.forEach(function(d){var e=$("rqN_"+d.k);var v=e?e.textContent:"";if(v==="!")bad=true;else t+=(parseInt(v.replace(/\D/g,""))||0)});
 var g=$("rqTotal");if(g){g.textContent=bad?"!":(t?String(t):"");g.style.display=(t||bad)?"inline-block":"none"}}
+function modeBar(){
+return '<div class="row" style="gap:8px;margin:0 0 8px;flex-wrap:wrap">'
+ +'<button type="button" class="btn sm'+(MODE==="pending"?" primary":"")+'" data-rqm="pending">'+E(T2("المستني قرار","Waiting for a decision"))+'</button>'
+ +'<button type="button" class="btn sm'+(MODE==="rejected"?" primary":"")+'" data-rqm="rejected">'+E(T2("المرفوض","Rejected"))+'</button>'
+ +'</div>'}
 function revHtml(){
 var h='<p class="muted sm" style="margin:0 0 10px">'+E(T2("كل اللي مستني قرار، الأحدث الأول. القائمة بتقرأ المجموعة كلها وبتعرض المستني بس. الاعتماد بيكتب approved والرفض بيكتب rejected، والسؤال بيتكتب answered مع الرد أو closed.","Everything waiting for a decision, newest first. The list reads the whole collection and shows only what is waiting. Approve writes approved, reject writes rejected, and a question gets answered with the reply, or closed."))+'</p>'
++'<div id="rqMode">'+modeBar()+'</div>'
 +'<p class="xs" id="rqStatus" role="status" aria-live="polite" style="margin:0 0 8px;min-height:1em"></p>';
 DEF.forEach(function(d){
  h+='<div class="card" style="padding:14px;margin-top:10px"><div class="row" style="justify-content:space-between;align-items:center;margin-top:0">'
@@ -11662,6 +11669,7 @@ var h='<div class="card" style="padding:12px;margin-top:8px;background:var(--bg2
 h+='<div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:0"><b class="sm">'+E(x.name||"-")+'</b><span class="xs muted">'+E(when(x.at))+'</span></div>';
 var m=d.meta(x);if(m)h+='<p class="xs muted" style="margin:2px 0 0" dir="ltr">'+E(m)+'</p>';
 h+='<p class="sm" style="margin:6px 0 0;white-space:pre-wrap">'+E(d.body(x))+'</p>';
+if(MODE==="rejected"){h+='<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm" data-rqdel="1" data-k="'+d.k+'" data-id="'+E(x.__id)+'" style="border-color:var(--warn);color:var(--warn)">'+E(T2("حذف نهائي","Delete permanently"))+'</button></div>';return h}
 if(d.answer)h+='<textarea id="rqA_'+E(x.__id)+'" rows="2" maxlength="600" placeholder="'+E(T2("اكتب الرد","Write the answer"))+'" style="width:100%;box-sizing:border-box;margin-top:8px;font-family:inherit;font-size:13px"></textarea>';
 h+='<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">';
 d.acts.forEach(function(a){h+='<button type="button" class="btn sm" data-rqw="'+a[0]+'" data-k="'+d.k+'" data-id="'+E(x.__id)+'">'+E(T2(a[1],a[2]))+'</button>'});
@@ -11670,6 +11678,7 @@ var CNT=0;
 function clearIfLoading(){var s=$("rqStatus");if(!s)return;var t=String(s.textContent||"");if(t.indexOf("جارٍ")===0||t.indexOf("Loading")===0)status("","")}
 function loadAll(silent){
 var api=db();if(!api){status(T2("قاعدة البيانات مش متاحة في الصفحة دي.","The database is not available on this page."),"err");return}
+var mb=$("rqMode");if(mb)mb.innerHTML=modeBar();
 if(!silent)status(T2("جارٍ التحميل...","Loading..."),"");
 CNT=DEF.length;
 DEF.forEach(function(d){
@@ -11678,9 +11687,10 @@ DEF.forEach(function(d){
  api.collection(d.k).get().then(function(q){
   var rows=[];q.forEach(function(doc){var o=doc.data()||{};o.__id=doc.id;if(d.match(o))rows.push(o)});
   rows.sort(function(a,b){return ms(b.at)-ms(a.at)});
+  ROWS[d.k]=ROWS[d.k]||{};rows.forEach(function(x){ROWS[d.k][x.__id]=x});
   setN(d.k,rows.length);
   if(--CNT<=0)clearIfLoading();
-  box.innerHTML=rows.length?rows.map(function(x){return rowHtml(d,x)}).join(""):'<p class="muted sm">'+E(T2("مفيش حاجة مستنية هنا.","Nothing is waiting here."))+'</p>';
+  box.innerHTML=rows.length?rows.map(function(x){return rowHtml(d,x)}).join(""):'<p class="muted sm">'+E(MODE==="rejected"?T2("مفيش حاجة مرفوضة هنا.","Nothing has been rejected here."):T2("مفيش حاجة مستنية هنا.","Nothing is waiting here."))+'</p>';
  },function(e){
   setN(d.k,null);
   if(--CNT<=0)clearIfLoading();
@@ -11711,7 +11721,37 @@ api.collection(k).doc(id).update(patch).then(function(){
  if(btn)btn.disabled=false;
 });
 }
+function nameOf(k,id){var x=(ROWS[k]||{})[id];if(!x)return k+"/"+id;
+var nm=String(x.name||x.email||x.userId||"").trim();
+var body=String(x.text||x.q||"").trim().slice(0,70);
+return nm+(body?" — «"+body+"»":"")}
+function del(k,id,btn){
+var api=db();if(!api){status(T2("قاعدة البيانات مش متاحة في الصفحة دي.","The database is not available on this page."),"err");return}
+var label=nameOf(k,id);
+var ask=T2("هيتحذف نهائيًا: ","This will be deleted permanently: ")+label+T2(". مفيش رجوع بعد الحذف. متأكد؟",". There is no undo. Are you sure?");
+var yes=false;try{yes=window.confirm(ask)}catch(e){yes=false}
+if(!yes){status(T2("الحذف اتلغى، مفيش حاجة اتغيرت.","Delete cancelled, nothing was changed."),"");return}
+if(btn)btn.disabled=true;
+status(T2("جارٍ الحذف...","Deleting..."),"");
+api.collection(k).doc(id).delete().then(function(){
+ return api.collection(k).doc(id).get().then(function(s){
+  if(!s.exists){status(T2("اتحذف نهائيًا: ","Deleted permanently: ")+label,"ok");if(ROWS[k])delete ROWS[k][id]}
+  else status(T2("طلب الحذف عدّى لكن المستند لسه موجود: ","The delete went through but the item is still there: ")+k+"/"+id,"err");
+  loadAll(true);
+ });
+}).catch(function(e){
+ var code=(e&&e.code)||(e&&e.message)||"error";
+ var m=T2("تعذر الحذف: ","Could not delete: ")+k+"/"+id+" — "+code;
+ if(code==="permission-denied")m+=T2(". مفيش حاجة اتحذفت. القواعد ما بتسمحش بالحذف ده."," . Nothing was deleted. The rules do not allow this delete.");
+ status(m,"err");
+ if(btn)btn.disabled=false;
+});
+}
 function onClick(e){
+var mb=e.target&&e.target.closest?e.target.closest("[data-rqm]"):null;
+if(mb){var m=mb.getAttribute("data-rqm");if(m!==MODE){MODE=m;ROWS={};loadAll(false)}return}
+var dbt=e.target&&e.target.closest?e.target.closest("[data-rqdel]"):null;
+if(dbt){del(dbt.getAttribute("data-k"),dbt.getAttribute("data-id"),dbt);return}
 var b=e.target&&e.target.closest?e.target.closest("[data-rqw]"):null;if(!b)return;
 var k=b.getAttribute("data-k"),id=b.getAttribute("data-id"),st=b.getAttribute("data-rqw"),extra=null;
 if(st==="answered"){
