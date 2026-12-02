@@ -11402,5 +11402,46 @@ function start(){
 start(); cur();
 })();
 </script>
+<script id="rq-aisteps-js">
+/* feat-84: AI answers come back step by step, one action per line, numbered. Covers the AI task chat,
+   the support assistant, the course suggester and the lesson assistant. Short one-line answers and
+   status messages are left alone. The text is only re-laid out on screen, nothing is sent or stored. */
+(function(){
+'use strict';
+if(window.__rqAiSteps)return; window.__rqAiSteps=1;
+var st=document.createElement('style'); st.id='rq-aisteps-css';
+st.textContent='.rq-st{display:flex;gap:10px;align-items:flex-start;padding:4px 0;line-height:1.7}.rq-st+.rq-st{border-top:1px dashed currentColor;border-top-color:rgba(127,127,127,.3)}.rq-st b{flex:0 0 auto;min-width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;line-height:19px;text-align:center;margin-top:3px;font-weight:700;opacity:.85}.rq-st span{flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}';
+document.head.appendChild(st);
+var SEL='#ai-chat .ai-b:not(.ai-me),#aia,#aira,#aila';
+function pieces(t){
+  var lines=String(t).replace(/\r/g,'').split(/\n+/), out=[];
+  lines.forEach(function(l){
+    l=l.replace(/^\s*(?:[-*\u2022\u25CF]|\d{1,2}[.)\-]|[\u0660-\u0669]{1,2}[.)\-])\s*/,'').trim(); if(!l)return;
+    var ps=l.length>70?l.split(/(?<=[.!?\u061F\u061B;])\s+/):[l];
+    ps.forEach(function(p){ p=p.trim(); if(p)out.push(p); });
+  });
+  return out;
+}
+function fix(el){
+  if(!el||el.children.length)return;
+  var t=el.textContent||''; if(t.length<80)return;
+  var ps=pieces(t); if(ps.length<2)return;
+  var frag=document.createDocumentFragment();
+  ps.slice(0,14).forEach(function(p,i){
+    var r=document.createElement('div'); r.className='rq-st';
+    var n=document.createElement('b'); n.textContent=String(i+1);
+    var s=document.createElement('span'); s.textContent=p;
+    r.appendChild(n); r.appendChild(s); frag.appendChild(r);
+  });
+  el.textContent=''; el.appendChild(frag);
+  el.style.whiteSpace='normal'; el.setAttribute('data-rq-s','1');
+  var c=el.closest('#ai-chat'); if(c)c.scrollTop=c.scrollHeight;
+}
+var q=0;
+function scan(){ q=0; [].forEach.call(document.querySelectorAll(SEL),fix); }
+new MutationObserver(function(){ if(!q)q=requestAnimationFrame(scan); }).observe(document.body,{childList:true,subtree:true,characterData:true});
+scan();
+})();
+</script>
 </body>
 </html>
