@@ -10034,5 +10034,26 @@ html[dir="rtl"] #rq-prog{left:auto;right:0}
   }, true);
 })();
 </script>
+<style id="fix-tam-f12-css">/* fix-tam-f12-css: the Expand all / Collapse all control above the Tam page's questions is 68 by 28 pixels, under the 40px minimum for a finger. The button grows a 40px tall touch area without moving a single pixel of the page, by putting the extra area on a pseudo element instead of on the box. Nothing else on the page is touched. */
+.tam-tap40{position:relative}
+.tam-tap40::after{content:"";position:absolute;inset:-6px -8px;border-radius:10px}
+</style>
+<script id="fix-tam-f12-js">/* fix-tam-f12-js: marks the Expand all / Collapse all control inside the Tam view so the rule above finds it, including when the page draws it late. */
+try{(function(){
+function run(){try{
+ var hero=document.querySelector('.tam-hero'),view=hero&&hero.closest?hero.closest('.view'):null;
+ if(!view)return;
+ var bs=view.querySelectorAll('button,a');
+ for(var i=0;i<bs.length;i++){var b=bs[i],t=(b.textContent||'').trim();
+  if(!/افتح الكل|اطوِ الكل|expand all|collapse all/i.test(t))continue;
+  if(!b.classList.contains('tam-tap40'))b.classList.add('tam-tap40');}
+}catch(x){}}
+function boot(){run();setTimeout(run,800);setTimeout(run,2000);setTimeout(run,4000);
+ var m=document.getElementById('main')||document.body;
+ try{new MutationObserver(function(){setTimeout(run,150)}).observe(m,{childList:true,subtree:true})}catch(x){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('fix-tam-f12-js',e)}
+</script>
+
 </body>
 </html>
