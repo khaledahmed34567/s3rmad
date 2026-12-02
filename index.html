@@ -9738,13 +9738,14 @@ style();
 .rq-copy{display:inline-flex;align-items:center;gap:6px;margin-inline-start:0;padding:3px 10px;border:1px solid rgba(15,107,82,.35);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1.7;cursor:pointer;vertical-align:middle}
 .rq-copy:hover{background:rgba(15,107,82,.08)}
 .rq-copy[data-done="1"]{border-color:#0f6b52;color:#0f6b52}
+.rq-copy[data-fail="1"]{border-color:#c8442b;color:#c8442b}
 @media(max-width:600px){.rq-copy-wrap{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px}.rq-copy{margin-inline-start:0;font-size:11px;padding:2px 8px;line-height:1.6}}
 @media print{.rq-copy{display:none}}
 </style>
 <script id="rq-copy-js">
 (function(){
   if(window.__rqCopy) return; window.__rqCopy=1;
-  var LBL={ar:'نسخ',en:'Copy'},DONE={ar:'تم النسخ',en:'Copied'};
+  var LBL={ar:'نسخ',en:'Copy'},DONE={ar:'تم النسخ',en:'Copied'},FAIL={ar:'تعذّر النسخ',en:'Could not copy'};
   function lang(){ return (document.documentElement.lang||'ar').slice(0,2)==='en'?'en':'ar'; }
   function mk(){
     var a=document.querySelector('#ftr a[href^="mailto:"]'); if(!a||a.getAttribute('data-rqcopy')) return;
@@ -9753,7 +9754,25 @@ style();
     b.addEventListener('click', function(){
       var mail=(a.getAttribute('href')||'').replace(/^mailto:/i,'').split('?')[0]||a.textContent.trim();
       var done=function(){ b.setAttribute('data-done','1'); b.textContent=DONE[lang()]; setTimeout(function(){ b.removeAttribute('data-done'); b.textContent=LBL[lang()]; },1600); };
-      try{ navigator.clipboard.writeText(mail).then(done,done); }catch(e){ done(); }
+      var fail=function(){ b.setAttribute('data-fail','1'); b.textContent=FAIL[lang()]; setTimeout(function(){ b.removeAttribute('data-fail'); b.textContent=LBL[lang()]; },1800); };
+      var fallback=function(){
+        var ta=document.createElement('textarea');
+        ta.value=mail; ta.setAttribute('readonly','');
+        ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none';
+        document.body.appendChild(ta);
+        var ok=false;
+        try{ ta.select(); try{ ta.setSelectionRange(0,mail.length); }catch(e2){} ok=document.execCommand('copy'); }catch(e){ ok=false; }
+        try{ document.body.removeChild(ta); }catch(e){}
+        if(ok){ done(); } else { fail(); }
+      };
+      var tried=false;
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(mail).then(function(){ done(); }, function(){ fallback(); });
+          tried=true;
+        }
+      }catch(e){ tried=false; }
+      if(!tried) fallback();
     });
     var w=document.createElement('span'); w.className='rq-copy-wrap';
     a.parentNode.insertBefore(w,a); w.appendChild(a); w.appendChild(b);
@@ -9762,7 +9781,7 @@ style();
   function boot(){
     mk();
     new MutationObserver(mk).observe(document.body,{childList:true,subtree:true});
-    new MutationObserver(function(){ document.querySelectorAll('.rq-copy').forEach(function(b){ if(!b.hasAttribute('data-done')) b.textContent=LBL[lang()]; }); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    new MutationObserver(function(){ document.querySelectorAll('.rq-copy').forEach(function(b){ if(!b.hasAttribute('data-done') && !b.hasAttribute('data-fail')) b.textContent=LBL[lang()]; }); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
