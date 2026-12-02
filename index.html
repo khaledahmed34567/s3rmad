@@ -10225,5 +10225,71 @@ function boot(){run();try{new MutationObserver(syncPrintable).observe(document.b
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })()}catch(e){if(window.console)console.warn('tam-q2-js',e)}
 </script>
+<style id="tam-q4-css">/* tam-q4-css: styles the short list of codes a merchant has already used under the QR tool's code box. Scoped to ids this block creates. */
+#tam-q4-wrap{margin-top:10px}
+#tam-q4-lbl{font-size:.78rem;color:var(--muted,#6b6b6b);margin-bottom:6px}
+#tam-q4-chips{display:flex;flex-wrap:wrap;gap:6px}
+#tam-q4-chips button{font:inherit;font-size:.82rem;min-height:40px;padding:8px 12px;border-radius:10px;border:1px solid var(--line,#ccc);background:var(--bg2,#fff);color:var(--fg);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tam-q4-chips button.on{border-color:var(--accent,#299472);color:var(--accent,#299472);font-weight:700}
+#tam-q4-chips button.q4-clear{color:var(--muted,#6b6b6b)}
+</style>
+<script id="tam-q4-js">/* tam-q4-js: keeps the last few payment codes a merchant typed into the QR tool, so a code used before is one tap away instead of retyped. Stored in this browser only; nothing is sent anywhere. */
+try{(function(){
+var KEY='tam_q4_codes';
+function isAr(){return (document.documentElement.lang||'').toLowerCase().indexOf('ar')===0}
+function tt(a,e){return isAr()?a:e}
+function read(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(function(x){return typeof x==='string'&&x}):[]}catch(e){return []}}
+function write(a){try{localStorage.setItem(KEY,JSON.stringify(a.slice(0,5)))}catch(e){}}
+function add(code){if(!code||!/^[A-Za-z0-9_-]{3,40}$/.test(code))return;var a=read().filter(function(x){return x!==code});a.unshift(code);write(a)}
+function pick(code){
+ var inp=document.getElementById('tp1-code');if(!inp)return;
+ inp.value=code;inp.dispatchEvent(new Event('input',{bubbles:true}));
+ add(code);renderChips();
+}
+function renderChips(){
+ var box=document.getElementById('tam-q4-chips');if(!box)return;
+ var a=read(),cur=((document.getElementById('tp1-code')||{}).value||'').toUpperCase().replace(/^#?PAY-/,'');
+ var sig=a.join('|')+'#'+cur+'#'+isAr();
+ if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.innerHTML='';
+ var lbl=document.getElementById('tam-q4-lbl');
+ if(lbl)lbl.textContent=a.length?tt('أكواد استخدمتها قبل كده','Codes you used before'):'';
+ a.forEach(function(c){
+  var b=document.createElement('button');b.type='button';b.textContent=c;
+  if(c===cur)b.className='on';
+  b.onclick=function(){pick(c)};
+  box.appendChild(b);
+ });
+ if(a.length){
+  var cl=document.createElement('button');cl.type='button';cl.className='q4-clear';cl.textContent=tt('مسح','Clear');
+  cl.onclick=function(){try{localStorage.removeItem(KEY)}catch(e){}renderChips()};
+  box.appendChild(cl);
+ }
+}
+function addUi(){
+ var code=document.getElementById('tp1-code'),qr=document.getElementById('tp1-qrbox');
+ if(!code||!qr||document.getElementById('tam-q4-wrap'))return;
+ var w=document.createElement('div');w.id='tam-q4-wrap';
+ var l=document.createElement('div');l.id='tam-q4-lbl';
+ var c=document.createElement('div');c.id='tam-q4-chips';
+ w.appendChild(l);w.appendChild(c);
+ if(qr.parentNode)qr.parentNode.insertBefore(w,qr);
+ renderChips();
+ if(qr.dataset.q4!=='1'){
+  qr.dataset.q4='1';
+  try{new MutationObserver(function(){
+   var lk=qr.querySelector('.mono'),t=(lk?lk.textContent:''),m=t.match(/#pay-([A-Za-z0-9_-]+)\/?$/);
+   if(m&&m[1]){add(m[1].toUpperCase());renderChips()}
+  }).observe(qr,{childList:true,subtree:true})}catch(e){}
+ }
+}
+function run(){addUi();renderChips()}
+function boot(){run();setTimeout(run,700);setTimeout(run,1800);setTimeout(run,3500);
+ var m=document.getElementById('main')||document.body;
+ try{new MutationObserver(function(){setTimeout(run,120)}).observe(m,{childList:true,subtree:true})}catch(e){}
+ addEventListener('hashchange',function(){setTimeout(run,150)});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('tam-q4-js',e)}
+</script>
 </body>
 </html>
