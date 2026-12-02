@@ -11500,5 +11500,50 @@ function note(){
 var q=0; new MutationObserver(function(){ if(!q)q=requestAnimationFrame(function(){ q=0; note(); }); }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<script id="rq-gender-js">
+/* feat-87: the gender select starts empty ("اختر" / "Select") so an unknown gender is not shown as male,
+   and an empty choice is never written to the account as a value. If the user already has a gender and
+   deliberately picks the empty option, that clears it. */
+(function(){
+'use strict';
+if(window.__rqGender)return; window.__rqGender=1;
+function en(){ return (document.documentElement.lang||'ar').indexOf('en')===0; }
+function wrapForm(){
+  if(typeof personFields!=='function'||personFields.__rq){ if(typeof personFields!=='function')setTimeout(wrapForm,300); return; }
+  var orig=personFields;
+  var w=function(){
+    var h=orig.apply(this,arguments), v=arguments[0]||{};
+    var tag='<select id="pf-g" name="gender">'; var i=h.indexOf(tag); if(i<0)return h;
+    var has=(v.gender==='m'||v.gender==='f');
+    var opt='<option value=""'+(has?'':' selected')+'>'+(en()?'Select':'اختر')+'</option>';
+    return h.slice(0,i+tag.length)+opt+h.slice(i+tag.length);
+  };
+  w.__rq=1; personFields=w;
+}
+function wrapDB(){
+  if(typeof DB==='undefined'||!DB){ setTimeout(wrapDB,300); return; }
+  if(typeof DB.updateProfile==='function'&&!DB.updateProfile.__rq){
+    var up=DB.updateProfile;
+    var w=function(patch){
+      try{
+        if(patch&&patch.profile&&patch.profile.gender===''){
+          var cur=(typeof S!=='undefined'&&S.user&&S.user.profile&&S.user.profile.gender)||'';
+          if(!cur){ patch=Object.assign({},patch,{profile:Object.assign({},patch.profile)}); delete patch.profile.gender; }
+        }
+      }catch(e){}
+      return up.call(DB,patch);
+    }; w.__rq=1; DB.updateProfile=w;
+  }
+  if(typeof DB.register==='function'&&!DB.register.__rq){
+    var rg=DB.register;
+    var w2=function(a){
+      try{ if(a&&a.profile&&a.profile.gender===''){ a=Object.assign({},a,{profile:Object.assign({},a.profile)}); delete a.profile.gender; } }catch(e){}
+      return rg.call(DB,a);
+    }; w2.__rq=1; DB.register=w2;
+  }
+}
+wrapForm(); wrapDB();
+})();
+</script>
 </body>
 </html>
