@@ -11272,5 +11272,53 @@ if(window.MutationObserver){
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',sync); else sync();
 })();
 </script>
+<script id="rq-faqopen-js">
+/* feat-82: the FAQ questions you had open stay open when the language switches. The page
+   rebuilds the whole view on a switch, which closes everything, so the open set is put back
+   on the new elements. Questions you closed stay closed. */
+(function(){
+'use strict';
+if(window.__rqFaqOpen2)return; window.__rqFaqOpen2=1;
+var open={};
+function accs(){ return [].slice.call(document.querySelectorAll('.acc')); }
+function note(){
+  open={};
+  var list=accs();
+  for(var k=0;k<list.length;k++){
+    var ds=list[k].querySelectorAll('details'), on=[];
+    for(var i=0;i<ds.length;i++) if(ds[i].open) on.push(i);
+    if(on.length) open[k]=on;
+  }
+}
+document.addEventListener('toggle',function(e){
+  var t=e.target;
+  if(!t||t.tagName!=='DETAILS')return;
+  if(!t.closest||!t.closest('.acc'))return;
+  note();
+},true);
+function restore(){
+  var list=accs(), did=false;
+  for(var k=0;k<list.length;k++){
+    var want=open[k];
+    if(!want||!want.length)continue;
+    var ds=list[k].querySelectorAll('details'), any=false;
+    for(var i=0;i<ds.length;i++) if(ds[i].open) any=true;
+    if(any) continue;
+    for(var j=0;j<want.length;j++){
+      var d=ds[want[j]];
+      if(d && !d.hidden) d.open=true;
+    }
+    did=true;
+  }
+  return did;
+}
+try{
+  new MutationObserver(function(){
+    if(!Object.keys(open).length) return;
+    [40,150,400,900,1600].forEach(function(ms){ setTimeout(restore,ms); });
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+}catch(e){}
+})();
+</script>
 </body>
 </html>
