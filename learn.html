@@ -476,7 +476,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       <div class="card2">
         <label id="prNameLbl">الاسم اللي يظهر في المنصة</label>
         <input id="prName" type="text" maxlength="60" style="max-width:320px">
-        <div style="margin-top:10px"><button class="ghost" id="prSave">حفظ الاسم</button> <button class="ghost" id="prPw">تغيير كلمة السر</button> <span id="prMsg" style="font-size:13px;color:var(--green)"></span></div>
+        <div style="margin-top:10px"><button class="ghost" id="prSave">حفظ الاسم</button> <button class="ghost" id="prPw">تغيير كلمة السر</button> <span id="prMsg" role="status" aria-live="polite" aria-atomic="true" style="font-size:13px;color:var(--green)"></span></div>
         <div style="font-size:12.5px;color:var(--ink2);margin-top:10px" id="prMail"></div>
       </div>
       <div class="card2" id="stuCard" style="margin-top:12px"></div>
@@ -633,7 +633,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       badEmail:"اكتب إيميل صحيح.", wrong:"الكود غلط. اتأكد منه وجرب تاني.",
       expired:"الكود انتهت صلاحيته. اطلب كود جديد.", noAcct:"مفيش حساب بالإيميل ده. اتأكد من الإيميل أو كلّم الدعم.",
       net:"حصلت مشكلة في الاتصال. جرب تاني.", slow:"استنى لحظة قبل ما تطلب كود جديد.",
-      pwBad:"الإيميل أو كلمة السر غلط.", pwNo:"مفيش حساب بالإيميل ده.", resendIn:"إعادة الإرسال بعد ", sec:"ث",
+      pwBad:"الإيميل أو كلمة السر غلط.", pwEmpty:"اكتب كلمة السر الأول.", pwNo:"مفيش حساب بالإيميل ده.", resendIn:"إعادة الإرسال بعد ", sec:"ث",
       nvHome:"لوحتي", nvCourses:"كورساتي", nvLabs:"المعمل", nvAi:"الذكاء الاصطناعي", nvAch:"إنجازاتي", nvCat:"الدورات", nvPaths:"المسارات", nvDisc:"النقاشات", tDid:"اسأل وناقش في دوراتك",
       prT:"بياناتي", prNameLbl:"الاسم اللي يظهر في المنصة", prSave:"حفظ الاسم", prSaved:"اتحفظ ✓", prMail:"الإيميل",
       contLbl:"كمّل من هنا", contBtn:"متابعة", share:"نسخ الرابط", shared:"اتنسخ ✓",
@@ -690,7 +690,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       badEmail:"Enter a valid email.", wrong:"That code is wrong. Check it and try again.",
       expired:"That code has expired. Request a new one.", noAcct:"No account with that email. Check it or contact support.",
       net:"Connection problem. Try again.", slow:"Please wait a moment before requesting a new code.",
-      pwBad:"Wrong email or password.", pwNo:"No account with that email.", resendIn:"Resend in ", sec:"s",
+      pwBad:"Wrong email or password.", pwEmpty:"Enter your password first.", pwNo:"No account with that email.", resendIn:"Resend in ", sec:"s",
       nvHome:"Dashboard", nvCourses:"My courses", nvLabs:"The lab", nvAi:"AI tasks", nvAch:"Achievements", nvCat:"Courses", nvPaths:"Paths", nvDisc:"Discussions", tDid:"Ask and discuss in your courses",
       prT:"My details", prNameLbl:"Name shown on the platform", prSave:"Save name", prSaved:"Saved ✓", prMail:"Email",
       contLbl:"Pick up here", contBtn:"Continue", share:"Copy link", shared:"Copied ✓",
@@ -1254,7 +1254,8 @@ body.dark .brand img{filter:brightness(0) invert(1)}
   function pwLogin(){
     if (busy) return;
     var em = (elEmail.value || "").trim().toLowerCase(), p = elPw.value || "";
-    if (!em || !p) { show("err", t("pwBad")); return; }
+    if (!em) { show("err", t("badEmail")); try{elEmail.focus()}catch(e){} return; }
+    if (!p) { show("err", t("pwEmpty")); try{elPw.focus()}catch(e){} return; }
     clearMsg(); lock(true);
     auth.signInWithEmailAndPassword(em, p).then(function(){ lock(false); }).catch(function(err){
       lock(false);
