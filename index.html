@@ -1661,6 +1661,12 @@ async function allocSid(uid) {
   return '';
 }
 const DB = {
+  /* rq-boot-paint2: what the browser already knows about the signed-in user, no network read */
+  local() {
+    if (!fbAuth || !fbAuth.currentUser) return null;
+    const u = fbAuth.currentUser;
+    return { pending: true, id: u.uid, email: u.email || '', name: u.displayName || '', phone: '', photo: u.photoURL || '', links: { ...DEFAULT_LINKS }, tests: {}, verified: !!u.emailVerified };
+  },
   async me() {
     if (!fbAuth || !fbAuth.currentUser) return null;
     const u = fbAuth.currentUser, snap = await udoc(u.uid).get(), d = snap.exists ? snap.data() : {};
@@ -2763,8 +2769,8 @@ const LEARN_URL = r => r.name === 'learning' ? '/learn'
   : null;
 function render() {   const r = parse(); const _lu = LEARN_URL(r); if (_lu) { location.replace(_lu); return; }   const fn = ROUTE[r.name] || v404;
   closeModal(); closeDrawer();
-  if (S.user && S.user.mustChange && !['setup', 'privacy', 'terms'].includes(r.name)) { go('setup'); return; }
-  if (S.user && !S.user.phone && !['complete', 'lxcomplete', 'privacy', 'terms'].includes(r.name)) { S.next = S.next || location.hash.slice(1) || 'home'; go('complete'); return; }
+  if (S.user && !S.user.pending && S.user.mustChange && !['setup', 'privacy', 'terms'].includes(r.name)) { go('setup'); return; }
+  if (S.user && !S.user.pending && !S.user.phone && !['complete', 'lxcomplete', 'privacy', 'terms'].includes(r.name)) { S.next = S.next || location.hash.slice(1) || 'home'; go('complete'); return; }
   if (r.name === 'learn' && r.step != null && lastKey !== r.key) STEPI[r.cid + '.' + r.lid] = r.step;
   $('#main').innerHTML = `<div class="view">${fn(r)}</div>`;
   fixDigits($('#main')); renderHeader();
@@ -3322,11 +3328,15 @@ ROUTE.whatsnew = vWhatsNew;
     if (fbAuth) { const wait = new Promise(r => setTimeout(r, 7000)); await Promise.race([(async () => { try { await fbAuth.getRedirectResult(); } catch (e) { } await authReady; })(), wait]); }
   } catch (e) { }
   /* the signed-in session comes from the local Firebase session, never from the network: load it first, then let the remote fetch fail on its own so it can never leave a signed-in user looking signed out */
-  try { S.user = await DB.me(); } catch (e) { }
+  /* rq-boot-paint2: the first paint uses only what the browser already has - the local Firebase
+     session - so a slow or unreachable profile read cannot hold the page or show a signed-in
+     user as signed out. The full profile replaces it before the second paint. */
+  try { S.user = DB.local(); } catch (e) { }
   /* rq-boot-paint: draw the page before any remote read. The shell, the route, the header and
      the footer used to wait on Firestore, so one read that hung or failed left #main empty with
      no error. The same paint runs again below once the remote data has landed. */
   renderAll();
+  try { S.user = await DB.me(); } catch (e) { }
   try { await loadRemote(); } catch (e) { }
   try { await loadState(); } catch (e) { }
   try { await loadExtras(); } catch (e) { }
