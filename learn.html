@@ -8194,7 +8194,7 @@ function lessons(){var out=[];try{Array.prototype.forEach.call(document.querySel
  var sps=r.querySelectorAll("span"),sp=sps[0],meta=sps.length>1?String(sps[sps.length-1].textContent||""):"";
  var mm=meta.match(/(\d+)\s*(?:دقيقة|دقائق|min)/);
  out.push({id:r.getAttribute("data-lid"),t:sp?String(sp.textContent||"").trim():"",min:mm?+mm[1]:0})})}catch(e){}return out}
-function card(ls,done,left,has,c,A){
+function card(ls,done,left,has,c,A,Q){
  var n=ls.length,d=done.length,pct=n?Math.round(d/n*100):0;
  var h='<div id="'+AID+'" data-c="'+esc(c)+'" style="margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--paper)">'
  +'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">'
@@ -8205,6 +8205,10 @@ function card(ls,done,left,has,c,A){
  if(mins>0){
   var hrs=Math.round(mins/60*10)/10;
   h+='<p style="font-size:12.5px;margin:8px 0 0;color:var(--muted)">'+esc(A?"باقي لك نحو "+mins+" دقيقة"+(hrs>=1?" (حوالي "+hrs+" ساعة)":""):"About "+mins+" minutes left"+(hrs>=1?" (about "+hrs+" hours)":""))+'</p>';
+ }
+ if(Q&&Q.n>0){
+  var qn=(Q.n===1)?(A?"سؤال واحد":""):(A?Q.n+" أسئلة":"");
+  h+='<p style="font-size:12.5px;margin:6px 0 0;color:var(--muted)">'+esc(A?"جاوبت صح على "+Q.r+" من "+qn:"You answered "+Q.r+" of "+Q.n+" question"+(Q.n===1?"":"s")+" correctly")+'</p>';
  }
  if(!n){
   h+='<p style="font-size:13px;margin:10px 0 0;color:var(--muted)">'+esc(A?"مفيش دروس متسجلة للكورس ده في الصفحة، فمفيش نشاط أعرضه.":"This page lists no lessons for this course, so there is no activity to show.")+'</p></div>';
@@ -8252,9 +8256,11 @@ function paint(force){
   var pr=s.exists?(s.data().lessons||{}):{};
   var done=[],left=[];
   ls.forEach(function(l){(pr[l.id]&&pr[l.id].done)?done.push(l):left.push(l)});
+  var Q={n:0,r:0};
+  Object.keys(pr).forEach(function(k){var sq=(pr[k]&&pr[k].sq)||{};Object.keys(sq).forEach(function(ix){Q.n++;if(sq[ix]&&sq[ix].ok)Q.r++})});
   if(cid()!==c){BUSY=false;return}
   SIG=sig;BUSY=false;
-  place(card(ls,done,left,s.exists,c,ar()));
+  place(card(ls,done,left,s.exists,c,ar(),Q));
  },function(){BUSY=false});
 }
 document.addEventListener("click",function(e){
