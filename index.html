@@ -4431,12 +4431,16 @@ AFTER.push(async r => {
 /* ---------- TAM: payment links, live order status, verify invoice, CSV export, re-upload receipt ---------- */
 function vPay(r) {
   const code = String(r.id || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  const payWarn = '<span role="img" aria-hidden="true" style="display:inline-flex;width:44px;height:44px;color:var(--warn,#b45309)"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 7.6v5.3"/><path d="M12 16.3h.01"/></svg></span>';
+  const payCard = () => `<div class="card stack" style="text-align:center;justify-items:center;padding:36px 22px">${payWarn}<h2 class="h2">${T('رابط الدفع غير متاح', 'Payment link unavailable')}</h2><p class="muted" style="max-width:46ch">${T('الرابط غير صحيح أو أوقفته الإدارة.', 'The link is invalid or was disabled by the team.')}</p><a class="btn" href="/learn">${T('العودة لسرمد ليرننج', 'Back to Sarmad Learning')}</a></div>`;
+  const payShell = inner => `<section class="wrap" style="padding-block:40px;max-width:640px"><div id="paybox">${inner}</div></section>`;
+  if (!code) return payShell(payCard());
   fbDb.collection('paylinks').doc(code).get().then(d => {
     const box = $('#paybox'); if (!box) return; const x = d.exists ? d.data() : null;
-    if (!x || !x.active) { box.innerHTML = certState('', T('رابط الدفع غير متاح', 'Payment link unavailable'), T('الرابط غير صحيح أو أوقفته الإدارة.', 'The link is invalid or was disabled by the team.')); return; }
+    if (!x || !x.active) { box.innerHTML = payCard(); return; }
     box.innerHTML = `<div class="card stack" style="gap:14px;padding:28px;text-align:center;justify-items:center">${tamMark(40)}<h2 class="h2" style="margin:0">${esc(L(x.title))}</h2>${x.note ? `<p class="muted" style="max-width:48ch">${esc(L(x.note))}</p>` : ''}<div class="pay-amt">${fmtMoney(+x.amount)}</div><button class="btn primary lg" data-act="payLink" data-v="${esc(code)}">${T('ادفع عبر تم', 'Pay with Tam')}</button><span class="xs muted">${T('الدفع بتحويل بنكي ثم رفع الإيصال، وتؤكده الإدارة.', 'Pay by bank transfer, then upload the receipt; the team confirms it.')}</span></div>`; box.dataset.t = JSON.stringify({ t: x.title, a: +x.amount });
   }).catch(() => { const b = $('#paybox'); if (b) b.innerHTML = `<p class="muted">${T('تعذر تحميل الرابط.', 'Could not load the link.')}</p>`; });
-  return `<section class="wrap" style="padding-block:40px;max-width:640px"><div id="paybox"><div class="spin" style="margin:60px auto"></div></div></section>`;
+  return payShell('<div class="spin" style="margin:60px auto"></div>');
 }
 ROUTE.pay = vPay;
 A.payLink = el => { const b = $('#paybox'); if (!b || !b.dataset.t) return; if (!S.user) return needAuth(); const d = JSON.parse(b.dataset.t); openCheckout({ title: d.t, amount: d.a, payLink: el.dataset.v }); };
