@@ -11108,17 +11108,20 @@ function open(){
   box=document.createElement('div'); box.id='rq-anq';
   var bar=document.createElement('div'); bar.className='rq-anq-bar';
   var back=document.createElement('button'); back.type='button';
-  back.setAttribute('data-a','رجوع لسرمد|Back to Sarmad');
-  back.textContent=A('رجوع لسرمد','Back to Sarmad');
+  var ttl=document.createElement('span');
+  function anqL(){try{return localStorage.getItem('anq_lang')==='en'?'en':'ar'}catch(e){return 'ar'}}
+  function anqBar(){var a2=anqL()!=='en';back.textContent=a2?'رجوع لسرمد':'Back to Sarmad';if(ttl)ttl.textContent=a2?'انجدني':'Anqudni'}
+  anqBar();
   back.addEventListener('click',function(){ location.hash='#home'; });
-  try{window.addEventListener('message',function(ev){var dd=ev.data;if(dd&&dd.anqLang){var isAr=dd.anqLang==='ar';back.textContent=isAr?'رجوع لسرمد':'Back to Sarmad'}})}catch(e){}
-  var ttl=document.createElement('span'); ttl.setAttribute('data-a','انجدني|Anqudni'); ttl.textContent=A('انجدني','Anqudni');
+  try{window.addEventListener('message',function(ev){var dd=ev.data;if(dd&&dd.anqLang){try{localStorage.setItem('anq_lang',dd.anqLang)}catch(e){};anqBar()}})}catch(e){}
   bar.appendChild(back); bar.appendChild(ttl);
   var f=document.createElement('iframe');
   f.title=L2('انجدني','Anqudni');
   f.setAttribute('allow','clipboard-write; geolocation');
 f.allowFullscreen=true;f.setAttribute('allowfullscreen','true');
   f.srcdoc = PORTAL.replace('<head>', '<head><script>window.ANQ_API=' + JSON.stringify(API) + ';<\/script>');
+  try{f.addEventListener('load',function(){anqBar()})}catch(e){}
+  setTimeout(anqBar,800);setTimeout(anqBar,2500);
   box.appendChild(bar); box.appendChild(f);
   document.body.appendChild(box);
   document.documentElement.classList.add('rq-anq-open');
