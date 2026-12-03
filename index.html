@@ -12680,6 +12680,37 @@ function count(){
   var box = $id('at-list'); var n = box ? box.querySelectorAll('[data-at-uid]').length : 0;
   if (n) note(TT('عدد الطلبات المستنية: ','Waiting: ') + dg(n));
 }
+/* Reads through the Firestore REST endpoint with a field projection. A collection-group where() needs an index nobody has created, and an unfiltered read would pull every merchant's base64 ID photos, so this selects only the small profile fields and filters on the client. */
+function fv(v){
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return v.doubleValue;
+  if ('timestampValue' in v) return Date.parse(v.timestampValue) || 0;
+  return null;
+}
+async function listSubmitted(u){
+  var tok = await u.getIdToken();
+  var pid = (typeof firebase !== 'undefined' && firebase.app && firebase.app().options && firebase.app().options.projectId) || 'saemad-8a204';
+  var fields = ['status','name','nid','gov','phone','city','address','submitted','idFront','idBack'];
+  var res = await fetch('https://firestore.googleapis.com/v1/projects/' + pid + '/databases/(default)/documents:runQuery', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + tok },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'tam', allDescendants: true }], select: { fields: fields.map(function(f){ return { fieldPath: f }; }) } } })
+  });
+  var j = null; try { j = await res.json(); } catch(e){}
+  if (!res.ok) { var er = new Error((j && j[0] && j[0].error && j[0].error.message) || ('http ' + res.status)); er.code = res.status === 403 ? 'permission-denied' : 'http-' + res.status; throw er; }
+  var rows = [];
+  (j || []).forEach(function(x){
+    var doc = x && x.document; if (!doc || !doc.name) return;
+    var m = /\/users\/([^\/]+)\/tam\/profile$/.exec(doc.name); if (!m) return;
+    var d = {}; var f = doc.fields || {};
+    Object.keys(f).forEach(function(k){ d[k] = fv(f[k]); });
+    if (d.status === 'submitted') rows.push({ uid: m[1], d: d });
+  });
+  return rows;
+}
 async function load(){
   var box = $id('at-list'); if (!box || BUSY) return;
   BUSY = true; box.innerHTML = ''; note(TT('جارٍ التحميل...','Loading...'));
@@ -12688,9 +12719,7 @@ async function load(){
     if (!u) { note(TT('سجّل الدخول بحساب الأدمن الأول.','Sign in with the admin account first.')); BUSY = false; return; }
     var rl = await role(u);
     if (!rl) { note(TT('الحساب ده مش أدمن.','This account is not an admin.')); BUSY = false; return; }
-    var snap = await fbDb.collectionGroup('tam').where('status','==','submitted').get();
-    var rows = [];
-    snap.forEach(function(d){ if (d.id !== 'profile') return; var par = d.parent && d.parent.parent; rows.push({ uid: par ? par.id : '', d: d.data() || {} }); });
+    var rows = await listSubmitted(u);
     rows.sort(function(a,b){ return ms(b.d.submitted) - ms(a.d.submitted); });
     if (!rows.length) { note(TT('مفيش طلبات مستنية المراجعة.','No applications are waiting for review.')); BUSY = false; return; }
     box.innerHTML = rows.map(card).join('');
