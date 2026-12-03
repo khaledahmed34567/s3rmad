@@ -1709,6 +1709,9 @@ const DB = {
   async resetPassword(email) { await fbAuth.sendPasswordResetEmail(email.trim()); },
   async logout() { if (fbAuth) await fbAuth.signOut(); },
   async updateProfile(patch) {
+    /* rq-profile-save-guard: nothing may write the account document from the local placeholder the
+       first paint uses - a blank phone or blank profile fields must never reach Firestore. */
+    if (S.user && S.user.pending) throw new Error('profile-loading');
     const u = cu(); await ensureUserDoc(u); await udoc(u.uid).set(patch, { merge: true });
     if (patch.name) { try { await u.updateProfile({ displayName: patch.name }); } catch (e) { } }
     return this.me();
@@ -2933,6 +2936,10 @@ const FORMS = {
     const n = S.next || 'account'; S.next = null; await loadState(); renderHeader(); toast(T('تم حفظ بياناتك', 'Your details are saved')); go(n);
   },
   async profile(f) {
+    /* rq-profile-save-guard: this form was drawn from the local placeholder while the profile read
+       is still in flight, so its blank fields would be written over the stored ones. Refuse until the
+       real profile is in hand. */
+    if (S.user && S.user.pending) { const e0 = $('#auth-err'); if (e0) e0.textContent = T('جارٍ تحميل بياناتك. حاول بعد لحظة.', 'Your profile is still loading. Try again in a moment.'); return; }
     const d = new FormData(f), err = $('#auth-err'), ph = normPhone(d.get('phone'));
     if (!ph) { err.textContent = phoneErr(); return; }
     const patch = { name: d.get('name').trim(), phone: ph, profile: { gender: d.get('gender'), birth: d.get('birth'), city: d.get('city') } };
