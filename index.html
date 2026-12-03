@@ -125,7 +125,10 @@ button.chip:hover{border-color:var(--fg)} .chip.on{background:var(--fg);color:va
 .pop a .ic{grid-row:span 2;width:38px;height:38px;border-radius:10px;background:var(--bg3);display:grid;place-items:center}
 .pop a small{color:var(--muted);font-weight:var(--wb);line-height:1.5}
 .drawer{position:fixed;inset:0;z-index:160;background:var(--bg);padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));overflow:auto;display:flex;flex-direction:column;gap:6px;animation:rise .25s both}
+  /* rq-drawer-lock: while the drawer is on screen the page behind it does not scroll. */
+  html:has(#drawer){overflow:hidden}
 .drawer a{padding:14px 6px;font-size:1.35rem;font-weight:var(--wh);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .drawer a[aria-current="page"]{color:var(--accent)}
 .announce{background:var(--inv-bg);color:var(--inv-fg);font-size:.88rem}
 .announce .wrap{display:flex;gap:14px;align-items:center;justify-content:center;min-height:40px;padding-block:6px;text-align:center}
 .announce button{background:none;border:0;opacity:.8;margin-inline-start:auto}
@@ -1961,9 +1964,10 @@ const routeHref = h => h === 'learning' ? '/learn' : '#' + h;
 function openDrawer() {
   /* rq-nav-one: the drawer is the same list, in the drawer's order, with the drawer's wording. */
   const items = navAll().map(e => [e.href || routeHref(e.k), typeof e.drawer === 'function' ? e.drawer() : e.drawer]);
+  const cur = (location.hash || '#home').split('/')[0];
   const d = document.createElement('div'); d.className = 'drawer'; d.id = 'drawer';
   d.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="logo" style="--lw:104px"></span><button class="ib" data-act="closeDrawer" aria-label="close">${icon('x')}</button></div>
-    ${items.map(([h, n]) => `<a href="${h}" data-act="closeDrawer">${n}${icon('arrow', 'flip')}</a>`).join('')}
+    ${items.map(([h, n]) => `<a href="${h}" data-act="closeDrawer"${h === cur ? ' aria-current="page"' : ''}>${n}${icon('arrow', 'flip')}</a>`).join('')}
     <div class="row" style="margin-top:18px"><button class="btn ghost" data-act="lang">${icon('globe')} ${lang === 'ar' ? 'English' : 'العربية'}</button><button class="btn ghost" data-act="theme">${icon(isDark() ? 'sun' : 'moon')} ${isDark() ? T('فاتح', 'Light') : T('داكن', 'Dark')}</button></div>`;
   $('#overlay').appendChild(d); fixDigits(d);
 }
@@ -8618,7 +8622,7 @@ function navState(){
     if(a.classList.contains('rq-skip'))return;
     var t=(a.getAttribute('href')||'').replace('#','');
     if(!t)return;
-    if(t===h&&!done[t]){done[t]=1;a.setAttribute('aria-current','page')}else a.removeAttribute('aria-current');
+    if(t===h){a.setAttribute('aria-current','page')}else{a.removeAttribute('aria-current')}
   });
 }
 var busy=false;
