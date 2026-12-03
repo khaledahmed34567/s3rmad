@@ -11982,5 +11982,84 @@ setTimeout(sweep,600);setTimeout(sweep,1600);setTimeout(sweep,3000);
 try{addEventListener('hashchange',function(){setTimeout(sweep,200)})}catch(e){}
 })()}catch(e){if(window.console)console.warn('tam-q18-js',e)}
 </script>
+<script id="tam-q19-js">/* tam-q19-js: a quote-items card for the Tam amount calculator. A merchant selling more than one thing types each item's price and count, sees the sum, and drops that sum into the calculator's amount box with one tap, so the coupon and the quote link work on the bundle total. Rows stay while the page is open; nothing is stored or sent, and no existing element or handler is changed. */
+try{(function(){
+var ST=[{p:'',q:'1'}];
+function isAr(){return (document.documentElement.lang||'').toLowerCase().indexOf('ar')===0}
+function T(a,e){return isAr()?a:e}
+var GROUP=/^[0-9]{1,3}([,\u066C\u00A0\u2009 ]{1}[0-9]{3})+(\.[0-9]*)?$/;
+var EURO=/^[0-9]{1,3}(\.[0-9]{3})+,[0-9]{1,2}$/;
+function plain(v){if(EURO.test(v))return v.replace(/\./g,'').replace(',','.');if(GROUP.test(v))return v.replace(/[,\u066C\u00A0\u2009 ]/g,'');return v}
+function num(v){var s=plain(String(v==null?'':v)).replace(/[^\d.]/g,''),x=parseFloat(s);return isFinite(x)?x:0}
+function money(n){try{return n.toLocaleString(isAr()?'ar-EG':'en-US',{minimumFractionDigits:0,maximumFractionDigits:2})}catch(e){return String(n)}}
+function cur(){try{var l=document.querySelector('label[for="tp1-amt"]'),m=l&&(l.textContent||'').match(/\(([^)]+)\)/);if(m&&m[1].trim())return m[1].trim()}catch(e){}return T('جنيه','EGP')}
+function host(){var a=document.getElementById('tp1-amt');if(!a)return null;var c=a.closest?a.closest('.card'):null;return c}
+function sum(){var s=0;for(var i=0;i<ST.length;i++){var p=num(ST[i].p),q=Math.floor(num(ST[i].q));if(q<1)q=0;s+=p*q}return Math.round(s*100)/100}
+function render(){
+ var box=document.getElementById('tam-q19');if(!box)return;
+ var h='<h3 class="h3" style="margin:0">'+T('بنود العرض','Quote items')+'</h3>'
+  +'<p class="muted sm" style="margin:0">'+T('لو العرض فيه أكتر من بند، اكتب سعر كل بند وعدده. الإجمالي بيتحسب لوحده، وبعدين تحطه في خانة المبلغ فوق.','If a quote has more than one item, enter each price and count. The total adds up here, and you can drop it into the amount box above.')+'</p>';
+ for(var i=0;i<ST.length;i++){
+  h+='<div class="row" data-i="'+i+'" style="gap:8px;align-items:flex-end;flex-wrap:nowrap">'
+   +'<div class="field" style="flex:1;min-width:0;margin:0"><label for="tam-q19-p'+i+'">'+T('سعر البند','Item price')+'</label><input id="tam-q19-p'+i+'" data-q19="p" inputmode="decimal" autocomplete="off" dir="ltr" value="'+String(ST[i].p).replace(/"/g,'&quot;')+'" placeholder="500"></div>'
+   +'<div class="field" style="width:88px;flex:none;margin:0"><label for="tam-q19-q'+i+'">'+T('العدد','Count')+'</label><input id="tam-q19-q'+i+'" data-q19="q" inputmode="numeric" autocomplete="off" dir="ltr" value="'+String(ST[i].q).replace(/"/g,'&quot;')+'" placeholder="1"></div>'
+   +(ST.length>1?'<button type="button" class="btn" data-q19="del" data-i="'+i+'" aria-label="'+T('حذف البند','Remove item')+'" title="'+T('حذف البند','Remove item')+'" style="flex:none;padding-inline:12px">'+T('حذف','Remove')+'</button>':'')
+   +'</div>';
+ }
+ var s=sum();
+ h+='<div style="display:grid;gap:8px;margin-top:4px">'
+  +'<span id="tam-q19-sum" aria-live="polite" style="font-weight:700">'+T('الإجمالي: ','Total: ')+money(s)+' '+cur()+'</span>'
+  +'<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">'
+  +'<button type="button" class="btn" data-q19="add">'+T('إضافة بند','Add item')+'</button>'
+  +'<button type="button" class="btn" data-q19="use" id="tam-q19-use"'+(s>0?'':' disabled')+'>'+T('استخدم الإجمالي','Use this total')+'</button>'
+  +'</div></div>';
+ box.innerHTML=h;
+}
+function use(){
+ var s=sum();if(!(s>0))return;
+ var a=document.getElementById('tp1-amt');if(!a)return;
+ a.value=String(s);
+ try{a.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}
+ try{a.focus()}catch(e){}
+ var b=document.getElementById('tam-q19-use');
+ if(b){var t=b.textContent;b.textContent=T('تم ✓','Done ✓');setTimeout(function(){if(b.textContent===T('تم ✓','Done ✓'))b.textContent=t},1600)}
+}
+function bind(box){
+ box.addEventListener('input',function(e){
+  var t=e.target;if(!t||!t.getAttribute||!t.getAttribute('data-q19'))return;
+  var row=t.closest('[data-i]');if(!row)return;
+  var i=+row.getAttribute('data-i'),k=t.getAttribute('data-q19');if(!(i>=0)||i>=ST.length)return;
+  var v=t.value,p=plain(v);
+  if(p!==v){t.value=p}
+  if(k==='p'||k==='q'){ST[i][k]=t.value}
+  var el=document.getElementById('tam-q19-sum');
+  if(el)el.textContent=T('الإجمالي: ','Total: ')+money(sum())+' '+cur();
+  var u=document.getElementById('tam-q19-use');if(u)u.disabled=!(sum()>0);
+ });
+ box.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('[data-q19]'):null;if(!t)return;
+  var a=t.getAttribute('data-q19');
+  if(a==='add'){ST.push({p:'',q:'1'});render()}
+  else if(a==='del'){var i=+t.getAttribute('data-i');if(i>=0&&i<ST.length&&ST.length>1){ST.splice(i,1);render()}}
+  else if(a==='use'){use()}
+ });
+}
+function mount(){
+ var h=host();if(!h)return;
+ var box=document.getElementById('tam-q19');
+ if(!box){
+  box=document.createElement('div');box.id='tam-q19';box.className='card stack';box.style.cssText='gap:10px;margin-top:12px';
+  h.parentNode.insertBefore(box,h.nextSibling);bind(box);
+ }
+ render();
+}
+function boot(){mount();setTimeout(mount,700);setTimeout(mount,1800);setTimeout(mount,3500);
+ try{new MutationObserver(function(){setTimeout(mount,120)}).observe(document.getElementById('main')||document.body,{childList:true,subtree:true})}catch(e){}
+ addEventListener('hashchange',function(){setTimeout(mount,150)});
+ try{new MutationObserver(function(){setTimeout(render,60)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})}catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})()}catch(e){if(window.console)console.warn('tam-q19-js',e)}
+</script>
 </body>
 </html>
