@@ -8772,5 +8772,19 @@ setTimeout(function(){capture();paint(false)},6000);
 setTimeout(function(){paint(false)},4000);
 })()}catch(e){if(window.console)console.warn("feat-round126",e)}
 </script>
+<script id="feat-round127-js">
+/* Round 127: the profile gate focuses its heading for screen readers, and the browser's default
+   focus ring drew a black box above the title on every first load. Headings with tabindex="-1"
+   are not tab-reachable, so they need no ring; the dialog's focus is still announced. */
+(function(){
+  try{
+    if(document.getElementById('feat-round127-css')) return;
+    var st=document.createElement('style');
+    st.id='feat-round127-css';
+    st.textContent='h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:none !important}';
+    document.head.appendChild(st);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
