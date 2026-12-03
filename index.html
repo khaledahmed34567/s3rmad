@@ -1837,7 +1837,31 @@ const isDark = () => (getTheme() ? getTheme() === 'dark' : matchMedia('(prefers-
 function applyLang() { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; }
 
 function navItems() {
-  return [['services', T('الخدمات', 'Services')], ['apps', T('التطبيقات', 'Apps')], ['aitasks', T('الذكاء الاصطناعي', 'AI tasks')], ['lab', T('المعمل', 'Lab')], ['gift', T('ساعد غيرك', 'Help someone')], ['tam', T('تم', 'Tam')], ['pricing', T('الأسعار', 'Pricing')], ['about', T('عنّا', 'About')]];
+  /* rq-nav-one: the row has one source. Every item is here, in row order, including the three that
+     used to be written straight into the header (learning, anqudni, and the platform menu). */
+  return [
+    ['services', T('الخدمات', 'Services')],
+    ['apps', T('التطبيقات', 'Apps')],
+    ['learn', T('سرمد ليرننج', 'Sarmad Learning'), '/learn'],
+    ['anqudni', T('انجدني', 'Anqudni')],
+    ['platform', T('المنصة', 'Platform'), '', 'pop'],
+    ['aitasks', T('الذكاء الاصطناعي', 'AI tasks')],
+    ['lab', T('المعمل', 'Lab')],
+    ['gift', T('ساعد غيرك', 'Help someone')],
+    ['tam', T('تم', 'Tam')],
+    ['pricing', T('الأسعار', 'Pricing')],
+    ['about', T('عنّا', 'About')]
+  ];
+}
+function navPop() {
+  return `<div class="menu-wrap"><button data-act="pop" aria-haspopup="true">${T('المنصة', 'Platform')} ${icon('chev')}</button>
+        <div class="pop"><a href="#platform"><span class="ic">${icon('pen')}</span><b>${T('سرمد بلاتفورم', 'Sarmad Platform')}</b><small>${T('المدونة والمقالات', 'Blog and articles')}</small></a>
+        <a href="/learn"><span class="ic">${icon('book')}</span><b>${T('سرمد ليرننج', 'Sarmad Learning')}</b><small>${T('كورسات بالفيديو والصوت والاختبارات', 'Courses with video, audio and quizzes')}</small></a></div></div>`;
+}
+function navRow(nav, r) {
+  /* rq-nav-one: one map for the whole row, so an item cannot exist in one place and not another. */
+  return nav.map(it => it[3] === 'pop' ? navPop()
+    : `<a href="${it[2] || ('#' + it[0])}" class="${r.name === it[0] ? 'on' : ''}">${it[1]}</a>`).join('');
 }
 function portals() {
   return [['home', 'main', T('سرمد', 'Sarmad')], ['platform', 'platform', T('سرمد بلاتفورم', 'Sarmad Platform')], ['learning', 'learning', T('سرمد ليرننج', 'Sarmad Learning')], ['tam', 'tam', T('تم', 'Tam')]];
@@ -1853,13 +1877,7 @@ function renderHeader() {
   <div class="hdr"><div class="wrap">
     <a href="#home" class="logo" aria-label="${T('سرمد - الرئيسية', 'Sarmad - Home')}"></a>
     <nav class="nav" aria-label="main">
-      ${nav.slice(0, 2).map(([h, n]) => `<a href="#${h}" class="${r.name === h ? 'on' : ''}">${n}</a>`).join('')}
-      <a href="/learn">${T('سرمد ليرننج', 'Sarmad Learning')}</a>
-      <a href="#anqudni">${T('انجدني', 'Anqudni')}</a>
-      <div class="menu-wrap"><button data-act="pop" aria-haspopup="true">${T('المنصة', 'Platform')} ${icon('chev')}</button>
-        <div class="pop"><a href="#platform"><span class="ic">${icon('pen')}</span><b>${T('سرمد بلاتفورم', 'Sarmad Platform')}</b><small>${T('المدونة والمقالات', 'Blog and articles')}</small></a>
-        <a href="/learn"><span class="ic">${icon('book')}</span><b>${T('سرمد ليرننج', 'Sarmad Learning')}</b><small>${T('كورسات بالفيديو والصوت والاختبارات', 'Courses with video, audio and quizzes')}</small></a></div></div>
-      ${nav.slice(2).map(([h, n]) => `<a href="#${h}" class="${r.name === h ? 'on' : ''}">${n}</a>`).join('')}
+      ${navRow(nav, r)}
     </nav>
     <div class="tools">
       ${typeof bellBtn === 'function' ? bellBtn() : ''}<button class="ib" data-act="search" aria-label="${T('بحث', 'Search')}">${icon('search')}</button>
