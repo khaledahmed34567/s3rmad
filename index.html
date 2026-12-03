@@ -1970,8 +1970,9 @@ function openDrawer() {
     ${items.map(([h, n]) => `<a href="${h}" data-act="closeDrawer"${h === cur ? ' aria-current="page"' : ''}>${n}${icon('arrow', 'flip')}</a>`).join('')}
     <div class="row" style="margin-top:18px"><button class="btn ghost" data-act="lang">${icon('globe')} ${lang === 'ar' ? 'English' : 'العربية'}</button><button class="btn ghost" data-act="theme">${icon(isDark() ? 'sun' : 'moon')} ${isDark() ? T('فاتح', 'Light') : T('داكن', 'Dark')}</button></div>`;
   $('#overlay').appendChild(d); fixDigits(d);
+  document.querySelectorAll('[data-act="drawer"]').forEach(b => b.setAttribute('aria-expanded', 'true'));
 }
-const closeDrawer = () => { const d = $('#drawer'); if (d) d.remove(); };
+const closeDrawer = () => { const d = $('#drawer'); if (d) d.remove(); document.querySelectorAll('[data-act="drawer"]').forEach(b => b.setAttribute('aria-expanded', 'false')); };
 
 /* command palette */
 const SEARCH_EXTRA = { labs: [], tasks: [] };
@@ -4073,9 +4074,9 @@ function vInvoice(r) {
 }
 A.printInv = () => A.printCert();
 const maskName = n => String(n || '').split(/\s+/).filter(Boolean).map(w => w.length < 3 ? w : w[0] + '•'.repeat(Math.min(5, w.length - 2)) + w.slice(-1)).join(' ');
-function verifyForm(v) { return `<form class="row noprint" data-vform style="gap:8px;margin-top:18px;justify-content:center"><input class="inp mono" dir="ltr" name="ref" value="${esc(v || '')}" placeholder="CRT-XXXXXXXXXX / TAM-XXXXXX" style="max-width:260px" autocomplete="off"><button class="btn" type="submit">${T('تحقق', 'Verify')}</button></form>`; }
+function verifyForm(v) { return `<form class="row noprint" data-vform style="gap:8px;margin-top:18px;justify-content:center"><input class="inp mono" dir="ltr" name="ref" aria-label="${T('رقم الشهادة أو الفاتورة', 'Certificate or invoice number')}" value="${esc(v || '')}" placeholder="CRT-XXXXXXXXXX / TAM-XXXXXX" style="max-width:260px" autocomplete="off"><button class="btn" type="submit">${T('تحقق', 'Verify')}</button></form>`; }
 document.addEventListener('submit', e => { const f = e.target.closest && e.target.closest('[data-vform]'); if (!f) return; e.preventDefault(); const v = (f.ref.value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (v) go('verify-' + v); });
-const vRes = (ok, h, p, rows) => `<div class="vres ${ok ? 'ok' : 'bad'}"><div class="vres-h"><span class="vres-i">${ok ? icon('check') : '!'}</span><div><h2 class="h2" style="margin:0">${h}</h2><p class="muted" style="margin:4px 0 0">${p}</p></div></div>${rows ? `<div class="vres-b">${rows.map(r => `<div class="inv-r"><span class="muted">${r[0]}</span><b${r[2] ? ' class="mono" dir="ltr"' : ''}>${r[1]}</b></div>`).join('')}</div>` : ''}</div>`;
+const vRes = (ok, h, p, rows) => `<div class="vres ${ok ? 'ok' : 'bad'}" role="status" aria-live="polite"><div class="vres-h"><span class="vres-i">${ok ? icon('check') : '!'}</span><div><h2 class="h2" style="margin:0">${h}</h2><p class="muted" style="margin:4px 0 0">${p}</p></div></div>${rows ? `<div class="vres-b">${rows.map(r => `<div class="inv-r"><span class="muted">${r[0]}</span><b${r[2] ? ' class="mono" dir="ltr"' : ''}>${r[1]}</b></div>`).join('')}</div>` : ''}</div>`;
 async function _invLoad(ref) {
   const u = fbAuth && fbAuth.currentUser;
   if (u) { try { const f = await DB.invoice(ref); if (f && f.userId === u.uid) return f; } catch (e) { } }
@@ -4715,7 +4716,7 @@ ${a(336, 61, T('الرقم التسلسلي', 'Serial no.'))}${a(336, 212, 'QR')
   };
   const CARD = () => `<section class="sec" style="padding-top:0"><div class="wrap" style="max-width:720px"><div class="card stack" style="gap:12px"><h3 class="h3" style="margin:0">${T('تحقق من فاتورة', 'Verify an invoice')}</h3><p class="sm muted" style="margin:0">${T('ارفع صورة الفاتورة (سرمد أو رقيم) وسنقرأ الرمز ونخبرك إن كانت صحيحة، أو اكتب رقمها.', 'Upload an image of the invoice (Sarmad or Raqeem) and we read its code and tell you if it is valid, or type its number.')}</p>
 <label class="btn primary" style="text-align:center;cursor:pointer;display:block">${T('ارفع صورة الفاتورة', 'Upload invoice image')}<input type="file" id="ivf" accept="image/*" style="display:none"></label>
-<form class="row" data-form="verifyInv" style="gap:8px"><input name="ref" dir="ltr" placeholder="TAM-XXXXXXXX / RQ-XXXXXX-XXXXXX" style="flex:1" required><button class="btn" type="submit">${T('تحقق', 'Verify')}</button></form>
+<form class="row" data-form="verifyInv" style="gap:8px"><input name="ref" dir="ltr" aria-label="${T('رقم الفاتورة', 'Invoice number')}" placeholder="TAM-XXXXXXXX / RQ-XXXXXX-XXXXXX" style="flex:1" required><button class="btn" type="submit">${T('تحقق', 'Verify')}</button></form>
 <div id="ivres" aria-live="polite"></div>
 <details><summary class="sm" style="cursor:pointer">${T('وين رقم الفاتورة؟', 'Where is the invoice number?')}</summary><div style="margin-top:10px;text-align:center">${HELP()}<p class="xs muted" style="margin:6px 0 0">${T('الرقم التسلسلي في أعلى الفاتورة، وتحته الرمز والباركود والبصمة في أسفلها. مثال توضيحي ببيانات وهمية.', 'The serial number is at the top; the QR, barcode and fingerprint are at the bottom. Illustration with dummy data.')}</p></div></details></div></div></section>`;
   AFTER.push(r => { if (r.name !== 'tam') return; const v = $('#main .view'); if (!v) return; v.querySelectorAll('[data-form="verifyInv"]').forEach(f => { const c = f.closest('section'); if (c) c.remove(); }); v.insertAdjacentHTML('beforeend', CARD()); const i = document.getElementById('ivf'); if (i) i.addEventListener('change', () => onFile(i)); });
@@ -4803,7 +4804,7 @@ ${a(336, 61, T('الرقم التسلسلي', 'Serial no.'))}${a(336, 212, 'QR')
   };
   const CARD = () => `<section class="sec" style="padding-top:0"><div class="wrap" style="max-width:720px"><div class="card stack" style="gap:12px"><h3 class="h3" style="margin:0">${T('تحقق من فاتورة', 'Verify an invoice')}</h3><p class="sm muted" style="margin:0">${T('ارفع صورة الفاتورة (سرمد أو رقيم) وسنقرأ الرمز ونخبرك إن كانت صحيحة، أو اكتب رقمها.', 'Upload an image of the invoice (Sarmad or Raqeem) and we read its code and tell you if it is valid, or type its number.')}</p>
 <label class="btn primary" style="text-align:center;cursor:pointer;display:block">${T('ارفع صورة الفاتورة', 'Upload invoice image')}<input type="file" id="ivf" accept="image/*" style="display:none"></label>
-<form class="row" data-form="verifyInv" style="gap:8px"><input name="ref" dir="ltr" placeholder="TAM-XXXXXXXX / RQ-XXXXXX-XXXXXX" style="flex:1" required><button class="btn" type="submit">${T('تحقق', 'Verify')}</button></form>
+<form class="row" data-form="verifyInv" style="gap:8px"><input name="ref" dir="ltr" aria-label="${T('رقم الفاتورة', 'Invoice number')}" placeholder="TAM-XXXXXXXX / RQ-XXXXXX-XXXXXX" style="flex:1" required><button class="btn" type="submit">${T('تحقق', 'Verify')}</button></form>
 <div id="ivres" aria-live="polite"></div>
 <details><summary class="sm" style="cursor:pointer">${T('وين رقم الفاتورة؟', 'Where is the invoice number?')}</summary><div style="margin-top:10px;text-align:center">${HELP()}<p class="xs muted" style="margin:6px 0 0">${T('الرقم التسلسلي في أعلى الفاتورة، وتحته الرمز والباركود والبصمة في أسفلها. مثال توضيحي ببيانات وهمية.', 'The serial number is at the top; the QR, barcode and fingerprint are at the bottom. Illustration with dummy data.')}</p></div></details></div></div></section>`;
   AFTER.push(r => { if (r.name !== 'tam') return; const v = $('#main .view'); if (!v) return; v.querySelectorAll('[data-form="verifyInv"]').forEach(f => { const c = f.closest('section'); if (c) c.remove(); }); v.insertAdjacentHTML('beforeend', CARD()); const i = document.getElementById('ivf'); if (i) i.addEventListener('change', () => onFile(i)); });
@@ -12170,6 +12171,24 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   window.addEventListener('hashchange', boot);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+
+<script id="rq-drawer-aria">
+/* rq-drawer-aria: the menu button says whether the drawer is open, from first paint onwards. */
+(function () {
+  if (window.__rqDrawerAria) return; window.__rqDrawerAria = 1;
+  function mark() {
+    var open = !!document.getElementById('drawer');
+    [].forEach.call(document.querySelectorAll('[data-act="drawer"]'), function (b) {
+      if (!b.hasAttribute('aria-controls')) b.setAttribute('aria-controls', 'drawer');
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  function boot() { mark(); setTimeout(mark, 400); setTimeout(mark, 1500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  var hdr = document.getElementById('hdr');
+  if (hdr) new MutationObserver(function () { setTimeout(mark, 0); }).observe(hdr, { childList: true, subtree: true });
 })();
 </script>
 </body>
