@@ -389,6 +389,24 @@ body.dark .brand img{filter:brightness(0) invert(1)}
 @media(max-width:520px){#studyHelper .sh-grid{grid-template-columns:1fr}}
 
 </style>
+<style id="paperCss">
+#paperFinder .pf-wrap{padding:18px}
+#paperFinder .pf-sub{margin:0 0 12px;font-size:13px;color:var(--ink2);line-height:1.7;text-align:start}
+#paperFinder .pf-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#pfQ{flex:1 1 200px;min-width:170px;max-width:460px;border:1px solid var(--line);background:var(--cream);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
+#paperFinder .pf-msg{font-size:13px;color:var(--ink2);min-height:16px;margin-top:10px}
+#paperFinder .pf-msg.err{color:#b3261e}
+#pfOut{display:flex;flex-direction:column;margin-top:6px}
+#pfOut .pf-item{padding:12px 0;border-top:1px solid var(--line)}
+#pfOut .pf-item:first-child{border-top:0}
+#pfOut a.pf-t{display:block;font-weight:600;font-size:14.5px;color:var(--ink);text-decoration:none;line-height:1.6;text-align:start}
+#pfOut a.pf-t:hover{color:#e8530e;text-decoration:underline}
+#pfOut .pf-meta{font-size:12.5px;color:var(--ink2);margin-top:5px;text-align:start}
+#pfOut .pf-meta b{font-weight:600;color:var(--ink)}
+#pfOut .pf-doi{font-size:12px;color:var(--ink2);margin-top:3px;text-align:start;word-break:break-all}
+#pfOut .pf-meta .pf-au{display:block}
+#pfOut .pf-meta .pf-ct{display:block;margin-top:2px;white-space:nowrap}
+</style>
 </head>
 <body>
 
@@ -519,6 +537,18 @@ body.dark .brand img{filter:brightness(0) invert(1)}
         </div>
       </div>
     </div>
+<div class="sec" id="paperFinder">
+  <h2 data-ar="ابحث عن ورقة علمية" data-en="Find a research paper">ابحث عن ورقة علمية</h2>
+  <div class="card2 pf-wrap">
+    <p class="pf-sub" data-ar="اكتب موضوع أو كلمة مفتاحية من درسك، وهنجيب أوراق حقيقية بمؤلفيها وسنة نشرها وعدد الاستشهادات، مع رابط للورقة نفسها." data-en="Type a topic or a keyword from your lesson and get real papers with their authors, publication year and citation count, plus a link to the paper itself.">اكتب موضوع أو كلمة مفتاحية من درسك، وهنجيب أوراق حقيقية بمؤلفيها وسنة نشرها وعدد الاستشهادات، مع رابط للورقة نفسها.</p>
+    <div class="pf-bar">
+      <input id="pfQ" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="photosynthesis" aria-label="topic">
+      <button class="lv-btn pri" type="button" id="pfGo" data-ar="ابحث" data-en="Search">ابحث</button>
+    </div>
+    <div class="pf-msg" id="pfMsg" role="status" aria-live="polite"></div>
+    <div id="pfOut"></div>
+  </div>
+</div>
     <div class="sec">
       <h2 id="prT">بياناتي</h2>
       <div class="card2">
@@ -9158,6 +9188,70 @@ setTimeout(function(){paint(false)},4000);
   else whenVisible();
 })();
 
+</script>
+<script id="paperJs">
+(function(){
+  'use strict';
+  var busy=false, lastList=null;
+  function ar(){return (document.documentElement.lang||'ar').indexOf('ar')===0;}
+  function T(a,b){return ar()?a:b;}
+  function $(i){return document.getElementById(i);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function msg(t,err){var m=$('pfMsg'); if(!m)return; m.className='pf-msg'+(err?' err':''); m.textContent=t||'';}
+  function paintStatic(){
+    var root=$('paperFinder'); if(!root)return;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-ar]'),function(el){el.textContent=ar()?el.getAttribute('data-ar'):el.getAttribute('data-en');});
+    var q=$('pfQ');
+    if(q){q.setAttribute('aria-label',T('موضوع أو كلمة مفتاحية','Topic or keyword'));}
+  }
+  function render(list){
+    var out=$('pfOut'); if(!out)return;
+    if(!list||!list.length){out.innerHTML='';return;}
+    out.innerHTML=list.map(function(w){
+      var t=(w.title||'').trim(); if(!t)return '';
+      var au=(w.authorships||[]).map(function(a){return (a.author&&a.author.display_name)||''}).filter(Boolean);
+      var auTxt=au.slice(0,3).join(', ')+(au.length>3?T(' وآخرون',' et al.'):'');
+      var yr=w.publication_year||'';
+      var cit=w.cited_by_count||0;
+      var href=w.doi||w.id||'#';
+      var doi=(w.doi||'').replace(/^https?:\/\/doi\.org\//,'');
+      return '<div class="pf-item">'+
+        '<a class="pf-t" href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(t)+'</a>'+
+        '<div class="pf-meta">'+(auTxt?'<span class="pf-au">'+esc(auTxt)+'</span>':'')+
+        '<span class="pf-ct">'+(yr?'<b>'+esc(yr)+'</b>':'')+(yr?' · ':'')+esc(cit)+' '+esc(T('استشهاد','citations'))+'</span></div>'+
+        (doi?'<div class="pf-doi"><span dir="ltr">doi:'+esc(doi)+'</span></div>':'')+
+        '</div>';
+    }).join('');
+  }
+  function run(){
+    var q=($('pfQ')||{}).value||''; q=q.trim();
+    if(!q){msg(T('اكتب موضوع الأول.','Type a topic first.'),1);return;}
+    if(busy)return; busy=true;
+    var btn=$('pfGo'); if(btn)btn.disabled=true;
+    msg(T('بندوّر في الأوراق…','Searching papers…'));
+    var url='https://api.openalex.org/works?search='+encodeURIComponent(q)+'&per-page=6&select=id,title,publication_year,cited_by_count,doi,authorships';
+    fetch(url,{mode:'cors'}).then(function(r){
+      if(!r.ok)throw new Error('http'+r.status);
+      return r.json();
+    }).then(function(j){
+      var list=((j&&j.results)||[]).filter(function(w){return w&&w.title});
+      lastList=list;
+      if(!list.length){msg(T('مفيش أوراق بالموضوع ده. جرّب كلمة أوسع.','No papers for that topic. Try a broader keyword.'));render([]);return;}
+      msg(''); render(list);
+    }).catch(function(){
+      lastList=null;
+      msg(T('مش قادر يجيب نتايج دلوقتي. جرّب تاني بعد شوية.','Could not load results right now. Try again in a moment.'),1);
+    }).then(function(){busy=false;if(btn)btn.disabled=false;});
+  }
+  function wire(){
+    var b=$('pfGo'); if(b&&!b.__w){b.__w=1;b.addEventListener('click',run);}
+    var i=$('pfQ'); if(i&&!i.__w){i.__w=1;i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();run();}});}
+    var lb=$('langBtn');
+    if(lb&&!lb.__w2){lb.__w2=1;lb.addEventListener('click',function(){setTimeout(function(){paintStatic();if(lastList)render(lastList);},80);setTimeout(function(){paintStatic();if(lastList)render(lastList);},420);});}
+    paintStatic();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+})();
 </script>
 </body>
 </html>
