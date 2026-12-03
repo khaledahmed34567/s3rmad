@@ -11185,6 +11185,9 @@ document.addEventListener('click', function (e) {
 #rq-anq .rq-anq-bar button button{font:inherit;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:7px 14px;cursor:pointer;min-height:32px}
 #rq-anq .rq-anq-bar button:focus-visible button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 html.rq-anq-open,html.rq-anq-open body{overflow:hidden}
+#rq-anq-slot{display:flex;flex-direction:column;min-height:calc(100vh - 96px)}
+#rq-anq.rq-inline{position:static;inset:auto;z-index:auto;flex:1;min-height:calc(100vh - 96px)}
+#rq-anq.rq-inline iframe{flex:1;min-height:calc(100vh - 140px)}
 </style>
 <script id="sarmad-anqudni">
 (function(){
@@ -11208,11 +11211,12 @@ function applyLang(root){
 var box=null;
 function close(){
   if(!box)return;
-  box.parentNode.removeChild(box); box=null;
+  if(box.parentNode) box.parentNode.removeChild(box);
+  box=null;
   document.documentElement.classList.remove('rq-anq-open');
 }
 
-function open(){
+function open(host){
   if(box)return;
   box=document.createElement('div'); box.id='rq-anq';
   var bar=document.createElement('div'); bar.className='rq-anq-bar';
@@ -11232,8 +11236,9 @@ f.allowFullscreen=true;f.setAttribute('allowfullscreen','true');
   try{f.addEventListener('load',function(){anqBar()})}catch(e){}
   setTimeout(anqBar,800);setTimeout(anqBar,2500);
   box.appendChild(bar); box.appendChild(f);
-  document.body.appendChild(box);
-  document.documentElement.classList.add('rq-anq-open');
+  /* rq-anq-route: the route mounts this page inside #main; the full-screen overlay stays as a fallback. */
+  if(host){ box.classList.add('rq-inline'); host.appendChild(box); }
+  else { document.body.appendChild(box); document.documentElement.classList.add('rq-anq-open'); }
   try{
     if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
       var bx=box; bx.classList.add('rq-in');
@@ -11259,10 +11264,26 @@ var FL = {
 
 function sync(){
   var h=(location.hash||'').toLowerCase();
-  if(h.indexOf('#anqudni')===0){ open(); }
+  /* rq-anq-route: when the route renders the page itself the overlay has nothing left to do. */
+  if(h.indexOf('#anqudni')===0){ if(!document.getElementById('rq-anq-slot')) open(); }
   else { close(); }
 }
 window.addEventListener('hashchange',sync);
+/* rq-anq-route: #anqudni is a real route. It renders the page itself, so the home page is never drawn
+   behind it and a visitor is never left on home if the overlay fails to open. The overlay above stays
+   only as a fallback for a hash that arrives before the router has rendered. */
+function vAnq(){
+  return '<section class="sec" style="padding:0"><div id="rq-anq-slot" aria-label="'+(L2('انجدني','Anqudni'))+'"></div></section>';
+}
+ROUTE.anqudni = vAnq;
+AFTER.push(function(r){
+  if(r.name!=='anqudni') return;
+  var slot=document.getElementById('rq-anq-slot');
+  if(!slot) return;
+  if(box && box.querySelector('iframe')){ if(box.parentNode) box.parentNode.removeChild(box); box.classList.add('rq-inline'); document.documentElement.classList.remove('rq-anq-open'); slot.appendChild(box); return; }
+  if(box) close();
+  open(slot);
+});
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&box){ location.hash='#home'; }
 },true);
