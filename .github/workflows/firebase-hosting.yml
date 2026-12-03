@@ -37,7 +37,7 @@ jobs:
           DEST=id/assets
           mkdir -p "$DEST/human/models" "$DEST/tesseract/core" "$DEST/tesseract/lang"
           fetch() { # url dest sha256
-            curl -fsSL --retry 3 --retry-delay 2 -o "$2" "$1"
+            curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors --connect-timeout 20 -o "$2" "$1"
             echo "$3  $2" | sha256sum -c -
           }
           fetch https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/dist/human.js "$DEST/human/human.js" 5f240e5d2d60459f07aaa7df2cb129fd3f954c78dd05581cf6f8a30646779013
