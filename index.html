@@ -2153,6 +2153,8 @@ async function fsBuf(id) { const { parts, type } = await fsParts(id); return awa
    ============================================================ */
 const arrow = () => icon('arrow', 'flip');const anqPulse = (sz) => '<svg viewBox="0 0 100 100" width="' + sz + '" height="' + sz + '" aria-hidden="true"><path d="M10 50 L30 50 L39 30 L50 70 L59 42 L90 42" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+const anqFig = (sz) => '<svg viewBox="0 0 100 100" width="' + sz + '" height="' + sz + '" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16C18 40 32 50 50 50C68 50 82 40 86 16M50 50V60M50 62C40 54 26 60 30 73C33 82 44 86 50 94C56 86 67 82 70 73C74 60 60 54 50 62Z"/><circle cx="42" cy="20" r="7"/><path d="M62 10L67 26"/></g></svg>';
+
 const pageHead = (eyebrow, title, lead, extra = '') => `<section class="sec" style="padding-bottom:clamp(28px,4vw,48px)"><div class="wrap"><span class="eyebrow">${eyebrow}</span><h1 class="h1" style="max-width:20ch">${title}</h1>${lead ? `<p class="lead" style="margin-top:20px">${lead}</p>` : ''}${extra}</div></section>`;
 const secHead = (eyebrow, title, lead, right = '') => `<div class="sec-head"><div><span class="eyebrow">${eyebrow}</span><h2 class="h2">${title}</h2>${lead ? `<p class="lead" style="margin-top:14px">${lead}</p>` : ''}</div>${right}</div>`;
 const checks = arr => `<ul style="list-style:none;padding:0;margin:0;display:grid;gap:12px">${arr.map(x => `<li style="display:flex;gap:12px;align-items:flex-start"><span style="color:var(--accent);margin-top:.2em">${icon('check')}</span><span>${esc(x)}</span></li>`).join('')}</ul>`;
@@ -2289,7 +2291,7 @@ function vHome() {
       <div class="row sm muted" style="gap:16px;flex-wrap:wrap;margin-top:2px"><span>${T('كمان في سرمد:', 'Also in Sarmad:')}</span><a class="link" href="/learn">${T('سرمد ليرننج', 'Sarmad Learning')}</a><a class="link" href="https://raqeem.qd.je/">${T('رقيم', 'Raqeem')}</a></div>
     </div>
     <div class="card stack" style="gap:14px;align-items:center;text-align:center;padding:clamp(20px,3vw,32px)">
-      <div style="width:112px;height:112px;border-radius:26px;display:grid;place-items:center;background:#e50d06">${anqPulse(64)}</div>
+      <div style="width:112px;height:112px;border-radius:26px;display:grid;place-items:center;background:#e50d06">${anqFig(64)}</div>
       <div><h3 class="h3" style="margin:0">${T('انجدني', 'Injedni')}</h3><p class="muted sm" style="margin:6px 0 0">${T('أندرويد · مجاني', 'Android · free')}</p></div>
       <p class="muted sm" style="margin:0">${T('من غير تسجيل للاستخدام الأساسي: الأرقام والبطاقة والمستشفيات مفتوحة.', 'No sign-up for the basics: numbers, the card and hospitals are open.')}</p>
     </div>
