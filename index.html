@@ -1695,6 +1695,7 @@ function parse() {
   if (h === 'lx-complete') return { name: 'lxcomplete', key: h };
   if (h.startsWith('track-')) return { name: 'track', id: h.slice(6), key: h };
   if (h.startsWith('test-')) return { name: 'test', id: h.slice(5), key: h };
+  if (/^anqudni/i.test(h)) return { name: 'anqudni', key: h };
   return { name: h, key: h };
 }
 const portalOf = n => ({ app: 'main', platform: 'platform', post: 'platform', learning: 'learning', course: 'learning', learn: 'learning', track: 'learning', test: 'learning', lxlogin: 'learning', lxsignup: 'learning', lxcomplete: 'learning', aid: 'learning', gift: 'learning', pay: 'tam', cert: 'learning', invoice: 'tam', verify: 'tam', tam: 'tam' }[n] || 'main');
@@ -2624,6 +2625,7 @@ const ROUTE = {
   'admin-certs': vAdminCerts
 };
 function routeTitle(r) {
+  if (r.name === 'anqudni') return 'انجدني | Anqudni';
   const m = { home: T('سرمد للتصميم البرمجي', 'Sarmad Software Design'), services: T('الخدمات', 'Services'), apps: T('التطبيقات', 'Apps'), tam: T('تم - بوابة الدفع', 'Tam Payments'), pricing: T('الأسعار', 'Pricing'), gift: T('ساعد غيرك', 'Help someone'), about: T('من نحن', 'About'), contact: T('تواصل معنا', 'Contact'), platform: T('سرمد بلاتفورم', 'Sarmad Platform'), learning: T('سرمد ليرننج', 'Sarmad Learning'), login: T('تسجيل الدخول', 'Sign in'), signup: T('إنشاء حساب', 'Create account'), account: T('حسابي', 'My account'), app: (APPS.find(a => a.id === r.id) ? L(APPS.find(a => a.id === r.id).name) : T('تطبيق', 'App')), complete: T('أكمل بياناتك', 'Complete your details'), 'admin-certs': T('اعتماد الشهادات', 'Certificates approval'), lxlogin: T('دخول المتعلم', 'Learner sign in'), lxsignup: T('حساب متعلم جديد', 'New learner account'), lxcomplete: T('أكمل بيانات الدراسة', 'Complete study details'), track: T('مسار', 'Track'), test: T('قياس المستوى', 'Level test'), privacy: T('الخصوصية', 'Privacy'), terms: T('الشروط', 'Terms') };
   let t = m[r.name];
   if (r.name === 'post') { const p = POSTS.find(x => x.id === r.id); t = p && L(p.t); }
@@ -2631,6 +2633,7 @@ function routeTitle(r) {
   return (t || '404') + (r.name === 'home' ? '' : ' | ' + T('سرمد', 'Sarmad'));
 }
 ROUTE.resetpw = vResetPw;
+ROUTE.anqudni = vHome;
 let lastKey = null;
 const LEARN_URL = r => r.name === 'learning' ? '/learn'
   : r.name === 'course' ? (r.id ? '/learn#course-' + r.id : '/learn#cat')
