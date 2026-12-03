@@ -1543,7 +1543,7 @@ const toMs = v => (v && v.toMillis ? v.toMillis() : typeof v === 'number' ? v : 
 const cu = () => { if (!fbAuth || !fbAuth.currentUser) throw new Error('auth'); return fbAuth.currentUser; };
 /* ---------- activation gate (OTP) ---------- */
 const OTPW = 'https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
-async function sendReceipt(kind, extra) { try { const u = fbAuth && fbAuth.currentUser; if (!u) return; const t = await u.getIdToken(); await fetch(OTPW + '/receipt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ t, kind }, extra || {})) }); } catch (e) { } }
+async function sendReceipt(kind, extra) { try { const u = fbAuth && fbAuth.currentUser; if (!u) return false; const t = await u.getIdToken(); const r = await fetch(OTPW + '/receipt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ t, kind }, extra || {})) }); return !!(r && r.ok); } catch (e) { return false; } }
 const GATE = { until: 0, uid: '', after: null };
 async function gateActive() {
   const u = fbAuth && fbAuth.currentUser; if (!u) return false;
@@ -5511,7 +5511,7 @@ function doSubmit(n,uid,account,payload){
   TP.busy = true; tpRender(); var d = payload;
   var batch=fbDb.batch();batch.set(tdoc('profile'),{ name: d.name, nid: n.v, dob: n.dob, gender: (d.gen === 'm' || d.gen === 'f') ? d.gen : n.gender, gov: GOV[d.gov] ? d.gov : n.gov, phone: d.phone, city: d.city, address: d.address, consent: true, status: 'submitted', idFront: !!(TP.flags.id && TP.img.front), idBack: !!(TP.flags.id && TP.img.back), submitted: tsNow(), v: 1 }, {merge:true});
   if (TP.flags.id){ ['front', 'back'].forEach(function(k){ batch.set(tdoc('id' + k.charAt(0).toUpperCase() + k.slice(1)),{ img: TP.img[k].img, w: TP.img[k].w, h: TP.img[k].h, at: tsNow() }); }); }
-  batch.commit().then(function(){if(!tpSame(uid,account))return; try{localStorage.removeItem('tp_draft_'+uid)}catch(e){} TP.status = 'submitted'; TP.prof={submitted:Date.now()}; TP.busy = false; TP.step = 9; tpRender(); toast(T('تم إرسال بياناتك', 'Your details were sent')); try { sendReceipt('tam_received'); } catch (e) { } }).catch(function(e){if(!tpSame(uid,account))return; TP.busy = false; tpRender(); var denied = e && (e.code === 'permission-denied' || e.code === 'firestore/permission-denied'); err('sub', denied ? T('طلبك تحت المراجعة حاليًا، مش محتاج تبعت تاني. لو محتاج تعدّل بياناتك تواصل مع الدعم.', 'Your application is under review. You do not need to send it again. Contact support if you need to change your details.') : T('تعذر الإرسال. حاول تاني.', 'Could not send. Try again.')); });
+  batch.commit().then(function(){if(!tpSame(uid,account))return; try{localStorage.removeItem('tp_draft_'+uid)}catch(e){} TP.status = 'submitted'; TP.prof={submitted:Date.now()}; TP.busy = false; TP.step = 9; tpRender(); toast(T('تم إرسال بياناتك', 'Your details were sent')); try { sendReceipt('tam_received').then(function(ok){ if (ok === false) { try { toast(T('تم إرسال بياناتك، لكن إيميل التأكيد ما اتبعتش. بياناتك محفوظة.', 'Your details were sent, but the confirmation email did not go out. Your details are saved.')); } catch (e) { } } }, function(){ }); } catch (e) { } }).catch(function(e){if(!tpSame(uid,account))return; TP.busy = false; tpRender(); var denied = e && (e.code === 'permission-denied' || e.code === 'firestore/permission-denied'); err('sub', denied ? T('طلبك تحت المراجعة حاليًا، مش محتاج تبعت تاني. لو محتاج تعدّل بياناتك تواصل مع الدعم.', 'Your application is under review. You do not need to send it again. Contact support if you need to change your details.') : T('تعذر الإرسال. حاول تاني.', 'Could not send. Try again.')); });
 }
 async function wipe(){
  if(TP.busy||!confirm(T('تحذف بياناتك وصور البطاقة من تم؟ التوثيق لا يُلغى من هذا الزر، تواصل مع الدعم لإلغائه.','Delete your Tam details and ID photos? This does not revoke verification. Contact support to revoke it.')))return;
@@ -5571,8 +5571,6 @@ AFTER.push(function(r){
   if (r.name === 'tamportal' && S.user){ TP.loaded = false; TP.step = 0; tpLoad().then(function(applied){if(applied)tpRender();}).catch(function(){ TP.readError=true; TP.loaded = true; tpRender(); }); }
   if (r.name === 'tam'){ var c = document.querySelector('.tam-hero .cta'); if (c && !c.querySelector('[href="#tamportal"]')) c.insertAdjacentHTML('beforeend', '<a class="btn" href="#tamportal">' + T('بوابة تم', 'Tam portal') + '</a>'); }
 });
-/*TESTHOOK*/
-if (parse().name === 'tamportal' || parse().name === 'tam') { try { render(); } catch (e) {} }
 })();
 </script>
 <script id="tam-pay-js">
@@ -12601,6 +12599,221 @@ function dtMount() {
 }
 AFTER.push(dtMount);
 
+</script>
+<script id="sarmad-admin-tam-js">
+/* sarmad-admin-tam-js: a Tam portal tab inside the existing admin page. It lists the applications waiting for review, opens the ID photos, and approves or rejects them. Approve writes status approved on the application and switches on the TAMKYC coupon the merchant side reads, because the merchant dashboard treats that coupon as the verification itself; without it an approved application still shows as under review. Reject writes status rejected plus the reason the merchant reads on their dashboard. Additive: it adds one tab next to the existing ones and loads nothing until the tab is opened. */
+try{(function(){
+if(window.__atAdmin) return; window.__atAdmin = 1;
+function $id(i){ return document.getElementById(i); }
+function en(){ try { return String(document.documentElement.lang || 'ar').slice(0,2) === 'en'; } catch(e){ return false; } }
+function TT(a,b){ return en() ? b : a; }
+function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function dg(v){ var s = String(v == null ? '' : v); return en() ? s : s.replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+var GOVS = {"01":["القاهرة","Cairo"],"02":["الإسكندرية","Alexandria"],"03":["بورسعيد","Port Said"],"04":["السويس","Suez"],"11":["دمياط","Damietta"],"12":["الدقهلية","Dakahlia"],"13":["الشرقية","Sharqia"],"14":["القليوبية","Qalyubia"],"15":["كفر الشيخ","Kafr El Sheikh"],"16":["الغربية","Gharbia"],"17":["المنوفية","Monufia"],"18":["البحيرة","Beheira"],"19":["الإسماعيلية","Ismailia"],"21":["الجيزة","Giza"],"22":["بني سويف","Beni Suef"],"23":["الفيوم","Fayoum"],"24":["المنيا","Minya"],"25":["أسيوط","Assiut"],"26":["سوهاج","Sohag"],"27":["قنا","Qena"],"28":["أسوان","Aswan"],"29":["الأقصر","Luxor"],"31":["البحر الأحمر","Red Sea"],"32":["الوادي الجديد","New Valley"],"33":["مطروح","Matrouh"],"34":["شمال سيناء","North Sinai"],"35":["جنوب سيناء","South Sinai"],"88":["مولود بالخارج","Born abroad"]};
+function ms(v){ try { if (v && typeof v.toMillis === 'function') return v.toMillis(); if (typeof v === 'number') return v; if (v && typeof v.seconds === 'number') return v.seconds * 1000; } catch(e){} return 0; }
+function when(v){ var t = ms(v); if (!t) return '—'; var d = new Date(t); function p(n){ return (n < 10 ? '0' : '') + n; } return dg(d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes())); }
+function css(){
+  if ($id('at-css')) return;
+  var s = document.createElement('style'); s.id = 'at-css';
+  s.textContent = '#rqTabTam{display:block;width:100%}'
+   + '#rqTabTam .at-card{display:block;width:100%;max-width:none;padding:18px;margin:0 0 12px;background:var(--bg,#fff);border:1px solid var(--line,#e5e0d5);border-radius:14px}'
+   + '#rqTabTam .at-hd{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:nowrap}'
+   + '#rqTabTam .at-nm{font-weight:700;font-size:1.02rem;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}'
+   + '#rqTabTam .at-st{flex:0 0 auto;white-space:nowrap;padding:2px 9px;border-radius:6px;background:var(--bg3,#f1ece0);font-size:.75rem;color:var(--muted,#6b7280)}'
+   + '#rqTabTam .at-g{margin:12px 0 0}'
+   + '#rqTabTam .at-r{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(0,0,0,.07)}'
+   + '#rqTabTam .at-r:last-child{border-bottom:0}'
+   + '#rqTabTam .at-k{flex:0 0 auto;white-space:nowrap;color:#6b7280;font-size:.86rem}'
+   + '#rqTabTam .at-v{flex:1 1 auto;min-width:0;text-align:end;overflow-wrap:anywhere}'
+   + '#rqTabTam .at-ph img{display:block;width:100%;max-width:340px;height:auto;border-radius:10px;border:1px solid rgba(0,0,0,.12);margin:8px 0}'
+   + '#rqTabTam .at-rej textarea{width:100%;min-height:64px;border-radius:10px;border:1px solid rgba(0,0,0,.18);padding:10px;font:inherit;background:var(--bg,#fff);color:inherit;resize:vertical}'
+   + '#rqTabTam .at-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}'
+   + '#rqTabTam .at-a .btn{min-height:38px;white-space:nowrap;flex:0 1 auto}'
+   + '@media (max-width:560px){#rqTabTam .at-a .btn{flex:1 1 30%;min-width:0;padding:8px 6px;font-size:.86rem}#rqTabTam .at-card{padding:14px}}';
+  (document.head || document.documentElement).appendChild(s);
+}
+function shell(){
+  return '<div style="display:block;width:100%"><div class="row" style="justify-content:space-between;align-items:center;margin-top:0;gap:10px">'
+   + '<h2 class="h3" style="margin:0">' + TT('طلبات تم المستنية','Tam applications waiting') + '</h2>'
+   + '<button type="button" class="btn sm" data-at="reload">' + TT('تحديث','Refresh') + '</button></div>'
+   + '<p class="muted sm" id="at-msg" style="margin:8px 0 12px"></p><div id="at-list"></div></div>';
+}
+async function role(u){
+  if (typeof acRole === 'function') { try { var r = await acRole(u); if (r) return r; } catch(e){} }
+  try { var e1 = String(u.email || '').toLowerCase(); var d = await fbDb.collection('admins').doc(e1).get(); if (d.exists && d.data().status !== 'revoked') return { role:'admin' }; } catch(e){}
+  try { var d2 = await fbDb.collection('admins').doc(u.uid).get(); if (d2.exists && d2.data().status !== 'revoked') return { role:'admin' }; } catch(e){}
+  return null;
+}
+function card(row){
+  var d = row.d || {};
+  var gov = d.gov ? (GOVS[d.gov] ? GOVS[d.gov][en() ? 1 : 0] : d.gov) : '';
+  var photos = (d.idFront && d.idBack) ? TT('مرفوعة','Uploaded') : TT('مش مرفوعة','Not uploaded');
+  function line(k, v){ return '<div class="at-r"><span class="at-k">' + k + '</span><span class="at-v">' + v + '</span></div>'; }
+  return '<article class="at-card" data-at-uid="' + esc(row.uid) + '">'
+   + '<div class="at-hd"><b class="at-nm">' + esc(d.name || TT('بدون اسم','No name')) + '</b>'
+   + '<span class="at-st">' + TT('قيد المراجعة','Under review') + '</span></div>'
+   + '<div class="at-g">'
+   + line(TT('رقم البطاقة','ID number'), esc(d.nid || ''))
+   + line(TT('المحافظة','Governorate'), esc(gov))
+   + line(TT('الهاتف','Phone'), esc(d.phone || ''))
+   + line(TT('المدينة','City'), esc(d.city || ''))
+   + line(TT('العنوان','Address'), esc(d.address || ''))
+   + line(TT('تاريخ الإرسال','Sent'), when(d.submitted))
+   + line(TT('صور البطاقة','ID photos'), photos)
+   + '</div>'
+   + '<div class="at-a">'
+   + '<button type="button" class="btn sm" data-at="ph">' + TT('عرض الصور','Show photos') + '</button>'
+   + '<button type="button" class="btn sm primary" data-at="ok">' + TT('اعتماد','Approve') + '</button>'
+   + '<button type="button" class="btn sm" data-at="no">' + TT('رفض','Reject') + '</button>'
+   + '</div>'
+   + '<div class="at-ph" data-at-ph hidden></div>'
+   + '<div class="at-rej" data-at-rej hidden style="margin-top:10px">'
+   + '<textarea maxlength="500" placeholder="' + TT('سبب الرفض، بيظهر للمتجر','Rejection reason, the merchant sees it') + '"></textarea>'
+   + '<div class="at-a"><button type="button" class="btn sm" data-at="noGo">' + TT('تأكيد الرفض','Confirm rejection') + '</button>'
+   + '<button type="button" class="btn sm" data-at="noCancel">' + TT('إلغاء','Cancel') + '</button></div></div>'
+   + '<div data-at-res style="margin-top:10px"></div>'
+   + '</article>';
+}
+var BUSY = false;
+function note(txt){ var m = $id('at-msg'); if (m) m.textContent = txt; }
+function count(){
+  var box = $id('at-list'); var n = box ? box.querySelectorAll('[data-at-uid]').length : 0;
+  if (n) note(TT('عدد الطلبات المستنية: ','Waiting: ') + dg(n));
+}
+async function load(){
+  var box = $id('at-list'); if (!box || BUSY) return;
+  BUSY = true; box.innerHTML = ''; note(TT('جارٍ التحميل...','Loading...'));
+  try {
+    var u = (typeof fbAuth !== 'undefined' && fbAuth) ? fbAuth.currentUser : null;
+    if (!u) { note(TT('سجّل الدخول بحساب الأدمن الأول.','Sign in with the admin account first.')); BUSY = false; return; }
+    var rl = await role(u);
+    if (!rl) { note(TT('الحساب ده مش أدمن.','This account is not an admin.')); BUSY = false; return; }
+    var snap = await fbDb.collectionGroup('tam').where('status','==','submitted').get();
+    var rows = [];
+    snap.forEach(function(d){ if (d.id !== 'profile') return; var par = d.parent && d.parent.parent; rows.push({ uid: par ? par.id : '', d: d.data() || {} }); });
+    rows.sort(function(a,b){ return ms(b.d.submitted) - ms(a.d.submitted); });
+    if (!rows.length) { note(TT('مفيش طلبات مستنية المراجعة.','No applications are waiting for review.')); BUSY = false; return; }
+    box.innerHTML = rows.map(card).join('');
+    count();
+  } catch(e){
+    var code = String((e && (e.code || e.message)) || '');
+    note(/permission|insufficient|denied/i.test(code)
+      ? TT('مش قادر أقرأ الطلبات: قواعد Firestore رافضة قراءة مجموعة tam عبر المستخدمين. محتاج قاعدة collection group للأدمن.','Could not read applications: Firestore rules refuse the cross-user tam collection-group read. An admin collection group rule is needed.')
+      : TT('حصلت مشكلة في تحميل الطلبات. حاول تاني.','Something went wrong loading applications. Try again.'));
+  }
+  BUSY = false;
+}
+async function photos(art, uid, b){
+  var box = art.querySelector('[data-at-ph]'); if (!box) return;
+  if (!box.hidden) { box.hidden = true; b.textContent = TT('عرض الصور','Show photos'); return; }
+  box.hidden = false; b.textContent = TT('إخفاء الصور','Hide photos');
+  if (box.getAttribute('data-loaded') === '1') return;
+  box.innerHTML = '<p class="muted sm">' + TT('جارٍ تحميل الصور...','Loading photos...') + '</p>';
+  try {
+    var res = await Promise.all(['idFront','idBack'].map(function(n){ return fbDb.collection('users').doc(uid).collection('tam').doc(n).get(); }));
+    box.innerHTML = res.map(function(s){
+      var v = s.exists ? (s.data() || {}) : null, img = v && v.img;
+      return img ? '<img src="' + esc(img) + '" alt="">' : '<p class="muted sm">' + TT('مفيش صورة.','No photo.') + '</p>';
+    }).join('');
+    box.setAttribute('data-loaded','1');
+  } catch(e){ box.innerHTML = '<p class="muted sm">' + TT('تعذر تحميل الصور.','Could not load the photos.') + '</p>'; }
+}
+function said(art, html){ var r = art.querySelector('[data-at-res]'); if (r) r.innerHTML = html; }
+async function approve(art, uid, b){
+  b.disabled = true; said(art, '<p class="muted sm">' + TT('جارٍ الاعتماد...','Approving...') + '</p>');
+  try {
+    var email = (fbAuth.currentUser && fbAuth.currentUser.email) || '';
+    var bt = fbDb.batch();
+    bt.set(fbDb.collection('users').doc(uid).collection('tam').doc('profile'), { status:'approved', reviewedAt: tsNow(), reviewedBy: email }, { merge:true });
+    bt.set(fbDb.collection('coupons').doc('TAMKYC-' + uid), { active:true, uid:uid, at: tsNow(), by: email }, { merge:true });
+    await bt.commit();
+    var mail = false; try { mail = await sendReceipt('tam_approved', { uid: uid }); } catch(e){ mail = false; }
+    said(art, '<p class="muted sm">' + TT('تم الاعتماد.','Approved.')
+      + (mail === true ? TT(' وإيميل التبليغ اتبعت.',' Notification email sent.')
+                       : TT(' لكن إيميل التبليغ ما اتبعتش.',' But the notification email did not go out.')) + '</p>');
+    setTimeout(function(){ try { art.remove(); count(); } catch(e){} }, 1600);
+  } catch(e){
+    b.disabled = false; b.removeAttribute('data-armed'); b.textContent = TT('اعتماد','Approve');
+    var code = String((e && (e.code || e.message)) || '');
+    said(art, '<p class="muted sm">' + (/permission|insufficient|denied/i.test(code)
+      ? TT('مرفوض من القواعد: مش مسموح للأدمن يكتب حالة الطلب أو الكوبون.','Refused by the rules: the admin may not write the application status or the coupon.')
+      : TT('تعذر الاعتماد. حاول تاني.','Could not approve. Try again.')) + '</p>');
+  }
+}
+async function reject(art, uid, b, why){
+  if (b) b.disabled = true;
+  said(art, '<p class="muted sm">' + TT('جارٍ الرفض...','Rejecting...') + '</p>');
+  try {
+    var email = (fbAuth.currentUser && fbAuth.currentUser.email) || '';
+    var payload = { status:'rejected', reviewedAt: tsNow(), reviewedBy: email };
+    if (why) payload.reason = why;
+    await fbDb.collection('users').doc(uid).collection('tam').doc('profile').set(payload, { merge:true });
+    var mail = false; try { mail = await sendReceipt('tam_rejected', { uid: uid, reason: why }); } catch(e){ mail = false; }
+    said(art, '<p class="muted sm">' + TT('تم الرفض.','Rejected.')
+      + (mail === true ? TT(' وإيميل التبليغ اتبعت.',' Notification email sent.')
+                       : TT(' لكن إيميل التبليغ ما اتبعتش.',' But the notification email did not go out.')) + '</p>');
+    setTimeout(function(){ try { art.remove(); count(); } catch(e){} }, 1600);
+  } catch(e){
+    if (b) b.disabled = false;
+    var code = String((e && (e.code || e.message)) || '');
+    said(art, '<p class="muted sm">' + (/permission|insufficient|denied/i.test(code)
+      ? TT('مرفوض من القواعد: مش مسموح للأدمن يكتب حالة الطلب.','Refused by the rules: the admin may not write the application status.')
+      : TT('تعذر الرفض. حاول تاني.','Could not reject. Try again.')) + '</p>');
+  }
+}
+function onClick(e){
+  var b = e.target && e.target.closest ? e.target.closest('[data-at]') : null; if (!b) return;
+  var act = b.getAttribute('data-at');
+  if (act === 'reload') { load(); return; }
+  var art = b.closest ? b.closest('[data-at-uid]') : null; if (!art) return;
+  var uid = art.getAttribute('data-at-uid');
+  if (act === 'ph') { photos(art, uid, b); return; }
+  if (act === 'ok') {
+    if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed','1'); b.textContent = TT('تأكيد الاعتماد؟','Confirm approval?'); return; }
+    approve(art, uid, b); return;
+  }
+  if (act === 'no') { var r = art.querySelector('[data-at-rej]'); if (r) { r.hidden = false; var ta = r.querySelector('textarea'); if (ta) { try { ta.focus(); } catch(e){} } } return; }
+  if (act === 'noCancel') { var r2 = art.querySelector('[data-at-rej]'); if (r2) r2.hidden = true; return; }
+  if (act === 'noGo') { var ta2 = art.querySelector('[data-at-rej] textarea'); reject(art, uid, b, ta2 ? String(ta2.value || '').trim() : ''); }
+}
+function onTab(e){
+  var b = e.target && e.target.closest ? e.target.closest('[data-at-tab],[data-rqt]') : null; if (!b) return;
+  var me = $id('rqTabTam'); if (!me) return;
+  var mine = b.hasAttribute('data-at-tab');
+  var tabs = document.querySelectorAll('#rqTabs [data-rqt]');
+  Array.prototype.forEach.call(tabs, function(x){ x.classList.remove('primary'); });
+  var btn = $id('atBtn'); if (btn) btn.classList.remove('primary');
+  if (mine) {
+    var c = $id('rqTabCerts'), r = $id('rqTabRev');
+    if (c) c.hidden = true; if (r) r.hidden = true;
+    me.hidden = false; if (btn) btn.classList.add('primary');
+    load();
+  } else { me.hidden = true; }
+}
+function mount(){
+  var bar = $id('rqTabs'), panel = $id('ac-panel');
+  if (!bar || !panel) return;
+  css();
+  if (!$id('rqTabTam')) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn sm'; b.id = 'atBtn'; b.setAttribute('data-at-tab','1');
+    b.textContent = TT('بوابة تم','Tam portal');
+    bar.appendChild(b);
+    var p = document.createElement('div'); p.id = 'rqTabTam'; p.hidden = true; p.innerHTML = shell();
+    panel.appendChild(p);
+    bar.addEventListener('click', onTab, true);
+    bar.addEventListener('click', function(){ var t = $id('atBtn'); if (t && $id('rqTabTam') && $id('rqTabTam').hidden) t.classList.remove('primary'); });
+    p.addEventListener('click', onClick);
+  } else {
+    var btn = $id('atBtn'); if (btn) btn.textContent = TT('بوابة تم','Tam portal');
+  }
+}
+try { new MutationObserver(function(){ if ($id('rqTabs') && !$id('rqTabTam')) setTimeout(mount, 0); }).observe(document.body, { childList:true, subtree:true }); } catch(e){}
+try { new MutationObserver(function(){ var me = $id('rqTabTam'); if (me && !me.hidden) { var b = $id('atBtn'); if (b) b.textContent = TT('بوابة تم','Tam portal'); me.innerHTML = shell(); load(); } }).observe(document.documentElement, { attributes:true, attributeFilter:['lang'] }); } catch(e){}
+addEventListener('hashchange', function(){ setTimeout(mount, 80); });
+setTimeout(mount, 900);
+setTimeout(mount, 2500);
+})()}catch(e){ if (window.console) console.warn('sarmad-admin-tam', e); }
 </script>
 </body>
 </html>
