@@ -5440,9 +5440,9 @@ function tpRender(){
     h = head(T('بوابة تم', 'Tam portal'), T('قريبًا. هتقدر هنا تكمّل بياناتك وتفعّل حسابك في تم.', 'Coming soon. You will complete your details and activate your Tam account here.'));
     r.innerHTML = h; return;
   }
-  if (TP.step === 0 && (tpState()==='submitted'||tpState()==='review'||tpState()==='approved'||tpState()==='revoked')){r.innerHTML=tpDashboard()+tlHtml()+'<button type="button" class="btn" data-tp="wipe">'+T('حذف بيانات الطلب','Delete application data')+'</button>';return;}
+  if (TP.step === 0 && (tpState()==='submitted'||tpState()==='review'||tpState()==='approved'||tpState()==='revoked')){r.innerHTML=tpDashboard()+tlHtml()+'<button type="button" class="btn" data-tp="wipe">'+T('حذف بيانات الطلب','Delete application data')+'</button>';try{fixDigits(r)}catch(e){};return;}
   if (TP.step === 0){
-    h = head(T('بوابة تم', 'Tam portal'), T('كمّل بياناتك مرة واحدة، وتم تسهّل عليك الدفع والمتابعة.', 'Complete your details once, and Tam makes paying and tracking easier.')) + (TP.status ? '<div class="row" style="margin-bottom:14px">' + T('حالة طلبك:', 'Your status:') + ' ' + statusBadge() + '</div>' : '') + tlHtml() + stepper()
+    h = head(TP.status ? T('أعد الإرسال', 'Resubmit') : T('بوابة تم', 'Tam portal'), TP.status ? T('حدّث بياناتك وأرسلها من جديد.', 'Update your details and send them again.') : T('كمّل بياناتك مرة واحدة، وتم تسهّل عليك الدفع والمتابعة.', 'Complete your details once, and Tam makes paying and tracking easier.')) + stepper()
       + '<div class="card stack" style="gap:14px"><div class="note">' + icon('lock') + '<span>' + (TP.flags.id ? T('بيانات البطاقة وصورها بتتحفظ بشكل خاص في حسابك. ما بتتنشرش، ومحدش يشوفها غير فريق سرمد المختص للمراجعة. تقدر تحذفها في أي وقت من هنا.', 'Your ID details and photos are stored privately in your account. They are never published and only the Sarmad review team can see them. You can delete them here at any time.') : T('بياناتك بتتحفظ بشكل خاص في حسابك ومحدش يشوفها غير فريق سرمد. تقدر تحذفها في أي وقت.', 'Your details are stored privately in your account, visible only to the Sarmad team. You can delete them at any time.')) + '</span></div>'
       + '<label class="row" style="gap:10px;align-items:flex-start"><input type="checkbox" id="tp-consent" style="margin-top:4px"' + (TP.d.consent ? ' checked' : '') + '><span class="sm">' + T('أوافق على حفظ بياناتي لغرض التحقق من الحساب فقط.', 'I agree to my details being stored for account verification only.') + '</span></label><div class="err" id="tp-e-consent"></div>'
       + '<div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn primary" type="button" data-tp="go1">' + T('ابدأ', 'Start') + '</button>' + (TP.status ? '<button class="btn" type="button" data-tp="wipe">' + T('حذف بياناتي', 'Delete my data') + '</button>' : '') + '</div></div>';
@@ -5468,7 +5468,7 @@ function tpRender(){
   } else {
     h = head(T('وصلنا طلبك', 'Request received'), T('بنراجع بياناتك. هتلاقي الحالة هنا.', 'We are reviewing your details. Your status will show here.')) + '<div class="card stack" style="gap:12px;text-align:center;justify-items:center"><span class="done-check" role="img" aria-label="ok"></span><div>' + statusBadge() + '</div><div class="row" style="gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn primary" href="#tam">' + T('رجوع لتم', 'Back to Tam') + '</a><button class="btn" type="button" data-tp="wipe">' + T('حذف بياناتي', 'Delete my data') + '</button></div></div>';
   }
-  r.innerHTML = ((TP.status && TP.step === 0) || TP.step === 9 ? tpDashboard() : '') + h; try { fixDigits(r); } catch (e) {}
+  r.innerHTML = ((TP.status && TP.step === 0) || TP.step === 9 ? tpDashboard() + tlHtml() : '') + h; try { fixDigits(r); } catch (e) {}
 }
 TPX.render = tpRender;
 
