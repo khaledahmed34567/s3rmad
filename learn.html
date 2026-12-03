@@ -8610,5 +8610,87 @@ try{new MutationObserver(paint).observe(document.documentElement,{attributes:tru
 setTimeout(paint,1500);setTimeout(paint,4000);paint();
 })()}catch(e){if(window.console)console.warn("feat-round124",e)}
 </script>
+<script id="feat-round125-js">/* feat-round125-js: the course card's "افتح الدورة" button now opens the lecture the learner actually stopped at, instead of always the first lecture. It opens the last lecture they started and have not finished; if they started none it opens the first lecture they have not finished; and when there is no progress record for the course it leaves the page's own target alone, which is the first lecture. A complete course is left alone too. The lecture rows themselves are untouched, the button keeps its own label and language, and nothing is written */
+try{(function(){
+var SIG="",BUSY=false;
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function app(){try{return firebase.app("learn")}catch(e){try{return firebase.apps&&firebase.apps.length?firebase.apps[0]:null}catch(x){return null}}}
+function db(){try{var a=app();return a?firebase.firestore(a):null}catch(e){return null}}
+function user(){try{var a=app();return a?firebase.auth(a).currentUser:null}catch(e){return null}}
+function cidOf(){
+ try{
+  var op=$("cmOpen"),h=op?String(op.getAttribute("href")||""):"";
+  var m=h.match(/#learn-(.+)-[^-]+$/);if(m)return m[1];
+  var r=$("cmRev");if(r&&r.getAttribute("data-c"))return r.getAttribute("data-c");
+  var c=String(location.hash||"").match(/^#course-(.+)$/);if(c)return c[1];
+  return ""
+ }catch(e){return ""}}
+function rows(){try{return Array.prototype.slice.call(document.querySelectorAll("#courseBody .cles[data-lid]"))}catch(e){return []}}
+function titleOf(lid){
+ var rs=rows();
+ for(var i=0;i<rs.length;i++){if(rs[i].getAttribute("data-lid")===lid){var s=rs[i].querySelector("span");return s?String(s.textContent||"").trim():""}}
+ return ""
+}
+function apply(lid,c,A){
+ try{
+  var op=$("cmOpen");if(!op||!lid||!c)return;
+  var want="/learn#learn-"+c+"-"+lid;
+  if(op.getAttribute("href")!==want)op.setAttribute("href",want);
+  var t=titleOf(lid);
+  var lbl=t?(A?"هيفتح المحاضرة: "+t:"Opens the lecture: "+t):"";
+  if(lbl){if(op.getAttribute("title")!==lbl)op.setAttribute("title",lbl);op.setAttribute("data-rqt","1")}
+  else clearTitle();
+ }catch(e){}
+}
+function clearTitle(){
+ try{var op=$("cmOpen");if(op&&op.getAttribute("data-rqt")==="1"){op.removeAttribute("title");op.removeAttribute("data-rqt")}}catch(e){}
+}
+function paint(force){
+ try{
+  var c=cidOf();if(!c)return;
+  var op=$("cmOpen");if(!op)return;
+  var h=String(op.getAttribute("href")||"");
+  if(h.indexOf("#learn-")<0)return;
+  var ls=rows().map(function(r){return r.getAttribute("data-lid")}).filter(Boolean);
+  if(!ls.length)return;
+  var u=user();if(!u)return;
+  var A=ar();
+  var sig=c+"|"+u.uid+"|"+A+"|"+ls.join(",");
+  if(!force&&sig===SIG)return;
+  if(BUSY)return;
+  var api=db();if(!api)return;
+  BUSY=true;
+  api.collection("users").doc(u.uid).collection("progress").doc(c).get().then(function(s){
+   BUSY=false;
+   if(cidOf()!==c)return;
+   SIG=sig;
+   if(!s.exists){clearTitle();return}
+   var pr=s.data().lessons||{},firstOpen=null,started=null;
+   ls.forEach(function(lid){
+    var p=pr[lid];
+    if(!(p&&p.done)&&!firstOpen)firstOpen=lid;
+    if(p&&!p.done){
+     var n=0;Object.keys(p.steps||{}).forEach(function(k){if(p.steps[k])n++});
+     var q=Object.keys(p.sq||{}).length;
+     if(n>0||q>0)started=lid;
+    }
+   });
+   var target=started||firstOpen;
+   if(target)apply(target,c,A);else clearTitle();
+  },function(){BUSY=false});
+ }catch(e){}
+}
+var t=null;
+function later(){if(t)clearTimeout(t);t=setTimeout(function(){paint(false)},350)}
+try{new MutationObserver(later).observe(document.getElementById("courseModal")||document.body,{childList:true,subtree:true})}catch(e){}
+try{new MutationObserver(function(){paint(true)}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]})}catch(e){}
+addEventListener("hashchange",function(){SIG="";later()});
+setTimeout(function(){paint(false)},900);
+setTimeout(function(){paint(false)},2200);
+setTimeout(function(){paint(false)},4200);
+})()}catch(e){if(window.console)console.warn("feat-round125",e)}
+</script>
 </body>
 </html>
