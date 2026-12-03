@@ -124,7 +124,7 @@ button.chip:hover{border-color:var(--fg)} .chip.on{background:var(--fg);color:va
 .pop a:hover{background:var(--bg2)}
 .pop a .ic{grid-row:span 2;width:38px;height:38px;border-radius:10px;background:var(--bg3);display:grid;place-items:center}
 .pop a small{color:var(--muted);font-weight:var(--wb);line-height:1.5}
-.drawer{position:fixed;inset:0;z-index:120;background:var(--bg);padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));overflow:auto;display:flex;flex-direction:column;gap:6px;animation:rise .25s both}
+.drawer{position:fixed;inset:0;z-index:160;background:var(--bg);padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px));overflow:auto;display:flex;flex-direction:column;gap:6px;animation:rise .25s both}
 .drawer a{padding:14px 6px;font-size:1.35rem;font-weight:var(--wh);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
 .announce{background:var(--inv-bg);color:var(--inv-fg);font-size:.88rem}
 .announce .wrap{display:flex;gap:14px;align-items:center;justify-content:center;min-height:40px;padding-block:6px;text-align:center}
@@ -267,6 +267,14 @@ video,audio{width:100%;border-radius:var(--r-sm);background:#000} audio{backgrou
 .toasts{position:fixed;inset-inline:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:8px;z-index:200;pointer-events:none;padding-inline:16px}
 .toast{background:var(--inv-bg);color:var(--inv-fg);padding:.8em 1.3em;border-radius:99px;box-shadow:var(--shadow);animation:rise .25s both;max-width:90vw}
 .cookie{position:fixed;inset-inline:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:560px;z-index:140;background:var(--bg);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px;display:grid;gap:12px;animation:rise .3s both}
+  /* rq-ck-wide: at 641px and up the hero's text column and every control in it sit on the
+     inline-start side, so the banner docks to the inline-end corner instead of on top of them,
+     and the support button takes the free corner so the banner cannot cover it. Nothing moves at
+     640px and below, where the banner is already full width. */
+  @media(min-width:641px){
+    .cookie{inset-inline-start:auto;inset-inline-end:max(16px,env(safe-area-inset-right,0px));max-width:460px}
+    body:has(.cookie) #sup{inset-inline-end:auto;inset-inline-start:16px}
+  }
 /* account */
 .acc-grid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px}
 @media(max-width:860px){.acc-grid{grid-template-columns:1fr;gap:20px}}
