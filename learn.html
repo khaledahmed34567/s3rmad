@@ -8853,5 +8853,34 @@ setTimeout(function(){paint(false)},4000);
   }catch(e){}
 })();
 </script>
+<script id="feat-round129-js">
+/* Round 129: the "resume where you stopped" card was written once at build time, so switching the
+   page language left its title, its line and its button in the old language until a reload. This
+   repaints those three labels on a language change and keeps whatever lesson name the card was
+   already showing, so nothing is recomputed or lost. */
+(function(){
+  function AR(){ return ((document.documentElement.lang||'ar').toLowerCase().indexOf('ar')===0); }
+  function paint(){
+    try{
+      var t=document.getElementById('slResumeT'), s=document.getElementById('slResumeS'), b=document.getElementById('slResumeBtn');
+      if(!t||!s||!b) return;
+      var ar=AR();
+      var tT=ar?'كمّل من حيث وقفت':'Resume where you stopped';
+      var tB=ar?'تابع الدرس':'Resume lesson';
+      if(t.textContent!==tT) t.textContent=tT;
+      if(b.textContent!==tB) b.textContent=tB;
+      var cur=s.textContent||'';
+      var tail=cur.replace(/^\s*آخر درس فتحته في\s*/,'').replace(/^\s*Last lesson you opened in\s*/,'');
+      var tS=(ar?'آخر درس فتحته في ':'Last lesson you opened in ')+tail;
+      if(s.textContent!==tS) s.textContent=tS;
+    }catch(e){}
+  }
+  try{
+    new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',paint); else paint();
+    setTimeout(paint,1500);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
