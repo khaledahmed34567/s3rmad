@@ -843,6 +843,27 @@ img.art{width:100%;height:100%;object-fit:cover;display:block}img.art.ov{positio
 @media (max-width:640px){.lw-ctl{justify-content:flex-start;width:100%}.lw-bar{justify-content:flex-start;margin-top:-22px}.lw-card{min-height:0}.lw-sel{flex:1 1 auto;min-width:0}.lw-ctl .btn{flex:0 0 auto}}
 
 </style>
+<style id="dateToolCss">
+/* ---------- date converter: Hijri <-> Gregorian (AlAdhan, free, keyless) ---------- */
+#dateTool .dt-card{padding:18px}
+#dateTool .dt-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+#dateTool .dt-box{border:1px solid var(--line,rgba(0,0,0,.08));border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+#dateTool .dt-lab{font-size:12.5px;font-weight:600;color:var(--ink2)}
+#dateTool .dt-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#dateTool input[type=date],#dateTool input[type=number]{font:inherit;font-size:13.5px;padding:8px 10px;border-radius:10px;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--card,#fff);color:inherit;min-width:0}
+#dateTool select{width:auto;min-width:136px;flex:0 0 auto;font:inherit;font-size:13.5px;padding:8px 10px;border-radius:10px}
+#dateTool input[type=date]{flex:1 1 150px}
+#dateTool input[type=number]{width:74px}
+#dateTool select{flex:0 0 auto}
+#dateTool .dt-btn{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;border:0;background:var(--green3,#e3eef7);color:var(--green,#1f4e79);cursor:pointer}
+#dateTool .dt-btn:hover{filter:brightness(.97)}
+#dateTool .dt-out{font-size:15px;line-height:1.7;min-height:26px}
+#dateTool .dt-out b{font-size:17px;font-weight:600}
+#dateTool .dt-sub{font-size:12.5px;color:var(--ink2)}
+#dateTool .dt-note{font-size:11.5px;color:var(--ink2);opacity:.85;margin:10px 0 0}
+#dateTool .dt-err{font-size:12.5px;color:var(--ink2)}
+
+</style>
 </head>
 <body>
 <div id="announce"></div><div id="hdr"></div><main id="main"></main><footer id="ftr"></footer>
@@ -2239,6 +2260,8 @@ function vHome() {
     </div></div></section>
 
   ${liveSec()}
+
+  ${dateTool()}
 
   <section class="sec alt"><div class="wrap">${secHead(T('الخدمات', 'Services'), T('كل ما يحتاجه منتجك في مكان واحد', 'Everything your product needs, in one place'), '', `<a class="link" href="#services">${T('كل الخدمات', 'All services')} ${arrow()}</a>`)}
     <div class="grid g4">${SERVICES.map(serviceCard).join('')}</div></div></section>
@@ -12444,6 +12467,139 @@ function lwMount(r) {
   lwLoad(false);
 }
 AFTER.push(lwMount);
+
+
+/* ---- date converter ---- */
+/* ============================================================
+   DATE CONVERTER — Hijri <-> Gregorian, AlAdhan (free, keyless).
+   ============================================================ */
+const DT_HM = [
+  ['Muharram', 'محرم'], ['Safar', 'صفر'], ['Rabi al-awwal', 'ربيع الأول'], ['Rabi al-thani', 'ربيع الآخر'],
+  ['Jumada al-ula', 'جمادى الأولى'], ['Jumada al-akhirah', 'جمادى الآخرة'], ['Rajab', 'رجب'], ['Shaban', 'شعبان'],
+  ['Ramadan', 'رمضان'], ['Shawwal', 'شوال'], ['Dhu al-qadah', 'ذو القعدة'], ['Dhu al-hijjah', 'ذو الحجة']
+];
+const DT_WD = [['Sunday', 'الأحد'], ['Monday', 'الاتنين'], ['Tuesday', 'الثلاثاء'], ['Wednesday', 'الأربعاء'], ['Thursday', 'الخميس'], ['Friday', 'الجمعة'], ['Saturday', 'السبت']];
+
+function dtAr() { return T('ar', 'en') === 'ar'; }
+function dtPad(n) { return ('0' + n).slice(-2); }
+function dtIso(d) { return d.getFullYear() + '-' + dtPad(d.getMonth() + 1) + '-' + dtPad(d.getDate()); }
+function dtApi(u) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
+  return fetch(u, { signal: ctl.signal, cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(j => { clearTimeout(to); if (!j || !j.data) throw new Error('bad'); return j.data; })
+    .catch(e => { clearTimeout(to); throw e; });
+}
+function dtDays(iso) {
+  const a = new Date(iso + 'T00:00:00'), b = new Date(); b.setHours(0, 0, 0, 0);
+  return Math.round((a - b) / 86400000);
+}
+function dtLong(iso) {
+  try { return new Date(iso + 'T00:00:00').toLocaleDateString(dtAr() ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  catch (e) { return iso; }
+}
+function dtAway(iso) {
+  const n = dtDays(iso);
+  if (n === 0) return T('النهاردة', 'today');
+  if (n > 0) return T('بعد ' + n + ' يوم', 'in ' + n + ' days');
+  return T('من ' + Math.abs(n) + ' يوم', Math.abs(n) + ' days ago');
+}
+function dtWk(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  const f = DT_WD[d.getDay()] || ['', ''];
+  return T(f[1], f[0]);
+}
+
+function dateTool() {
+  const months = DT_HM.map((m, i) => '<option value="' + (i + 1) + '">' + esc(T(m[1], m[0])) + '</option>').join('');
+  return '<section class="sec" id="dateTool"><div class="wrap">'
+    + secHead(
+      T('أداة', 'Tool'),
+      T('محول التاريخ', 'Date converter'),
+      T('حوّل بين التاريخ الميلادي والهجري في الاتجاهين، وشوف التاريخ ده بعيد عن النهاردة بكام يوم.',
+        'Convert between Gregorian and Hijri both ways, and see how far a date is from today.')
+    )
+    + '<div class="card dt-card"><div class="dt-grid">'
+    + '<div class="dt-box"><div class="dt-lab">' + T('من ميلادي', 'From Gregorian') + '</div>'
+    + '<div class="dt-row"><input type="date" id="dtG" dir="ltr" aria-label="' + T('تاريخ ميلادي', 'Gregorian date') + '">'
+    + '<button class="dt-btn" type="button" id="dtNow">' + T('النهاردة', 'Today') + '</button></div>'
+    + '<div class="dt-out" id="dtHOut"></div></div>'
+    + '<div class="dt-box"><div class="dt-lab">' + T('من هجري', 'From Hijri') + '</div>'
+    + '<div class="dt-row"><input type="number" id="dtHD" min="1" max="30" dir="ltr" value="1" aria-label="' + T('اليوم', 'Day') + '">'
+    + '<select id="dtHM" aria-label="' + T('الشهر', 'Month') + '">' + months + '</select>'
+    + '<input type="number" id="dtHY" min="1300" max="1500" dir="ltr" value="1448" aria-label="' + T('السنة', 'Year') + '"></div>'
+    + '<div class="dt-out" id="dtGOut"></div></div>'
+    + '</div>'
+    + '</div></div></section>';
+}
+
+function dtShowG(iso, data) {
+  const h = data.hijri, out = document.getElementById('dtHOut');
+  if (!out) return;
+  const hm = DT_HM[(parseInt(h.month.number, 10) || 1) - 1] || ['', h.month.ar || ''];
+  out.innerHTML = '<b data-keep dir="ltr">' + esc(h.day + ' ' + (dtAr() ? hm[1] : h.month.en) + ' ' + h.year) + '</b>'
+    + (dtAr() ? ' هـ' : ' AH')
+    + '<div class="dt-sub">' + esc(dtWk(iso)) + ' · ' + esc(dtAway(iso)) + '</div>';
+  fixDigits(out);
+  const hd = document.getElementById('dtHD'), hmn = document.getElementById('dtHM'), hy = document.getElementById('dtHY');
+  if (hd) hd.value = parseInt(h.day, 10) || 1;
+  if (hmn) hmn.value = String(parseInt(h.month.number, 10) || 1);
+  if (hy) hy.value = parseInt(h.year, 10) || 1448;
+  const g = document.getElementById('dtGOut');
+  if (g) {
+    g.innerHTML = '<b data-keep dir="ltr">' + esc(dtLong(iso)) + '</b>'
+      + '<div class="dt-sub">' + esc(dtWk(iso)) + ' · ' + esc(dtAway(iso)) + '</div>';
+    fixDigits(g);
+  }
+}
+function dtShowH(data) {
+  const g = data.gregorian, out = document.getElementById('dtGOut');
+  if (!out) return;
+  const iso = g.year + '-' + dtPad(+g.month.number) + '-' + dtPad(+g.day);
+  out.innerHTML = '<b data-keep dir="ltr">' + esc(dtLong(iso)) + '</b>'
+    + '<div class="dt-sub">' + esc(dtWk(iso)) + ' · ' + esc(dtAway(iso)) + '</div>';
+  fixDigits(out);
+}
+function dtErr(el) {
+  if (el) el.innerHTML = '<span class="dt-err">' + T('مش قادر أحوّل دلوقتي. جرّب تاني.', 'Could not convert right now. Try again.') + '</span>';
+}
+
+function dtMount() {
+  const root = document.getElementById('dateTool');
+  if (!root || root.getAttribute('data-dt') === '1') return;
+  root.setAttribute('data-dt', '1');
+  const g = document.getElementById('dtG'), hd = document.getElementById('dtHD'),
+    hm = document.getElementById('dtHM'), hy = document.getElementById('dtHY'), now = document.getElementById('dtNow');
+  if (g) g.value = dtIso(new Date());
+
+  function fromG() {
+    if (!g || !g.value) return;
+    const p = g.value.split('-');
+    if (p.length !== 3) return;
+    dtApi('https://api.aladhan.com/v1/gToH/' + p[2] + '-' + p[1] + '-' + p[0])
+      .then(d => dtShowG(g.value, d))
+      .catch(() => dtErr(document.getElementById('dtHOut')));
+  }
+  function fromH() {
+    const d = Math.min(30, Math.max(1, parseInt(hd.value, 10) || 1));
+    const y = Math.min(1500, Math.max(1300, parseInt(hy.value, 10) || 1448));
+    const m = parseInt(hm.value, 10) || 1;
+    dtApi('https://api.aladhan.com/v1/hToG/' + dtPad(d) + '-' + dtPad(m) + '-' + y)
+      .then(dtShowH)
+      .catch(() => dtErr(document.getElementById('dtGOut')));
+  }
+
+  if (g) g.addEventListener('change', fromG);
+  if (hd) hd.addEventListener('change', fromH);
+  if (hy) hy.addEventListener('change', fromH);
+  if (hm) hm.addEventListener('change', fromH);
+  if (now) now.addEventListener('click', function () {
+    if (g) g.value = dtIso(new Date());
+    fromG();
+  });
+  fromG();
+}
+AFTER.push(dtMount);
 
 </script>
 </body>
