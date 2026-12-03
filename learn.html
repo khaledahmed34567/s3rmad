@@ -8786,5 +8786,72 @@ setTimeout(function(){paint(false)},4000);
   }catch(e){}
 })();
 </script>
+<script id="feat-round128-js">
+/* Round 128: the study-calendar card already prints its own summary row (total minutes, active days,
+   best day). What it never said was WHICH day was the best one, and its English row read
+   "1 active days" for a single active day. The heatmap is also capped at 420px inside a ~860px card,
+   so it sat hard against one edge. This centres the heatmap, adds the best day's date to the row the
+   card already has, and fixes the singular. Nothing is duplicated. */
+(function(){
+  function L(){ return ((document.documentElement.lang||'ar').toLowerCase().indexOf('ar')===0)?'ar':'en'; }
+  function findCard(){
+    var bs=document.querySelectorAll('b'), i, c;
+    for(i=0;i<bs.length;i++){
+      if(/تقويم المذاكرة|Study calendar/i.test(bs[i].textContent||'')){
+        c=bs[i].closest('.card2')||bs[i].parentElement;
+        if(c && c.querySelector('[data-m]')) return c;
+      }
+    }
+    return null;
+  }
+  function fmtDay(idx, maxIdx){
+    try{ return new Date(Date.now()-(maxIdx-idx)*86400000).toLocaleDateString(L()==='ar'?'ar-EG':'en-GB',{day:'numeric',month:'short'}); }catch(e){ return ''; }
+  }
+  var card=null, t=0;
+  function build(){
+    if(!card || !document.body.contains(card)) card=findCard();
+    if(!card) return;
+    var g0=card.querySelector('[data-m]'); if(!g0) return;
+    var grid=g0.parentElement;
+    if(grid && grid.className.indexOf('cal-fill')<0) grid.classList.add('cal-fill');
+    var cells=card.querySelectorAll('[data-m]'), i, k, m, act=0, best=0, bestIdx=-1, maxIdx=0, di;
+    for(i=0;i<cells.length;i++){
+      m=+cells[i].getAttribute('data-m')||0;
+      di=+cells[i].getAttribute('data-i')||0; if(di>maxIdx) maxIdx=di;
+      if(m>0){ act++; if(m>best){ best=m; bestIdx=di; } }
+    }
+    var spans=card.querySelectorAll('div > span'), row=null;
+    for(i=0;i<spans.length;i++){ if(spans[i].querySelector('b')){ row=spans[i].parentElement; break; } }
+    if(!row) return;
+    var chip=row.querySelector('[data-cal-date]');
+    var want = bestIdx>=0 ? ('· '+fmtDay(bestIdx,maxIdx)) : '';
+    if(want){
+      if(!chip){ chip=document.createElement('span'); chip.setAttribute('data-cal-date','1'); chip.style.cssText='color:var(--ink2)'; row.appendChild(chip); }
+      if(chip.textContent!==want) chip.textContent=want;
+    }else if(chip){ chip.parentNode.removeChild(chip); }
+    if(L()==='en'){
+      for(i=0;i<spans.length;i++){
+        var tx=(spans[i].textContent||'').replace(/\s+/g,' ').trim();
+        if(/^1 active days$/.test(tx)){
+          for(k=0;k<spans[i].childNodes.length;k++){
+            var nd=spans[i].childNodes[k];
+            if(nd.nodeType===3 && /active/.test(nd.nodeValue)) nd.nodeValue=' active day';
+          }
+        }
+      }
+    }
+  }
+  function soon(){ clearTimeout(t); t=setTimeout(build,220); }
+  try{
+    var st=document.createElement('style');
+    st.id='feat-round128-css';
+    st.textContent='.cal-fill{margin-left:auto !important;margin-right:auto !important}';
+    document.head.appendChild(st);
+    new MutationObserver(soon).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['lang','data-m','dir']});
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
+    setTimeout(build,1200);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
