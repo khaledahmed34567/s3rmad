@@ -5080,7 +5080,7 @@ html[data-theme="dark"] #lab-frame,html.dark #lab-frame{background:#fff}
   });
 })();
 </script>
-<script>(function(){var V='2026-11-28-sep1';function chk(){try{fetch('/version.txt',{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){if(t&&t.trim()&&t.trim()!==V)location.reload();}).catch(function(){})}catch(e){}}addEventListener('pageshow',function(e){if(e.persisted)chk()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();</script>
+<script>(function(){var K='anqVerSeen';function chk(){try{fetch('/version.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=(t||'').trim();if(!/^\d{4}-\d{2}-\d{2}-[A-Za-z0-9]+$/.test(t))return;var seen='';try{seen=sessionStorage.getItem(K)||''}catch(e){}if(!seen){try{sessionStorage.setItem(K,t)}catch(e){}return}if(t===seen)return;var l=0;try{l=+(sessionStorage.getItem(K+'t')||0)}catch(e){}if(Date.now()-l<20000)return;try{sessionStorage.setItem(K,t);sessionStorage.setItem(K+'t',String(Date.now()))}catch(e){}location.reload()}).catch(function(){})}catch(e){}}addEventListener('pageshow',function(e){if(e.persisted)chk()});document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});})();</script>
 <script id="lux-scene">
 (function(){
   /* "how we build" scene. Primary: CSS 3D (no WebGL, no CDN, no library): four exploded layers in ink and vermilion.
