@@ -49,6 +49,14 @@
     ],
     "rewrites": [
       {
+        "source": "/injedni",
+        "destination": "/anqudni.html"
+      },
+      {
+        "source": "/anqudni",
+        "destination": "/anqudni.html"
+      },
+      {
         "source": "/learn",
         "destination": "/learn.html"
       },
