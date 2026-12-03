@@ -584,7 +584,7 @@ input.blank.good{border-color:var(--ok)}input.blank.bad{border-color:var(--warn)
 @media(max-width:940px){.learn-main{order:-1;padding:20px 16px}.learn-side{padding:18px 16px}}
 @media(max-width:640px){
   .announce{font-size:.76rem}.announce .wrap{min-height:32px;gap:8px;padding-block:4px}.announce a{white-space:nowrap}
-  .cookie{padding:9px 12px;gap:7px;bottom:calc(64px + env(safe-area-inset-bottom,0px))}.cookie b{font-size:.86rem}.cookie p{font-size:.74rem;line-height:1.38}.cookie .row{gap:6px;flex-wrap:nowrap}.cookie .btn{padding:6px 11px;font-size:.78rem}.cookie .link{font-size:.74rem}
+  .cookie{padding:9px 12px;gap:7px;position:static;inset:auto;max-width:none;margin:0 12px 10px;box-shadow:0 6px 18px -12px rgba(0,0,0,.25);animation:none}.cookie b{font-size:.86rem}.cookie p{font-size:.74rem;line-height:1.38}.cookie .row{gap:6px;flex-wrap:nowrap}.cookie .btn{padding:6px 11px;font-size:.78rem}.cookie .link{font-size:.74rem}
   .hero .h-display{font-size:clamp(2.2rem,11vw,3.2rem)}
   .wrap{padding-inline:16px}
   .btn{padding-inline:18px}
@@ -12079,5 +12079,94 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  try{if(window.MutationObserver)new MutationObserver(function(){requestAnimationFrame(fix)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
  document.addEventListener('DOMContentLoaded',fix);
 })();
-</script><!--anqbar-end--></body>
+</script><!--anqbar-end-->
+<script id="rq-heads">
+/* rq-heads: fills the gaps in the heading outline without touching a single existing heading.
+   Nothing is renamed, renumbered, moved or removed: the additions are visually hidden, so the
+   look of every page is unchanged and only the outline (and screen readers) see them. */
+(function () {
+  if (window.__rqHeads) return; window.__rqHeads = 1;
+  var SR = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0';
+  var H2 = {
+    apps:     'تطبيقاتنا الجاهزة للتحميل',
+    platform: 'أحدث المقالات',
+    pricing:  'الباقات',
+    about:    'قيمنا',
+    contact:  'تفاصيل الطلب',
+    tam:      'أدوات تم'
+  };
+  function hidden(tag, text, mark) {
+    var e = document.createElement(tag);
+    e.textContent = text;
+    e.setAttribute('style', SR);
+    e.setAttribute('data-rq-heads', mark);
+    return e;
+  }
+  function fix() {
+    var m = document.getElementById('main');
+    if (!m || !m.querySelector('h1')) return;
+    var route = (location.hash || '#home').slice(1).split('/')[0] || 'home';
+    if (route === 'services') {
+      [].slice.call(m.querySelectorAll('h3')).forEach(function (h) {
+        if (h.getAttribute('data-rq-heads')) return;
+        if ((h.textContent || '').replace(/\s+/g, ' ').trim() !== 'ما تحصل عليه') return;
+        var sec = h.closest('section'), name = sec ? sec.querySelector('h2') : null;
+        var t = name ? (name.textContent || '').replace(/\s+/g, ' ').trim() : '';
+        if (t) h.appendChild(hidden('span', ': ' + t, 'svc'));
+      });
+    }
+    if (H2[route] && !m.querySelector('[data-rq-heads="h2"]')) {
+      var h1 = m.querySelector('h1');
+      var after = [].slice.call(m.querySelectorAll('h1,h2,h3,h4,h5,h6')).filter(function (h) {
+        return h !== h1 && (h1.compareDocumentPosition(h) & 4);
+      });
+      if (after.length && after[0].tagName === 'H3') {
+        h1.parentNode.insertBefore(hidden('h2', H2[route], 'h2'), h1.nextSibling);
+      }
+    }
+  }
+  var t = null;
+  function soon() { clearTimeout(t); t = setTimeout(fix, 120); }
+  if (document.readyState !== 'loading') soon(); else document.addEventListener('DOMContentLoaded', soon);
+  window.addEventListener('hashchange', soon);
+  var m0 = document.getElementById('main');
+  if (m0) new MutationObserver(soon).observe(m0, { childList: true });
+  setTimeout(soon, 500); setTimeout(soon, 1600);
+})();
+</script>
+
+<script id="rq-ck-flow">
+/* rq-ck-flow: on phones the consent banner is part of the page flow directly under the header, so
+   it pushes the hero down instead of sitting on top of it. At 641px and up it goes back to its own
+   place in the document and stays the fixed corner card. Nothing is removed; the same node moves. */
+(function () {
+  if (window.__rqCkFlow) return; window.__rqCkFlow = 1;
+  var home = null, mo = null;
+  function place() {
+    var ck = document.getElementById('cookie');
+    var hdr = document.getElementById('hdr');
+    if (!ck || !hdr || !hdr.parentNode) return;
+    if (!home) home = { p: ck.parentNode, n: ck.nextElementSibling };
+    var small = window.matchMedia('(max-width:640px)').matches;
+    if (small) {
+      if (ck.previousElementSibling !== hdr) hdr.parentNode.insertBefore(ck, hdr.nextSibling);
+    } else if (ck.parentNode !== home.p) {
+      home.p.insertBefore(ck, home.n);
+    }
+  }
+  function boot() {
+    place();
+    setTimeout(place, 300);
+    setTimeout(place, 1200);
+    setTimeout(place, 2500);
+    if (!mo && document.body) { mo = new MutationObserver(place); mo.observe(document.body, { childList: true }); }
+  }
+  var rt = null;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(place, 150); });
+  window.addEventListener('hashchange', boot);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
 </html>
