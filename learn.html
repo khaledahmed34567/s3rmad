@@ -6443,12 +6443,14 @@ upsert();
 })()}catch(e){if(window.console)console.warn("feat-round6-sarmad",e)}
 </script>
 <script id="feat-round8-js">
-/* feat-round8-sarmad: bookmark lessons (Nov 30 build) */
+/* feat-round8-sarmad: bookmark lessons (Nov 30 build). Round 122: the home card now reaches every saved lesson - it shows the count, a "show all / show fewer" toggle when there are more than four (the rest were unreachable before), and a remove button on each row so a stale bookmark goes without opening the lesson. The saved list keeps 60 lessons instead of silently dropping the oldest past 20, and the card repaints on a live language switch instead of staying in the old language */
 try{(function(){
+var CAP=60,OPEN=false;
 function $(i){return document.getElementById(i)}
 function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function load(){try{var b=JSON.parse(localStorage.getItem("sl_bmarks")||"[]");return Array.isArray(b)?b:[]}catch(e){return[]}}
-function save(b){try{localStorage.setItem("sl_bmarks",JSON.stringify(b.slice(0,20)))}catch(e){}}
+function save(b){try{localStorage.setItem("sl_bmarks",JSON.stringify(b.slice(0,CAP)))}catch(e){}}
 function cur(){var h=location.hash||"";return h.indexOf("#learn-")==0?h:""}
 function tagBtn(){try{
 var lv=$("v-lesson");if(!lv||lv.classList.contains("hidden"))return;
@@ -6461,7 +6463,7 @@ var list=load();var i=list.findIndex(function(x){return x.h==h});
 if(i>-1){list.splice(i,1)}
 else{var c="";try{var a2=lv.querySelector(".lv-crumb a[data-lv=course]");if(a2)c=a2.textContent.trim()}catch(e){}
 list.unshift({h:h,t:h1.textContent.trim(),c:c})}
-save(list);syncBtn();card();
+save(list);syncBtn();card(true);
 }catch(e){}};
 h1.parentNode.insertBefore(b,h1.nextSibling);
 syncBtn();
@@ -6470,26 +6472,45 @@ function syncBtn(){try{var b=$("slBmBtn");if(!b)return;var h=cur();var on=h&&loa
 var t=on?(ar()?"محفوظ ✓ - اضغط للإزالة":"Saved ✓ - tap to remove"):(ar()?"احفظ الدرس":"Bookmark this lesson");
 if(b.textContent!=t)b.textContent=t}catch(e){}}
 var lastCard="";
-function card(){try{
+function card(force){try{
 var v=$("v-home");if(!v)return;
-var list=load();
-var key=JSON.stringify(list);
+var list=load(),A=ar();
 var sec=$("slBm");
 if(!list.length){if(sec){sec.remove();lastCard=""}return}
-if(key==lastCard&&sec)return;
+var key=A+"|"+OPEN+"|"+JSON.stringify(list);
+if(!force&&key==lastCard&&sec)return;
 lastCard=key;
 if(!sec){sec=document.createElement("div");sec.className="sec";sec.id="slBm";
 var anchor=$("slAllRev");v.insertBefore(sec,anchor||(v.children[1]||null))}
-var html='<div class="card2"><b style="font-size:15.5px">'+(ar()?"دروسك المحفوظة":"Your bookmarked lessons")+'</b><div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">';
-list.slice(0,4).forEach(function(x,i){html+='<button type="button" data-bm="'+i+'" style="text-align:start;font-size:13px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font:inherit">'+(x.t||x.h)+(x.c?' <span style="color:var(--ink2);font-size:12px">· '+x.c+'</span>':'')+'</button>'});
-html+='</div></div>';
+var n=list.length,shown=OPEN?list:list.slice(0,4);
+var html='<div class="card2"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">'
++'<b style="font-size:15.5px">'+(A?"دروسك المحفوظة":"Your bookmarked lessons")+'</b>'
++'<span id="slBmN" style="font-size:12.5px;color:var(--muted)">'+n+(A?" درس محفوظ":" saved")+'</span></div>'
++'<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">';
+shown.forEach(function(x,i){
+ html+='<div style="display:flex;align-items:stretch;gap:6px">'
+ +'<button type="button" data-bm="'+i+'" style="flex:1 1 auto;min-width:0;text-align:start;font-size:13px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font:inherit;overflow-wrap:anywhere">'+esc(x.t||x.h)+(x.c?' <span style="color:var(--ink2);font-size:12px">· '+esc(x.c)+'</span>':'')+'</button>'
+ +'<button type="button" data-rm="'+i+'" aria-label="'+esc(A?"أزل الحفظ":"Remove bookmark")+'" title="'+esc(A?"أزل الحفظ":"Remove bookmark")+'" style="flex:0 0 auto;width:38px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink2);cursor:pointer;font:inherit;font-size:15px;line-height:1">×</button>'
+ +'</div>';
+});
+html+='</div>';
+if(n>4){
+ html+='<button type="button" id="slBmAll" style="margin-top:8px;background:none;border:0;padding:2px 0;color:var(--green);font:inherit;font-size:12.5px;cursor:pointer">'
+ +esc(OPEN?(A?"اعرض أول 4 بس":"Show fewer"):(A?"اعرض الكل ("+n+")":"Show all ("+n+")"))+'</button>';
+}
+html+='</div>';
 sec.innerHTML=html;
 sec.querySelectorAll("[data-bm]").forEach(function(b){b.onclick=function(){try{var l=load()[+b.getAttribute("data-bm")];if(l)location.hash=l.h}catch(e){}}});
+sec.querySelectorAll("[data-rm]").forEach(function(b){b.onclick=function(){try{var i=+b.getAttribute("data-rm"),l=load();l.splice(i,1);save(l);syncBtn();card(true)}catch(e){}}});
+var al=$("slBmAll");if(al)al.onclick=function(){try{OPEN=!OPEN;card(true)}catch(e){}};
 }catch(e){}}
 addEventListener("hashchange",function(){syncBtn();tagBtn()});
 new MutationObserver(function(){tagBtn();card()}).observe(document.body,{childList:true,subtree:true});
+try{new MutationObserver(function(){card()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]})}catch(e){}
+setTimeout(function(){card()},2500);
 tagBtn();card();
 })()}catch(e){if(window.console)console.warn("feat-round8-sarmad",e)}
+
 </script>
 <script id="feat-round9-js">
 /* feat-round9-sarmad: listen to the lesson (text-to-speech), speed button added round 17 (Nov 30 build) */
