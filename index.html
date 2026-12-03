@@ -3323,9 +3323,14 @@ ROUTE.whatsnew = vWhatsNew;
   } catch (e) { }
   /* the signed-in session comes from the local Firebase session, never from the network: load it first, then let the remote fetch fail on its own so it can never leave a signed-in user looking signed out */
   try { S.user = await DB.me(); } catch (e) { }
+  /* rq-boot-paint: draw the page before any remote read. The shell, the route, the header and
+     the footer used to wait on Firestore, so one read that hung or failed left #main empty with
+     no error. The same paint runs again below once the remote data has landed. */
+  renderAll();
   try { await loadRemote(); } catch (e) { }
   try { await loadState(); } catch (e) { }
-  await loadExtras(); startAnalytics(); renderAll(); renderSupport();
+  try { await loadExtras(); } catch (e) { }
+  startAnalytics(); renderAll(); renderSupport();
   if (!fbAuth) toast(T('تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد تحميل الصفحة.', 'Could not reach the server. Check your connection and reload.'));
 })();
 
