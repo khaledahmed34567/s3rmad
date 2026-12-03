@@ -8692,5 +8692,85 @@ setTimeout(function(){paint(false)},2200);
 setTimeout(function(){paint(false)},4200);
 })()}catch(e){if(window.console)console.warn("feat-round125",e)}
 </script>
+<script id="feat-round126-js">/* feat-round126-js: the home card that resumes a lesson now says which lecture it will resume and where in it the learner stopped, instead of only the course name - "المصفوفات والمصفوفة الديناميكية · واقف عند المهمة 3". The lecture title is remembered on this device when the lesson is opened, the position comes from the progress the site already stores, and the line only appears when there is a saved lesson. Nothing is written to the account */
+try{(function(){
+var LID="rqResumeLine",SIG="",BUSY=false;
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function app(){try{return firebase.app("learn")}catch(e){try{return firebase.apps&&firebase.apps.length?firebase.apps[0]:null}catch(x){return null}}}
+function db(){try{var a=app();return a?firebase.firestore(a):null}catch(e){return null}}
+function user(){try{var a=app();return a?firebase.auth(a).currentUser:null}catch(e){return null}}
+function last(){try{return localStorage.getItem("sl_last_lesson")||""}catch(e){return ""}}
+function titles(){try{var t=JSON.parse(localStorage.getItem("rq_ltitles")||"{}");return t&&typeof t==="object"?t:{}}catch(e){return{}}}
+function saveTitle(h,t){try{if(!h||!t)return;var m=titles();if(m[h]===t)return;m[h]=t;var ks=Object.keys(m);if(ks.length>40){ks.slice(0,ks.length-40).forEach(function(k){delete m[k]})}localStorage.setItem("rq_ltitles",JSON.stringify(m))}catch(e){}}
+function cidOf(h){try{var r=String(h||"").replace("#","");if(r.indexOf("learn-")!==0)return"";var rest=r.slice(6),m=/^(.+)-[^-]+$/.exec(rest);return m?m[1]:""}catch(e){return""}}
+function lidOf(h){try{var r=String(h||"").replace("#","");if(r.indexOf("learn-")!==0)return"";var rest=r.slice(6),i=rest.lastIndexOf("-");return i>0?rest.slice(i+1):""}catch(e){return""}}
+function capture(){
+ try{
+  var h=last();if(!h)return;
+  var h1=document.querySelector("#v-lesson .lv-h1");
+  if(h1){var t=String(h1.textContent||"").trim();if(t&&titles()[h]!==t){saveTitle(h,t);SIG="";setTimeout(function(){paint(true)},250)}}
+ }catch(e){}
+}
+function clear(){var e=$(LID);if(e)e.remove();SIG=""}
+function draw(txt){
+ try{
+  var s=$("slResumeS");if(!s||!s.parentNode)return;
+  var e=$(LID);
+  if(!e){e=document.createElement("div");e.id=LID;e.style.cssText="font-size:12.5px;color:var(--ink2);margin-top:2px";s.parentNode.insertBefore(e,s.nextSibling)}
+  if(e.textContent!==txt)e.textContent=txt;
+ }catch(e){}
+}
+function paint(force){
+ try{
+  var v=$("v-home");if(!v)return;
+  var h=last();
+  if(!h){clear();return}
+  if(!$("slResume"))return;
+  var A=ar(),ttl=titles()[h]||"";
+  var u=user(),c=cidOf(h),l=lidOf(h);
+  var sig=h+"|"+A+"|"+ttl;
+  if(!u||!c||!l){if(ttl)draw(ttl);return}
+  if(!force&&sig===SIG)return;
+  if(BUSY)return;
+  var api=db();if(!api)return;
+  BUSY=true;
+  api.collection("users").doc(u.uid).collection("progress").doc(c).get().then(function(s){
+   BUSY=false;
+   if(last()!==h)return;
+   SIG=sig;
+   var p=s.exists?((s.data().lessons||{})[l]||null):null;
+   var pos=0,n=0;
+   if(p&&!p.done){
+    Object.keys(p.steps||{}).forEach(function(k){if(p.steps[k])n++});
+    var k=0;while(p.steps&&p.steps[String(k)]){k++}
+    pos=n>0?k+1:0;
+   }
+   var bits=[];
+   if(ttl)bits.push(ttl);
+   if(pos>0)bits.push(A?("واقف عند المهمة "+pos):("stopped at task "+pos));
+   else if(n>0)bits.push(A?("خلصت "+n+" مهمة"):("you finished "+n+" task"+(n===1?"":"s")));
+   if(!bits.length){clear();return}
+   draw(bits.join(" · "));
+  },function(){BUSY=false});
+ }catch(e){}
+}
+function captureSoon(){try{if(titles()[last()])return}catch(e){}capture()}
+var CT=null;
+function captureLater(){if(CT)clearTimeout(CT);CT=setTimeout(function(){CT=null;captureSoon()},400)}
+addEventListener("hashchange",function(){
+ try{
+  var h=(location.hash||"");
+  if(h.indexOf("#learn-")===0){[1500,3000,5000,8000,12000].forEach(function(ms){setTimeout(capture,ms)})}
+ }catch(e){}
+ SIG="";setTimeout(function(){paint(true)},900);
+});
+try{new MutationObserver(function(){paint(false);captureLater()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{new MutationObserver(function(){SIG="";paint(true)}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]})}catch(e){}
+setTimeout(function(){capture();paint(true)},1500);
+setTimeout(function(){capture();paint(false)},6000);
+setTimeout(function(){paint(false)},4000);
+})()}catch(e){if(window.console)console.warn("feat-round126",e)}
+</script>
 </body>
 </html>
