@@ -407,6 +407,32 @@ body.dark .brand img{filter:brightness(0) invert(1)}
 #pfOut .pf-meta .pf-au{display:block}
 #pfOut .pf-meta .pf-ct{display:block;margin-top:2px;white-space:nowrap}
 </style>
+<style id="fcCss">
+#flashCards .fc-wrap{padding:18px}
+#flashCards .fc-sub{margin:0 0 12px;font-size:13px;color:var(--ink2);line-height:1.7;text-align:start}
+#flashCards .fc-add{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#fcT,#fcD{flex:1 1 160px;min-width:120px;border:1px solid var(--line);background:var(--cream);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
+#fcT:focus,#fcD:focus{outline:none;border-color:#e8530e}
+#flashCards .fc-msg{font-size:13px;color:var(--ink2);min-height:16px;margin-top:8px}
+#flashCards .fc-msg.err{color:#b3261e}
+#flashCards .fc-list{margin-top:4px}
+#flashCards .fc-row{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)}
+#flashCards .fc-row:first-child{border-top:0}
+#flashCards .fc-row-t{font-size:14px;font-weight:600;color:var(--ink);text-align:start;line-height:1.6}
+#flashCards .fc-row-d{font-size:12.5px;color:var(--ink2);text-align:start;line-height:1.6;margin-top:2px}
+#flashCards .fc-del{flex:none;font:inherit;font-size:12.5px;color:var(--ink2);background:transparent;border:1px solid var(--line);border-radius:10px;padding:4px 10px;cursor:pointer}
+#flashCards .fc-del:hover{color:#b3261e;border-color:#b3261e}
+#flashCards .fc-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+#flashCards .fc-clear{font:inherit;font-size:12.5px;color:var(--ink2);background:transparent;border:1px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer}
+#flashCards .fc-clear:hover{color:#b3261e;border-color:#b3261e}
+#flashCards .fc-play{margin-top:6px}
+#flashCards .fc-card{min-height:130px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--cream);padding:18px;font-size:16px;line-height:1.8;color:var(--ink);cursor:pointer;user-select:none}
+#flashCards .fc-card.back{font-size:14px;color:var(--ink);background:transparent;border-style:dashed}
+#flashCards .fc-count{font-size:12.5px;color:var(--ink2);text-align:center;margin-top:8px}
+#flashCards .fc-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+#flashCards .fc-btn{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer}
+#flashCards .fc-btn:hover{border-color:#e8530e;color:#e8530e}
+</style>
 </head>
 <body>
 
@@ -547,6 +573,33 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     </div>
     <div class="pf-msg" id="pfMsg" role="status" aria-live="polite"></div>
     <div id="pfOut"></div>
+  </div>
+</div>
+<div class="sec" id="flashCards">
+  <h2 data-ar="بطاقات مراجعة" data-en="Review cards">بطاقات مراجعة</h2>
+  <div class="card2 fc-wrap">
+    <p class="fc-sub" data-ar="اكتب المصطلح وتعريفه، وبعدين راجعهم واحدة واحدة. البطاقات بتتحفظ على جهازك لوحده، ومفيش حاجة بتتبعت." data-en="Add a term and its definition, then go through them one by one. The cards stay on your device only and nothing is sent anywhere.">اكتب المصطلح وتعريفه، وبعدين راجعهم واحدة واحدة. البطاقات بتتحفظ على جهازك لوحده، ومفيش حاجة بتتبعت.</p>
+    <div class="fc-add">
+      <input id="fcT" type="text" autocomplete="off" spellcheck="false" placeholder="المصطلح">
+      <input id="fcD" type="text" autocomplete="off" spellcheck="false" placeholder="التعريف">
+      <button class="lv-btn pri" type="button" id="fcAdd" data-ar="أضف" data-en="Add">أضف</button>
+    </div>
+    <div class="fc-msg" id="fcMsg" role="status" aria-live="polite"></div>
+    <div class="fc-list" id="fcList"></div>
+    <div class="fc-actions" id="fcActions">
+      <button class="lv-btn pri" type="button" id="fcStart" data-ar="ابدأ المراجعة" data-en="Start review">ابدأ المراجعة</button>
+      <button class="fc-clear" type="button" id="fcClear" data-ar="امسح الكل" data-en="Clear all">امسح الكل</button>
+    </div>
+    <div class="fc-play" id="fcPlay" hidden>
+      <div class="fc-card" id="fcCard" role="button" tabindex="0" aria-live="polite" dir="auto"></div>
+      <div class="fc-count" id="fcCount"></div>
+      <div class="fc-nav">
+        <button class="fc-btn" type="button" id="fcPrev" data-ar="اللي قبل" data-en="Previous">اللي قبل</button>
+        <button class="fc-btn" type="button" id="fcFlip" data-ar="اقلب" data-en="Flip">اقلب</button>
+        <button class="fc-btn" type="button" id="fcNext" data-ar="اللي بعد" data-en="Next">اللي بعد</button>
+        <button class="fc-btn" type="button" id="fcClose" data-ar="اقفل" data-en="Close">اقفل</button>
+      </div>
+    </div>
   </div>
 </div>
     <div class="sec">
@@ -9250,6 +9303,104 @@ setTimeout(function(){paint(false)},4000);
     if(lb&&!lb.__w2){lb.__w2=1;lb.addEventListener('click',function(){setTimeout(function(){paintStatic();if(lastList)render(lastList);},80);setTimeout(function(){paintStatic();if(lastList)render(lastList);},420);});}
     paintStatic();
   }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+})();
+</script>
+<script id="fcJs">
+(function(){
+  'use strict';
+  var KEY='sl_fcards', cards=[], idx=0, flipped=false;
+  function ar(){return (document.documentElement.lang||'ar').indexOf('ar')===0;}
+  function T(a,b){return ar()?a:b;}
+  function $(i){return document.getElementById(i);}
+  function cntAr(n){ if(n===1)return 'بطاقة واحدة'; if(n===2)return 'بطاقتين'; if(n<=10)return n+' بطاقات'; return n+' بطاقة'; }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function msg(t,err){var m=$('fcMsg'); if(!m)return; m.className='fc-msg'+(err?' err':''); m.textContent=t||'';}
+  function load(){
+    cards=[];
+    try{ var raw=localStorage.getItem(KEY); if(raw){ var a=JSON.parse(raw); if(Object.prototype.toString.call(a)==='[object Array]'){ cards=a.filter(function(x){return x&&x.t&&x.d;}); } } }catch(e){}
+  }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(cards)); }catch(e){} }
+  function paintStatic(){
+    var root=$('flashCards'); if(!root)return;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-ar]'),function(el){el.textContent=ar()?el.getAttribute('data-ar'):el.getAttribute('data-en');});
+    var t=$('fcT'), d=$('fcD');
+    if(t)t.setAttribute('placeholder',T('المصطلح','Term'));
+    if(d)d.setAttribute('placeholder',T('التعريف','Definition'));
+  }
+  function renderList(){
+    var l=$('fcList'); if(!l)return;
+    if(!cards.length){ l.innerHTML='<div class="fc-msg">'+esc(T('مفيش بطاقات لسه. اكتب مصطلح وتعريفه فوق.','No cards yet. Add a term and its definition above.'))+'</div>'; }
+    else{
+      l.innerHTML=cards.map(function(c,i){
+        return '<div class="fc-row"><div><div class="fc-row-t" dir="auto">'+esc(c.t)+'</div><div class="fc-row-d" dir="auto">'+esc(c.d)+'</div></div>'+
+               '<button type="button" class="fc-del" data-i="'+i+'">'+esc(T('شيل','Remove'))+'</button></div>';
+      }).join('');
+      Array.prototype.forEach.call(l.querySelectorAll('.fc-del'),function(b){
+        b.addEventListener('click',function(){
+          var i=+b.getAttribute('data-i');
+          cards.splice(i,1); save(); renderList(); msg('');
+          if($('fcPlay') && !$('fcPlay').hidden){ if(!cards.length){ closePlay(); } else { idx=0; showCard(); } }
+        });
+      });
+    }
+    var st=$('fcStart'); if(st)st.disabled=!cards.length;
+  }
+  function showCard(){
+    var c=cards[idx]; if(!c){closePlay();return;}
+    var card=$('fcCard');
+    card.className='fc-card'+(flipped?' back':'');
+    card.textContent=flipped?c.d:c.t;
+    var cnt=$('fcCount');
+    if(cnt)cnt.textContent=(idx+1)+' '+T('من','of')+' '+cards.length+(flipped?'':' · '+T('دوس على البطاقة عشان تشوف التعريف','tap the card to see the definition'));
+  }
+  function openPlay(){
+    if(!cards.length){msg(T('ضيف بطاقة الأول.','Add a card first.'),1);return;}
+    idx=0; flipped=false;
+    var p=$('fcPlay'); p.hidden=false;
+    var a=$('fcActions'); if(a)a.style.display='none';
+    var l=$('fcList'); if(l)l.style.display='none';
+    msg(''); showCard();
+  }
+  function closePlay(){
+    var p=$('fcPlay'); if(p)p.hidden=true;
+    var a=$('fcActions'); if(a)a.style.display='';
+    var l=$('fcList'); if(l)l.style.display='';
+    renderList();
+  }
+  function add(){
+    var t=($('fcT')||{}).value||'', d=($('fcD')||{}).value||'';
+    t=t.trim(); d=d.trim();
+    if(!t||!d){msg(T('اكتب المصطلح والتعريف.','Add both the term and the definition.'),1);return;}
+    cards.push({t:t,d:d}); save();
+    $('fcT').value=''; $('fcD').value='';
+    msg(T('اتضافت. عندك دلوقتي '+cntAr(cards.length)+'.','Added. You now have '+cards.length+' card'+(cards.length===1?'':'s')+'.'));
+    renderList(); $('fcT').focus();
+  }
+  function wire(){
+    var a=$('fcAdd'); if(a&&!a.__w){a.__w=1;a.addEventListener('click',add);}
+    var t=$('fcT'); if(t&&!t.__w){t.__w=1;t.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var d=$('fcD'); if(d)d.focus();}});}
+    var d=$('fcD'); if(d&&!d.__w){d.__w=1;d.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();add();}});}
+    var s=$('fcStart'); if(s&&!s.__w){s.__w=1;s.addEventListener('click',openPlay);}
+    var c=$('fcClear'); if(c&&!c.__w){c.__w=1;c.addEventListener('click',function(){
+      if(!cards.length)return;
+      if(!window.confirm(T('تمسح كل البطاقات؟','Clear all cards?')))return;
+      cards=[]; save(); renderList(); msg('');
+    });}
+    var card=$('fcCard');
+    if(card&&!card.__w){card.__w=1;
+      card.addEventListener('click',function(){flipped=!flipped;showCard();});
+      card.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();flipped=!flipped;showCard();}});
+    }
+    var pv=$('fcPrev'); if(pv&&!pv.__w){pv.__w=1;pv.addEventListener('click',function(){idx=(idx-1+cards.length)%cards.length;flipped=false;showCard();});}
+    var nx=$('fcNext'); if(nx&&!nx.__w){nx.__w=1;nx.addEventListener('click',function(){idx=(idx+1)%cards.length;flipped=false;showCard();});}
+    var fl=$('fcFlip'); if(fl&&!fl.__w){fl.__w=1;fl.addEventListener('click',function(){flipped=!flipped;showCard();});}
+    var cl=$('fcClose'); if(cl&&!cl.__w){cl.__w=1;cl.addEventListener('click',closePlay);}
+    var lb=document.getElementById('langBtn');
+    if(lb&&!lb.__fc){lb.__fc=1;lb.addEventListener('click',function(){setTimeout(function(){paintStatic();renderList();if($('fcPlay')&&!$('fcPlay').hidden)showCard();},80);});}
+    paintStatic(); renderList();
+  }
+  load();
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 })();
 </script>
