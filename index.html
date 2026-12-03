@@ -11953,5 +11953,34 @@ wrap();setTimeout(wrap,1200);setTimeout(wrap,3500);setTimeout(wrap,8000);
  try{if(window.MutationObserver)new MutationObserver(function(){requestAnimationFrame(fix)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
  document.addEventListener('DOMContentLoaded',fix);
 })();
-</script><!--anqbar-end--></body>
+</script><!--anqbar-end--><script id="tam-q18-js">/* tam-q18-js: reads a grouped amount the way a person writes it. Typing 1,000 (or 1 000, 1٬000, 1.000,50) into the Tam amount box, the work-backwards box or the plan-price box made the page read it as 1, because the page's own number reader turns every comma into a decimal point, so a 1,000 EGP quote showed as 0.9 EGP. This block rewrites the field to plain digits before the page's own handler reads it. Comma or space followed by three digits is read as grouping; a comma followed by one or two digits is left alone so 12,5 stays 12.5. Nothing else on the page is touched and nothing is stored or sent. */
+try{(function(){
+var IDS={'tp1-amt':1,'tam-q14-tot':1,'tp2-price':1};
+var GROUP=/^[0-9]{1,3}([,\u066C\u00A0\u2009 ]{1}[0-9]{3})+(\.[0-9]*)?$/;
+var EURO=/^[0-9]{1,3}(\.[0-9]{3})+,[0-9]{1,2}$/;
+function plain(v){
+ if(EURO.test(v))return v.replace(/\./g,'').replace(',','.');
+ if(GROUP.test(v))return v.replace(/[,\u066C\u00A0\u2009 ]/g,'');
+ return v;
+}
+function fix(el){
+ if(!el||!el.value)return false;
+ var v=el.value,p=plain(v);
+ if(p===v)return false;
+ var s=el.selectionStart,e=el.selectionEnd;
+ el.value=p;
+ try{if(el===document.activeElement&&s!=null)el.setSelectionRange(Math.min(s,p.length),Math.min(e,p.length))}catch(x){}
+ return true;
+}
+function on(e){var t=e.target;if(!t||!t.id||!IDS[t.id])return;fix(t)}
+document.addEventListener('input',on,true);
+document.addEventListener('change',on,true);
+document.addEventListener('blur',on,true);
+function sweep(){for(var k in IDS){if(Object.prototype.hasOwnProperty.call(IDS,k))fix(document.getElementById(k))}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sweep);else sweep();
+setTimeout(sweep,600);setTimeout(sweep,1600);setTimeout(sweep,3000);
+try{addEventListener('hashchange',function(){setTimeout(sweep,200)})}catch(e){}
+})()}catch(e){if(window.console)console.warn('tam-q18-js',e)}
+</script>
+</body>
 </html>
