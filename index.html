@@ -816,7 +816,34 @@ img.art{width:100%;height:100%;object-fit:cover;display:block}img.art.ov{positio
   .lux-pin{position:static;height:auto;min-height:0}
   .lux-steps li{opacity:1}
 }
-</style><style>:root{--lux-ink:#1a1a1a;--lux-ink2:#4a453c;--lux-accent:#c8442b;--lux-eyebrow:#c8442b;}</style><style>.lux-copy .h2,.lux-steps li b{color:var(--lux-ink)!important}.lux-steps li span{color:var(--lux-ink2)!important}.lux-copy .eyebrow{color:var(--lux-eyebrow)!important;border-color:var(--lux-accent)!important}.lux-steps li.on{border-color:var(--lux-accent)!important}</style></head>
+</style><style>:root{--lux-ink:#1a1a1a;--lux-ink2:#4a453c;--lux-accent:#c8442b;--lux-eyebrow:#c8442b;}</style><style>.lux-copy .h2,.lux-steps li b{color:var(--lux-ink)!important}.lux-steps li span{color:var(--lux-ink2)!important}.lux-copy .eyebrow{color:var(--lux-eyebrow)!important;border-color:var(--lux-accent)!important}.lux-steps li.on{border-color:var(--lux-accent)!important}</style><style id="livePanelCss">
+/* ---------- live panel (free public APIs, no key, no backend) ---------- */
+.lw-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin:-16px 0 18px}
+.lw-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.lw-card{display:flex;flex-direction:column;gap:9px;padding:16px 16px 15px;min-height:168px;overflow:hidden}
+.lw-top{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding-bottom:9px}
+.lw-lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lw-src{font-size:10px;letter-spacing:.04em;color:var(--muted);opacity:.75;font-family:var(--mono)}
+.lw-body{display:flex;flex-direction:column;gap:7px;min-width:0}
+.lw-big{font-size:clamp(26px,3.2vw,34px);font-weight:800;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.lw-sub{font-size:13px;color:var(--muted);line-height:1.55}
+.lw-row{display:flex;flex-wrap:wrap;gap:6px 8px;font-size:12px;min-width:0}
+.lw-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted);white-space:nowrap}
+.lw-pill b{color:var(--fg);font-weight:700;font-variant-numeric:tabular-nums}
+.lw-pill.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.lw-pill.on b{color:var(--accent)}
+.lw-skel{height:11px;border-radius:6px;background:var(--bg3);opacity:.55}
+.lw-err{color:var(--warn);font-size:13px;line-height:1.5}
+.lw-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;flex-shrink:0;flex-basis:auto}
+.lw-sel,.lw-inp{border:1px solid var(--line2);background:var(--bg);color:var(--fg);border-radius:var(--r-sm);padding:7px 9px;font:inherit;font-size:13px;max-width:100%}
+.lw-sel{cursor:pointer;min-width:148px;width:auto;flex:0 0 auto}
+.lw-body .lw-sel{min-width:0;width:auto}
+.lw-inp{width:92px}
+.lw-out{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0}
+@media (max-width:640px){.lw-ctl{justify-content:flex-start;width:100%}.lw-bar{justify-content:flex-start;margin-top:-22px}.lw-card{min-height:0}.lw-sel{flex:1 1 auto;min-width:0}.lw-ctl .btn{flex:0 0 auto}}
+
+</style>
+</head>
 <body>
 <div id="announce"></div><div id="hdr"></div><main id="main"></main><footer id="ftr"></footer>
 <div id="overlay"></div><div id="cookie"></div><div class="toasts" id="toasts" aria-live="polite"></div><!-- sarmad-shell-home: static above-the-fold shell for the home route (added block, nothing else in this file changed) -->
@@ -2210,6 +2237,8 @@ function vHome() {
       <a class="card" href="#aitasks" style="padding:18px;display:block"><h3>${T('مهام الذكاء الاصطناعي', 'AI tasks')}</h3><p class="muted sm" style="margin:6px 0 12px">${T('مهمة قصيرة مع مدرّس ذكي في موضوع محدد.', 'A short task with an AI tutor on a set topic.')}</p><span class="link">${T('شوف المهام', 'See tasks')} ${arrow()}</span></a>
       <a class="card" href="#aid" style="padding:18px;display:block"><h3>${T('نساعد بعض', 'Let us help each other')}</h3><p class="muted sm" style="margin:6px 0 12px">${T('اطلب مساعدة أو ساعد غيرك، طلب واحد لكل حساب.', 'Ask for help or help someone else, one request per account.')}</p><span class="link">${T('افتح الصفحة', 'Open')} ${arrow()}</span></a>
     </div></div></section>
+
+  ${liveSec()}
 
   <section class="sec alt"><div class="wrap">${secHead(T('الخدمات', 'Services'), T('كل ما يحتاجه منتجك في مكان واحد', 'Everything your product needs, in one place'), '', `<a class="link" href="#services">${T('كل الخدمات', 'All services')} ${arrow()}</a>`)}
     <div class="grid g4">${SERVICES.map(serviceCard).join('')}</div></div></section>
@@ -12190,6 +12219,234 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   var hdr = document.getElementById('hdr');
   if (hdr) new MutationObserver(function () { setTimeout(mark, 0); }).observe(hdr, { childList: true, subtree: true });
 })();
+
+/* ---- live panel ---- */
+
+/* ============================================================
+   LIVE PANEL — free public APIs, no key, no backend, browser only.
+   Sources: AlAdhan (prayer times), Open-Meteo (weather),
+   ExchangeRate-API open endpoint (EGP rates), Nager.Date (holidays).
+   ============================================================ */
+const LW_CITIES = [
+  { id: 'alex', ar: 'الإسكندرية', en: 'Alexandria', lat: 31.2001, lon: 29.9187, cc: 'EG', m: 5 },
+  { id: 'cai',  ar: 'القاهرة',    en: 'Cairo',      lat: 30.0444, lon: 31.2357, cc: 'EG', m: 5 },
+  { id: 'giz',  ar: 'الجيزة',     en: 'Giza',       lat: 30.0131, lon: 31.2089, cc: 'EG', m: 5 },
+  { id: 'man',  ar: 'المنصورة',   en: 'Mansoura',   lat: 31.0409, lon: 31.3785, cc: 'EG', m: 5 },
+  { id: 'asy',  ar: 'أسيوط',      en: 'Assiut',     lat: 27.1809, lon: 31.1837, cc: 'EG', m: 5 },
+  { id: 'asw',  ar: 'أسوان',      en: 'Aswan',      lat: 24.0889, lon: 32.8998, cc: 'EG', m: 5 },
+  { id: 'pts',  ar: 'بورسعيد',    en: 'Port Said',  lat: 31.2653, lon: 32.3019, cc: 'EG', m: 5 }
+];
+const LW_PRAY = [['Fajr','الفجر','Fajr'],['Sunrise','الشروق','Sunrise'],['Dhuhr','الظهر','Dhuhr'],['Asr','العصر','Asr'],['Maghrib','المغرب','Maghrib'],['Isha','العشاء','Isha']];
+const LW_WMO = {
+  0:['صحو','Clear'],1:['صحو غالبًا','Mainly clear'],2:['غيوم متفرقة','Partly cloudy'],3:['غيوم','Overcast'],
+  45:['شبورة','Fog'],48:['شبورة متجمدة','Rime fog'],
+  51:['رذاذ خفيف','Light drizzle'],53:['رذاذ','Drizzle'],55:['رذاذ كثيف','Heavy drizzle'],56:['رذاذ متجمد','Freezing drizzle'],57:['رذاذ متجمد','Freezing drizzle'],
+  61:['مطر خفيف','Light rain'],63:['مطر','Rain'],65:['مطر غزير','Heavy rain'],66:['مطر متجمد','Freezing rain'],67:['مطر متجمد','Freezing rain'],
+  71:['تلج خفيف','Light snow'],73:['تلج','Snow'],75:['تلج غزير','Heavy snow'],77:['حبيبات تلج','Snow grains'],
+  80:['زخات خفيفة','Light showers'],81:['زخات مطر','Showers'],82:['زخات عنيفة','Violent showers'],85:['زخات تلج','Snow showers'],86:['زخات تلج','Snow showers'],
+  95:['عاصفة رعدية','Thunderstorm'],96:['عاصفة وراد','Thunderstorm with hail'],99:['عاصفة وراد','Thunderstorm with hail']
+};
+const LW_TTL = 600000;
+const lwSt = { tick: null, data: {} };
+
+function lwAr() { return T('ar', 'en') === 'ar'; }
+function lwCity() { const id = ls.get('lw:city', 'alex'); const f = LW_CITIES.filter(c => c.id === id)[0]; return f || LW_CITIES[0]; }
+function lwDateKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function lwCGet(k) { const o = ls.get('lw:c:' + k, null); return (o && o.at && (Date.now() - o.at) < LW_TTL) ? o.v : null; }
+function lwCSet(k, v) { try { ls.set('lw:c:' + k, { at: Date.now(), v: v }); } catch (e) { } }
+async function lwJson(url) {
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 9000);
+  try { const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' }); if (!r.ok) throw new Error('http ' + r.status); return await r.json(); }
+  finally { clearTimeout(to); }
+}
+
+async function lwGetPrayer(c, force) {
+  const k = 'pr:' + c.id + ':' + lwDateKey(); if (!force) { const h = lwCGet(k); if (h) return h; }
+  const d = new Date();
+  const ds = ('0' + d.getDate()).slice(-2) + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + d.getFullYear();
+  const j = await lwJson('https://api.aladhan.com/v1/timings/' + ds + '?latitude=' + c.lat + '&longitude=' + c.lon + '&method=' + c.m);
+  if (!j || j.code !== 200 || !j.data) throw new Error('bad');
+  const t = j.data.timings, h = j.data.date && j.data.date.hijri;
+  const o = {
+    timings: t,
+    tz: (j.data.meta && j.data.meta.timezone) || 'Africa/Cairo',
+    hijri: h ? (h.day + ' ' + (lwAr() ? h.month.ar : h.month.en) + ' ' + h.year + (lwAr() ? ' هـ' : ' AH')) : ''
+  };
+  lwCSet(k, o); return o;
+}
+async function lwGetWeather(c, force) {
+  const k = 'wx:' + c.id; if (!force) { const h = lwCGet(k); if (h) return h; }
+  const j = await lwJson('https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto');
+  if (!j || !j.current) throw new Error('bad');
+  lwCSet(k, j); return j;
+}
+async function lwGetRates(force) {
+  const k = 'fx'; if (!force) { const h = lwCGet(k); if (h) return h; }
+  const j = await lwJson('https://open.er-api.com/v6/latest/EGP');
+  if (!j || j.result !== 'success' || !j.rates) throw new Error('bad');
+  lwCSet(k, j); return j;
+}
+async function lwGetHoliday(c, force) {
+  const k = 'hd:' + c.cc; if (!force) { const h = lwCGet(k); if (h) return h; }
+  const j = await lwJson('https://date.nager.at/api/v3/NextPublicHolidays/' + c.cc);
+  if (!Array.isArray(j)) throw new Error('bad');
+  lwCSet(k, j); return j;
+}
+
+function lwMin(t) { const p = String(t || '').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+function lwNowMin(tz) {
+  try {
+    const f = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    const o = {}; f.formatToParts(new Date()).forEach(x => { o[x.type] = x.value; });
+    return ((+o.hour) % 24) * 60 + (+o.minute) + (+(o.second || 0)) / 60;
+  } catch (e) { const n = new Date(); return n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; }
+}
+function lwNext(d) {
+  const now = lwNowMin(d.tz);
+  for (let i = 0; i < LW_PRAY.length; i++) {
+    const m = lwMin(d.timings[LW_PRAY[i][0]]);
+    if (m > now) return { p: LW_PRAY[i], mins: m, left: (m - now) * 60, tomorrow: false };
+  }
+  const f = lwMin(d.timings.Fajr);
+  return { p: LW_PRAY[0], mins: f, left: (1440 - now + f) * 60, tomorrow: true };
+}
+function lwFmtLeft(sec) {
+  const s = Math.max(0, Math.floor(sec)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x;
+}
+function lwDateFmt(iso) {
+  try { return new Date(iso + 'T12:00:00').toLocaleDateString(lwAr() ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  catch (e) { return iso; }
+}
+
+function lwShell(k, label, src) {
+  return '<div class="card lw-card" data-lw="' + k + '"><div class="lw-top"><span class="lw-lab">' + label + '</span><span class="lw-src">' + src + '</span></div>'
+    + '<div class="lw-body" data-lw-body="' + k + '"><div class="lw-skel" style="width:72%"></div><div class="lw-skel" style="width:46%"></div><div class="lw-skel" style="width:58%"></div></div></div>';
+}
+function liveSec() {
+  const c = lwCity();
+  const opts = LW_CITIES.map(x => '<option value="' + x.id + '"' + (x.id === c.id ? ' selected' : '') + '>' + esc(T(x.ar, x.en)) + '</option>').join('');
+  return '<section class="sec" id="live"><div class="wrap">'
+    + secHead(
+      T('مباشر', 'Live'),
+      T('لوحة مباشرة', 'A live panel'),
+      T('مواقيت الصلاة والطقس وأسعار العملات وأقرب عطلة، من واجهات مفتوحة مجانية بتشتغل من المتصفح على طول. من غير حساب ومن غير مفتاح.',
+        'Prayer times, weather, exchange rates and the next public holiday, straight from free open APIs running in the browser. No account, no key.')
+    )
+    + '<div class="lw-bar"><span class="lw-lab">' + T('المدينة', 'City') + '</span>'
+    + '<select class="lw-sel" id="lwCity" aria-label="' + T('المدينة', 'City') + '">' + opts + '</select>'
+    + '<button class="btn ghost sm" type="button" id="lwRef">' + T('تحديث', 'Refresh') + '</button></div>'
+    + '<div class="lw-grid">'
+    + lwShell('prayer', T('مواقيت الصلاة', 'Prayer times'), 'AlAdhan')
+    + lwShell('weather', T('الطقس الآن', 'Weather now'), 'Open-Meteo')
+    + lwShell('rates', T('أسعار العملات', 'Exchange rates'), 'ExchangeRate-API')
+    + lwShell('holiday', T('أقرب عطلة', 'Next holiday'), 'Nager.Date')
+    + '</div>'
+    + '<p class="xs muted" style="margin-top:14px">' + T('البيانات بتتحدث كل ١٠ دقايق. المصادر الأربعة مفتوحة ومجانية ومن غير مفاتيح.',
+      'Data refreshes every 10 minutes. All four sources are open, free and keyless.') + '</p>'
+    + '</div></section>';
+}
+
+function lwPaintPrayer(body, d) {
+  const n = lwNext(d), ar = lwAr();
+  const nm = T(n.p[1], n.p[2]);
+  const lbl = ar ? ('باقي على ' + nm) : (nm + ' in');
+  const rows = LW_PRAY.map(function (s) {
+    const on = (s[0] === n.p[0] && !n.tomorrow) ? ' on' : '';
+    return '<span class="lw-pill' + on + '">' + esc(T(s[1], s[2])) + ' <b>' + esc(String(d.timings[s[0]] || '—')) + '</b></span>';
+  }).join('');
+  body.innerHTML = '<div class="lw-big" data-lw-count dir="ltr">--:--:--</div>'
+    + '<div class="lw-sub">' + esc(lbl) + (n.tomorrow ? ' · ' + esc(T('بكرة', 'tomorrow')) : '') + '</div>'
+    + '<div class="lw-row">' + rows + '</div>'
+    + (d.hijri ? '<div class="lw-sub" style="opacity:.8">' + esc(d.hijri) + '</div>' : '');
+  fixDigits(body);
+  lwTick(body, d);
+}
+function lwTick(body, d) {
+  if (lwSt.tick) { clearInterval(lwSt.tick); lwSt.tick = null; }
+  const el = body.querySelector('[data-lw-count]'); if (!el) return;
+  function up() {
+    if (!document.body.contains(el)) { clearInterval(lwSt.tick); lwSt.tick = null; return; }
+    el.textContent = lwFmtLeft(lwNext(d).left); fixDigits(el);
+  }
+  up(); lwSt.tick = setInterval(up, 1000);
+}
+function lwPaintWeather(body, d) {
+  const w = d.current || {}, code = +w.weather_code, desc = LW_WMO[code] || ['—', '—'];
+  body.innerHTML = '<div class="lw-big" dir="ltr">' + Math.round(+w.temperature_2m) + '°</div>'
+    + '<div class="lw-sub">' + esc(T(desc[0], desc[1])) + ' · ' + esc(T('كأنه', 'feels like')) + ' <span dir="ltr">' + Math.round(+w.apparent_temperature) + '°</span></div>'
+    + '<div class="lw-row"><span class="lw-pill">' + esc(T('رطوبة', 'Humidity')) + ' <b>' + Math.round(+w.relative_humidity_2m) + '%</b></span>'
+    + '<span class="lw-pill">' + esc(T('ريح', 'Wind')) + ' <b>' + Math.round(+w.wind_speed_10m) + '</b> ' + esc(T('كم/س', 'km/h')) + '</span></div>';
+  fixDigits(body);
+}
+function lwPaintRates(body, d) {
+  const r = d.rates || {}, cur = ['USD', 'EUR', 'SAR', 'AED', 'GBP'];
+  const per = k => (r[k] ? 1 / r[k] : 0);
+  const rows = cur.map(k => '<span class="lw-pill" data-keep><span dir="ltr">1 ' + k + ' = <b>' + per(k).toFixed(2) + '</b></span>&nbsp;' + esc(T('ج.م', 'EGP')) + '</span>').join('');
+  body.innerHTML = '<div class="lw-big">' + (per('USD') ? per('USD').toFixed(2) : '—') + '</div>'
+    + '<div class="lw-sub">' + esc(T('جنيه لكل دولار أمريكي', 'Egyptian pounds per US dollar')) + '</div>'
+    + '<div class="lw-row">' + rows + '</div>'
+    + '<div class="lw-ctl" style="justify-content:flex-start;margin-top:4px">'
+    + '<input class="lw-inp" id="lwAmt" type="number" inputmode="decimal" min="0" step="1" value="100" data-keep aria-label="' + esc(T('المبلغ', 'Amount')) + '">'
+    + '<select class="lw-sel" id="lwCur" data-keep aria-label="' + esc(T('العملة', 'Currency')) + '">' + cur.map(k => '<option value="' + k + '">' + k + '</option>').join('') + '</select>'
+    + '<span class="lw-out" id="lwOut"></span></div>';
+  const amt = body.querySelector('#lwAmt'), sel = body.querySelector('#lwCur'), out = body.querySelector('#lwOut');
+  function calc() {
+    const a = parseFloat(String(amt.value).replace(/[^\d.]/g, '')) || 0, k = sel.value;
+    out.innerHTML = '<span data-keep><span dir="ltr">' + a + ' ' + k + ' = ' + (a * per(k)).toFixed(2) + '</span>&nbsp;' + esc(T('ج.م', 'EGP')) + '</span>';
+    fixDigits(out);
+  }
+  if (amt && sel && out) { amt.addEventListener('input', calc); sel.addEventListener('change', calc); calc(); }
+  fixDigits(body);
+}
+function lwPaintHoliday(body, d, c) {
+  const h = (Array.isArray(d) && d[0]) ? d[0] : null;
+  if (!h) { body.innerHTML = '<div class="lw-sub">' + esc(T('مفيش عطلة قريبة مسجلة.', 'No upcoming public holiday on record.')) + '</div>'; return; }
+  const days = Math.round((new Date(h.date + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000);
+  const when = days <= 0 ? T('النهاردة', 'today') : (T('بعد', 'in') + ' ' + days + ' ' + T('يوم', 'days'));
+  const hname = lwAr() ? (h.localName || h.name) : (h.name || h.localName);
+  body.innerHTML = '<div class="lw-big" style="font-size:clamp(18px,2.2vw,22px);line-height:1.25">' + esc(hname) + '</div>'
+    + '<div class="lw-sub">' + esc(lwDateFmt(h.date)) + '</div>'
+    + '<div class="lw-row"><span class="lw-pill on">' + esc(when) + '</span><span class="lw-pill">' + esc(c.cc) + '</span></div>';
+  fixDigits(body);
+}
+function lwErr(body) {
+  body.innerHTML = '<div class="lw-err">' + esc(T('مش قادر أجيب البيانات دلوقتي.', 'Could not load this right now.')) + '</div>'
+    + '<button class="chip" type="button" data-lw-retry>' + esc(T('حاول تاني', 'Try again')) + '</button>';
+  const b = body.querySelector('[data-lw-retry]');
+  if (b) b.addEventListener('click', function () { lwLoad(true); });
+}
+function lwLoad(force) {
+  const root = document.getElementById('live'); if (!root) return;
+  const c = lwCity();
+  const tasks = [
+    ['prayer', lwGetPrayer, lwPaintPrayer],
+    ['weather', lwGetWeather, lwPaintWeather],
+    ['rates', function (cc, f) { return lwGetRates(f); }, lwPaintRates],
+    ['holiday', lwGetHoliday, lwPaintHoliday]
+  ];
+  tasks.forEach(function (t) {
+    const body = root.querySelector('[data-lw-body="' + t[0] + '"]'); if (!body) return;
+    t[1](c, force).then(function (d) {
+      if (!document.body.contains(body)) return;
+      t[2](body, d, c);
+    }).catch(function () {
+      if (!document.body.contains(body)) return;
+      lwErr(body);
+    });
+  });
+}
+function lwMount(r) {
+  if (lwSt.tick) { clearInterval(lwSt.tick); lwSt.tick = null; }
+  if (!r || r.name !== 'home') return;
+  const root = document.getElementById('live'); if (!root) return;
+  const sel = root.querySelector('#lwCity'), ref = root.querySelector('#lwRef');
+  if (sel) sel.addEventListener('change', function () { ls.set('lw:city', sel.value); lwLoad(true); });
+  if (ref) ref.addEventListener('click', function () { lwLoad(true); });
+  lwLoad(false);
+}
+AFTER.push(lwMount);
+
 </script>
 </body>
 </html>
