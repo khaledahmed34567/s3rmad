@@ -14,7 +14,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -28,6 +28,34 @@ jobs:
           token_format: access_token
           project_id: saemad-8a204
           service_account: github-hosting-sarmad-safe@saemad-8a204.iam.gserviceaccount.com
+      # Self-hosted OCR + face assets. Runs on the CI runner (has internet), verifies
+      # every file against the sha256 manifest, then Firebase deploys them with the site.
+      # Nothing is uploaded through a browser and the APK does not bundle these files.
+      - name: Fetch self-hosted OCR and face assets
+        run: |
+          set -euo pipefail
+          DEST=id/assets
+          mkdir -p "$DEST/human/models" "$DEST/tesseract/core" "$DEST/tesseract/lang"
+          fetch() { # url dest sha256
+            curl -fsSL --retry 3 --retry-delay 2 -o "$2" "$1"
+            echo "$3  $2" | sha256sum -c -
+          }
+          fetch https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/dist/human.js "$DEST/human/human.js" 5f240e5d2d60459f07aaa7df2cb129fd3f954c78dd05581cf6f8a30646779013
+          fetch https://unpkg.com/@vladmandic/human-models/models/blazeface.bin "$DEST/human/models/blazeface.bin" dc9a97fdc50bc43216554bdd69aa3e7b9361a519ee7bdd996a2f69a98a6f9b72
+          fetch https://unpkg.com/@vladmandic/human-models/models/blazeface.json "$DEST/human/models/blazeface.json" cd7bbfc078270572beb39f9e5ae67aadbd50b5e67cff37e6d4f6b3ea39312e5f
+          fetch https://unpkg.com/@vladmandic/human-models/models/facemesh.bin "$DEST/human/models/facemesh.bin" 3826da640b0a3021161605369ee6af293f75d518040355b960ec71a3390c1c0b
+          fetch https://unpkg.com/@vladmandic/human-models/models/facemesh.json "$DEST/human/models/facemesh.json" b60ca26f404724f43bd2b1575761d8265180e1f053cc0731caa68462927309e7
+          fetch https://unpkg.com/@vladmandic/human-models/models/faceres.bin "$DEST/human/models/faceres.bin" 2c7d2d62b76c97528b736527aa09d310ea71743c9e3e79fb6c62d4b2d73af79b
+          fetch https://unpkg.com/@vladmandic/human-models/models/faceres.json "$DEST/human/models/faceres.json" 5b83d49c0385d2e68a05122441b94226313677cae9fcc40b9587ad50079eb4df
+          fetch https://unpkg.com/tesseract.js-core@7.0.0/tesseract-core-lstm.wasm.js "$DEST/tesseract/core/tesseract-core-lstm.wasm.js" eef5f8b2f8e20e150680b20adaec4a60babafee3adbe8a94583c81fee46e8680
+          fetch https://unpkg.com/tesseract.js-core@7.0.0/tesseract-core-relaxedsimd-lstm.wasm.js "$DEST/tesseract/core/tesseract-core-relaxedsimd-lstm.wasm.js" 861a536cf9ef8e63cb644d57bab39c388f37f7d6b6f60024b741c5f6b39a59b3
+          fetch https://unpkg.com/tesseract.js-core@7.0.0/tesseract-core-simd-lstm.wasm.js "$DEST/tesseract/core/tesseract-core-simd-lstm.wasm.js" c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38
+          fetch https://tessdata.projectnaptha.com/4.0.0/ara.traineddata.gz "$DEST/tesseract/lang/ara.traineddata.gz" 400ab30fe4f4c4a03feeabe0779a7122cee6aa4fffb1629bb5b1671942859c9e
+          fetch https://tessdata.projectnaptha.com/4.0.0/eng.traineddata.gz "$DEST/tesseract/lang/eng.traineddata.gz" ed350f3752f81ee8f38769edc14d92d997dababe23b565c59879372cc46a2468
+          fetch https://unpkg.com/tesseract.js@7.0.0/dist/tesseract.min.js "$DEST/tesseract/tesseract.min.js" 000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e
+          fetch https://unpkg.com/tesseract.js@7.0.0/dist/worker.min.js "$DEST/tesseract/worker.min.js" 576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d
+          du -sh "$DEST"
+          find "$DEST" -type f | wc -l
       - name: Stage only site files
         run: |
           rm -rf public
@@ -51,8 +79,10 @@ jobs:
           mkdir public/id
           cp id/index.html public/id/index.html
           cp hospital.html public/hospital.html
-          test "$(find public -type f | wc -l)" -eq 18
-          test "$(find public -type f | sort)" = "$(printf 'public/404.html\npublic/anqudni-usage-ar.jpg\npublic/anqudni-usage-ar.mp4\npublic/anqudni-usage-en.jpg\npublic/anqudni-usage-en.mp4\npublic/anqudni-usage-poster.jpg\npublic/anqudni-usage.mp4\npublic/anqudni.html\npublic/googlec2df2677c632442d.html\npublic/hospital.html\npublic/id/index.html\npublic/index.html\npublic/learn-logo.png\npublic/learn.html\npublic/robots.txt\npublic/sarmad-logo.png\npublic/sitemap.xml\npublic/version.txt')"
+          cp verify.html public/verify.html
+          cp -r id/assets public/id/assets
+          test "$(find public -type f | wc -l)" -eq 33
+          test "$(find public -type f | sort)" = "$(printf 'public/404.html\npublic/anqudni-usage-ar.jpg\npublic/anqudni-usage-ar.mp4\npublic/anqudni-usage-en.jpg\npublic/anqudni-usage-en.mp4\npublic/anqudni-usage-poster.jpg\npublic/anqudni-usage.mp4\npublic/anqudni.html\npublic/googlec2df2677c632442d.html\npublic/hospital.html\npublic/id/assets/human/human.js\npublic/id/assets/human/models/blazeface.bin\npublic/id/assets/human/models/blazeface.json\npublic/id/assets/human/models/facemesh.bin\npublic/id/assets/human/models/facemesh.json\npublic/id/assets/human/models/faceres.bin\npublic/id/assets/human/models/faceres.json\npublic/id/assets/tesseract/core/tesseract-core-lstm.wasm.js\npublic/id/assets/tesseract/core/tesseract-core-relaxedsimd-lstm.wasm.js\npublic/id/assets/tesseract/core/tesseract-core-simd-lstm.wasm.js\npublic/id/assets/tesseract/lang/ara.traineddata.gz\npublic/id/assets/tesseract/lang/eng.traineddata.gz\npublic/id/assets/tesseract/tesseract.min.js\npublic/id/assets/tesseract/worker.min.js\npublic/id/index.html\npublic/index.html\npublic/learn-logo.png\npublic/learn.html\npublic/robots.txt\npublic/sarmad-logo.png\npublic/sitemap.xml\npublic/verify.html\npublic/version.txt')"
           test ! -L public/index.html
       - name: Deploy Hosting only
         run: npx --yes firebase-tools@15.37.0 deploy --only hosting --project saemad-8a204 --non-interactive
