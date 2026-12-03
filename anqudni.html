@@ -587,5 +587,18 @@ footer a:hover{color:var(--fg)}
   setLang(lang);
 })();
 </script>
+
+<style id="anq-expl-responsive">
+@media (max-width:900px){
+  .top .wrap{flex-wrap:wrap;height:auto;row-gap:6px;padding-top:8px;padding-bottom:6px}
+  .top nav{display:flex;width:100%;order:3;gap:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 0 4px;font-size:14px;scrollbar-width:none}
+  .top nav::-webkit-scrollbar{display:none}
+  .top nav a{white-space:nowrap}
+}
+@media (max-width:620px){
+  .art{grid-template-columns:1fr;max-width:260px;margin-inline:auto}
+  .chaps{grid-template-columns:1fr}
+}
+</style>
 </body>
 </html>
