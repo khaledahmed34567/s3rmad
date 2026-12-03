@@ -184,6 +184,43 @@ footer .links{display:flex;flex-wrap:wrap;gap:18px;font-size:15px;color:var(--mu
 footer a:hover{color:var(--fg)}
 .copy{font-size:13px;color:var(--muted)}
 </style>
+<style id="anqToolsCss">
+#anq-tools{scroll-margin-top:86px}
+#anq-tools .at-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){#anq-tools .at-grid{grid-template-columns:1fr}}
+#anq-tools .at-card{padding:20px;display:flex;flex-direction:column;gap:12px}
+#anq-tools .at-card h3{margin:0;font-family:var(--f-head);font-size:19px}
+#anq-tools .at-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+#anq-tools .at-btn{appearance:none;border:1px solid var(--line2);background:var(--bg2);color:var(--fg);font:inherit;font-size:14px;font-weight:600;padding:11px 16px;border-radius:var(--r-sm);cursor:pointer;align-self:flex-start}
+#anq-tools .at-btn:hover{border-color:var(--accent);color:var(--accent)}
+#anq-tools .at-btn:disabled{opacity:.55;cursor:default}
+#anq-tools .at-in{display:flex;gap:8px;flex-wrap:wrap}
+#anq-tools .at-in input{flex:1 1 180px;min-width:0;border:1px solid var(--line2);background:var(--card);color:var(--fg);font:inherit;font-size:14px;padding:11px 13px;border-radius:var(--r-sm)}
+#anq-tools .at-in input:focus{outline:2px solid var(--accent-soft);outline-offset:1px;border-color:var(--accent)}
+#anq-tools .at-msg{font-size:13.5px;color:var(--muted);line-height:1.7;min-height:1px}
+#anq-tools .at-msg.err{color:var(--accent)}
+#anq-tools .at-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#anq-tools .at-list li{display:flex;align-items:baseline;gap:10px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+#anq-tools .at-list li:first-child{border-top:0;padding-top:0}
+#anq-tools .at-list b{font-weight:600}
+#anq-tools .at-list .at-k{margin-inline-start:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
+#anq-tools .at-list .at-t{color:var(--accent);font-size:12px}
+#anq-tools .at-fa{margin-top:22px;display:flex;flex-direction:column;gap:8px}
+#anq-tools .at-fa .at-f{background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
+#anq-tools .at-f summary{cursor:pointer;padding:14px 16px;font-weight:600;font-size:14.5px;list-style:none;display:flex;align-items:center;gap:8px}
+#anq-tools .at-f summary::-webkit-details-marker{display:none}
+#anq-tools .at-f summary::after{content:"+";margin-inline-start:auto;color:var(--accent);font-weight:700}
+#anq-tools .at-f[open] summary::after{content:"–"}
+#anq-tools .at-f .at-body{padding:0 16px 16px;max-width:78ch;font-size:13.5px;line-height:1.85;color:var(--muted)}
+#anq-tools .at-f .at-body p{margin:0}
+#anq-tools .at-warn{margin-top:18px;background:var(--accent-soft);border:1px solid #e9b7a8;border-radius:var(--r-sm);padding:13px 16px;font-size:14px;font-weight:600;color:#8d2f1c;line-height:1.6}
+#anq-tools .at-en{direction:ltr;text-align:left;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--fg);font-size:13px;line-height:1.7}
+#anq-tools .at-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+#anq-tools .at-steps{margin-top:12px}
+#anq-tools .at-steps ul{margin:6px 0 0;padding-inline-start:20px;display:flex;flex-direction:column;gap:7px}
+#anq-tools .at-steps li{font-size:13.5px;line-height:1.85;color:var(--muted)}
+#anq-tools .at-steps.at-en{direction:ltr;text-align:left;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+</style>
 </head>
 <body>
 <a class="skip" href="#main" data-ar="تخطَّ إلى المحتوى" data-en="Skip to content">تخطَّ إلى المحتوى</a>
@@ -481,6 +518,35 @@ footer a:hover{color:var(--fg)}
   </div>
 </section>
 
+<section id="anq-tools" class="tight">
+  <div class="wrap">
+    <div class="head">
+      <div class="eyebrow" data-ar="أدوات مساعدة" data-en="Helper tools">أدوات مساعدة</div>
+      <h2 data-ar="محتاج تعرف حاجة بسرعة؟" data-en="Need to know something fast?">محتاج تعرف حاجة بسرعة؟</h2>
+    </div>
+    <div class="at-grid">
+      <div class="at-card">
+        <h3 data-ar="أقرب صيدلية أو مستشفى" data-en="Nearest pharmacy or hospital">أقرب صيدلية أو مستشفى</h3>
+        <p data-ar="اضغط الزرار وحدّد مكانك، وهنجيب أقرب الصيدليات والمستشفيات حواليك." data-en="Tap the button and share your location, and we will list the closest pharmacies and hospitals around you.">اضغط الزرار وحدّد مكانك، وهنجيب أقرب الصيدليات والمستشفيات حواليك.</p>
+        <button class="at-btn" id="atGeo" type="button" data-ar="استخدم موقعي" data-en="Use my location">استخدم موقعي</button>
+        <div class="at-msg" id="atGeoMsg" role="status" aria-live="polite"></div>
+        <ul class="at-list" id="atGeoList"></ul>
+      </div>
+      <div class="at-card">
+        <h3 data-ar="دواء بالاسم" data-en="Look up a medicine">دواء بالاسم</h3>
+        <p data-ar="اكتب اسم الدواء بالإنجليزي زي ما هو مكتوب على العلبة." data-en="Type the medicine name in English, exactly as it is written on the box.">اكتب اسم الدواء بالإنجليزي زي ما هو مكتوب على العلبة.</p>
+        <div class="at-in">
+          <input id="atMedQ" type="search" autocomplete="off" spellcheck="false" placeholder="Ibuprofen" aria-label="medicine name">
+          <button class="at-btn" id="atMedGo" type="button" data-ar="دوّر" data-en="Search">دوّر</button>
+        </div>
+        <div class="at-msg" id="atMedMsg" role="status" aria-live="polite"></div>
+        <div id="atMedOut"></div>
+      </div>
+    </div>
+    <div class="at-fa" id="atFa"></div>
+    <div class="at-warn" data-ar="دي معلومات عامة مش بديل عن الطبيب أو الصيدلي. لو الحالة خطيرة أو حد فاقد الوعي، اتصل بـ 123 فورًا." data-en="This is general information, not a substitute for a doctor or pharmacist. If the situation is serious or someone is unconscious, call 123 now.">دي معلومات عامة مش بديل عن الطبيب أو الصيدلي. لو الحالة خطيرة أو حد فاقد الوعي، اتصل بـ 123 فورًا.</div>
+  </div>
+</section>
 </main>
 
 <footer>
@@ -600,5 +666,146 @@ footer a:hover{color:var(--fg)}
   .chaps{grid-template-columns:1fr}
 }
 </style>
+<script id="anqToolsJs">
+(function(){
+  'use strict';
+  var FA=[
+    {k:'burn',ar:'حرق',en:'Burn'},
+    {k:'cut',ar:'جرح',en:'Cut'},
+    {k:'choke',ar:'اختناق',en:'Choking'},
+    {k:'faint',ar:'إغماء',en:'Fainting'},
+    {k:'seizure',ar:'نوبة',en:'Seizure'}
+  ];
+  var DATA={"burn": {"ar": {"i": "الحرق هو نوع من الإصابة في النسيج العضلي أو الجلد بسبب الحرارة، الكهرباء، المواد الكيميائية، الاحتكاك، أو الإشعاع. تعرف الحروق التي تؤثر فقط على الطبقة السطحية من الجلد باسم الحروق السطحية أو حروق الدرجة الأولى. عندما يصل الضرر إلى بعض الطبقات الواقعة تحت الجلد، يعرف بالحرق العميق جزئيا أو الحرق من الدرجة الثانية. في الحرق الذي يصيب كافة الطبقات أو الحرق من الدرجة الثالثة، تمتد الإصابات إلى جميع طبقات الجلد. أما حرق الدرجة الرابعة فهو يشمل إضافة إلى ذلك إصابة الأنسجة الأعمق، مثل العضلات أو العظام.", "s": ["قد يساعد تبريد الحرق باستعمال ماء الصنبور في تخفيف الألم وتقليل الضرر، ولكن قد يؤدي التعرض للماء لفترات طويلة إلى انخفاض درجة حرارة الجسم.", "قد تتطلب الحروق الجزئية العمق التنظيف بالماء والصابون، ثم استعمال الضمادات."]}, "en": {"i": "A burn is an injury to skin, or other tissues, caused by heat, electricity, chemicals, friction, or ionizing radiation. Burns that affect only the superficial skin layers are known as superficial or first-degree burns. They appear red without blisters, and pain typically lasts around three days. When the injury extends into some of the underlying skin layer, it is a partial-thickness or second-degree burn. Blisters are frequently present and they are often very painful. Healing can require up to eight weeks and scarring may occur. In a full-thickness or third-degree burn, the injury extends to all layers of the skin. Often there is no pain and the burnt area is stiff. Healing typically does not occur on its own. A fourth-degree burn additionally involves injury to deeper tissues, such as muscle, tendons, or bone. The burn is often black and frequently leads to loss of the burned part.", "s": ["Early cooling reduces burn depth and pain, but care must be taken as over-cooling can result in hypothermia.", "It should be performed with cool water and not ice water as the latter can cause further injury.", "First aid guidance commonly advises about 20 minutes of cool running water for smaller burns, while keeping the rest of the person warm, although the best duration of cooling remains uncertain."]}}, "cut": {"en": {"i": "A wound is any disruption of or damage to living tissue, such as skin, mucous membranes, or organs. Wounds can either be the sudden result of direct trauma, or can develop slowly over time due to underlying disease processes such as diabetes mellitus, venous/arterial insufficiency, or immunologic disease. Wounds can vary greatly in their appearance depending on wound location, injury mechanism, depth of injury, timing of onset, and wound sterility, among other factors. Treatment strategies for wounds will vary based on the classification of the wound, therefore it is essential that wounds be thoroughly evaluated by a healthcare professional for proper management. In normal physiology, all wounds will undergo a series of steps collectively known as the wound healing process, which include hemostasis, inflammation, proliferation, and tissue remodeling. Age, tissue oxygenation, stress, underlying medical conditions, and certain medications are just a few of the many factors known to affect the rate of wound healing.", "s": []}, "ar": {"i": "الجرح هو انشقاق على مستوى الحاجز الجلدي للجسم، وهو النوع الموجود في غالب الإصابات، ويعود السبب إلى تمزق، أو قطع، أو ثقب في الجلد.", "s": []}}, "choke": {"en": {"i": "Choking, also known as foreign body airway obstruction (FBAO), is a phenomenon that occurs when breathing is impeded by a blockage inside of the respiratory tract. An obstruction that prevents oxygen from entering the lungs results in oxygen deprivation. Although oxygen stored in the blood and lungs can keep a person alive for several minutes after breathing stops, choking often leads to death.", "s": ["For a conscious choking victim, most institutions such as the American Heart Association, the American Red Cross and the NHS, recommend the same general protocol of first-aid: encouraging the victim to cough,…", "If these attempts are not effective, the procedure continues with abdominal thrusts or chest thrusts if the victim cannot receive abdominal pressure .", "If none of these techniques are effective, protocol by various institutions recommend alternating the series of back slaps and series of thrusts , 5 times of each technique and repeat .", "This procedure has modifications for infants , for the people with problems in the belly as the pregnant or extremely obese people, for the disabled victims in wheelchair, for the victims that lay on the bed…"]}, "ar": {"i": "الاختناق هي حالة من النقص الشديد في المعروض من الأكسجين إلى الجسم والذي ينشأ من عدم القدرة على التنفس بشكل طبيعي. على سبيل المثال من أنواع الاختناق هو الاختناق بسبب انسداد مجرى الهواء choking. الاختناق يسبب حالة من نقص الأكسجة العامة generalized hypoxia، الأمر الذي يؤثر في المقام الأول على الأنسجة والأعضاء. هناك العديد من الظروف التي يمكن أن تحدث الاختناق، وكلها تتميز بعدم قدرة الفرد على الحصول على ما يكفي من الأكسجين من خلال التنفس لفترة ممتدة من الزمن. يمكن أن تشمل هذه الظروف ولكنها لا تقتصر على: انقباض أو انسداد المسالك الهوائية ، أو من وجود الفرد في بيئات حيث الأكسجين لا يمكن الوصول إليه بسهولة ، أو من وجود الفرد في بيئات حيث يتوفر الأكسجين بما فيه الكفاية، ولكن لا يمكن تنفسه بشكل ملائم نظراً لتلوث الهواء. الاختناق يمكن أن يسبب الغيبوبة أو الموت.", "s": []}}, "faint": {"en": {"i": "Syncope, commonly known as fainting or passing out, is a loss of consciousness and muscle strength characterized by a fast onset, short duration, and spontaneous recovery. It is caused by a decrease in blood flow to the brain, typically from low blood pressure. There are sometimes symptoms before the loss of consciousness such as lightheadedness, sweating, pale skin, blurred vision, nausea, vomiting, or feeling warm. Syncope may also be associated with a short episode of muscle twitching. Psychiatric causes can also be determined when a patient experiences fear, anxiety, or panic; particularly before a stressful event, usually medical in nature. When consciousness and muscle strength are not completely lost, it is called presyncope. It is recommended that presyncope be treated the same as syncope.", "s": []}, "ar": {"i": "الإغماء المعروف أيضًا باسم فقدان الوعي، أو الغشيان، هو فقدان الوعي وقوة العضلات التي تتميز ببداية سريعة، مدة قصيرة، وانتعاش تلقائي. يحدث بسبب انخفاض تدفق الدم إلى الدماغ، عادة من انخفاض ضغط الدم. هناك أحيانا أعراض قبل فقدان الوعي مثل شعور بالإغماء، تعرق، بشرة شاحبة، عدم وضوح الرؤية، غثيان، قيء، أو شعور بالدفء. قد يرتبط الإغماء أيضا بنوبة قصيرة من ارتعاش العضلات. يمكن أيضا تحديد الأسباب النفسية عندما يعاني المريض من الخوف، القلق، أو الذعر؛ خاصة قبل حدث مرهق عادة ما يكون طبيا بطبيعته. عندما لا يتم فقدان الوعي وقوة العضلات تماما، يطلق عليه قبل الإغماء. يوصى بمعاملة قبل الإغماء مثل الإغماء.", "s": []}}, "seizure": {"en": {"i": "A seizure is a sudden disruption of brain activity caused by excessive, synchronized neuronal firing that results in changes in behavior. This neurological condition is common, affecting approximately 50 million individuals around the world.", "s": ["During an active seizure, the person seizing should be slowly laid on the floor.", "Witnesses should not try to stop the convulsions or other movements.", "Potentially sharp or dangerous objects should be moved from the area around a person experiencing a seizure so that the individual is not hurt.", "Nothing should be placed in the person's mouth as it is a choking hazard."]}, "ar": {"i": "نوبة الصرع ، هي فترة من الأعراض الناجمة عن النشاط العصبوني المفرط أو التزامني الشاذ في الدماغ. تتراوح التأثيرات الظاهرية من الحركات الاهتزازية غير الإرادية الشاملة لمعظم الجسم مع فقدان الوعي ، مرورًا بالحركات الاهتزازية المنحصرة في جزء واحد من الجسم مع مستويات مختلفة من الوعي ووصولًا إلى الفقدان اللحظي الدقيق للوعي. لا تزيد مدة هذه النوبات في غالبية الأحيان عن دقيقتين، ويتطلب المصاب بعض الوقت للعودة إلى الحالة الطبيعية. قد يفقد المصاب أيضًا القدرة على التحكم في المثانة.", "s": []}}};
+  function L(){var l=(document.documentElement.getAttribute('lang')||'ar');return l==='en'?'en':'ar';}
+  function T(a,b){return L()==='ar'?a:b;}
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+  /* ---------- first aid (content taken from each article's own treatment section) ---------- */
+  function pick(k){
+    var d=DATA[k]||{}, l=L();
+    var o=d[l]||{}, alt=d[l==='ar'?'en':'ar']||{};
+    return {intro:o.i||'', steps:o.s||[], stepsLang:(o.s&&o.s.length?l:(alt.s&&alt.s.length?(l==='ar'?'en':'ar'):'')) , alt:alt};
+  }
+  function faRender(){
+    var box=$('atFa'); if(!box)return;
+    var open={};
+    box.querySelectorAll('details[open]').forEach(function(x){open[x.getAttribute('data-k')]=1});
+    box.innerHTML=FA.map(function(f){
+      var p=pick(f.k);
+      var steps=p.steps.length?p.steps:(p.alt.s||[]);
+      var sl=p.steps.length?p.stepsLang:(p.alt.s&&p.alt.s.length?(p.stepsLang||(L()==='ar'?'en':'ar')):'');
+      var body='';
+      if(p.intro)body+='<p>'+esc(p.intro)+'</p>';
+      if(steps.length){
+        body+='<div class="at-steps'+(sl==='en'&&L()==='ar'?' at-en':'')+'"><div class="at-lbl">'+esc(T('إيه اللي تعمله','What to do'))+'</div><ul>'+
+          steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ul></div>';
+      }
+      return '<details class="at-f" data-k="'+f.k+'"'+(open[f.k]?' open':'')+'>'+
+        '<summary>'+esc(L()==='ar'?f.ar:f.en)+'</summary>'+
+        '<div class="at-body">'+(body||'<p class="at-msg">'+esc(T('مفيش تفاصيل.','No details.'))+'</p>')+'</div></details>';
+    }).join('');
+  }
+
+  /* ---------- nearby ---------- */
+  var geoBusy=false, cache={};
+  function dist(a,b,c,d){var R=6371000,p=Math.PI/180;
+    var dLat=(c-a)*p,dLon=(d-b)*p;
+    var x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+  function geoMsg(t,err){var m=$('atGeoMsg');if(!m)return;m.className='at-msg'+(err?' err':'');m.textContent=t||'';}
+  function overpass(lat,lon){
+    var q='[out:json][timeout:20];(node["amenity"="pharmacy"](around:1500,'+lat+','+lon+');node["amenity"="hospital"](around:1500,'+lat+','+lon+'););out body 30;';
+    return fetch('https://overpass-api.de/api/interpreter',{method:'POST',mode:'cors',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:'data='+encodeURIComponent(q)}).then(function(r){
+        if(!r.ok)throw new Error('http'+r.status);
+        return r.json();
+      });
+  }
+  function geoShow(lat,lon,els){
+    var list=$('atGeoList'); if(!list)return;
+    var rows=[];
+    (els||[]).forEach(function(e){
+      var t=e.tags||{}, n=t.name||t['name:ar']||t['name:en']||'';
+      if(!n||!e.lat||!e.lon)return;
+      rows.push({n:n,am:t.amenity==='hospital'?'h':'p',d:dist(lat,lon,e.lat,e.lon)});
+    });
+    rows.sort(function(a,b){return a.d-b.d}); rows=rows.slice(0,6);
+    if(!rows.length){geoMsg(T('مفيش نتايج قريبة منك على الخريطة.','Nothing mapped close to you.'));return;}
+    geoMsg('');
+    list.innerHTML=rows.map(function(r){
+      var km=r.d<1000?Math.round(r.d)+' m':(r.d/1000).toFixed(1)+' km';
+      return '<li><b>'+esc(r.n)+'</b><span class="at-t">'+esc(r.am==='h'?T('مستشفى','Hospital'):T('صيدلية','Pharmacy'))+'</span><span class="at-k">'+esc(km)+'</span></li>';
+    }).join('');
+  }
+  function geoRun(){
+    if(geoBusy)return; geoBusy=true;
+    var btn=$('atGeo'); if(btn)btn.disabled=true;
+    var done=function(){geoBusy=false;if(btn)btn.disabled=false;};
+    if(!navigator.geolocation){geoMsg(T('المتصفح ده مش بيدعم تحديد الموقع.','This browser does not support location.'),1);return done();}
+    geoMsg(T('بنجيب أقرب الأماكن… ممكن ياخد شوية لو الخريطة زحمة.','Finding the closest places… this can take a moment when the map is busy.'));
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var lat=pos.coords.latitude, lon=pos.coords.longitude;
+      var key=lat.toFixed(2)+','+lon.toFixed(2);
+      if(cache[key]){geoShow(lat,lon,cache[key]);return done();}
+      overpass(lat,lon).then(function(j){cache[key]=j.elements||[];geoShow(lat,lon,cache[key]);}).catch(function(){
+        return new Promise(function(res){setTimeout(res,1200)}).then(function(){return overpass(lat,lon)}).then(function(j){cache[key]=j.elements||[];geoShow(lat,lon,cache[key]);});
+      }).catch(function(){
+        geoMsg(T('الخريطة مش بترد دلوقتي. جرّب تاني بعد شوية.','The map service is not answering right now. Try again in a moment.'),1);
+      }).then(done);
+    },function(){
+      geoMsg(T('من غير إذن الموقع مش هنعرف نجيب الأماكن القريبة.','Without location permission we cannot list nearby places.'),1);
+      done();
+    },{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+  }
+
+  /* ---------- medicine ---------- */
+  var medBusy=false;
+  function medMsg(t,err){var m=$('atMedMsg');if(!m)return;m.className='at-msg'+(err?' err':'');m.textContent=t||'';}
+  function medRun(){
+    var q=($('atMedQ')||{}).value||''; q=q.trim();
+    var out=$('atMedOut');
+    if(!q){medMsg(T('اكتب اسم الدواء الأول.','Type the medicine name first.'),1);return;}
+    if(medBusy)return; medBusy=true;
+    medMsg(T('بندوّر…','Searching…')); if(out)out.innerHTML='';
+    var url='https://api.fda.gov/drug/label.json?search=openfda.brand_name:%22'+encodeURIComponent(q)+'%22&limit=1';
+    fetch(url,{mode:'cors'}).then(function(r){
+      if(r.status===404)return {none:true};
+      if(!r.ok)throw new Error('http'+r.status);
+      return r.json();
+    }).then(function(j){
+      if(j.none||!j.results||!j.results.length){
+        medMsg(T('مفيش دواء بالاسم ده في قاعدة الملصقات. جرّب الاسم العلمي أو تهجئة تانية.','No label found under that name. Try the generic name or another spelling.'),1);
+        return;
+      }
+      var r=j.results[0], of=r.openfda||{};
+      var brand=(of.brand_name||[]).join(', '), gen=(of.generic_name||[]).join(', ');
+      var txt=(r.indications_and_usage&&r.indications_and_usage[0])||(r.purpose&&r.purpose[0])||(r.description&&r.description[0])||'';
+      txt=String(txt).replace(/\s+/g,' ').trim();
+      if(txt.length>420)txt=txt.slice(0,420).replace(/\s\S*$/,'')+'…';
+      medMsg('');
+      if(out)out.innerHTML=
+        '<div style="margin-top:4px;text-align:start"><b style="font-size:15px">'+esc(brand||gen||q)+'</b>'+
+        (gen&&brand?'<div class="at-lbl">'+esc(gen)+'</div>':'')+
+        (txt?'<p class="at-en" style="margin-top:8px">'+esc(txt)+'</p>':'')+
+        '<div class="at-lbl">'+esc(T('الملصق أمريكي، والجرعات بتختلف من بلد لبلد. اسأل الصيدلي قبل ما تاخد أي حاجة.','This is a US label and doses differ between countries. Ask a pharmacist before taking anything.'))+'</div></div>';
+    }).catch(function(){
+      medMsg(T('قاعدة الأدوية مش بترد دلوقتي. جرّب تاني.','The medicine database is not answering right now. Try again.'),1);
+    }).then(function(){medBusy=false});
+  }
+
+  function wire(){
+    var g=$('atGeo'); if(g&&!g.__w){g.__w=1;g.addEventListener('click',geoRun);}
+    var b=$('atMedGo'); if(b&&!b.__w){b.__w=1;b.addEventListener('click',medRun);}
+    var i=$('atMedQ'); if(i&&!i.__w){i.__w=1;i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();medRun();}});}
+    faRender();
+    var lb=document.getElementById('langBtn');
+    if(lb&&!lb.__atw){lb.__atw=1;lb.addEventListener('click',function(){setTimeout(faRender,40);});}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+})();
+</script>
 </body>
 </html>
