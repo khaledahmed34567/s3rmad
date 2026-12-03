@@ -1932,7 +1932,7 @@ function navRow(nav, r) {
     : `<a href="${it.href || ('#' + it.k)}" class="${r.name === it.k ? 'on' : ''}">${it.row}</a>`).join('');
 }
 function portals() {
-  return [['home', 'main', T('سرمد', 'Sarmad')], ['platform', 'platform', T('سرمد بلاتفورم', 'Sarmad Platform')], ['learning', 'learning', T('سرمد ليرننج', 'Sarmad Learning')], ['tam', 'tam', T('تم', 'Tam')]];
+  return [['home', 'main', T('سرمد', 'Sarmad')], ['platform', 'platform', T('سرمد بلاتفورم', 'Sarmad Platform')], ['learning', 'learning', T('سرمد ليرننج', 'Sarmad Learning')], ['tam', 'tam', T('تم', 'Tam')], ['aboutanq', 'aboutanq', T('عن إنجدني', 'About Injedni')]];
 }
 const AFTER = [];
 function renderHeader() {
@@ -1941,7 +1941,7 @@ function renderHeader() {
     ? `<a class="ib" href="#account" aria-label="${T('حسابي', 'My account')}" style="background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700">${esc(S.user.name.trim().charAt(0).toUpperCase())}</a>`
     : `<a class="btn ghost sm hide-m" href="#login">${T('دخول', 'Sign in')}</a><a class="btn primary sm hide-m" href="#signup">${T('إنشاء حساب', 'Sign up')}</a>`;
   $('#hdr').innerHTML = `
-  <div class="strip"><div class="wrap">${portals().map(([h, k, n]) => `<a href="${h === 'learning' ? '/learn' : '#' + h}" class="${portal === k ? 'on' : ''}">${n}</a>`).join('')}<span class="sp"></span>${S.user ? `<a href="#dashboard" class="hide-m">${T('لوحتي', 'My dashboard')}</a>` : ''}<a href="#whatsnew" class="hide-m">${T('الجديد', "What's new")}${(+ls.get('newsSeen', 0) < NEWS.length) ? ' <span style="display:inline-block;width:7px;height:7px;border-radius:99px;background:#d9ae55;vertical-align:middle"></span>' : ''}</a><a href="#contact" class="hide-m">${T('تواصل معنا', 'Contact')}</a></div></div>
+  <div class="strip"><div class="wrap">${portals().map(([h, k, n]) => `<a href="${h === 'learning' ? '/learn' : h === 'aboutanq' ? '/anqudni' : '#' + h}" class="${portal === k ? 'on' : ''}">${n}</a>`).join('')}<span class="sp"></span>${S.user ? `<a href="#dashboard" class="hide-m">${T('لوحتي', 'My dashboard')}</a>` : ''}<a href="#whatsnew" class="hide-m">${T('الجديد', "What's new")}${(+ls.get('newsSeen', 0) < NEWS.length) ? ' <span style="display:inline-block;width:7px;height:7px;border-radius:99px;background:#d9ae55;vertical-align:middle"></span>' : ''}</a><a href="#contact" class="hide-m">${T('تواصل معنا', 'Contact')}</a></div></div>
   <div class="hdr"><div class="wrap">
     <a href="#home" class="logo" aria-label="${T('سرمد - الرئيسية', 'Sarmad - Home')}"></a>
     <nav class="nav" aria-label="main">
