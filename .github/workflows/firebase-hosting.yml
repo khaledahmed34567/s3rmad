@@ -43,8 +43,9 @@ jobs:
           cp anqudni-usage.mp4 public/anqudni-usage.mp4
           cp anqudni-usage-poster.jpg public/anqudni-usage-poster.jpg
           cp anqudni.html public/anqudni.html
-          test "$(find public -type f | wc -l)" -eq 11
-          test "$(find public -type f | sort)" = "$(printf 'public/anqudni-usage-poster.jpg\npublic/anqudni-usage.mp4\npublic/anqudni.html\npublic/googlec2df2677c632442d.html\npublic/index.html\npublic/learn-logo.png\npublic/learn.html\npublic/robots.txt\npublic/sarmad-logo.png\npublic/sitemap.xml\npublic/version.txt')"
+          cp 404.html public/404.html
+          test "$(find public -type f | wc -l)" -eq 12
+          test "$(find public -type f | sort)" = "$(printf 'public/404.html\npublic/anqudni-usage-poster.jpg\npublic/anqudni-usage.mp4\npublic/anqudni.html\npublic/googlec2df2677c632442d.html\npublic/index.html\npublic/learn-logo.png\npublic/learn.html\npublic/robots.txt\npublic/sarmad-logo.png\npublic/sitemap.xml\npublic/version.txt')"
           test ! -L public/index.html
       - name: Deploy Hosting only
         run: npx --yes firebase-tools@15.37.0 deploy --only hosting --project saemad-8a204 --non-interactive
