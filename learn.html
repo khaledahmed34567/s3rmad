@@ -8583,5 +8583,32 @@ try{new MutationObserver(function(){tag()}).observe(document.documentElement,{at
 run();setTimeout(run,1500);setTimeout(run,3500);
 })()}catch(e){if(window.console)console.warn("feat-round123",e)}
 </script>
+<script id="feat-round124-js">/* feat-round124-js: a learner who has never bookmarked a lesson now hears that the feature exists - the home view carries one dashed line naming the "احفظ الدرس" / "Bookmark this lesson" button that sits beside a lesson's title, and the line disappears the moment a bookmark exists (the saved-lessons card takes its place). It follows the page language and nothing is written */
+try{(function(){
+var ID="rqBmHint";
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function load(){try{var b=JSON.parse(localStorage.getItem("sl_bmarks")||"[]");return Array.isArray(b)?b:[]}catch(e){return[]}}
+var LAST="";
+function paint(){
+ try{
+  var v=$("v-home");if(!v)return;
+  var n=load().length,A=ar();
+  var txt=A?"تحب تحفظ درس وترجع له بعدين؟ افتح أي درس واضغط «احفظ الدرس» جنب عنوانه، وكل الدروس اللي تحفظها هتلاقيها هنا."
+   :"Want to keep a lesson for later? Open any lesson and press \"Bookmark this lesson\" beside its title, and every lesson you save shows up here.";
+  var old=$(ID);
+  if(n>0){if(old)old.remove();LAST="";return}
+  if(LAST===txt&&old)return;
+  LAST=txt;
+  if(!old){old=document.createElement("div");old.className="sec";old.id=ID;var anchor=$("slAllRev");v.insertBefore(old,anchor||(v.children[1]||null))}
+  old.innerHTML='<div class="card2" style="border-style:dashed"><span id="rqBmHintT" style="font-size:13px;line-height:1.9;color:var(--ink2)"></span></div>';
+  var t=$("rqBmHintT");if(t)t.textContent=txt;
+ }catch(e){}
+}
+try{new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]})}catch(e){}
+setTimeout(paint,1500);setTimeout(paint,4000);paint();
+})()}catch(e){if(window.console)console.warn("feat-round124",e)}
+</script>
 </body>
 </html>
