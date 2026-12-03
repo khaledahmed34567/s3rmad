@@ -8524,5 +8524,64 @@ setTimeout(run,1500);
 setTimeout(run,4000);
 })()}catch(e){if(window.console)console.warn("feat-round121",e)}
 </script>
+<script id="feat-round123-js">/* feat-round123-js: the lecture list inside a course card now works as a table of contents - every lecture row opens that lecture in the same tab when it is pressed, with the mouse or with Enter, and each row says which lecture it opens for a screen reader. The row keeps its size and look, it only gains a pointer and a focus ring. Nothing is written */
+try{(function(){
+var ATTR="data-rqopen";
+function $(i){return document.getElementById(i)}
+function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+function rows(){try{return Array.prototype.slice.call(document.querySelectorAll("#courseBody .cles[data-lid]"))}catch(e){return []}}
+function cid(){
+ try{
+  var op=$("cmOpen"),h=op?String(op.getAttribute("href")||""):"";
+  var m=h.match(/#learn-(.+)-[^-]+$/);if(m)return m[1];
+  var r=$("cmRev");if(r&&r.getAttribute("data-c"))return r.getAttribute("data-c");
+  var c=String(location.hash||"").match(/^#course-(.+)$/);if(c)return c[1];
+  return localStorage.getItem("sl_last")||""
+ }catch(e){return ""}}
+function titleOf(r){var s=r.querySelector("span");return s?String(s.textContent||"").trim():""}
+function go(r){
+ try{
+  var lid=r.getAttribute("data-lid"),c=cid();
+  if(!lid||!c)return;
+  var cm=$("courseModal");if(cm)cm.classList.add("hidden");
+  var target="learn-"+c+"-"+lid;
+  if(location.hash==="#"+target){dispatchEvent(new HashChangeEvent("hashchange"));return}
+  location.hash=target;
+ }catch(e){}}
+function style(){
+ if($("rqOpenCss"))return;
+ var st=document.createElement("style");st.id="rqOpenCss";
+ st.textContent="#courseBody .cles[data-lid]{cursor:pointer;border-radius:8px}"
+ +"#courseBody .cles[data-lid]:hover{background:var(--green3,#e8f5ee)}"
+ +"#courseBody .cles[data-lid]:focus-visible{outline:2px solid var(--green,#299472);outline-offset:2px}";
+ (document.head||document.documentElement).appendChild(st);
+}
+function tag(){
+ var A=ar();
+ rows().forEach(function(r){
+  if(r.getAttribute(ATTR)!=="1"){r.setAttribute(ATTR,"1");r.setAttribute("role","link");r.setAttribute("tabindex","0")}
+  var l=A?("افتح المحاضرة: "+titleOf(r)):("Open lecture: "+titleOf(r));
+  if(r.getAttribute("aria-label")!==l)r.setAttribute("aria-label",l);
+ });
+}
+function onClick(e){
+ var r=e.target&&e.target.closest?e.target.closest("#courseBody .cles[data-lid]"):null;
+ if(!r)return;
+ go(r);
+}
+function onKey(e){
+ if(e.key!=="Enter")return;
+ var r=e.target&&e.target.closest?e.target.closest("#courseBody .cles[data-lid]"):null;
+ if(!r)return;
+ e.preventDefault();go(r);
+}
+function run(){style();tag()}
+try{document.addEventListener("click",onClick,true)}catch(e){}
+try{document.addEventListener("keydown",onKey,true)}catch(e){}
+try{new MutationObserver(run).observe(document.body,{childList:true,subtree:true})}catch(e){}
+try{new MutationObserver(function(){tag()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]})}catch(e){}
+run();setTimeout(run,1500);setTimeout(run,3500);
+})()}catch(e){if(window.console)console.warn("feat-round123",e)}
+</script>
 </body>
 </html>
