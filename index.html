@@ -896,9 +896,9 @@ html.shellHome .h-display,html.shellHome .eyebrow{font-family:'RqAJ','TsAzer','I
   </div></div></section></div></div></div>
 </template>
 <style id="shellHomeCss">
-/* variant A: while the home shell is on screen the load splash has nothing left to hide.
-   Delete this one rule for variant B, which keeps his two-second logo animation. */
-html.shellHome #splash{display:none!important}
+/* variant A, settled: the load splash is hidden everywhere, on every route and after the shell hands
+   over, so the first thing painted is the page itself. Variant B would keep the logo animation. */
+#splash{display:none!important}
 /* The shell paints with the page's final tokens, mirrored from <style id="identity-ink-css"> further
    down this document, so the first frame is the real palette and not the head's older defaults.
    Scoped to html.shellHome and dropped at handoff, so the page's own block always wins once the app boots. */
