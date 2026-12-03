@@ -358,6 +358,37 @@ body.dark .stc-rejected{background:#3a1b18;color:#f0a8a0}body.dark .stc-pending{
 .stc-msg{font-size:13px;color:var(--ink2);min-height:16px;margin-top:6px}
 body.dark .brand img{filter:brightness(0) invert(1)}
 </style>
+<style id="studyHelperCss">
+/* ---------- study helper: free keyless APIs, no backend ---------- */
+#studyHelper .sh-wrap{padding:18px}
+#studyHelper .sh-sub{margin:0 0 12px;font-size:13px;color:var(--ink2);line-height:1.7;text-align:start}
+#studyHelper .sh-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#shQ{flex:1 1 200px;min-width:170px;max-width:420px;border:1px solid var(--line);background:var(--cream);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink)}
+#shQ:focus{outline:2px solid var(--green3);border-color:var(--green2)}
+#studyHelper .sh-sug{margin:10px 0 0}
+#studyHelper .sh-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));margin-top:14px}
+#studyHelper .sh-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--paper);display:flex;flex-direction:column;gap:8px;min-height:156px}
+#studyHelper .sh-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+#studyHelper .sh-lab{font-size:12.5px;font-weight:600;color:var(--ink)}
+#studyHelper .sh-src{font-size:11px;color:var(--ink2);opacity:.75}
+#studyHelper .sh-big{font-size:17px;font-weight:600;color:var(--ink);line-height:1.35;word-break:break-word;margin:0;text-align:start}
+#studyHelper .sh-txt{font-size:13px;color:var(--ink2);line-height:1.75;margin:0;text-align:start}
+#studyHelper .sh-tag{font-size:11.5px;color:var(--green);background:var(--green3);border-radius:999px;padding:2px 9px;display:inline-block;align-self:flex-start}
+#studyHelper .sh-chips{display:flex;flex-wrap:wrap;gap:6px}
+#studyHelper .sh-ch{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--cream);color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer}
+#studyHelper .sh-ch:hover{border-color:var(--green2);color:var(--green)}
+#studyHelper .sh-bk{display:block;text-decoration:none;color:inherit;padding:7px 0;border-bottom:1px solid var(--line)}
+#studyHelper .sh-bk:last-child{border-bottom:0}
+#studyHelper .sh-bk b{font-size:13px;font-weight:600;display:block;line-height:1.45}
+#studyHelper .sh-bk span{font-size:11.5px;color:var(--ink2)}
+#studyHelper .sh-skel{height:10px;border-radius:6px;background:var(--line);opacity:.55}
+#studyHelper .sh-err{font-size:12.5px;color:var(--ink2);line-height:1.7;margin:0;text-align:start}
+#studyHelper .sh-foot{margin:12px 0 0;font-size:11.5px;color:var(--ink2);opacity:.85;line-height:1.7;text-align:start}
+#studyHelper .sh-link{color:var(--green);text-decoration:none;font-size:12.5px}
+#studyHelper .sh-link:hover{text-decoration:underline}
+@media(max-width:520px){#studyHelper .sh-grid{grid-template-columns:1fr}}
+
+</style>
 </head>
 <body>
 
@@ -470,6 +501,23 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     <div class="sec">
       <h2 id="hCont">تابع من حيث وقفت</h2>
       <div id="homeCourses"></div>
+    </div>
+    <div class="sec" id="studyHelper">
+      <h2 data-ar="مساعد المذاكرة" data-en="Study helper">مساعد المذاكرة</h2>
+      <div class="card2 sh-wrap">
+        <p class="sh-sub" data-ar="اكتب أي مصطلح تلاقيه في درس أو معمل، وهتلاقي تعريفه، كلمات قريبة منه، شرح عربي، وكتب تقدر ترجع لها." data-en="Type any term you meet in a lesson or lab and get its definition, related words, an Arabic entry, and books to read next.">اكتب أي مصطلح تلاقيه في درس أو معمل، وهتلاقي تعريفه، كلمات قريبة منه، شرح عربي، وكتب تقدر ترجع لها.</p>
+        <div class="sh-bar">
+          <input id="shQ" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="algorithm">
+          <button class="lv-btn pri" type="button" id="shGo">ابحث</button>
+        </div>
+        <div class="chipsrow sh-sug" id="shChips"></div>
+        <div class="sh-grid">
+          <div class="sh-card"><div class="sh-top"><span class="sh-lab" data-ar="التعريف" data-en="Definition">التعريف</span><span class="sh-src">Datamuse · WordNet</span></div><div id="shDef"></div></div>
+          <div class="sh-card"><div class="sh-top"><span class="sh-lab" data-ar="كلمات قريبة" data-en="Related words">كلمات قريبة</span><span class="sh-src">Datamuse</span></div><div id="shRel"></div></div>
+          <div class="sh-card"><div class="sh-top"><span class="sh-lab" data-ar="شرح عربي" data-en="Arabic entry">شرح عربي</span><span class="sh-src">Wikipedia AR</span></div><div id="shWiki"></div></div>
+          <div class="sh-card"><div class="sh-top"><span class="sh-lab" data-ar="كتب تقراها" data-en="Books to read">كتب تقراها</span><span class="sh-src">Open Library</span></div><div id="shBooks"></div></div>
+        </div>
+      </div>
     </div>
     <div class="sec">
       <h2 id="prT">بياناتي</h2>
@@ -8881,6 +8929,235 @@ setTimeout(function(){paint(false)},4000);
     setTimeout(paint,1500);
   }catch(e){}
 })();
+</script>
+<script>
+/* ============================================================
+   STUDY HELPER — free, keyless, no backend, runs in the browser.
+   Sources: Datamuse (WordNet definitions + related words),
+   Arabic Wikipedia (explainer), Open Library (books).
+   ============================================================ */
+(function () {
+  var TTL = 600000, CK = 'sl_sh:', root = null, cur = '', started = false;
+  var data = { def: null, rel: null, wiki: null, books: null, sug: null };
+  var err = { def: 0, rel: 0, wiki: 0, books: 0 };
+  var CHIPS = ['algorithm', 'network', 'database', 'protocol', 'variable'];
+
+  function $(i) { return document.getElementById(i); }
+  function ar() { return (document.documentElement.lang || 'ar').indexOf('ar') === 0; }
+  function T(a, e) { return ar() ? a : e; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function cut(txt, max) {
+    txt = String(txt || '').replace(/\s+/g, ' ').trim();
+    if (txt.length <= max) return txt;
+    var head = txt.slice(0, max), m = Math.max(head.lastIndexOf('. '), head.lastIndexOf('\u06d4 '), head.lastIndexOf('\u061f '));
+    if (m > max * 0.5) return head.slice(0, m + 1);
+    return head.replace(/[ ,;.]+$/, '') + '\u2026';
+  }
+  function cget(k) {
+    try { var o = JSON.parse(localStorage.getItem(CK + k) || 'null'); if (o && o.at && (Date.now() - o.at) < TTL) return o.v; } catch (e) { }
+    return null;
+  }
+  function cset(k, v) { try { localStorage.setItem(CK + k, JSON.stringify({ at: Date.now(), v: v })); } catch (e) { } }
+
+  function jget(url) {
+    var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 9000);
+    return fetch(url, { signal: ctl.signal, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (j) { clearTimeout(to); return j; })
+      .catch(function (e) { clearTimeout(to); throw e; });
+  }
+
+  var POS = { n: ['اسم', 'noun'], v: ['فعل', 'verb'], adj: ['صفة', 'adjective'], adv: ['ظرف', 'adverb'], u: ['غير محدد', 'unclassified'] };
+
+  function loadDef(t, force) {
+    var k = 'd:' + t; if (!force) { var h = cget(k); if (h) return Promise.resolve(h); }
+    return jget('https://api.datamuse.com/words?sp=' + encodeURIComponent(t) + '&md=dp&max=1')
+      .then(function (j) {
+        var o = { word: '', pos: '', defs: [] };
+        if (Array.isArray(j) && j[0]) {
+          o.word = j[0].word || t;
+          var tg = (j[0].tags || []).filter(function (x) { return POS[x]; });
+          o.pos = tg[0] || '';
+          o.defs = (j[0].defs || []).slice(0, 1).map(function (s) {
+            var p = String(s).split('\t'), tx = String(p[1] || p[0] || '').replace(/\s+/g, ' ').trim();
+            return { pos: p[0] || '', text: cut(tx, 340) };
+          });
+        }
+        if (!o.defs.length) throw new Error('empty');
+        cset(k, o); return o;
+      });
+  }
+  function loadRel(t, force) {
+    var k = 'r:' + t; if (!force) { var h = cget(k); if (h) return Promise.resolve(h); }
+    return jget('https://api.datamuse.com/words?ml=' + encodeURIComponent(t) + '&max=12')
+      .then(function (j) {
+        var out = (Array.isArray(j) ? j : []).map(function (x) { return x.word; })
+          .filter(function (w) { return w && w.toLowerCase() !== t.toLowerCase() && w.indexOf(' ') < 0; }).slice(0, 10);
+        if (!out.length) throw new Error('empty');
+        cset(k, out); return out;
+      });
+  }
+  function loadWiki(t, force) {
+    var k = 'w:' + t; if (!force) { var h = cget(k); if (h) return Promise.resolve(h); }
+    var u = 'https://ar.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=extracts&exintro=1&explaintext=1&exlimit=1&generator=search&gsrlimit=1&gsrsearch=' + encodeURIComponent(t);
+    return jget(u).then(function (j) {
+      var pages = j && j.query && j.query.pages, p = null;
+      if (pages) { for (var kk in pages) { if (pages.hasOwnProperty(kk)) { p = pages[kk]; break; } } }
+      if (!p || !p.extract) throw new Error('empty');
+      var o = { title: p.title || t, extract: cut(String(p.extract).replace(/\s+/g, ' ').trim(), 300), url: 'https://ar.wikipedia.org/wiki/' + encodeURIComponent(String(p.title || t).replace(/ /g, '_')) };
+      cset(k, o); return o;
+    });
+  }
+  function loadBooks(t, force) {
+    var k = 'b:' + t; if (!force) { var h = cget(k); if (h) return Promise.resolve(h); }
+    var u = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(t) + '&limit=3&fields=title,author_name,first_publish_year,key';
+    return jget(u).then(function (j) {
+      var docs = (j && j.docs) || [];
+      if (!docs.length) throw new Error('empty');
+      var o = docs.slice(0, 3).map(function (b) {
+        return { title: b.title || '', author: (b.author_name && b.author_name[0]) || '', year: b.first_publish_year || '', url: b.key ? ('https://openlibrary.org' + b.key) : 'https://openlibrary.org/search?q=' + encodeURIComponent(t) };
+      });
+      cset(k, o); return o;
+    });
+  }
+  function loadSug(t) {
+    return jget('https://api.datamuse.com/sug?s=' + encodeURIComponent(t) + '&max=5')
+      .then(function (j) { return (Array.isArray(j) ? j : []).map(function (x) { return x.word; }).slice(0, 5); })
+      .catch(function () { return []; });
+  }
+
+  function skel() {
+    return '<div class="sh-skel" style="width:74%"></div><div class="sh-skel" style="width:52%"></div><div class="sh-skel" style="width:63%"></div>';
+  }
+  function card(lab, src, body) {
+    return '<div class="sh-card"><div class="sh-top"><span class="sh-lab">' + esc(lab) + '</span><span class="sh-src">' + esc(src) + '</span></div>' + body + '</div>';
+  }
+  function notFound(what) { return '<p class="sh-err">' + esc(T('مفيش ' + what + ' للمصطلح ده. جرّب كلمة تانية.', 'No ' + what + ' for this term. Try another word.')) + '</p>'; }
+
+  function paintDef() {
+    var b = $('shDef'); if (!b) return;
+    if (err.def) {
+      var extra = (data.sug && data.sug.length) ? '<div class="sh-chips" style="margin-top:8px">' + data.sug.map(function (w) { return '<button type="button" class="sh-ch" data-sh-w="' + esc(w) + '">' + esc(w) + '</button>'; }).join('') + '</div>' : '';
+      b.innerHTML = notFound(T('تعريف', 'definition')) + extra;
+      return;
+    }
+    var d = data.def;
+    b.innerHTML = '<p class="sh-big" dir="auto">' + esc(d.word) + '</p>'
+      + (d.pos ? '<span class="sh-tag">' + esc(T(POS[d.pos][0], POS[d.pos][1])) + '</span>' : '')
+      + d.defs.map(function (x) { return '<p class="sh-txt" dir="auto">' + esc(x.text) + '</p>'; }).join('');
+  }
+  function paintRel() {
+    var b = $('shRel'); if (!b) return;
+    if (err.rel) { b.innerHTML = notFound(T('كلمات قريبة', 'related words')); return; }
+    b.innerHTML = '<div class="sh-chips">' + data.rel.map(function (w) {
+      return '<button type="button" class="sh-ch" data-sh-w="' + esc(w) + '">' + esc(w) + '</button>';
+    }).join('') + '</div>';
+  }
+  function paintWiki() {
+    var b = $('shWiki'); if (!b) return;
+    if (err.wiki) { b.innerHTML = notFound(T('شرح عربي', 'Arabic entry')); return; }
+    b.innerHTML = '<p class="sh-big" style="font-size:15px">' + esc(data.wiki.title) + '</p>'
+      + '<p class="sh-txt">' + esc(data.wiki.extract) + '</p>'
+      + '<a class="sh-link" href="' + esc(data.wiki.url) + '" target="_blank" rel="noopener">' + esc(T('اقرأ في ويكيبيديا', 'Read on Wikipedia')) + '</a>';
+  }
+  function paintBooks() {
+    var b = $('shBooks'); if (!b) return;
+    if (err.books) { b.innerHTML = notFound(T('كتب', 'books')); return; }
+    b.innerHTML = data.books.map(function (x) {
+      var meta = [x.author, x.year].filter(Boolean).join(' · ');
+      return '<a class="sh-bk" href="' + esc(x.url) + '" target="_blank" rel="noopener"><b>' + esc(x.title) + '</b>' + (meta ? '<span>' + esc(meta) + '</span>' : '') + '</a>';
+    }).join('');
+  }
+  function paint() {
+    if (!$('shDef')) return;
+    if (data.def || err.def) paintDef();
+    if (data.rel || err.rel) paintRel();
+    if (data.wiki || err.wiki) paintWiki();
+    if (data.books || err.books) paintBooks();
+  }
+
+  function paintStatic() {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('[data-ar]'), function (el) {
+      el.textContent = ar() ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+    });
+    var q = $('shQ');
+    if (q) {
+      q.setAttribute('placeholder', T('اكتب مصطلح بالإنجليزي أو العربي', 'Type a term in English or Arabic'));
+      q.setAttribute('aria-label', T('المصطلح', 'Term'));
+    }
+    var go = $('shGo'); if (go) go.textContent = T('ابحث', 'Look up');
+    var ch = $('shChips');
+    if (ch) {
+      ch.innerHTML = CHIPS.map(function (w) { return '<button type="button" class="sh-ch" data-sh-w="' + esc(w) + '">' + esc(w) + '</button>'; }).join('');
+    }
+    paint();
+  }
+
+  function search(term, force) {
+    term = String(term || '').trim();
+    if (!term) return;
+    cur = term;
+    data.def = null; data.rel = null; data.wiki = null; data.books = null; data.sug = null;
+    err.def = 0; err.rel = 0; err.wiki = 0; err.books = 0;
+    var b;
+    b = $('shDef'); if (b) b.innerHTML = skel();
+    b = $('shRel'); if (b) b.innerHTML = skel();
+    b = $('shWiki'); if (b) b.innerHTML = skel();
+    b = $('shBooks'); if (b) b.innerHTML = skel();
+
+    loadDef(term, force).then(function (d) { data.def = d; paintDef(); }).catch(function () {
+      err.def = 1; paintDef();
+      loadSug(term).then(function (s) { data.sug = s; if (err.def) paintDef(); });
+    });
+    loadRel(term, force).then(function (d) { data.rel = d; paintRel(); }).catch(function () { err.rel = 1; paintRel(); });
+    loadWiki(term, force).then(function (d) { data.wiki = d; paintWiki(); }).catch(function () { err.wiki = 1; paintWiki(); });
+    loadBooks(term, force).then(function (d) { data.books = d; paintBooks(); }).catch(function () { err.books = 1; paintBooks(); });
+  }
+
+  function mount() {
+    root = $('studyHelper'); if (!root || started) return;
+    started = true;
+    paintStatic();
+    var go = $('shGo'), q = $('shQ');
+    if (go) go.addEventListener('click', function () { search(q ? q.value : ''); });
+    if (q) q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); search(q.value); } });
+    root.addEventListener('click', function (e) {
+      var el = e.target;
+      while (el && el !== root && !(el.getAttribute && el.getAttribute('data-sh-w'))) el = el.parentNode;
+      if (el && el !== root) {
+        var w = el.getAttribute('data-sh-w');
+        if (q) q.value = w;
+        search(w);
+      }
+    });
+    try {
+      new MutationObserver(function () { paintStatic(); })
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+    } catch (e) { }
+    search('algorithm');
+  }
+
+  function whenVisible() {
+    var app = document.getElementById('app');
+    if (!app) { mount(); return; }
+    if (!app.classList.contains('hidden')) { mount(); return; }
+    try {
+      var mo = new MutationObserver(function () {
+        if (!app.classList.contains('hidden')) { mo.disconnect(); mount(); }
+      });
+      mo.observe(app, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) { mount(); }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', whenVisible);
+  else whenVisible();
+})();
+
 </script>
 </body>
 </html>
