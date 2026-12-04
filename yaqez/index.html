@@ -4465,7 +4465,7 @@ GE.shell=function(cfg){
   var hud=document.createElement('div');hud.id=cfg.id+'Hud';
   hud.style.cssText='display:flex;gap:16px;flex-wrap:wrap;font-weight:800;margin:6px 0;font-size:15px';b.appendChild(hud);
   var area=document.createElement('div');area.id=cfg.id+'Area';
-  area.style.cssText='position:relative;height:380px;overflow:hidden;border-radius:18px;border:2px solid var(--line);background:linear-gradient(180deg,#fdfbf6,#f2ece0);touch-action:none;user-select:none';b.appendChild(area);
+  area.style.cssText='position:relative;height:380px;overflow:hidden;border-radius:18px;border:2px solid var(--line);background:'+(cfg.palette?('linear-gradient(180deg,'+cfg.palette[0]+','+cfg.palette[1]+')'):'linear-gradient(180deg,#fdfbf6,#f2ece0)')+';touch-action:none;user-select:none';b.appendChild(area);
   var sh={b:b,hud:hud,area:area,cfg:cfg,level:1};
   sh.drawStrip=function(sel,onPick){
     strip.textContent='';
@@ -4496,6 +4496,12 @@ GE.shell=function(cfg){
   };
   return sh;
 };
+GE.hit=function(st,good,base){if(good){st.combo=(st.combo||0)+1}else{st.combo=0}
+  var m=1+Math.min(4,Math.floor((st.combo||0)/3));return good?base*m:base};
+GE.pop=function(area,txt,color){try{var d=document.createElement('div');d.textContent=txt;
+  d.style.cssText='position:absolute;left:50%;top:38%;transform:translateX(-50%);font-weight:800;font-size:18px;color:'+(color||'#2f7d4f')+';pointer-events:none;z-index:5;transition:transform .5s,opacity .5s';
+  area.appendChild(d);requestAnimationFrame(function(){d.style.transform='translateX(-50%) translateY(-26px)';d.style.opacity='0'});
+  setTimeout(function(){d.remove()},600)}catch(e){}};
 GE.starFor=function(ratio){return ratio>=0.9?3:ratio>=0.6?2:ratio>0?1:0};
 GE.catchGame=function(cfg){
   var sh=GE.shell(cfg);var st={run:false,t:0,score:0,lives:3,items:[],px:0.5,raf:0};
@@ -4516,7 +4522,8 @@ GE.catchGame=function(cfg){
     for(var i=st.items.length-1;i>=0;i--){var it=st.items[i];it.y+=it.v;it.el.style.top=it.y+'px';
       var ay=sh.area.clientHeight-50;
       if(it.y>ay){var cx=(parseFloat(it.el.style.left)/100)+0.06;
-        if(Math.abs(cx-st.px)<0.16){if(it.good){st.score+=10}else{st.lives--;st.score=Math.max(0,st.score-5)}}
+        if(Math.abs(cx-st.px)<0.16){if(it.good){var ad=GE.hit(st,true,10);st.score+=ad;GE.pop(sh.area,'+'+ad,'#2f7d4f')}
+          else{GE.hit(st,false,0);st.lives--;st.score=Math.max(0,st.score-5);GE.pop(sh.area,'-5','#c8442b')}}
         it.el.remove();st.items.splice(i,1);hud()}
       else if(it.y>sh.area.clientHeight+40){it.el.remove();st.items.splice(i,1)}}
     st.t++;var c=cfg.levels[sh.level-1];
@@ -4551,7 +4558,7 @@ GE.sortGame=function(cfg){
     setTimeout(function(){if(st.run&&it.alive){it.alive=false;el.remove();st.items=st.items.filter(function(x){return x!==it});st.lives--;hud();if(st.lives<=0){st.run=false;end(false)}}},c.ms)}
   function select(el){st.sel=st.items.filter(function(i){return i.el===el})[0];st.items.forEach(function(i){i.el.style.outline=''});if(st.sel)st.sel.el.style.outline='3px solid #c8442b'}
   function drop(i){if(!st.run||!st.sel)return;var ok=st.sel.bin===i;st.sel.alive=false;st.sel.el.remove();st.items=st.items.filter(function(x){return x!==st.sel});st.sel=null;
-    if(ok){st.score+=10}else{st.lives--;st.score=Math.max(0,st.score-4)}
+    if(ok){var ad3=GE.hit(st,true,10);st.score+=ad3;GE.pop(sh.area,'+'+ad3,'#2f7d4f')}else{GE.hit(st,false,0);st.lives--;st.score=Math.max(0,st.score-4);GE.pop(sh.area,'-4','#c8442b')}
     hud();var c=cfg.levels[sh.level-1];if(st.score>=c.goal){st.run=false;end(true);return}if(st.lives<=0){st.run=false;end(false)}}
   function end(won){clearInterval(st.timer);st.items.forEach(function(i){i.el.remove()});st.items=[];
     if(won)sh.finish(st.score,GE.starFor(0.5+0.5*Math.min(1,st.lives/3)),function(a){start(a==='next'?sh.level+1:sh.level)});
@@ -4829,7 +4836,8 @@ G.tapGame=function(cfg){
     cell.style.background=good?'#e2efe6':'#fbe9e6';cell.style.borderColor=good?'#2f7d4f':'#c8442b';
     setTimeout(function(){if(cell.dataset.on)clear(cell)},c.life)}
   function hit(cell){if(!st.run)return;var v=cell.dataset.on;if(!v)return;clear(cell);
-    if(v==='g'){st.score+=10}else{st.lives--;st.score=Math.max(0,st.score-4)}
+    if(v==='g'){var ad2=G.hit(st,true,10);st.score+=ad2;G.pop(sh.area,'+'+ad2,'#2f7d4f')}
+    else{G.hit(st,false,0);st.lives--;st.score=Math.max(0,st.score-4);G.pop(sh.area,'-4','#c8442b')}
     hud();var c=cfg.levels[sh.level-1];if(st.score>=c.goal){st.run=false;end(true);return}if(st.lives<=0){st.run=false;end(false)}}
   function loop(){if(!st.run)return;st.spawnT++;var c=cfg.levels[sh.level-1];
     if(st.spawnT%c.every===0)spawn();
@@ -4924,7 +4932,7 @@ var A8={id:'aupd2',n:['موعد التحديث','Patch window'],d:['حدّث ق�
  levels:[{speed:2.8,every:52,goal:90,good:0.55},{speed:3.4,every:44,goal:110,good:0.5},{speed:4.0,every:38,goal:130,good:0.45},{speed:4.6,every:32,goal:150,good:0.4},{speed:5.2,every:26,goal:170,good:0.35}]};
 reg(K1,'tapGame');reg(K2,'seqGame');reg(K3,'tapGame');reg(K4,'seqGame');reg(K5,'tapGame');reg(K6,'mazeGame');reg(K7,'seqGame');
 reg(A1,'sortGame');reg(A2,'sortGame');reg(A3,'buildGame');reg(A4,'tapGame');reg(A5,'seqGame');reg(A6,'mazeGame');reg(A7,'tapGame');reg(A8,'catchGame');
-window.__BATCHB=['ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2'];
+window.__BATCHB=['ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','apatch','aenc','aauth','aback2','atrace','aport2','aalert','aphish2'];
 })();
 
 
@@ -4999,6 +5007,114 @@ if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded'
 window.__asst=function(){build();toggle()};
 window.__asstAsk=ask;
 setInterval(function(){if(!document.getElementById('asstBtn'))build()},900);
+})();
+
+
+/* Batch C: fifteen more games on the shared engine. */
+(function(){
+var G=window.__GE;function S(a,b){return G.S(a,b)}
+function reg(cfg,fn){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G[fn](cfg)}})}
+var K1={id:'kphoto',n:['صور من غير إذن','Photos without permission'],d:['صور وحاجات. حطها في سر أو عادي.','Photos and things. File them private or fine to share.'],
+ bins:[S('سر','Private'),S('عادي','Fine')],
+ items:[['صورة البيت',0],['صورة مع صحابك',1],['شهادة المدرسة',0],['رسمة عملتها',1],['رقم تليفونك',0],['اسم لعبتك',1],['صورة البطاقة',0],['لونك المفضل',1]],
+ levels:[{every:2200,ms:12000,goal:50},{every:1900,ms:11000,goal:60},{every:1600,ms:9500,goal:70},{every:1300,ms:8500,goal:80},{every:1000,ms:7500,goal:90}]};
+var K2={id:'kpass3',n:['كلمة سر من كلمتين','Two-word password'],d:['جمّع كلمة سر طويلة من كلمتين ورمز.','Build a long password from two words and a symbol.'],
+ blocks:[['كلمة','كلمة',6],['كلمة تانية','تانية',6],['رقم','12',4],['رمز','!',6],['حرف كبير','X',5]],
+ levels:[{need:30,time:26},{need:45,time:23},{need:60,time:21},{need:75,time:19},{need:90,time:16}]};
+var K3={id:'kmaze3',n:['متاهة النت','The internet maze'],d:['وصّل العيل للمعلومة الصح، وابعد عن الروابط الغريبة.','Get the kid to the right information, avoid strange links.']};
+var K4={id:'kseq3',n:['ترتيب الأمان','Safety order'],d:['كرّر خطوات الأمان بالترتيب.','Repeat the safety steps in order.'],
+ symbols:['١','٢','٣','٤'],levels:[{flash:540,goal:40},{flash:490,goal:60},{flash:440,goal:80},{flash:390,goal:100},{flash:340,goal:120}]};
+var K5={id:'ktap2',n:['اقبض الفيروس','Catch the virus'],d:['الفيروس بيطلع وبيختفي. دوس عليه بسرعة.','The virus pops up and vanishes. Tap it fast.'],
+ goodWords:[S('فيروس','virus'),S('دودة','worm')],badWords:[S('تحديث','update'),S('نسخة','backup')],
+ levels:[{every:14,life:1200,good:0.6,goal:60},{every:12,life:1100,good:0.6,goal:80},{every:10,life:1000,good:0.6,goal:100},{every:9,life:900,good:0.6,goal:120},{every:7,life:800,good:0.6,goal:140}]};
+var K6={id:'kdoor2',n:['الباب المقفول','The locked door'],d:['اقبض على المفاتيح وسيب اللي مش بتاعك.','Catch the keys, let the rest drop.'],
+ goodWords:[S('مفتاح','key'),S('قفل','lock')],badWords:[S('باب مفتوح','open door'),S('حد غريب','stranger')],
+ levels:[{speed:2.2,every:56,goal:80,good:0.6},{speed:2.7,every:48,goal:100,good:0.55},{speed:3.2,every:42,goal:120,good:0.5},{speed:3.7,every:36,goal:140,good:0.45},{speed:4.2,every:30,goal:160,good:0.4}]};
+var K7={id:'kbell2',n:['جرس المدرسة','The school bell'],d:['دوس على الجرس الصح وسيب الغريب.','Tap the right bell, leave the stranger.'],
+ goodWords:[S('المدرس','teacher'),S('صاحبك','friend')],badWords:[S('غريب','stranger'),S('حد مجهول','unknown')],
+ levels:[{every:15,life:1300,good:0.6,goal:60},{every:13,life:1200,good:0.6,goal:80},{every:11,life:1050,good:0.6,goal:100},{every:9,life:950,good:0.6,goal:120},{every:8,life:850,good:0.6,goal:140}]};
+var A1={id:'apatch',n:['نافذة التحديث','Patch window'],d:['التحديثات بتقع. اقبضها قبل ما الثغرة تتفتح.','Patches fall. Catch them before the hole opens.'],
+ goodWords:[S('تصحيح','patch'),S('تحديث','update')],badWords:[S('ثغرة','exploit'),S('ملف مجهول','unknown')],
+ levels:[{speed:2.8,every:52,goal:90,good:0.55},{speed:3.4,every:44,goal:110,good:0.5},{speed:4.0,every:38,goal:130,good:0.45},{speed:4.6,every:32,goal:150,good:0.4},{speed:5.2,every:26,goal:170,good:0.35}]};
+var A2={id:'aenc',n:['تشفير ولا لأ','Encrypt or not'],d:['ملفات. حطها في مشفّر أو عادي.','Files. File them encrypted or plain.'],
+ bins:[S('مشفّر','Encrypted'),S('عادي','Plain')],
+ items:[['نسخة على فلاشة',0],['صورة للعيلة',1],['ملف حسابات',0],['مذكرة اجتماع',1],['مفتاح API',0],['ملف عرض',1],['سجل مرضى',0],['صورة خلفية',1]],
+ levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90}]};
+var A3={id:'aauth',n:['صلاحيات الأدمن','Admin rights'],d:['حسابات بتطلب صلاحية أدمن. اقبل اللي محتاج بس.','Accounts ask for admin. Grant only what needs it.'],
+ bins:[S('اقبل','Grant'),S('ارفض','Refuse')],
+ items:[['حسابك الشخصي',1],['حساب خدمة محدود',0],['تطبيق مجهول',0],['حساب إدارة السيرفر',0],['حساب قارئ تقارير',1],['سكربت تلقائي',0],['حساب اختبار',1],['مستخدم جديد أدمن',0]],
+ levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90}]};
+var A4={id:'aback2',n:['نسخة الأسبوع','Weekly backup'],d:['ابنِ نسخة أسبوعية محكمة قبل الوقت.','Build a solid weekly backup before the clock.'],
+ blocks:[['نسخة كاملة','+full',8],['نسخة يومية','+daily',7],['تخزين برّه','+off',9],['اختبار استرجاع','+test',8],['تشفير','+enc',7]],
+ levels:[{need:30,time:28},{need:50,time:25},{need:70,time:22},{need:90,time:20},{need:110,time:18}]};
+var A5={id:'atrace',n:['تتبّع السجل','Trace the log'],d:['كرّر تسلسل الحدث زي ما شفته.','Repeat the event sequence as you saw it.'],
+ symbols:['دخول','قراءة','تعديل','خروج'],levels:[{flash:520,goal:40},{flash:470,goal:60},{flash:420,goal:80},{flash:370,goal:100},{flash:320,goal:120}]};
+var A6={id:'aport2',n:['خريطة المنافذ','Port map'],d:['وصل من الخارج للسيرفر، وابعد عن المنافذ المفتوحة.','Reach the server from outside, avoid the open ports.']};
+var A7={id:'aalert',n:['فرز التنبيهات','Sort the alerts'],d:['تنبيهات بتطلع. دوس على الحقيقي قبل ما يختفي.','Alerts pop up. Tap the real one before it vanishes.'],
+ goodWords:[S('تسلل','breach'),S('دخول غريب','odd login')],badWords:[S('اعلان','ad'),S('تذكير','reminder')],
+ levels:[{every:12,life:1100,good:0.55,goal:60},{every:10,life:1000,good:0.5,goal:80},{every:9,life:900,good:0.5,goal:100},{every:8,life:800,good:0.45,goal:120},{every:6,life:700,good:0.45,goal:140}]};
+var A8={id:'aphish2',n:['بريد العمل','Work mail'],d:['رسايل شغل. حطها في تصيّد أو سليمة.','Work mail. File it phishing or genuine.'],
+ bins:[S('تصيّد','Phishing'),S('سليمة','Genuine')],
+ items:[['طلب تحويل من المدير',0],['تقرير أسبوعي',1],['فاتورة مورّد جديد',0],['دعوة اجتماع',1],['رابط تسجيل دخول',0],['رد على استفسارك',1],['مرفق مضغوط مجهول',0],['إشعار إجازة',1]],
+ levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90}]};
+reg(K1,'sortGame');reg(K2,'buildGame');reg(K3,'mazeGame');reg(K4,'seqGame');reg(K5,'tapGame');reg(K6,'catchGame');reg(K7,'tapGame');
+reg(A1,'catchGame');reg(A2,'sortGame');reg(A3,'sortGame');reg(A4,'buildGame');reg(A5,'seqGame');reg(A6,'mazeGame');reg(A7,'tapGame');reg(A8,'sortGame');
+window.__BATCHC=['kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','apatch','aenc','aauth','aback2','atrace','aport2','aalert','aphish2'];
+})();
+
+
+/* Firestore progress sync: localStorage first, throttled owner-only writes. */
+(function(){
+var PROJ='saemad-8a204', KEY='yaqez_progress_v1', DIRTY='yaqez_progress_dirty', LAST='yaqez_progress_sync';
+function S(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+function ses(){try{return JSON.parse(localStorage.getItem('yaqez_ses')||'null')}catch(e){return null}}
+function uid(){
+  var s=ses();if(!s)return '';
+  if(s.uid)return s.uid;
+  if(s.idt){try{var b=s.idt.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');var p=JSON.parse(atob(b));return p.user_id||p.sub||''}catch(e){}}
+  return '';
+}
+function token(){var s=ses();return s&&s.idt?s.idt:''}
+function toVal(v){
+  if(typeof v==='number')return {integerValue:String(Math.round(v))};
+  if(typeof v==='string')return {stringValue:v};
+  if(Array.isArray(v))return {arrayValue:{values:v.map(toVal)}};
+  if(v&&typeof v==='object'){var f={};Object.keys(v).forEach(function(k){f[k]=toVal(v[k])});return {mapValue:{fields:f}}}
+  return {nullValue:null};
+}
+function body(){
+  var p=S(),fields={v:{integerValue:String(p.v||1)},updatedAt:{integerValue:String(Date.now())}};
+  if(p.games)fields.games=toVal(p.games);
+  return JSON.stringify({fields:fields});
+}
+var busy=false;
+function push(force){
+  if(busy)return Promise.resolve(false);
+  var u=uid(),t=token();if(!u||!t)return Promise.resolve(false);
+  var last=+localStorage.getItem(LAST)||0;
+  if(!force&&Date.now()-last<20000)return Promise.resolve(false);
+  busy=true;
+  var url='https://firestore.googleapis.com/v1/projects/'+PROJ+'/databases/(default)/documents/users/'+encodeURIComponent(u)+'/yaqez/progress?updateMask.fieldPaths=v&updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=games';
+  return fetch(url,{method:'PATCH',headers:{'content-type':'application/json','authorization':'Bearer '+t},body:body()})
+    .then(function(r){busy=false;if(r.ok){localStorage.setItem(LAST,String(Date.now()));localStorage.removeItem(DIRTY);return true}localStorage.setItem(DIRTY,'1');return false})
+    .catch(function(){busy=false;localStorage.setItem(DIRTY,'1');return false});
+}
+function schedule(){
+  localStorage.setItem(DIRTY,'1');
+  var last=+localStorage.getItem(LAST)||0, wait=Math.max(0,20000-(Date.now()-last));
+  setTimeout(function(){push(false)},wait+50);
+}
+addEventListener('online',function(){if(localStorage.getItem(DIRTY))push(true)});
+setInterval(function(){if(localStorage.getItem(DIRTY))push(false)},30000);
+window.YAQEZ_SYNC={push:push,schedule:schedule,uid:uid};
+if(window.__GE&&!window.__GE.__synced){
+  var oldPub=window.__GE.publish;
+  window.__GE.publish=function(){try{oldPub()}catch(e){};try{schedule()}catch(e){}};
+  window.__GE.__synced=true;
+}
+var __seen=localStorage.getItem(KEY)||'';
+setInterval(function(){var cur=localStorage.getItem(KEY)||'';if(cur!==__seen){__seen=cur;try{schedule()}catch(e){}}},1200);
+setTimeout(function(){if(localStorage.getItem(DIRTY))push(false)},4000);
 })();
 
 // ---- tools tab categories (data tools vs checklists), with filter chips
@@ -6148,7 +6264,7 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
 var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
