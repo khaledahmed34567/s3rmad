@@ -2959,13 +2959,20 @@ function startQr(link,exp){
   $('qrlink').textContent=link;
   $('qrarea').classList.remove('hide');
   if($('qrnew'))$('qrnew').classList.add('hide');
+  try{$('qrbox').style.opacity='1';$('qrbox').style.filter='none'}catch(e){}
+  try{if($('cpylink')){$('cpylink').disabled=false;$('cpylink').textContent='انسخ اللينك'}}catch(e){}
   shareExp=exp||(Date.now()+600000);
   clearInterval(qrTimer);
   qrTimer=setInterval(function(){
     var left=Math.max(0,shareExp-Date.now());
     var m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
     $('qrtimer').textContent=left>0?('الكود صالح · '+m+':'+(s<10?'0':'')+s):'الكود انتهى.';
-    if(left<=0){clearInterval(qrTimer);if($('qrnew'))$('qrnew').classList.remove('hide')}
+    if(left<=0){
+      clearInterval(qrTimer);
+      if($('qrnew'))$('qrnew').classList.remove('hide');
+      try{$('qrbox').style.opacity='.22';$('qrbox').style.filter='grayscale(1)'}catch(e){}
+      try{if($('cpylink')){$('cpylink').disabled=true;$('cpylink').textContent='اللينك انتهى'}}catch(e){}
+    }
   },1000);
 }
 var otpUntil=0,otpEmail='';
@@ -3074,7 +3081,15 @@ $('save').onclick=function(){
     if(!nd0)er0.push('الرقم القومي مطلوب');
     else if(nd0.length!==14)er0.push('الرقم القومي لازم ١٤ رقم (انت كتبت '+nd0.length+')');
   }
-  if(er0.length){if($('saveerr'))$('saveerr').textContent=er0.join(' · ');toast(er0[0]);return}
+  if(er0.length){
+    if($('saveerr'))$('saveerr').textContent=er0.join(' · ');
+    toast(er0[0]);
+    var bad=!String(f0.name||'').trim()?'name':'nid';
+    var bi=document.querySelector('#revform input[data-k="'+bad+'"]');
+    if(bi){try{bi.scrollIntoView({block:'center',behavior:'smooth'});bi.focus()}catch(e){bi.focus()}}
+    else if($('saveerr'))$('saveerr').scrollIntoView({block:'center'});
+    return;
+  }
   if($('saveerr'))$('saveerr').textContent='';
   ID.type=curKey;ID.savedAt=Date.now();save();
   api('/id/card',{type:curKey,fields:ID.fields},'PUT').then(function(){
@@ -3126,6 +3141,9 @@ if($('wipeyes'))$('wipeyes').onclick=function(){
   $('wipeconfirm').className='hide';$('wipeyes').classList.add('hide');
   show('type');toast('اتمسحت بيانات الموبايل');
 };
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){var ds=document.querySelectorAll('[role=dialog]');for(var i=0;i<ds.length;i++)ds[i].remove()}
+});
 if($('qrnew'))$('qrnew').onclick=function(){$('mkqr').click()};
 if($('prevbtn'))$('prevbtn').onclick=function(){
   var keys=Object.keys(share).filter(function(k){return share[k]&&k.indexOf('__')!==0});
