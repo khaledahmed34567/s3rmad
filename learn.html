@@ -11683,5 +11683,57 @@ var n=0,iv=setInterval(function(){boot();if(++n>60)clearInterval(iv)},1000);
 D.addEventListener('hashchange',function(){setTimeout(boot,500)});
 })()}catch(e){if(window.console)console.warn('learn-q20',e)}
 </script>
+<style id="learn-q21-css">
+#yqCertGate{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;padding:10px 12px;border:1px solid #e6c9a8;background:#fdf6ea;border-radius:12px;font-size:13px;line-height:1.7;color:#4a3a22}
+#yqCertGate a{color:#1d7a4d;text-decoration:none;border:1px solid #1d7a4d;border-radius:999px;padding:4px 11px;font-size:12.5px}
+#yqCertGate b{color:#a5511f}
+</style>
+<script id="learn-q21-js">
+try{(function(){'use strict';var D=document;
+if(window.__yqCertGate)return;window.__yqCertGate=1;
+var GATED='cyber1',PASSED=null,BUSY=0;
+function AR(){var l=(D.documentElement.lang||'').toLowerCase();return l.indexOf('ar')===0}
+function T(a,e){return AR()?a:e}
+function APP(){try{return firebase.app('learn')}catch(e){}try{return firebase.apps&&firebase.apps[0]}catch(e){}return null}
+function uid(){try{var A=APP();var u=A?firebase.auth(A).currentUser:null;return u&&u.uid?u.uid:null}catch(e){return null}}
+function note(host){
+  var el=D.getElementById('yqCertGate');
+  if(!el){el=D.createElement('div');el.id='yqCertGate';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+    var s=D.createElement('span');
+    s.innerHTML=T('<b>الشهادة دي محتاجة اختبار يقظ المتقدّم الأول.</b> خلّص التقييم على بوابة يقظ، وبعدها الشهادة هتتفتح هنا.','<b>This certificate needs the advanced Yaqez assessment first.</b> Finish it on the Yaqez portal and the certificate opens here.');
+    var a=D.createElement('a');a.href='https://www.sarmad.qd.je/yaqez/';a.target='_blank';a.rel='noopener';a.textContent=T('افتح يقظ','Open Yaqez');
+    el.appendChild(s);el.appendChild(a);
+    var t=host&&host.nodeType===1?host:(D.querySelector('#courseModal:not(.hidden)')||D.querySelector('main')||D.body);
+    if(t&&t.appendChild)t.appendChild(el)}
+  return el}
+function clear(){var el=D.getElementById('yqCertGate');if(el&&el.parentNode)el.parentNode.removeChild(el)}
+function check(cb){
+  if(typeof window.__yqCertPassed==='boolean'){PASSED=window.__yqCertPassed;return cb(PASSED)}
+  if(PASSED!==null)return cb(PASSED);
+  var A=APP(),u=uid();
+  if(!A||!u)return cb(false);
+  if(BUSY)return cb(null);
+  BUSY=1;
+  var fs;try{fs=firebase.firestore(A)}catch(e){BUSY=0;return cb(null)}
+  fs.collection('yaqezPass').doc(u).get().then(function(s){
+    var d=s&&s.exists?s.data():null;PASSED=!!(d&&d.passed===true);BUSY=0;cb(PASSED);
+  }).catch(function(){BUSY=0;cb(null)});
+}
+window.__yqCertCheck=check;
+window.__yqCertState=function(){return {gated:GATED,passed:PASSED}};
+D.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-reqcert]'):null;
+  if(!b)return;
+  var cid=b.getAttribute('data-reqcert');
+  if(cid!==GATED)return;
+  check(function(ok){
+    if(ok===true){clear();return}
+    e.preventDefault();e.stopPropagation();
+    if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+    note(b.closest('.cbox')||b.parentNode);
+  });
+},true);
+})()}catch(e){if(window.console)console.warn('learn-q21',e)}
+</script>
 </body>
 </html>
