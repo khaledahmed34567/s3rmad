@@ -422,6 +422,11 @@ function lbl(k){return ({name:'الاسم',nid:'الرقم القومي',dob:'ت
   allergies:'الحساسية',chronic:'أمراض مزمنة',meds:'أدوية',addr:'العنوان',job:'الوظيفة',marital:'الحالة الاجتماعية',
   religion:'الديانة',issued:'تاريخ الإصدار',expires:'تاريخ الانتهاء',office:'جهة الإصدار',phone:'تليفون'}[k]||k)}
 function renderOpen(j,c){
+  var go=function(){renderOpen_(j,c)};
+  try{if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('400 20px Tajawal','ابج'),document.fonts.load('500 20px Tajawal','ابج'),document.fonts.load('700 27px Tajawal','ابج'),document.fonts.load('800 30px Tajawal','ابج')]).then(go,go);return}}catch(e){}
+  go();
+}
+function renderOpen_(j,c){
   var f=j.fields||{},rid=(j.record&&j.record.id)||j.rid||'';
   $('opentitle').textContent='تم استلام البيانات';
   var box=$('openbody');box.innerHTML='';
@@ -458,37 +463,66 @@ function dl(href,name){
   var a=document.createElement('a');a.href=href;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
   if(href.indexOf('blob:')===0)setTimeout(function(){URL.revokeObjectURL(href)},4000);
 }
+function fitText(x,txt,font,maxW,minPx){
+  var m=/(\d+)px/.exec(font),px=+m[1];
+  while(px>(minPx||16)){x.font=font.replace(/\d+px/,px+'px');if(x.measureText(txt).width<=maxW)return txt;px-=1}
+  x.font=font.replace(/\d+px/,px+'px');
+  if(x.measureText(txt).width<=maxW)return txt;
+  var t=txt;while(t.length>2&&x.measureText(t+'…').width>maxW)t=t.slice(0,-1);
+  return t+'…';
+}
 function makeCard(j,rid){
-  var W=1000,H=700,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var W=1000,FF='Tajawal,"IBM Plex Sans Arabic",sans-serif',h=S.h||{};
+  var f=j.fields||{},ks=Object.keys(f).filter(function(k){return f[k]!=null&&f[k]!==''}).slice(0,16);
+  var perCol=Math.ceil(ks.length/2)||1,step=84,top=262,H=top+perCol*step+110;
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;
   var x=cv.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,W,H);
   x.fillStyle='#e50d06';x.fillRect(0,0,W,14);
-  x.direction='rtl';x.textAlign='right';
-  x.fillStyle='#1c1414';x.font='800 44px "IBM Plex Sans Arabic",sans-serif';
-  x.fillText('نَجدِتك',W-60,90);
-  x.fillStyle='#e50d06';x.font='700 24px "IBM Plex Sans Arabic",sans-serif';
-  x.fillText('بوابة المستشفيات',W-60,128);
-  x.fillStyle='#6f6463';x.font='400 22px "IBM Plex Sans Arabic",sans-serif';
-  x.fillText('بيانات شاركها المريض بنفسه',W-60,166);
-  x.strokeStyle='#f1d9d7';x.lineWidth=3;x.beginPath();x.moveTo(60,196);x.lineTo(W-60,196);x.stroke();
-  var f=j.fields||{},ks=Object.keys(f).filter(function(k){return f[k]!=null&&f[k]!==''}).slice(0,12);
-  var perCol=Math.ceil(ks.length/2)||1,step=Math.min(96,Math.floor(400/perCol)),top=250;
+  x.direction='rtl';
+  // logo (his file, drawn as is, only scaled) on the right, hospital data beside it on the left
+  var lg=document.querySelector('img.logo'),LH=96,LW=Math.round(LH*906/295);
+  try{if(lg&&lg.naturalWidth)x.drawImage(lg,W-60-LW,36,LW,LH)}catch(e){}
+  var bx=60,bw=W-60-LW-30-bx;
+  x.textAlign='left';
+  var y=62;
+  x.fillStyle='#1c1414';var nm=fitText(x,h.name||'—','800 30px '+FF,bw,20);x.fillText(nm,bx,y);
+  var sub=[h.type,h.city,h.area].filter(Boolean).join(' · ');
+  x.fillStyle='#6f6463';
+  if(sub){y+=30;x.fillText(fitText(x,sub,'500 20px '+FF,bw,15),bx,y)}
+  if(h.address){y+=26;x.fillText(fitText(x,h.address,'400 20px '+FF,bw,15),bx,y)}
+  if(h.phone){y+=26;x.fillText(fitText(x,'تليفون: \u2066'+h.phone+'\u2069','400 20px '+FF,bw,15),bx,y)}
+  x.textAlign='right';
+  x.fillStyle='#e50d06';x.font='700 24px '+FF;x.fillText('بوابة المستشفيات',W-60,168);
+  x.fillStyle='#6f6463';x.font='400 21px '+FF;x.fillText('بيانات شاركها المريض بنفسه',W-60,200);
+  x.strokeStyle='#f1d9d7';x.lineWidth=3;x.beginPath();x.moveTo(60,222);x.lineTo(W-60,222);x.stroke();
+  var colW=420;
   [W-60,W-540].forEach(function(right,ci){
-    var y=top;
-    for(var i=ci*perCol;i<Math.min(ks.length,(ci+1)*perCol,12);i++){
+    var yy=top;
+    for(var i=ci*perCol;i<Math.min(ks.length,(ci+1)*perCol);i++){
       var k=ks[i];
-      x.textAlign='right';x.fillStyle='#6f6463';x.font='400 21px "IBM Plex Sans Arabic",sans-serif';
-      x.fillText(lbl(k),right,y);
-      x.fillStyle='#1c1414';x.font='700 27px "IBM Plex Sans Arabic",sans-serif';
-      var v=String(f[k]);if(v.length>26)v=v.slice(0,25)+'…';
-      x.fillText(v,right,y+36);
-      y+=step;
+      x.textAlign='right';x.fillStyle='#6f6463';x.font='400 20px '+FF;
+      x.fillText(lbl(k),right,yy);
+      x.fillStyle='#1c1414';
+      var v=String(f[k]);
+      x.font='700 27px '+FF;
+      if(x.measureText(v).width<=colW||v.indexOf(' ')<0){x.fillText(fitText(x,v,'700 27px '+FF,colW,17),right,yy+36)}
+      else{
+        x.font='700 22px '+FF;var wds=v.split(' '),l1='',ri=0;
+        while(ri<wds.length&&x.measureText((l1?l1+' ':'')+wds[ri]).width<=colW){l1+=(l1?' ':'')+wds[ri];ri++}
+        var l2=wds.slice(ri).join(' ');
+        x.fillText(l1,right,yy+30);
+        if(l2)x.fillText(fitText(x,l2,'700 22px '+FF,colW,15),right,yy+58);
+      }
+      yy+=step;
     }
   });
-  x.fillStyle='#6f6463';x.font='400 20px "IBM Plex Sans Arabic",sans-serif';x.textAlign='right';
-  x.fillText('رقم السجل: '+(rid||'—'),W-60,H-96);
-  x.fillText('المنشأة: '+((S.h&&S.h.name)||'—'),W-60,H-64);
-  x.fillText(nowStr(),W-60,H-32);
+  var fy=H-72;
+  x.strokeStyle='#f1d9d7';x.lineWidth=2;x.beginPath();x.moveTo(60,fy-26);x.lineTo(W-60,fy-26);x.stroke();
+  x.fillStyle='#6f6463';x.font='400 20px '+FF;
+  x.textAlign='right';x.fillText('رقم السجل: \u2066'+(rid||'—')+'\u2069',W-60,fy);
+  x.fillText('المنشأة: '+((h.name)||'—'),W-60,fy+32);
+  x.textAlign='left';x.fillText('\u2066'+nowStr()+'\u2069',60,fy);
   return cv;
 }
 function saveVia(host,kind,dataUrl,name){
