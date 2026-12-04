@@ -247,6 +247,7 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:26px 16px 8px
   <div class="card hide" id="cardwrap" style="padding:10px"><img id="cardimg" alt="بطاقة بيانات المريض"></div>
   <button class="btn hide" id="dlpng" type="button">حمّل البطاقة كصورة</button>
   <button class="btn ghost hide" id="dlpdf" type="button" style="margin-top:8px">حمّل البطاقة PDF</button>
+  <button class="btn line hide" id="cprid" type="button" style="margin-top:8px">انسخ رقم السجل وكود التحقق</button>
   <button class="btn line hide" id="backhome" type="button" style="margin-top:8px">رجوع للرئيسية</button>
   <p class="small hide" id="dlmsg" style="margin-top:8px"></p>
   <div class="err hide" id="openerr" role="alert"></div>
@@ -256,6 +257,7 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:26px 16px 8px
   <div class="h1">سجل المرضى</div>
   <p class="p">كل استلام اتسجل باسم المنشأة. مفيش منشأة تانية بتشوف السجل ده.</p>
   <input class="inp" id="rq" placeholder="دوّر بالاسم أو رقم السجل" style="margin:10px 0">
+  <div id="rfil" style="display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap"><button type="button" class="btn line" data-f="all" style="width:auto;padding:8px 14px;margin:0">الكل</button><button type="button" class="btn line" data-f="today" style="width:auto;padding:8px 14px;margin:0">النهاردة</button><button type="button" class="btn ghost" id="rcopy" style="width:auto;padding:8px 14px;margin:0">انسخ القائمة</button></div>
   <p class="small" id="rcount" style="margin:0 0 8px"></p>
   <div id="rlist"></div>
 </section>
@@ -10518,6 +10520,7 @@ document.querySelectorAll('#tabs button').forEach(function(b){
 $('gopen').onclick=function(){openCode(nd($('qcode').value).trim())};
 $('goscan').onclick=scanStart;$('scanstop').onclick=scanStop;$('scanfile').onchange=function(){scanFile(this.files[0]);this.value=''};
 $('chk_go').onclick=doCheck;
+try{var qs=new URLSearchParams(location.search),qr_=qs.get('rid'),qc_=qs.get('code');if(qr_&&qc_){$('chk_rid').value=qr_;$('chk_code').value=vcFmt(qc_)}}catch(e){}
 $('chk_code').oninput=function(){var v=vcFmt(this.value);if(v!==this.value)this.value=v};
 ['chk_rid','chk_code'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();doCheck()}})});
 function openCode(v){
@@ -10565,6 +10568,7 @@ function renderOpen_(j,c){
   var png=cv.toDataURL('image/png'),jp=cv.toDataURL('image/jpeg',0.92);
   $('cardimg').src=png;$('cardwrap').classList.remove('hide');
   $('dlpng').classList.remove('hide');$('dlpdf').classList.remove('hide');$('backhome').classList.remove('hide');
+  $('cprid').classList.remove('hide');$('cprid').onclick=function(){var vc=(j.record&&j.record.vcode)||j.vcode||'';copyText('رقم السجل: '+(rid||'—')+(vc?'\nكود التحقق: '+vcFmt(vc):''),'اتنسخ')};
   var host=(window.AnqHost&&typeof window.AnqHost==='object')?window.AnqHost:null;
   $('dlpng').onclick=function(){
     var name='najdetak-'+rid+'.png';
@@ -10767,25 +10771,45 @@ function pdfBytes(jp,w,h){
   parts.forEach(function(b){out.set(b,off);off+=b.length});
   return out;
 }
-function renderRecs(){
-  var box=$('rlist');if(!box)return;
-  box.innerHTML='';
+var RF='all';
+function copyText(t,okmsg){
+  function fb(){try{var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');ta.remove();toastN(ok?okmsg:'مقدرناش ننسخ')}catch(e){toastN('مقدرناش ننسخ')}}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toastN(okmsg)},fb)}else fb()}catch(e){fb()}
+}
+var toastT=null;
+function toastN(m){var e=$('ntoast');if(!e){e=document.createElement('div');e.id='ntoast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c1414;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:90%;text-align:center';document.body.appendChild(e)}e.textContent=m;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(function(){e.style.display='none'},2200)}
+function todayKey(){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()}
+function recList(){
   var q=($('rq')&&$('rq').value||'').trim();
-  var list=(S.recs||[]).filter(function(r){
+  return (S.recs||[]).filter(function(r){
+    if(RF==='today'&&String(r.when||'').indexOf(todayKey())<0)return false;
     if(!q)return true;
     return nar((r.name||'')+' '+(r.rid||'')+' '+(r.who||'')).indexOf(nar(q))>=0;
   });
-  var cnt=$('rcount');if(cnt)cnt.textContent=q?('النتايج: '+list.length+' من '+(S.recs||[]).length):((S.recs||[]).length?('إجمالي: '+(S.recs||[]).length):'');
-  if(!list.length){box.innerHTML='<div class="card"><p class="p">'+(q?'مفيش نتيجة للبحث ده.':'مفيش ملفات لسه.')+'</p></div>';return}
+}
+function renderRecs(){
+  var box=$('rlist');if(!box)return;
+  box.innerHTML='';
+  var q=($('rq')&&$('rq').value||'').trim(),all=(S.recs||[]).length,list=recList();
+  document.querySelectorAll('#rfil [data-f]').forEach(function(b){b.classList.toggle('ghost',b.getAttribute('data-f')!==RF);b.classList.toggle('line',b.getAttribute('data-f')===RF)});
+  var cnt=$('rcount');if(cnt)cnt.textContent=(q||RF!=='all')?('النتايج: '+list.length+' من '+all):(all?('إجمالي: '+all):'');
+  if(!list.length){box.innerHTML='<div class="card"><p class="p">'+((q||RF!=='all')?'مفيش نتيجة للبحث ده.':'مفيش ملفات لسه.')+'</p></div>';return}
   list.slice(0,50).forEach(function(r){
     var c=el('div','card');
     var h=el('div','kv');h.appendChild(el('span','k',r.when||''));h.appendChild(el('span','v',r.name||'بدون اسم'));
     c.appendChild(h);
-    var m=el('p','small','رقم السجل: '+(r.rid||'—')+(r.who?' · '+r.who:''));
+    var m=el('p','small','رقم السجل: \u2066'+(r.rid||'—')+'\u2069'+(r.who?' · '+r.who:''));
     c.appendChild(m);
+    if(r.rid){var b=el('button','btn line','انسخ رقم السجل');b.type='button';b.style.cssText='width:auto;padding:6px 12px;margin:6px 0 0';b.onclick=function(){copyText(r.rid,'اتنسخ رقم السجل')};c.appendChild(b)}
     box.appendChild(c);
   });
+  if(list.length>50){var mm=el('p','small','معروض أول 50 من '+list.length+'. استخدم البحث لتضييق القائمة.');box.appendChild(mm)}
 }
+document.querySelectorAll('#rfil [data-f]').forEach(function(b){b.onclick=function(){RF=b.getAttribute('data-f');renderRecs()}});
+if($('rcopy'))$('rcopy').onclick=function(){
+  var l=recList();if(!l.length){toastN('مفيش حاجة تتنسخ');return}
+  copyText(l.map(function(r){return [r.when||'',r.name||'',r.rid||'',r.who||''].join('\t')}).join('\n'),'اتنسخت '+l.length+' سجل');
+};
 if($('rq'))$('rq').oninput=renderRecs;
 $('backhome').onclick=function(){show('home')};
 (function(){
@@ -10846,33 +10870,6 @@ function idleTouch(){
   var e=$('email');try{var le=localStorage.getItem('naj_em');if(le&&e&&!e.value)e.value=le}catch(x){}
   var sc=$('sendcode');if(sc)sc.addEventListener('click',function(){try{var m=(e.value||'').trim().toLowerCase();if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))localStorage.setItem('naj_em',m)}catch(x){}});
   idleReady=1;if(S.tok)idleTouch();
-})();
-</script>
-<script id="hx-back">
-/* Back-button support: each portal view becomes a history entry, so Back returns to the previous view instead of leaving the site. */
-(function(){
-  if(window.__hxBack) return; window.__hxBack=1;
-  var orig=window.show, cur=null, quiet=0;
-  if(typeof orig!=='function') return;
-  function paint(v){ quiet=1; try{ orig(v); } finally { quiet=0; } }
-  window.show=function(v){
-    var r=orig.apply(this,arguments);
-    if(!quiet){
-      if(cur===null){ cur=v; history.replaceState({hx:v},''); }
-      else if(v!==cur){ cur=v; history.pushState({hx:v},''); }
-    }
-    return r;
-  };
-  addEventListener('popstate', function(e){
-    var v=e.state && e.state.hx;
-    if(!v) return;
-    cur=v; paint(v);
-  });
-  var ids=['signin','register','pending','profile','home','open','records','howto'];
-  for(var i=0;i<ids.length;i++){
-    var el=document.getElementById(('v_')+ids[i]);
-    if(el && !el.classList.contains('hide')){ cur=ids[i]; history.replaceState({hx:cur},''); break; }
-  }
 })();
 </script>
 </body></html>
