@@ -12261,6 +12261,31 @@ var TOPICS=[
  {id:'basics',ar:'أساسيات الشبكات',en:'Networking basics',k:['شبكة','الشبكات','network','networking','osi','topolog','طوبولوج','بروتوكول','protocol'],
   items:[{t:'lab',id:'labnet'},{t:'g',id:'amaze'}]}
 ];
+var TITLES={
+  aphish:'فرز البريد',
+  arisk:'التنبيهات',
+  apass2:'خزنة كلمات السر',
+  kbub:'بالونات كلمة السر',
+  kpass:'ابني كلمة سر',
+  a2fa:'مفتاحين أحسن',
+  aback:'خطة النسخ الاحتياطي',
+  agrant:'صلاحيات التطبيقات',
+  awifi:'طريق الشبكة',
+  aport:'منافذ مفتوحة',
+  aseq:'تسلسل الحادثة',
+  alog:'فرز السجلات',
+  aupd2:'موعد التحديث',
+  atap:'اصطد الثغرة',
+  kdoor:'مين على الباب',
+  ksafe:'صندوق الأسرار',
+  kgate:'متاهة البيت الآمن',
+  amaze:'شبكة الشركة',
+  labnet:'معمل الشبكة المنزلية',
+  labfw:'معمل الجدار الناري',
+  labir:'معمل الحادثة',
+  labpw:'معمل كلمات السر'
+};
+function titleOf(id){return TITLES[id]||''}
 function stars(){
   var o=null;
   try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -12325,7 +12350,8 @@ function paint(p,t){
     a.target='_blank';a.rel='noopener';
     a.setAttribute('title',it.id);
     var n=st[it.id]||0;
-    a.appendChild(el('b',null,isLab?T2('معمل تطبيقي'+(li>1?' '+li:''),'Hands-on lab'+(li>1?' '+li:'')):T2('لعبة قصيرة'+(gi>1?' '+gi:''),'Short game'+(gi>1?' '+gi:''))));
+    var nm=titleOf(it.id);
+    a.appendChild(el('b',null,nm?nm:(isLab?T2('معمل تطبيقي'+(li>1?' '+li:''),'Hands-on lab'+(li>1?' '+li:'')):T2('لعبة قصيرة'+(gi>1?' '+gi:''),'Short game'+(gi>1?' '+gi:'')))));
     if(n>0)a.appendChild(el('em',null,'\u2605 '+n));
     box.appendChild(a);
   });
@@ -12343,6 +12369,171 @@ D.addEventListener('hashchange',function(){setTimeout(boot,300)});
 D.addEventListener('storage',function(e){if(e.key===KEY)boot()});
 window.__lqYqState=function(){var c=ctx();var t=c?pick(c.txt):null;return {topic:t?t.id:null,stars:stars(),mounted:!!D.getElementById('lqYqPanel')}};
 })()}catch(e){if(window.console)console.warn('learn-q25',e)}
+</script>
+<style id="learn-q26-css">
+#lqMistCard{border:1px solid var(--line);background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px;margin:0 0 14px}
+#lqMistCard .lq-m-h{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
+#lqMistCard .lq-m-b{background:#f7e3e0;color:var(--red);border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+#lqMistCard p{font-size:12.5px;color:var(--ink2);margin:6px 0 10px;line-height:1.6}
+#lqMistCard button{background:var(--green);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-size:13.5px;font-family:inherit;cursor:pointer}
+#lqMistCard button.ghost{background:transparent;color:var(--green);border:1px solid var(--line);margin-inline-start:8px}
+#lqMistOv{position:fixed;inset:0;background:rgba(8,14,20,.58);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9999}
+#lqMistOv .lq-d{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 20px 60px rgba(0,0,0,.35);width:100%;max-width:620px;max-height:88vh;overflow:auto;padding:16px 18px}
+#lqMistOv .lq-h{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink2)}
+#lqMistOv .lq-x{background:transparent;border:1px solid var(--line);color:var(--ink2);border-radius:999px;width:30px;height:30px;font-size:16px;line-height:1;cursor:pointer;font-family:inherit}
+#lqMistOv .lq-cr{font-size:11.5px;color:var(--ink2);margin:10px 0 4px}
+#lqMistOv .lq-q{font-size:16px;line-height:1.65;margin:0 0 12px;font-weight:500}
+#lqMistOv .lq-o{display:block;width:100%;text-align:start;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;font:inherit;font-size:14px;line-height:1.6;color:var(--ink);cursor:pointer}
+#lqMistOv .lq-o.ok{background:var(--green3);border-color:var(--green);font-weight:500}
+#lqMistOv .lq-o.bad{border-color:var(--red);color:var(--red)}
+#lqMistOv .lq-f{font-size:13px;line-height:1.6;margin:10px 0 0;color:var(--ink2);min-height:1px}
+#lqMistOv .lq-f.ok{color:var(--green);font-weight:500}
+#lqMistOv .lq-f.bad{color:var(--red);font-weight:500}
+#lqMistOv .lq-n{background:var(--green);color:#fff;border:0;border-radius:999px;padding:9px 20px;font-size:13.5px;font-family:inherit;cursor:pointer;margin-top:10px}
+#lqMistOv .lq-n[hidden]{display:none}
+#lqMistOv .lq-s{font-size:14px;line-height:1.7;margin:6px 0 12px}
+</style>
+<script id="learn-q26-js">
+try{(function(){'use strict';var D=document;
+if(window.__lqMist)return;window.__lqMist=1;
+var SK='sl_srs_v1_',DAY=864e5,CUR='',Q=[],I=0,ANS=0,FIX=0;
+function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
+ l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
+function T2(a,e){return LANG()==='ar'?a:e}
+function AP(){try{return firebase.app('learn')}catch(e){}try{return firebase.apps&&firebase.apps[0]}catch(e){}return null}
+function UID(){try{var a=AP();var u=a?firebase.auth(a).currentUser:null;return u&&u.uid?u.uid:'anon'}catch(e){return 'anon'}}
+function gl(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function sl(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function gs(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+function el(t,c,x){var e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function setTxt(n,t){if(!n)return;n.textContent='';var b=D.createElement('bdi');b.setAttribute('dir','auto');b.textContent=t==null?'':String(t);n.appendChild(b)}
+function store(){try{var o=JSON.parse(gl(SK+UID())||'');if(o&&o.it)return o}catch(e){}return {v:1,it:{}}}
+function pool(){try{var o=JSON.parse(gs('lqSrsPool')||'');return o&&o.items?o.items:null}catch(e){return null}}
+function mistakes(){
+  var st=store(),p=pool();
+  if(!p)return [];
+  var out=[];
+  p.forEach(function(it){
+    var x=st.it[it.id];
+    if(!x)return;
+    if((x.lapses||0)>0&&!x.cleared)out.push({it:it,x:x});
+  });
+  out.sort(function(a,b){return (b.x.lapses||0)-(a.x.lapses||0)});
+  return out;
+}
+function grade(id,ok){
+  var s=store(),now=Date.now(),x=s.it[id]||{due:0,ivl:0,ease:2.5,seen:0,ok:0,lapses:0};
+  x.seen=(x.seen||0)+1;
+  if(ok){x.ok=(x.ok||0)+1;x.ivl=!x.ivl?1:Math.min(180,Math.round(x.ivl*(x.ease||2.5)));x.ease=Math.min(2.9,(x.ease||2.5)+0.05);x.due=now+x.ivl*DAY;x.cleared=true}
+  else{x.lapses=(x.lapses||0)+1;x.ivl=0;x.ease=Math.max(1.7,(x.ease||2.5)-0.2);x.due=now+10*6e4;x.cleared=false}
+  s.it[id]=x;sl(SK+UID(),JSON.stringify(s));
+}
+function card(){
+  var host=D.getElementById('v-home')||D.getElementById('v-paths');
+  var list=mistakes(),box=D.getElementById('lqMistCard');
+  if(!host||!list.length){if(box&&box.parentNode)box.parentNode.removeChild(box);return}
+  if(!box){
+    box=el('div');box.id='lqMistCard';
+    box.innerHTML='<div class="lq-m-h"><b></b><span class="lq-m-b"></span></div><p></p><button type="button" class="lq-m-go"></button>';
+    box.querySelector('.lq-m-go').addEventListener('click',start);
+    var rev=D.getElementById('lqSrs');
+    if(rev&&rev.parentNode===host&&rev.nextSibling)host.insertBefore(box,rev.nextSibling);
+    else if(rev&&rev.parentNode===host)host.appendChild(box);
+    else if(host.firstChild)host.insertBefore(box,host.firstChild);else host.appendChild(box);
+  }
+  var n=list.length;
+  setTxt(box.querySelector('b'),T2('دفتر الأخطاء','Mistake notebook'));
+  var badge=box.querySelector('.lq-m-b');badge.textContent=String(n);badge.hidden=false;
+  setTxt(box.querySelector('p'),n===1?T2('سؤال واحد غلطت فيه ولسه محتاج تثبيته.','One question you got wrong that still needs work.')
+    :T2('عندك '+n+' أسئلة غلطت فيها. مراجعة قصيرة بترجّعها لحفظك.','You have '+n+' questions you got wrong. A short review brings them back.'));
+  setTxt(box.querySelector('.lq-m-go'),T2('راجع أخطائي','Review my mistakes'));
+}
+function close(){
+  var o=D.getElementById('lqMistOv');if(o){try{D.body.style.overflow=o.__ovf||''}catch(e){}if(o.parentNode)o.parentNode.removeChild(o)}
+  D.removeEventListener('keydown',keys,true);card();
+}
+function overlay(){
+  var o=D.getElementById('lqMistOv');if(o)return o;
+  o=el('div');o.id='lqMistOv';
+  var d=el('div','lq-d');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','lqMistQ');d.setAttribute('tabindex','-1');
+  var h=el('div','lq-h');var sp=el('span',null,'');sp.id='lqMistPos';
+  var x=el('button','lq-x','\u00d7');x.type='button';x.setAttribute('aria-label',T2('إغلاق','Close'));x.addEventListener('click',close);
+  h.appendChild(sp);h.appendChild(x);d.appendChild(h);
+  d.appendChild(el('div','lq-cr','')).id='lqMistCr';
+  var q=el('p','lq-q','');q.id='lqMistQ';d.appendChild(q);
+  var ops=el('div','');ops.id='lqMistOps';d.appendChild(ops);
+  var f=el('div','lq-f','');f.id='lqMistF';f.setAttribute('aria-live','polite');d.appendChild(f);
+  var nb=el('button','lq-n','');nb.id='lqMistNext';nb.type='button';nb.hidden=true;d.appendChild(nb);
+  o.appendChild(d);D.body.appendChild(o);
+  try{o.__ovf=D.body.style.overflow;D.body.style.overflow='hidden'}catch(e){}
+  D.addEventListener('keydown',keys,true);
+  return o;
+}
+function keys(e){
+  if(!D.getElementById('lqMistOv'))return;
+  if(e.key==='Escape'){e.preventDefault();close();return}
+  if(e.key==='Enter'&&!D.getElementById('lqMistNext').hidden){e.preventDefault();step();return}
+  var m=/^([1-9])$/.exec(e.key||'');
+  if(!m){var ar='١٢٣٤٥٦٧٨٩'.indexOf(e.key||'');if(ar>=0)m=[null,String(ar+1)]}
+  if(m){var b=D.querySelectorAll('#lqMistOps .lq-o');var i=+m[1]-1;if(b[i]){e.preventDefault();b[i].click()}}
+}
+function render(){
+  var row=Q[I];if(!row)return;var it=row.it;
+  setTxt(D.getElementById('lqMistPos'),T2('سؤال '+(I+1)+' من '+Q.length,(I+1)+' of '+Q.length));
+  var ct=(LANG()==='ar'?it.ct.ar:it.ct.en)||'';
+  var lt=(LANG()==='ar'?(it.lt.ar||it.lt.en):(it.lt.en||it.lt.ar))||'';
+  setTxt(D.getElementById('lqMistCr'),ct+(lt?' \u00b7 '+lt:'')+' \u00b7 '+T2('غلطت فيه '+(row.x.lapses||1)+' مرة','missed '+(row.x.lapses||1)+'x'));
+  setTxt(D.getElementById('lqMistQ'),LANG()==='ar'?it.q.ar:it.q.en);
+  var ops=D.getElementById('lqMistOps');ops.textContent='';
+  it.o.forEach(function(op,k){
+    var b=el('button','lq-o','');b.type='button';
+    setTxt(b,(LANG()==='ar'?(op.ar||op.en):(op.en||op.ar))||'');
+    b.addEventListener('click',function(){answer(k)});ops.appendChild(b);
+  });
+  var f=D.getElementById('lqMistF');f.textContent='';f.className='lq-f';
+  var nb=D.getElementById('lqMistNext');nb.hidden=true;nb.onclick=step;
+  ANS=0;
+  var dl=D.querySelector('#lqMistOv .lq-d');if(dl&&dl.focus)try{dl.focus()}catch(e){}
+}
+function answer(k){
+  if(ANS)return;var row=Q[I];if(!row)return;ANS=1;
+  var ok=k===row.it.a;if(ok)FIX++;
+  grade(row.it.id,ok);
+  var btns=D.querySelectorAll('#lqMistOps .lq-o');
+  for(var i=0;i<btns.length;i++){btns[i].disabled=true;if(i===row.it.a)btns[i].className='lq-o ok';else if(i===k)btns[i].className='lq-o bad'}
+  var f=D.getElementById('lqMistF');f.className='lq-f '+(ok?'ok':'bad');
+  var ex=row.it.x?(LANG()==='ar'?row.it.x.ar:row.it.x.en):'';
+  setTxt(f,(ok?T2('صح، وشيلناه من الدفتر.','Correct, removed from the notebook.'):T2('مش صح، هيفضل في الدفتر.','Not quite, it stays in the notebook.'))+((!ok&&ex)?' \u2014 '+ex:''));
+  var nb=D.getElementById('lqMistNext');nb.hidden=false;setTxt(nb,(I+1>=Q.length)?T2('خلص','Finish'):T2('التالي','Next'));
+  try{nb.focus()}catch(e){}
+}
+function step(){if(I+1>=Q.length){done();return}I++;render()}
+function done(){
+  var d=D.querySelector('#lqMistOv .lq-d');if(!d)return;d.textContent='';
+  var h=el('div','lq-h');h.appendChild(el('b',null,T2('خلصت دفتر الأخطاء','Notebook done')));
+  var x=el('button','lq-x','\u00d7');x.type='button';x.setAttribute('aria-label',T2('إغلاق','Close'));x.addEventListener('click',close);
+  h.appendChild(x);d.appendChild(h);
+  var s=el('p','lq-s','');
+  s.textContent=FIX===Q.length?T2('عرفت '+FIX+' من '+Q.length+'. الدفتر اتفضّى.','You cleared all '+Q.length+'. The notebook is empty.')
+    :T2('عرفت '+FIX+' من '+Q.length+'. اللي غلطت فيه فضل في الدفتر وهيرجعلك تاني.','You got '+FIX+' of '+Q.length+'. What you missed stays in the notebook.');
+  d.appendChild(s);
+  var nb=el('button','lq-n',T2('تمام','Done'));nb.type='button';nb.addEventListener('click',close);d.appendChild(nb);
+  try{nb.focus()}catch(e){}
+}
+function start(){
+  var list=mistakes();if(!list.length)return;
+  Q=list.slice(0,12);I=0;FIX=0;overlay();render();
+}
+function boot(){
+  card();
+  var L=LANG();
+  if(L!==CUR){CUR=L;card();if(D.getElementById('lqMistOv')&&Q[I])render()}
+}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
+var n=0,iv=setInterval(function(){boot();if(++n>300)clearInterval(iv)},1300);
+D.addEventListener('hashchange',function(){setTimeout(boot,400)});
+window.__lqMistState=function(){return {count:mistakes().length,uid:UID(),queue:Q.length,i:I,fix:FIX}};
+})()}catch(e){if(window.console)console.warn('learn-q26',e)}
 </script>
 </body>
 </html>
