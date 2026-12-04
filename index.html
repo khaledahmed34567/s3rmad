@@ -1885,7 +1885,7 @@ function parse() {
   if (/^anqudni/i.test(h)) return { name: 'anqudni', key: h };
   return { name: h, key: h };
 }
-const portalOf = n => ({ app: 'main', platform: 'platform', post: 'platform', learning: 'learning', course: 'learning', learn: 'learning', track: 'learning', test: 'learning', lxlogin: 'learning', lxsignup: 'learning', lxcomplete: 'learning', aid: 'learning', gift: 'learning', pay: 'tam', cert: 'learning', invoice: 'tam', verify: 'tam', tam: 'tam', najdetak: 'najdetak' }[n] || 'main');
+const portalOf = n => ({ app: 'main', platform: 'platform', post: 'platform', learning: 'learning', course: 'learning', learn: 'learning', track: 'learning', test: 'learning', lxlogin: 'learning', lxsignup: 'learning', lxcomplete: 'learning', aid: 'learning', gift: 'learning', pay: 'tam', cert: 'learning', invoice: 'tam', verify: 'tam', tam: 'tam', najdetak: 'najdetak', booklets: 'booklets' }[n] || 'main');
 const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
 const needAuth = () => { S.next = location.hash.slice(1) || 'home'; toast(T('سجّل دخولك أولًا', 'Please sign in first')); go('login'); };
 
@@ -1908,6 +1908,7 @@ function navAll() {
     { k: 'learn',        row: T('سرمد ليرننج', 'Sarmad Learning'), ro: 3, href: '/learn', drawer: T('سرمد ليرننج', 'Sarmad Learning') },
     { k: 'anqudni',      row: T('انجدني', 'Injedni'), ro: 4, href: '/injedni', drawer: T('انجدني', 'Injedni') },
     { k: 'najdetak',     row: T('نجدتك', 'Najdetak'), ro: 4.5, drawer: T('نجدتك · بوابة المستشفيات', 'Najdetak · Hospital portal') },
+    { k: 'booklets',     row: T('الكتيّبات', 'Booklets'), ro: 4.6, href: '/booklets/', drawer: T('كتيّبات سرمد', 'Sarmad booklets') },
     { k: 'aitasks',      row: T('الذكاء الاصطناعي', 'AI tasks'), ro: 6, drawer: T('مهام الذكاء الاصطناعي', 'AI tasks') },
     { k: 'whatsnew',     drawer: T('الجديد في سرمد', "What's new") },
     { k: 'dashboard',    drawer: T('لوحتي', 'My dashboard') },
@@ -1933,7 +1934,7 @@ function navRow(nav, r) {
     : `<a href="${it.href || ('#' + it.k)}" class="${r.name === it.k ? 'on' : ''}">${it.row}</a>`).join('');
 }
 function portals() {
-  return [['home', 'main', T('سرمد', 'Sarmad')], ['platform', 'platform', T('سرمد بلاتفورم', 'Sarmad Platform')], ['learning', 'learning', T('سرمد ليرننج', 'Sarmad Learning')], ['tam', 'tam', T('تم', 'Tam')], ['najdetak', 'najdetak', T('نجدتك', 'Najdetak')], ['aboutanq', 'aboutanq', T('عن إنجدني', 'About Injedni')]];
+  return [['home', 'main', T('سرمد', 'Sarmad')], ['platform', 'platform', T('سرمد بلاتفورم', 'Sarmad Platform')], ['learning', 'learning', T('سرمد ليرننج', 'Sarmad Learning')], ['tam', 'tam', T('تم', 'Tam')], ['najdetak', 'najdetak', T('نجدتك', 'Najdetak')], ['booklets', 'booklets', T('الكتيّبات', 'Booklets')], ['aboutanq', 'aboutanq', T('عن إنجدني', 'About Injedni')]];
 }
 const AFTER = [];
 function renderHeader() {
@@ -1942,7 +1943,7 @@ function renderHeader() {
     ? `<a class="ib" href="#account" aria-label="${T('حسابي', 'My account')}" style="background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700">${esc(S.user.name.trim().charAt(0).toUpperCase())}</a>`
     : `<a class="btn ghost sm hide-m" href="#login">${T('دخول', 'Sign in')}</a><a class="btn primary sm hide-m" href="#signup">${T('إنشاء حساب', 'Sign up')}</a>`;
   $('#hdr').innerHTML = `
-  <div class="strip"><div class="wrap">${portals().map(([h, k, n]) => `<a href="${h === 'learning' ? '/learn' : h === 'aboutanq' ? '/injedni' : '#' + h}" class="${portal === k ? 'on' : ''}">${n}</a>`).join('')}<span class="sp"></span>${S.user ? `<a href="#dashboard" class="hide-m">${T('لوحتي', 'My dashboard')}</a>` : ''}<a href="#whatsnew" class="hide-m">${T('الجديد', "What's new")}${(+ls.get('newsSeen', 0) < NEWS.length) ? ' <span style="display:inline-block;width:7px;height:7px;border-radius:99px;background:#d9ae55;vertical-align:middle"></span>' : ''}</a><a href="#contact" class="hide-m">${T('تواصل معنا', 'Contact')}</a></div></div>
+  <div class="strip"><div class="wrap">${portals().map(([h, k, n]) => `<a href="${h === 'learning' ? '/learn' : h === 'aboutanq' ? '/injedni' : h === 'booklets' ? '/booklets/' : '#' + h}" class="${portal === k ? 'on' : ''}">${n}</a>`).join('')}<span class="sp"></span>${S.user ? `<a href="#dashboard" class="hide-m">${T('لوحتي', 'My dashboard')}</a>` : ''}<a href="#whatsnew" class="hide-m">${T('الجديد', "What's new")}${(+ls.get('newsSeen', 0) < NEWS.length) ? ' <span style="display:inline-block;width:7px;height:7px;border-radius:99px;background:#d9ae55;vertical-align:middle"></span>' : ''}</a><a href="#contact" class="hide-m">${T('تواصل معنا', 'Contact')}</a></div></div>
   <div class="hdr"><div class="wrap">
     <a href="#home" class="logo" aria-label="${T('سرمد - الرئيسية', 'Sarmad - Home')}"></a>
     <nav class="nav" aria-label="main">
@@ -2275,6 +2276,40 @@ function vHome() {
       <a class="portal" href="/learn"><span class="big">LEARNING</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--line)">${icon('book')}</div><h3 class="h3">${T('سرمد ليرننج', 'Sarmad Learning')}</h3><p class="muted sm">${T('كورسات بالفيديو والصوت والنص وPDF مع اختبارات ومهام.', 'Courses with video, audio, text and PDF, plus quizzes and tasks.')}</p><span class="go">${T('تعلّم', 'Learn')} ${arrow()}</span></a>
       <a class="portal" href="#tam"><span class="big">TAM</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)">${icon('card')}</div><h3 class="h3">${T('تم', 'Tam')}</h3><p class="muted sm">${T('بوابة الدفع الخاصة بنا، مربوطة مجانًا بمشروعك.', 'Our own payment gateway, connected to your project for free.')}</p><span class="go">${T('اعرف أكثر', 'Learn more')} ${arrow()}</span></a>
       <a class="portal" href="#apps"><span class="big">APPS</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--line)">${icon('download')}</div><h3 class="h3">${T('التطبيقات', 'Apps')}</h3><p class="muted sm">${T('تطبيقات من أعمالنا لويندوز وماك ولينكس وأندرويد والويب.', 'Apps from our work for Windows, macOS, Linux, Android and web.')}</p><span class="go">${T('حمّل', 'Download')} ${arrow()}</span></a>
+    </div></div></section>
+
+    <section class="sec alt" id="booklets-home"><div class="wrap"><div class="split" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center;gap:clamp(20px,3vw,44px)">
+    <div class="stack" style="gap:14px">
+      <span class="eyebrow">${T('كتيّبات سرمد', 'Sarmad booklets')}</span>
+      <h2 class="h2">${T('سبع كتيّبات عن منتجاتنا', 'Seven booklets about our products')}</h2>
+      <p class="lead">${T('كل كتيّب بالعربي والإنجليزي، كل لغة في ملف لوحدها. اقرأه على الموقع أو حمّله، وكل كتيّب عليه رمز QR تتحقق منه في أي وقت.', 'Every booklet comes in Arabic and English, each language in its own file. Read it on the site or download it, and every booklet carries a QR code you can verify any time.')}</p>
+      <div class="grid g3" style="gap:10px">
+        <div class="card" style="padding:14px"><b class="sm">${T('7 كتيّبات', '7 booklets')}</b><p class="muted sm" style="margin:4px 0 0">${T('سرمد وليرننج وتم ورقيم وانجدني ونجدتك وتابشارك.', 'Sarmad, Learning, Tam, Raqeem, Injedni, Najdetak and TabShark.')}</p></div>
+        <div class="card" style="padding:14px"><b class="sm">${T('اقرأ أو حمّل', 'Read or download')}</b><p class="muted sm" style="margin:4px 0 0">${T('تفتح الكتيّب في المتصفح أو تنزّله PDF.', 'Open a booklet in the browser or download the PDF.')}</p></div>
+        <div class="card" style="padding:14px"><b class="sm">${T('تحقّق برمز QR', 'Verify by QR')}</b><p class="muted sm" style="margin:4px 0 0">${T('امسح الرمز على الكتيّب وتأكد إنه من عندنا.', 'Scan the code on a booklet to confirm it is ours.')}</p></div>
+      </div>
+      <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:4px"><a class="btn primary" href="/booklets/">${T('افتح الكتيّبات', 'Open the booklets')} ${arrow()}</a><a class="btn" href="/booklets/verify/">${T('تحقق من كتيّب', 'Verify a booklet')}</a></div>
+    </div>
+    <div class="card" style="padding:18px"><b class="sm">${T('الكتيّبات المتاحة', 'Available booklets')}</b>
+        <div class="row" style="justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)"><b class="sm">${T('سرمد', 'Sarmad')}</b><span class="mono muted sm">AR · EN</span></div>
+        <div class="row" style="justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)"><b class="sm">${T('سرمد ليرننج', 'Sarmad Learning')}</b><span class="mono muted sm">AR · EN</span></div>
+        <div class="row" style="justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)"><b class="sm">${T('تم', 'Tam')}</b><span class="mono muted sm">AR · EN</span></div>
+        <div class="row" style="justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)"><b class="sm">${T('رقيم', 'Raqeem')}</b><span class="mono muted sm">AR · EN</span></div>
+        <div class="row" style="justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)"><b class="sm">${T('انجدني', 'Injedni')}</b><span class="mono muted sm">AR · EN</span></div>
+        <div class="row" style="justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)"><b class="sm">${T('نَجدِتك', 'Najdetak')}</b><span class="mono muted sm">AR · EN</span></div>
+        <div class="row" style="justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line2)"><b class="sm">${T('تابشارك', 'TabShark')}</b><span class="mono muted sm">AR · EN</span></div>
+    </div></div></div></section>
+
+    <section class="sec" id="projects-home"><div class="wrap">${secHead(T('المشاريع والبوابات', 'Projects and portals'), T('كل اللي بنيناه، في مكان واحد', 'Everything we have built, in one place'), T('منتجات وخدمات شغالة دلوقتي، وكل واحدة ليها صفحتها.', 'Products and services running now, each with its own page.'), `<a class="link" href="#apps">${T('التطبيقات', 'Apps')} ${arrow()}</a>`)}
+    <div class="grid g4">
+      <a class="portal" href="/learn"><span class="big">LEARNING</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--line)">${icon('book')}</div><h3 class="h3">${T('سرمد ليرننج', 'Sarmad Learning')}</h3><p class="muted sm">${T('كورسات بالفيديو والصوت والنص وPDF مع اختبارات ومهام.', 'Courses with video, audio, text and PDF, plus quizzes and tasks.')}</p><span class="go">${T('تعلّم', 'Learn')} ${arrow()}</span></a>
+      <a class="portal" href="#tam"><span class="big">TAM</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink)">${icon('card')}</div><h3 class="h3">${T('تم', 'Tam')}</h3><p class="muted sm">${T('بوابة الدفع الخاصة بمشاريعنا، مربوطة مجانًا بمشروعك.', 'Our own payment gateway, connected to your project for free.')}</p><span class="go">${T('اعرف أكثر', 'Learn more')} ${arrow()}</span></a>
+      <a class="portal" href="/injedni"><span class="big">INJEDNI</span><img src="${ANQ_ICON}" alt="انجدني" width="46" height="46" style="width:46px;height:46px;border-radius:12px;display:block" draggable="false"><h3 class="h3">${T('انجدني', 'Injedni')}</h3><p class="muted sm">${T('تطبيق الطوارئ: زر SOS يبعت مكانك، بطاقة طبية، أرقام طوارئ ومستشفيات.', 'The emergency app: SOS with your place, a medical card, emergency numbers and hospitals.')}</p><span class="go">${T('افتح', 'Open')} ${arrow()}</span></a>
+      <a class="portal" href="/najdetak/"><span class="big">NAJDETAK</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--line)">${icon('users')}</div><h3 class="h3">${T('نَجدِتك', 'Najdetak')}</h3><p class="muted sm">${T('بوابة المستشفيات: المنشأة بتسجّل، والإدارة بتفعّل الحساب، والمريض بيشارك بياناته بكود.', 'The hospital portal: a facility registers, the admin activates the account, and the patient shares their data with a code.')}</p><span class="go">${T('افتح', 'Open')} ${arrow()}</span></a>
+      <a class="portal" href="https://raqeem.qd.je/"><span class="big">RAQEEM</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--line)">${icon('monitor')}</div><h3 class="h3">${T('رقيم', 'Raqeem')}</h3><p class="muted sm">${T('متجر إكسسوارات اللابتوب في مصر، بتوصيل سريع وأسعار مناسبة.', 'A laptop accessories store in Egypt, with fast delivery and fair prices.')}</p><span class="go">${T('زر المتجر', 'Visit the store')} ${arrow()}</span></a>
+      <a class="portal" href="https://tabshark.qd.je/"><span class="big">TABSHARK</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--line)">${icon('terminal')}</div><h3 class="h3">${T('تابشارك', 'TabShark')}</h3><p class="muted sm">${T('محلل حزم لويندوز يعمل على جهازك.', 'A packet analyzer for Windows that runs on your own device.')}</p><span class="go">${T('افتح', 'Open')} ${arrow()}</span></a>
+      <a class="portal" href="/booklets/"><span class="big">BOOKLETS</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--line)">${icon('file')}</div><h3 class="h3">${T('الكتيّبات', 'Booklets')}</h3><p class="muted sm">${T('سبع كتيّبات عن منتجاتنا، عربي وإنجليزي، اقرأها أو حمّلها وتحقّق منها برمز QR.', 'Seven booklets about our products, Arabic and English. Read or download them, and verify each one by its QR code.')}</p><span class="go">${T('اقرأ', 'Read')} ${arrow()}</span></a>
+      <a class="portal" href="/id/"><span class="big">MY CARD</span><div class="ic" style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--line)">${icon('user')}</div><h3 class="h3">${T('بطاقتي', 'My card')}</h3><p class="muted sm">${T('بطاقتك الطبية على الويب، والتحقق من البطاقة، واستلام البيانات في المستشفى.', 'Your medical card on the web, card verification, and receiving your data at the hospital.')}</p><span class="go">${T('افتح', 'Open')} ${arrow()}</span></a>
     </div></div></section>
 
     <section class="sec" id="anq-home"><div class="wrap"><div class="split" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:center;gap:clamp(20px,3vw,44px)">
