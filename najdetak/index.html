@@ -12,6 +12,10 @@
 :root{--red:#e50d06;--red2:#ff4b44;--soft:#ffe6e4;--soft2:#fff3f2;--ink:#1c1414;--mut:#6f6463;--line:#f1d9d7;--ok:#16a34a;--bg:#fff;--f:'IBM Plex Sans Arabic','Inter',system-ui,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+::selection{background:transparent;color:inherit}
+::-moz-selection{background:transparent;color:inherit}
 body{font-family:var(--f);color:var(--ink);background:var(--soft2);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%;display:block}
 .wrap{max-width:960px;margin:0 auto;padding:0 16px 40px}
@@ -80,6 +84,50 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:24px 0}
       <p class="small" id="otpnote" style="margin-top:8px"></p>
     </div>
     <div class="err hide" id="signerr" role="alert"></div>
+  </div>
+  <div class="card soft">
+    <div class="h2">لسه مفيش حساب؟</div>
+    <p class="small">أنشئ حساب منشأة، والإدارة بتفعّله قبل أول استخدام.</p>
+    <button class="btn ghost" id="toreg" type="button" style="margin-top:10px">إنشاء حساب منشأة</button>
+  </div>
+</section>
+
+<section id="v_register" class="hide">
+  <div class="h1">إنشاء حساب منشأة</div>
+  <p class="p">البيانات دي بتظهر للمريض في إيميل الاستلام، فاكتبها صح. الحساب بيفضل بانتظار التفعيل لحد ما الإدارة تراجعه.</p>
+  <div class="card">
+    <label class="f" for="r_email">إيميل المنشأة</label>
+    <input class="inp" id="r_email" type="email" inputmode="email" dir="ltr" placeholder="hospital@example.com" autocomplete="email">
+    <label class="f" for="r_name">اسم المنشأة</label>
+    <input class="inp" id="r_name" placeholder="مستشفى النور — الإسكندرية">
+    <div class="row">
+      <div><label class="f" for="r_type">النوع</label>
+        <select class="inp" id="r_type"><option>مستشفى</option><option>عيادة</option><option>معمل</option><option>مركز طبي</option><option>إسعاف</option></select>
+      </div>
+      <div><label class="f" for="r_lic">رقم الترخيص</label><input class="inp" id="r_lic" dir="ltr" placeholder="12345"></div>
+    </div>
+    <div class="row">
+      <div><label class="f" for="r_city">المحافظة</label><input class="inp" id="r_city" placeholder="الإسكندرية"></div>
+      <div><label class="f" for="r_area">المنطقة</label><input class="inp" id="r_area" placeholder="سموحة"></div>
+    </div>
+    <label class="f" for="r_addr">العنوان</label>
+    <input class="inp" id="r_addr" placeholder="شارع، مبنى، علامة مميزة">
+    <div class="row">
+      <div><label class="f" for="r_phone">تليفون الاستقبال</label><input class="inp" id="r_phone" dir="ltr" inputmode="tel" placeholder="03xxxxxxx"></div>
+      <div><label class="f" for="r_notes">ملاحظات (اختياري)</label><input class="inp" id="r_notes" placeholder="مثال: استقبال 24 ساعة"></div>
+    </div>
+    <button class="btn" id="doreg" type="button" style="margin-top:16px">أرسل الطلب</button>
+    <button class="btn line" id="backsignin" type="button" style="margin-top:8px">رجوع للدخول</button>
+    <div class="err hide" id="regerr" role="alert"></div>
+  </div>
+</section>
+
+<section id="v_pending" class="hide">
+  <div class="h1">الحساب بانتظار التفعيل</div>
+  <div class="card">
+    <p class="p" id="pendmsg">طلبك وصل. إدارة إنجدني بتراجع بيانات المنشأة وبعدين بتفعّل الحساب، وبعدها تقدر تدخل بالإيميل والكود.</p>
+    <p class="small" id="pendnote"></p>
+    <button class="btn" id="pendok" type="button" style="margin-top:14px">تمام</button>
   </div>
 </section>
 
@@ -181,7 +229,7 @@ function $(id){return document.getElementById(id)}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function show(v){
   S.view=v;
-  ['signin','profile','home','open','records','howto'].forEach(function(k){var s=$('v_'+k);if(s)s.classList.toggle('hide',k!==v)});
+  ['signin','register','pending','profile','home','open','records','howto'].forEach(function(k){var s=$('v_'+k);if(s)s.classList.toggle('hide',k!==v)});
   window.scrollTo(0,0);
   document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)});
   $('out').classList.toggle('hide',!S.tok);
@@ -233,6 +281,31 @@ $('verify').onclick=function(){
   });
 };
 $('out').onclick=function(){S.tok=null;S.h=null;save();show('signin')};
+$('toreg').onclick=function(){err('regerr',null);show('register')};
+$('backsignin').onclick=function(){show('signin')};
+$('pendok').onclick=function(){show('signin')};
+$('doreg').onclick=function(){
+  var d={email:($('r_email').value||'').trim(),name:($('r_name').value||'').trim(),type:$('r_type').value,
+         license:($('r_lic').value||'').trim(),city:($('r_city').value||'').trim(),area:($('r_area').value||'').trim(),
+         address:($('r_addr').value||'').trim(),phone:($('r_phone').value||'').trim(),notes:($('r_notes').value||'').trim()};
+  err('regerr',null);
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){err('regerr','اكتب إيميل صحيح');return}
+  if(d.name.length<3){err('regerr','اسم المنشأة مطلوب');return}
+  if(d.phone.length<6){err('regerr','تليفون الاستقبال مطلوب');return}
+  var b=this;b.disabled=true;b.textContent='بنبعت…';
+  api('/naj/register',{method:'POST',body:d}).then(function(o){
+    b.disabled=false;b.textContent='أرسل الطلب';
+    if(o.s===429){err('regerr','محاولات كتير من نفس الجهاز. استنى شوية وجرّب تاني.');return}
+    if(o.s!==200){err('regerr','مش قادر أبعت الطلب دلوقتي. جرّب تاني.');return}
+    var ex=!!(o.j&&o.j.exists);
+    $('pendmsg').textContent=ex
+      ? 'لو الإيميل ده مسجل عندنا بالفعل، الطلب موجود ومش محتاج تعمله تاني. الإدارة بتفعّل الحساب، وبعدها تدخل بالإيميل والكود.'
+      : 'طلبك وصل. إدارة إنجدني بتراجع بيانات المنشأة وبعدين بتفعّل الحساب، وبعدها تقدر تدخل بالإيميل والكود.';
+    $('pendnote').textContent='الإيميل: '+d.email;
+    $('email').value=d.email;
+    show('pending');
+  });
+};
 function refresh(){
   api('/naj/me').then(function(o){
     if(o.s===200&&o.j){if(o.j.hospital)S.h=o.j.hospital;S.recs=o.j.records||[];save();
@@ -429,6 +502,14 @@ $('backhome').onclick=function(){show('home')};
     if(!r.ok)throw 0;
     v.src=url;v.preload='metadata';
   }).catch(function(){var c=$('vidcard');if(c)c.classList.add('hide')});
+})();
+(function(){
+  function typing(t){return !!t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)}
+  document.addEventListener('contextmenu',function(e){if(typing(e.target))return;e.preventDefault()});
+  document.addEventListener('dragstart',function(e){e.preventDefault()});
+  ['copy','cut'].forEach(function(ev){
+    document.addEventListener(ev,function(e){if(typing(e.target)||typing(document.activeElement))return;e.preventDefault()});
+  });
 })();
 boot();
 
