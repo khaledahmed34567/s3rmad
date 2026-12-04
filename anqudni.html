@@ -909,5 +909,33 @@ footer a:hover{color:var(--fg)}
 })();
 </script>
 
+<script id="hx-back">
+/* Back-button support: the how-to video language tab becomes a history entry, so Back returns to the previous language instead of leaving the page. Section links already use anchors. */
+(function(){
+  if(window.__hxBack) return; window.__hxBack=1;
+  var own=0, suppress=false, quiet=false;
+  function curLang(){ var b=document.querySelector('.how-tab.on[data-vl]'); return b?b.getAttribute('data-vl'):'ar'; }
+  function pick(l){ var b=document.querySelector('.how-tab[data-vl="'+l+'"]'); if(b){ quiet=true; try{ b.click(); } finally { quiet=false; } } }
+  document.addEventListener('click', function(e){
+    if(quiet || !e.target.closest) return;
+    var b=e.target.closest('.how-tab[data-vl]');
+    if(!b) return;
+    var was=curLang();
+    setTimeout(function(){
+      if(quiet) return;
+      var now=curLang();
+      if(now===was) return;
+      history.pushState({hxVl:now},''); own++;
+    },0);
+  }, true);
+  addEventListener('popstate', function(e){
+    if(suppress){ suppress=false; return; }
+    if(own>0) own--;
+    var l=(e.state&&e.state.hxVl)||'ar';
+    pick(l);
+  });
+  history.replaceState({hxVl:curLang()},'');
+})();
+</script>
 </body>
 </html>
