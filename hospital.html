@@ -66,6 +66,7 @@ img{-webkit-user-drag:none}
       <p class="h">الكود</p>
       <p class="p">لو الكود مش في الرابط، الصقه هنا.</p>
       <input class="inp mono" id="code" placeholder="c=..." aria-label="كود المشاركة" dir="ltr" style="text-align:left">
+      <button class="btn ghost" id="paste" style="margin-top:8px">الصق الكود من الحافظة</button>
     </div>
     <div class="card">
       <p class="h">إزاي الصفحة بتشتغل — ٣ خطوات</p>
@@ -2369,6 +2370,21 @@ var qrcode = function() {
   if(t0){tok=t0;$('code').value=t0;pingOpen()}
   $('code').addEventListener('input',function(){var v=this.value.trim();var m=v.match(/c=([A-Za-z0-9]+)/);tok=m?m[1]:(/^[A-Za-z0-9]{16,}$/.test(v)?v:'');check();if(tok)pingOpen()});
   $('who').addEventListener('input',function(){who=this.value.trim();check()});
+  $('code').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(!$('next').disabled)$('next').click()}});
+  (function(){
+    var pb=document.getElementById('paste');if(!pb)return;
+    function apply(t){
+      var m=String(t||'').match(/c=([A-Za-z0-9]+)/);
+      var v=m?m[1]:String(t||'').trim();
+      if(/^[A-Za-z0-9]{16,}$/.test(v)){$('code').value='c='+v;$('code').dispatchEvent(new Event('input'));toast2('اتلصق ✓')}
+      else toast2('اللي في الحافظة مش كود');
+    }
+    pb.onclick=function(){
+      if(navigator.clipboard&&navigator.clipboard.readText){
+        navigator.clipboard.readText().then(apply,function(){toast2('مش قادر أقرا الحافظة — الصقه بإيدك')});
+      }else toast2('مش قادر أقرا الحافظة — الصقه بإيدك');
+    };
+  })();
   function whoStored(){try{return localStorage.getItem('anq_hwho')||''}catch(e){return ''}}
   (function(){
     var sn=whoStored();
