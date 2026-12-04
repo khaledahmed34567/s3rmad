@@ -4290,6 +4290,157 @@ window.__t2.TOOLS.push(
 })();
 
 
+/* Interactive labs: hands-on simulation, not quizzes. */
+(function(){
+function L(){try{return localStorage.getItem('yaqez_lang')||'ar'}catch(e){return 'ar'}}
+function S(a,b){return L()==='ar'?a:b}
+function shell(t,d,id){var b=box();b.textContent='';
+b.appendChild(E('h3',S(t[0],t[1])));
+b.appendChild(E('p',S(d[0],d[1]),'note'));
+var hud=E('div');hud.id=id+'Hud';hud.style.cssText='display:flex;gap:16px;flex-wrap:wrap;font-weight:800;margin:8px 0;font-size:15px';b.appendChild(hud);
+var ar=E('div');ar.id=id+'Area';ar.style.cssText='position:relative;border-radius:18px;border:2px solid var(--line);background:linear-gradient(180deg,#fdfbf6,#f7f3ea);padding:14px;overflow:hidden';b.appendChild(ar);
+return {b:b,hud:hud,area:ar}}
+function bestOf(k){try{return +localStorage.getItem('yaqez_gbest_'+k)||0}catch(e){return 0}}
+function saveBest(k,v){try{if(v>bestOf(k))localStorage.setItem('yaqez_gbest_'+k,String(v))}catch(e){}}
+function btn(txt,id){var b=E('button',txt,'btn');b.type='button';if(id)b.id=id;return b}
+function sw(label,on,id){var b=document.createElement('button');b.type='button';if(id)b.id=id;
+function paint(){b.textContent=label+S(on?' — ':' — ')+(on?S('مفتوح','on'):S('مقفول','off'));
+b.style.cssText='padding:9px 14px;border-radius:12px;border:2px solid '+(on?'#c8442b':'#2f7d4f')+';background:'+(on?'#fbe9e6':'#e6f2e8')+';color:#1a1a1a;font:inherit;font-weight:700;cursor:pointer'}
+paint();b.onclick=function(){on=!on;paint();if(b.dataset&&b.onToggle)b.onToggle(on)};
+b.set=function(v){on=v;paint()};b.get=function(){return on};return b}
+
+/* ---------- lab 1: home network ---------- */
+function labnet(){var S1=shell(['معمل الشبكة المنزلية','Home network lab'],
+['أجهزة البيت موصولة بالراوتر. اقفل الثغرات وافصل اللي مش محتاجه قبل ما حد يدخل.','Home devices hang off the router. Close the gaps and unplug what you do not need before someone gets in.'],'lbNet');
+var st={t:0,run:false,breach:0,score:0,weak:true,wps:true,guest:false,timer:null};
+var wrap=E('div');wrap.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:14px';S1.area.appendChild(wrap);
+var left=E('div');var right=E('div');wrap.appendChild(left);wrap.appendChild(right);
+left.appendChild(E('h4',S('الراوتر','Router')));
+var bW=sw(S('كلمة سر Wi-Fi','Wi-Fi password'),st.weak,'lbWifi');bW.onToggle=function(v){st.weak=v;hud()};
+var bP=sw('WPS',st.wps,'lbWps');bP.onToggle=function(v){st.wps=v;hud()};
+var bG=sw(S('شبكة الضيوف','Guest network'),st.guest,'lbGuest');bG.onToggle=function(v){st.guest=v;hud()};
+[bW,bP,bG].forEach(function(x){x.style.margin='0 0 8px';left.appendChild(x)});
+left.appendChild(E('p',S('كلمة سر ضعيفة وWPS بيفتحوا الباب. شبكة الضيوف لوحدها بتخفف الخطر على أجهزتك.','A weak password and WPS open the door. A guest network keeps guests off your own devices.'),'note'));
+right.appendChild(E('h4',S('الأجهزة','Devices')));
+var DEV=[['cam',S('كاميرا','Camera')],['tv',S('تلفزيون','TV')],['lap',S('لابتوب','Laptop')],['ph',S('تليفون','Phone')]];
+var cards={};
+DEV.forEach(function(d){var c=document.createElement('button');c.type='button';c.id='lbDev-'+d[0];
+c.style.cssText='display:block;width:100%;text-align:start;padding:10px 12px;margin:0 0 8px;border-radius:12px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer';
+var s={off:false,broken:false};cards[d[0]]={el:c,st:s,label:d[1]};
+function paint(){c.textContent=d[1]+(s.broken?S(' — اتخترق',' — breached'):s.off?S(' — مفصول',' — unplugged'):S(' — موصول',' — connected'));
+c.style.borderColor=s.broken?'#c8442b':s.off?'#b8860b':'#2f7d4f';c.style.background=s.broken?'#fbe9e6':s.off?'#f7edd2':'#fff'}
+c.onclick=function(){if(!st.run)return;if(s.broken)return;s.off=!s.off;paint();hud()};paint();right.appendChild(c)});
+function risk(){var r=0;if(st.weak)r+=1;if(st.wps)r+=0.6;if(!st.guest)r+=0.4;return r}
+function hud(){S1.hud.textContent='';
+S1.hud.appendChild(E('span',S('الوقت: ','Time: ')+st.t));
+S1.hud.appendChild(E('span',S('النقط: ','Score: ')+st.score));
+S1.hud.appendChild(E('span',S('مخترق: ','Breached: ')+st.breach));
+S1.hud.appendChild(E('span',S('الخطر: ','Exposure: ')+(risk()>=2?S('عالي','high'):risk()>=1?S('متوسط','medium'):S('منخفض','low'))))}
+function tick(){if(!st.run)return;st.t++;
+Object.keys(cards).forEach(function(k){var o=cards[k];if(o.st.broken||o.st.off)return;
+if(Math.random()<risk()*0.10){o.st.broken=true;o.st.off=true;st.breach++;o.el.click=o.el.click;o.el.textContent=o.label+S(' — اتخترق',' — breached');o.el.style.borderColor='#c8442b';o.el.style.background='#fbe9e6'}});
+if(st.breach===0)st.score+=5;saveBest('labnet',st.score);hud();
+if(st.t>=60){finish();return}
+st.timer=setTimeout(tick,1000)}
+function finish(){st.run=false;clearTimeout(st.timer);
+var m=E('p',S('خلصت: نقطتك ','Done. Score ')+st.score+S(' وأجهزة مخترقة ',' with ')+st.breach,S('note'));
+S1.b.appendChild(m)}
+var go=btn(S('ابدأ','Start'),'lbNetGo');go.onclick=function(){go.remove();st.run=true;st.t=0;st.score=0;st.breach=0;hud();tick()};S1.b.appendChild(go);
+window.__labnet={st:st,cards:cards,risk:risk,tick:tick};
+hud();S1.b.appendChild(backBtn())}
+
+/* ---------- lab 2: password builder ---------- */
+function labpw(){var S2=shell(['معمل كلمات السر','Password lab'],
+['ركّب كلمة سر من البلاطات. شوف المهاجم بيقرب منها فين، ووصّلها لسنين قبل ما يفتح.','Build a password from the tiles. Watch the attacker close in, and push the crack time out to years before it lands.'],'lbPw');
+var st={pw:'',run:false,prog:0,round:1,speed:1,won:0};
+var out=E('div');out.id='lbPwOut';out.style.cssText='font-family:monospace;font-size:20px;letter-spacing:2px;min-height:32px;padding:10px 12px;border-radius:12px;background:#efe8d8;border:1px solid var(--line);direction:ltr;text-align:left;word-break:break-all';S2.area.appendChild(out);
+var bar=E('div');bar.style.cssText='height:16px;border-radius:99px;background:#e6ded0;margin:12px 0;overflow:hidden';var fill=E('div');fill.style.cssText='height:100%;width:0%;background:#c8442b';bar.appendChild(fill);S2.area.appendChild(bar);
+var tiles=E('div');tiles.style.cssText='display:flex;gap:8px;flex-wrap:wrap';S2.area.appendChild(tiles);
+var POOL=[['abc',S('حروف','letters')],['ABC',S('كبيرة','caps')],['123','123'],['!@#','!@#'],['كلمة',S('كلمة','word')]];
+POOL.forEach(function(p,i){var b=btn(p[1],'lbT'+i);b.onclick=function(){st.pw+=p[0];draw()};tiles.appendChild(b)});
+var clr=btn(S('امسح','Clear'),'lbClr');clr.onclick=function(){st.pw='';draw()};tiles.appendChild(clr);
+function bits(){var set=0;if(/[a-z]/.test(st.pw))set+=26;if(/[A-Z]/.test(st.pw))set+=26;if(/[0-9]/.test(st.pw))set+=10;if(/[^a-zA-Z0-9]/.test(st.pw))set+=32;
+if(/[\u0600-\u06FF]/.test(st.pw))set+=30;if(!st.pw)return 0;return Math.round(st.pw.length*Math.log2(set||1))}
+function guess(){var b=bits();return Math.pow(2,Math.min(b,80))/1e9}
+function human(s){if(s<60)return Math.round(s)+S(' ثانية',' sec');if(s<3600)return Math.round(s/60)+S(' دقيقة',' min');if(s<86400)return Math.round(s/3600)+S(' ساعة',' h');if(s<31536000)return Math.round(s/86400)+S(' يوم',' days');return Math.round(s/31536000)+S(' سنة',' years')}
+function draw(){out.textContent=st.pw||S('لسه فاضي','empty');hud()}
+function hud(){S2.hud.textContent='';
+S2.hud.appendChild(E('span',S('الطول: ','Length: ')+st.pw.length));
+S2.hud.appendChild(E('span',S('الاحتمالات: ','Entropy: ')+bits()+' bit'));
+S2.hud.appendChild(E('span',S('وقت الكسر: ','Crack time: ')+human(guess())));
+S2.hud.appendChild(E('span',S('الجولة: ','Round: ')+st.round))}
+var go=btn(S('ابدأ','Start'),'lbPwGo');go.onclick=function(){go.remove();st.run=true;st.prog=0;st.pw='';draw();loop()};S2.b.appendChild(go);
+function loop(){if(!st.run)return;
+var b=bits(),need=Math.max(6,(45+st.round*5)/Math.max(b,1));
+st.prog+=need*0.06*st.speed;if(st.prog>=100){st.prog=100;fill.style.width='100%';st.run=false;S2.b.appendChild(E('p',S('اتكسرت الكلمة. جرّب أطول وأكثر تنويع.','The password cracked. Try longer and more varied.'),'note'));hud();return}
+fill.style.width=st.prog+'%';
+if(b>=60){st.won++;st.round++;st.speed*=1.25;st.prog=0;st.pw='';draw();S2.b.appendChild(E('p',S('قوية كفاية، جولة أسرع.','Strong enough. Next round is faster.'),'note'))}
+setTimeout(loop,120)}
+window.__labpw={st:st,bits:bits,guess:guess};
+draw();S2.b.appendChild(backBtn())}
+
+/* ---------- lab 3: firewall ---------- */
+function labfw(){var S3a=shell(['معمل الجدار الناري','Firewall lab'],
+['حاجات داخلة على الشبكة كل ثانية. سدّ المنافذ اللي مش محتاجها قبل ما حد يدخل منها.','Traffic hits the network every second. Shut the ports you do not need before someone walks in.'],'lbFw');
+var st={t:0,run:false,score:0,hits:0,timer:null};
+var PORTS=[['22',S('SSH إدارة','SSH admin')],['3389',S('سطح المكتب البعيد','Remote desktop')],['445',S('مشاركة ملفات','File sharing')],['443',S('ويب مشفّر','Secure web')],['25',S('بريد','Mail')]];
+var table=E('div');table.style.cssText='display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center';S3a.area.appendChild(table);
+var sws={};
+PORTS.forEach(function(p,i){var lbl=E('div',p[1]+' ('+p[0]+')');lbl.style.fontWeight='700';table.appendChild(lbl);
+var b=sw(S('مفتوح','Open'),true,'lbFw'+p[0]);b.style.justifySelf='end';sws[p[0]]=b;table.appendChild(b)});
+var log=E('div');log.style.cssText='margin-top:12px;font-family:monospace;font-size:13px;max-height:120px;overflow:auto;direction:ltr;text-align:left';S3a.area.appendChild(log);
+function hud(){S3a.hud.textContent='';
+S3a.hud.appendChild(E('span',S('الوقت: ','Time: ')+st.t));
+S3a.hud.appendChild(E('span',S('النقط: ','Score: ')+st.score));
+S3a.hud.appendChild(E('span',S('تسلل: ','Breaches: ')+st.hits))}
+function tick(){if(!st.run)return;st.t++;
+var p=PORTS[Math.floor(Math.random()*PORTS.length)][0],bad=Math.random()<0.65;
+var open=sws[p].get();
+var line=E('div',(open?'ALLOW ':'BLOCK ')+'port '+p+(bad?' from 45.13.9.'+(10+st.t%80):' from 10.0.0.5'));
+line.style.color=open&&bad?'#c8442b':open?'#6b6555':'#2f7d4f';log.insertBefore(line,log.firstChild);
+if(open&&bad){st.hits++;st.score=Math.max(0,st.score-6)}else if(!open&&bad){st.score+=6}else if(open&&!bad){st.score+=2}
+saveBest('labfw',st.score);hud();
+if(st.t>=45){st.run=false;clearTimeout(st.timer);S3a.b.appendChild(E('p',S('خلصت: نقطتك ','Done. Score ')+st.score+S(' وتسلل ',' breaches ')+st.hits,'note'));return}
+st.timer=setTimeout(tick,900)}
+var go=btn(S('ابدأ','Start'),'lbFwGo');go.onclick=function(){go.remove();st.run=true;st.t=0;st.score=0;st.hits=0;log.textContent='';hud();tick()};S3a.b.appendChild(go);
+window.__labfw={st:st,sws:sws,tick:tick};
+hud();S3a.b.appendChild(backBtn())}
+
+/* ---------- lab 4: incident response ---------- */
+function labir(){var S4=shell(['معمل الاستجابة لحادثة','Incident response lab'],
+['جهاز اتخترق وهو على الشبكة. نفّذ الخطوات بالترتيب الصح قبل ما الضرر يوصل لآخر الشريط.','A machine is compromised and still on the network. Take the right steps, in the right order, before the damage bar fills.'],'lbIr');
+var st={run:false,dmg:0,score:0,done:{},timer:null,order:[]};
+var bar=E('div');bar.style.cssText='height:18px;border-radius:99px;background:#e6ded0;margin:6px 0 14px;overflow:hidden';var fill=E('div');fill.style.cssText='height:100%;width:0%;background:#c8442b';bar.appendChild(fill);S4.area.appendChild(bar);
+var grid=E('div');grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';S4.area.appendChild(grid);
+var ACT=[['iso',S('اعزل الجهاز عن الشبكة','Isolate the machine'),10],['rev',S('الغي الجلسات','Revoke sessions'),14],['pw',S('غيّر كلمة السر','Change the password'),12],['fw',S('راجع الجدار الناري','Check the firewall'),8],['bk',S('افحص النسخة الاحتياطية','Verify the backup'),6],['rep',S('بلّغ الفريق','Report to the team'),5]];
+var ORDER=['iso','rev','pw','fw','bk','rep'];
+ACT.forEach(function(a){var b=btn(a[1],'lbIr-'+a[0]);b.style.cssText='padding:12px;border-radius:14px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer';
+b.onclick=function(){if(!st.run||st.done[a[0]])return;
+var idx=ORDER.indexOf(a[0]),ok=st.order.length===idx;
+st.done[a[0]]=true;st.order.push(a[0]);
+if(ok){st.score+=a[2];b.style.borderColor='#2f7d4f';b.style.background='#e6f2e8'}else{st.dmg=Math.min(100,st.dmg+12);st.score=Math.max(0,st.score-5);b.style.borderColor='#c8442b';b.style.background='#fbe9e6'}
+hud();if(Object.keys(st.done).length===ACT.length)finish()};
+grid.appendChild(b)});
+function hud(){S4.hud.textContent='';
+S4.hud.appendChild(E('span',S('الضرر: ','Damage: ')+Math.round(st.dmg)+'%'));
+S4.hud.appendChild(E('span',S('النقط: ','Score: ')+st.score));
+S4.hud.appendChild(E('span',S('الخطوات: ','Steps: ')+Object.keys(st.done).length+'/'+ACT.length));
+fill.style.width=st.dmg+'%';}
+function tick(){if(!st.run)return;st.dmg=Math.min(100,st.dmg+0.8);hud();if(st.dmg>=100){finish();return}st.timer=setTimeout(tick,400)}
+function finish(){st.run=false;clearTimeout(st.timer);saveBest('labir',st.score);
+S4.b.appendChild(E('p',S('خلصت: الضرر ','Done. Damage ')+Math.round(st.dmg)+'%'+S(' والنقط ',' and score ')+st.score,'note'))}
+var go=btn(S('ابدأ','Start'),'lbIrGo');go.onclick=function(){go.remove();st.run=true;tick()};S4.b.appendChild(go);
+window.__labir={st:st,finish:finish};
+hud();S4.b.appendChild(backBtn())}
+
+window.__t2.TOOLS.push(
+{id:'labnet',n:{ar:'معمل الشبكة المنزلية',en:'Home network lab'},d:{ar:'اقفل ثغرات الراوتر وافصل الأجهزة الزيادة قبل ما حد يدخل.',en:'Close the router gaps and unplug extras before someone gets in.'},f:labnet},
+{id:'labpw',n:{ar:'معمل كلمات السر',en:'Password lab'},d:{ar:'ركّب كلمة سر ووصّل وقت كسرها لسنين.',en:'Build a password and push its crack time out to years.'},f:labpw},
+{id:'labfw',n:{ar:'معمل الجدار الناري',en:'Firewall lab'},d:{ar:'سدّ المنافذ اللي مش محتاجها في الوقت الحقيقي.',en:'Shut the ports you do not need, in real time.'},f:labfw},
+{id:'labir',n:{ar:'معمل الحادثة',en:'Incident lab'},d:{ar:'نفّذ خطوات الاحتواء بالترتيب قبل ما الضرر يكمل.',en:'Contain the breach in the right order before damage fills.'},f:labir}
+);
+})();
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -5438,6 +5589,7 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 (function(){
 var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat'];
 var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult'];
+var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
 function L2(){try{return localStorage.getItem('yaqez_lang')||'ar'}catch(e){return 'ar'}}
@@ -5467,11 +5619,11 @@ if(!bar||!boxEl)return;
 var on=document.getElementById('p-games')&&document.getElementById('p-games').classList.contains('on');
 if(on)boxEl.textContent='';
 bar.textContent='';bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px';
-[['all',S('كل الألعاب','All games')],['game',S('للكبار','For grown-ups')],['kids',S('للصغار','For kids')]].forEach(function(x){
+[['all',S('كل الألعاب','All games')],['game',S('للكبار','For grown-ups')],['kids',S('للصغار','For kids')],['labs',S('معامل تفاعلية','Labs')]].forEach(function(x){
 var c=chip(x[0],x[1],curF===x[0]);c.onclick=function(){render(x[0])};bar.appendChild(c)});
 if(!on)return;
 var T=window.__t2.TOOLS;
-var list=(curF==='kids'?KIDS:curF==='game'?HANDS:HANDS.concat(KIDS)).map(function(id){return T.filter(function(t){return t.id===id})[0]}).filter(Boolean);
+var list=(curF==='labs'?LABS:curF==='kids'?KIDS:curF==='game'?HANDS:HANDS.concat(KIDS).concat(LABS)).map(function(id){return T.filter(function(t){return t.id===id})[0]}).filter(Boolean);
 var grid=document.createElement('div');grid.id='gamesGrid';
 grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px';
 list.forEach(function(t,i){grid.appendChild(card(t,i,KIDS.indexOf(t.id)>=0?'kids':'game'))});
