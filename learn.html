@@ -12215,6 +12215,135 @@ D.addEventListener('hashchange',function(){setTimeout(boot,400)});
 window.__lqExamState=function(){return {open:open(),user:!!USER(),last:LAST,attempt:A?A.attempt:null,i:A?A.i:null,n:A?A.qs.length:null}};
 })()}catch(e){if(window.console)console.warn('learn-q24',e)}
 </script>
+<style id="learn-q25-css">
+#lqYqPanel{border:1px solid var(--line);background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);padding:13px 15px;margin:0 0 16px}
+#lqYqPanel .lq-y-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14.5px;font-weight:500;margin:0 0 4px}
+#lqYqPanel .lq-y-st{background:var(--green3);color:var(--green);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+#lqYqPanel .lq-y-t{font-size:12.5px;color:var(--ink2);margin:0 0 10px;line-height:1.6}
+#lqYqPanel .lq-y-b{display:flex;gap:8px;flex-wrap:wrap}
+#lqYqPanel a.lq-y-a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--cream);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;text-decoration:none;line-height:1.4}
+#lqYqPanel a.lq-y-a:hover{border-color:var(--green2)}
+#lqYqPanel a.lq-y-a.pri{background:var(--green);border-color:var(--green);color:#fff}
+#lqYqPanel a.lq-y-a em{font-style:normal;font-size:11.5px;opacity:.85;font-variant-numeric:tabular-nums}
+#lqYqPanel a.lq-y-a b{font-weight:500}
+#lqYqPanel .lq-y-n{font-size:12px;color:var(--ink2);margin-top:8px}
+</style>
+<script id="learn-q25-js">
+try{(function(){'use strict';var D=document;
+if(window.__lqYq)return;window.__lqYq=1;
+var KEY='yaqez_progress_v1',CUR='';
+function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
+ l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
+function T2(a,e){return LANG()==='ar'?a:e}
+function el(t,c,x){var e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function setTxt(node,txt){if(!node)return;node.textContent='';var b=D.createElement('bdi');b.setAttribute('dir','auto');b.textContent=txt==null?'':String(txt);node.appendChild(b)}
+var TOPICS=[
+ {id:'phishing',ar:'التصيّد والاحتيال',en:'Phishing and scams',k:['تصيد','احتيال','نصب','phish','scam','fraud','social engineering','هندسة اجتماعية'],
+  items:[{t:'g',id:'aphish'},{t:'g',id:'arisk'}]},
+ {id:'passwords',ar:'كلمات المرور',en:'Passwords',k:['كلمة المرور','كلمات المرور','باسورد','password','passphrase','credential'],
+  items:[{t:'g',id:'apass2'},{t:'g',id:'kbub'},{t:'g',id:'kpass'}]},
+ {id:'2fa',ar:'التحقق بخطوتين',en:'Two-factor authentication',k:['خطوتين','المصادقة','2fa','two-factor','two factor','mfa','otp'],
+  items:[{t:'g',id:'a2fa'}]},
+ {id:'backups',ar:'النسخ الاحتياطي',en:'Backups',k:['نسخ احتياطي','النسخ الاحتياطي','backup','restore','استعادة'],
+  items:[{t:'g',id:'aback'}]},
+ {id:'privacy',ar:'الخصوصية وصلاحيات التطبيقات',en:'Privacy and app permissions',k:['خصوصية','صلاحيات','privacy','permission','tracking','تتبع'],
+  items:[{t:'g',id:'agrant'}]},
+ {id:'net',ar:'الشبكة المنزلية والراوتر',en:'Home network and router',k:['راوتر','الراوتر','شبكة منزلية','واي فاي','wifi','wi-fi','router','home network','subnet','subnetting','التقسيم','ipv4','ipv6','nat','dhcp','dns','mac'],
+  items:[{t:'lab',id:'labnet'},{t:'g',id:'awifi'}]},
+ {id:'fw',ar:'الجدار الناري والمنافذ',en:'Firewall and ports',k:['جدار ناري','الجدار الناري','منافذ','المنافذ','firewall','port','tcp','udp'],
+  items:[{t:'lab',id:'labfw'},{t:'g',id:'aport'}]},
+ {id:'incident',ar:'التعامل مع الحوادث',en:'Incident handling',k:['حادث','الحوادث','incident','response','استجابة','تسريب','breach'],
+  items:[{t:'lab',id:'labir'},{t:'g',id:'aseq'},{t:'g',id:'alog'}]},
+ {id:'updates',ar:'التحديثات والتصحيحات',en:'Updates and patches',k:['تحديث','التحديثات','تصحيح','patch','update','upgrade'],
+  items:[{t:'g',id:'aupd2'},{t:'g',id:'atap'}]},
+ {id:'kids',ar:'أمان الأطفال',en:'Kids safety',k:['أطفال','الاطفال','الطفل','kids','child','parental'],
+  items:[{t:'g',id:'kdoor'},{t:'g',id:'ksafe'},{t:'g',id:'kgate'}]},
+ {id:'basics',ar:'أساسيات الشبكات',en:'Networking basics',k:['شبكة','الشبكات','network','networking','osi','topolog','طوبولوج','بروتوكول','protocol'],
+  items:[{t:'lab',id:'labnet'},{t:'g',id:'amaze'}]}
+];
+function stars(){
+  var o=null;
+  try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!o||!o.games)return {};
+  var out={};
+  Object.keys(o.games).forEach(function(k){
+    var v=o.games[k],n=0;
+    if(Object.prototype.toString.call(v)==='[object Array]'){v.forEach(function(x){var q=Number(x);if(isFinite(q)&&q>0)n+=q})}
+    else {var q=Number(v);if(isFinite(q)&&q>0)n=q}
+    out[k]=n;
+  });
+  return out;
+}
+function ctx(){
+  var host=D.getElementById('v-lesson');
+  if(!host||host.classList.contains('hidden'))return null;
+  var h1=host.querySelector('.lv-h1'), crumb=host.querySelector('.lv-crumb');
+  var txt=((h1&&h1.textContent)||'')+' '+((crumb&&crumb.textContent)||'');
+  var hash='';try{hash=location.hash||''}catch(e){}
+  return {host:host,txt:(txt+' '+hash).toLowerCase(),h1:h1};
+}
+function pick(text){
+  var best=null,score=0;
+  TOPICS.forEach(function(t){
+    var n=0;
+    t.k.forEach(function(k){if(text.indexOf(String(k).toLowerCase())>-1)n++});
+    if(n>score){score=n;best=t}
+  });
+  return score?best:null;
+}
+function mount(){
+  var c=ctx();
+  var old=D.getElementById('lqYqPanel');
+  if(!c){if(old&&old.parentNode)old.parentNode.removeChild(old);return}
+  var t=pick(c.txt);
+  if(!t){if(old&&old.parentNode)old.parentNode.removeChild(old);return}
+  var p=old;
+  if(!p){
+    p=el('div');p.id='lqYqPanel';
+    var anchor=c.h1&&c.h1.parentNode?c.h1.parentNode:c.host;
+    if(c.h1&&c.h1.nextSibling)anchor.insertBefore(p,c.h1.nextSibling);else anchor.appendChild(p);
+  }
+  paint(p,t);
+}
+function paint(p,t){
+  var st=stars(),total=0;
+  t.items.forEach(function(it){total+=st[it.id]||0});
+  p.textContent='';
+  var h=el('div','lq-y-h');
+  h.appendChild(el('b',null,T2('تدرّب على يقظ','Practise on Yaqez')));
+  h.appendChild(el('span',null,'· '+(LANG()==='ar'?t.ar:t.en)));
+  if(total>0){var b=el('span','lq-y-st','\u2605 '+total);h.appendChild(b)}
+  p.appendChild(h);
+  p.appendChild(el('div','lq-y-t',T2('ألعاب ومعامل قصيرة على نفس الموضوع، ونجومك بتتجمع على حسابك في يقظ.','Short games and labs on the same topic. Your stars add up on your Yaqez account.')));
+  var box=el('div','lq-y-b');
+  var gi=0,li=0;
+  t.items.forEach(function(it){
+    var isLab=it.t==='lab';
+    if(isLab)li++;else gi++;
+    var a=el('a','lq-y-a'+(isLab?'':' pri'));
+    a.href='https://www.sarmad.qd.je/yaqez/#'+(isLab?'lab=':'g=')+encodeURIComponent(it.id);
+    a.target='_blank';a.rel='noopener';
+    a.setAttribute('title',it.id);
+    var n=st[it.id]||0;
+    a.appendChild(el('b',null,isLab?T2('معمل تطبيقي'+(li>1?' '+li:''),'Hands-on lab'+(li>1?' '+li:'')):T2('لعبة قصيرة'+(gi>1?' '+gi:''),'Short game'+(gi>1?' '+gi:''))));
+    if(n>0)a.appendChild(el('em',null,'\u2605 '+n));
+    box.appendChild(a);
+  });
+  p.appendChild(box);
+  if(!total)p.appendChild(el('div','lq-y-n',T2('لسه مفيش نجوم محفوظة على الجهاز ده.','No stars saved on this device yet.')));
+}
+function boot(){
+  mount();
+  var L=LANG();
+  if(L!==CUR){CUR=L;var p=D.getElementById('lqYqPanel');if(p){var c=ctx();if(c){var t=pick(c.txt);if(t)paint(p,t)}}}
+}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
+var n=0,iv=setInterval(function(){boot();if(++n>300)clearInterval(iv)},1200);
+D.addEventListener('hashchange',function(){setTimeout(boot,300)});
+D.addEventListener('storage',function(e){if(e.key===KEY)boot()});
+window.__lqYqState=function(){var c=ctx();var t=c?pick(c.txt):null;return {topic:t?t.id:null,stars:stars(),mounted:!!D.getElementById('lqYqPanel')}};
+})()}catch(e){if(window.console)console.warn('learn-q25',e)}
+</script>
 </body>
 </html>
 <!-- ============================================================
