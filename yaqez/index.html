@@ -3943,19 +3943,211 @@ window.__t2.TOOLS.push(
 })();
 
 
+(function(){
+function rnd(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[rnd(a.length)]}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);const t=a[i];a[i]=a[j];a[j]=t}return a}
+function kBest(id){try{return +localStorage.getItem('yaqez_gbest_'+id)||0}catch(e){return 0}}
+function kSave(id,v){try{if(v>kBest(id)){localStorage.setItem('yaqez_gbest_'+id,String(v));return true}}catch(e){}return false}
+function kHud(id){const d=E('div');d.id='gHud-'+id;d.style.cssText='display:flex;gap:14px;flex-wrap:wrap;margin:10px 0;font-size:15px;font-weight:700';return d}
+function kHudSet(el,id,score){if(!el)return;el.textContent='';
+el.appendChild(E('span',S3('نجوم: ','Stars: ')+score));
+el.appendChild(E('span',S3('أحسن نتيجة: ','Best: ')+kBest(id)))}
+function kCard(){const c=E('div',null,'card');c.style.marginTop='12px';return c}
+function kBig(id,txt,bg){const b=E('button',txt);b.type='button';b.id=id;
+b.style.cssText='min-height:64px;width:100%;padding:14px;font:inherit;font-size:19px;font-weight:700;border-radius:18px;border:2px solid var(--line);background:'+(bg||'var(--bg)')+';color:var(--fg);cursor:pointer;margin:8px 0';return b}
+function kMsg(){const m=E('p',null,'note');m.style.fontSize='16px';return m}
+
+// ---- 280: safe or not safe
+function kmatchGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('آمن ولا مش آمن','Safe or not safe')));
+b.appendChild(E('p',S3('دوس على الحاجة، وبعدين دوس على الصندوق اللي ينفع فيه.','Tap the thing, then tap the box it belongs in.'),'note'));
+const sc={v:0};const h=kHud('kmatch');b.appendChild(h);
+const stage=E('div');b.appendChild(stage);
+let sel=null,left=[],solved=false;
+const POOL=[
+[{t:'صورة قطة',s:1},{t:'رابط غريب',s:0},{t:'كلمة سر قوية',s:1},{t:'حد غريب بيطلب صورتك',s:0},{t:'لعبة من متجر رسمي',s:1},{t:'رسالة بتقولك كسبت فلوس',s:0}],
+[{t:'ماما بتكلمك',s:1},{t:'حد بيقولك سر عن أهلك',s:0},{t:'فيديو تعليمي',s:1},{t:'رابط بيطلب كلمة السر',s:0},{t:'صاحبك في الفصل',s:1},{t:'هدية من حد متعرفوش',s:0}]
+];
+function newRound(){solved=false;stage.textContent='';sel=null;
+left=shuffle(POOL[rnd(POOL.length)].slice());
+const c=kCard();
+const msg=kMsg();msg.id='kMsg';
+const items=E('div');items.id='kItems';items.style.cssText='display:flex;flex-wrap:wrap;gap:10px;margin:10px 0';
+left.forEach((it,i)=>{const bt=kBig('kIt'+i,it.t,'var(--bg2)');bt.style.width='auto';bt.style.flex='1 1 40%';bt.style.fontSize='16px';
+bt.onclick=()=>{sel=it;[].forEach.call(items.children,ch=>ch.style.borderColor='var(--line)');bt.style.borderColor='var(--accent)';msg.textContent=S3('دلوقتي دوس على الصندوق.','Now tap the box.')};
+items.appendChild(bt)});
+c.appendChild(items);
+const zones=E('div');zones.style.cssText='display:flex;gap:10px';
+const zs=kBig('kZoneSafe',S3('آمن','Safe'),'#e6efe4');zs.style.flex='1';
+const zu=kBig('kZoneBad',S3('مش آمن','Not safe'),'#f6e0d8');zu.style.flex='1';
+[zs,zu].forEach(z=>zones.appendChild(z));c.appendChild(zones);
+const place=(want)=>{
+if(!sel){msg.textContent=S3('دوس على حاجة الأول.','Tap a thing first.');return}
+const ok=sel.s===want;
+const node=[].filter.call(items.children,ch=>ch.textContent===sel.t)[0];
+if(ok){sc.v+=10;kSave('kmatch',sc.v);kHudSet(h,'kmatch',sc.v);msg.textContent=S3('صح. ','Yes. ')+sel.t;
+if(node){node.style.opacity='0.35';node.onclick=null}
+}else{sc.v=Math.max(0,sc.v-5);kHudSet(h,'kmatch',sc.v);msg.textContent=S3('لأ، فكر تاني: ','Not quite, think again: ')+sel.t}
+sel=null;[].forEach.call(items.children,ch=>ch.style.borderColor='var(--line)');
+const remaining=[].filter.call(items.children,ch=>ch.onclick).length;
+if(remaining===0){msg.textContent=S3('خلصت الجولة. ','Round done. ');c.appendChild(kAgain(newRound))}};
+zs.onclick=()=>place(1);zu.onclick=()=>place(0);
+c.appendChild(msg);
+stage.appendChild(c)}
+function kAgain(fn){const x=E('button',S3('جولة جديدة','New round'),'btn');x.type='button';x.onclick=fn;return x}
+newRound();
+b.appendChild(backBtn())}
+
+// ---- 281: build a strong password
+function kpassGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('ابني كلمة سر قوية','Build a strong password')));
+b.appendChild(E('p',S3('دوس على البلوكات لحد ما المتر يوصل لقوية.','Tap the blocks until the meter says strong.'),'note'));
+const sc={v:0};const h=kHud('kpass');b.appendChild(h);
+const c=kCard();b.appendChild(c);
+const pw=E('div','',null,'direction:ltr;text-align:left;font-size:22px;font-weight:700;letter-spacing:2px;background:var(--bg2);padding:14px;border-radius:14px;min-height:32px;word-break:break-all');
+pw.id='kPw';c.appendChild(pw);
+const meter=E('div');meter.style.cssText='height:18px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;margin:12px 0';
+const fill=E('div');fill.style.cssText='height:100%;width:0;background:#c8442b;transition:width .2s';meter.appendChild(fill);c.appendChild(meter);
+const lab=kMsg();lab.id='kPwLab';c.appendChild(lab);
+const blocks=[['أ','ح'],['ب','ح'],['ت','ح'],['7','7'],['3','3'],['#','#'],['!','!'],['$','$'],['كلمة','word'],['سنة','year']];
+const grid=E('div');grid.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+blocks.forEach((bl,i)=>{const x=kBig('kBl'+i,S3(bl[0],bl[1]),'var(--bg2)');x.style.width='auto';x.style.flex='1 1 28%';x.style.fontSize='18px';
+x.onclick=()=>{pw.textContent=pw.textContent+S3(bl[0],bl[1]);score()};grid.appendChild(x)});
+c.appendChild(grid);
+const rw=E('div',null,'row');const del=kBig('kDel',S3('امسح','Clear'),'var(--bg2)');del.style.width='auto';del.style.flex='1';
+del.onclick=()=>{pw.textContent='';score()};rw.appendChild(del);
+const done=kBig('kPwDone',S3('خلصت','Done'),'#c8442b');done.style.width='auto';done.style.flex='1';rw.appendChild(done);
+c.appendChild(rw);
+const msg=kMsg();c.appendChild(msg);
+let solved=false;
+function score(){const p=pw.textContent;
+const kinds=(/[a-z\u0621-\u064A]/.test(p)?1:0)+(/[0-9]/.test(p)?1:0)+(/[^a-z0-9\u0621-\u064A]/i.test(p)?1:0);
+const len=p.length;let pct=Math.min(100,Math.round((len/14)*70+(kinds/3)*30));
+fill.style.width=pct+'%';
+fill.style.background=pct<40?'#c8442b':pct<75?'#b8860b':'#2f7d4f';
+lab.textContent=S3('الطول: ','Length: ')+len+' · '+S3('أنواع: ','Kinds: ')+kinds+' · '+(pct<40?S3('ضعيفة','Weak'):pct<75?S3('متوسطة','Medium'):S3('قوية','Strong'));return pct}
+done.onclick=()=>{if(solved)return;const pct=score();
+if(pct>=90&&pw.textContent.length>=12){solved=true;sc.v+=50;kSave('kpass',sc.v);kHudSet(h,'kpass',sc.v);
+msg.textContent=S3('تمام. كلمة سر طويلة ومختلفة، ومتكتبهاش في أي حتة.','Nice. Long and mixed, and never written down anywhere.');c.appendChild(kAgain(()=>{solved=false;pw.textContent='';score();msg.textContent='';}))}
+else msg.textContent=S3('لسه مش قوية. كبّر شوية وزوّد نوع تاني.','Not strong yet. Make it longer and add another kind.')};
+score();
+b.appendChild(backBtn())}
+
+// ---- 282: who is the stranger
+function ksceneGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('مين الغريب؟','Who is the stranger?')));
+b.appendChild(E('p',S3('في الشارع ناس كتير. دوس على اللي متعرفوش وبيحاول يقرّب منك.','Lots of people on the street. Tap the one you do not know who is trying to get close.'),'note'));
+const sc={v:0};const h=kHud('kscene');b.appendChild(h);
+const stage=E('div');b.appendChild(stage);
+function fig(cap,col){const f=E('div');f.style.cssText='flex:1;text-align:center;cursor:pointer;padding:8px;border:2px solid transparent;border-radius:16px';
+const head=E('div');head.style.cssText='width:46px;height:46px;border-radius:50%;background:'+col+';margin:0 auto';
+const body=E('div');body.style.cssText='width:56px;height:70px;border-radius:14px;background:'+col+';margin:6px auto 0;opacity:.85';
+f.appendChild(head);f.appendChild(body);
+const cp=E('div',cap,null,'font-size:15px;margin-top:6px');f.appendChild(cp);return f}
+function newRound(){stage.textContent='';
+const opts=shuffle([
+{cap:S3('ماما','Mum'),bad:0},{cap:S3('صاحبك من المدرسة','Friend from school'),bad:0},
+{cap:S3('راجل في عربية بيعرض حلوى','Man in a car offering sweets'),bad:1},
+{cap:S3('مدرستك','Your teacher'),bad:0}]);
+const c=kCard();
+const row=E('div');row.style.cssText='display:flex;gap:8px;align-items:flex-end';
+const msg=kMsg();
+opts.forEach((o,i)=>{const f=fig(o.cap,o.bad?'#c8442b':'#8a8577');
+f.id='kFig'+i;
+f.onclick=()=>{if(o.bad){sc.v+=30;kSave('kscene',sc.v);kHudSet(h,'kscene',sc.v);f.style.borderColor='#2f7d4f';
+msg.textContent=S3('صح. الراجل اللي بيعرض حلوى من عربية ومتعرفوش لازم تقوله لأ وتبعد وتروح لحد كبير.','Correct. Someone unknown offering sweets from a car is a no, walk away and tell an adult.');
+c.appendChild(kAgain(newRound))}
+else{f.style.opacity='0.5';msg.textContent=S3('ده حد بتعرفه. جرّب التاني.','That is someone you know. Try another.')}};
+row.appendChild(f)});
+c.appendChild(row);c.appendChild(msg);stage.appendChild(c)}
+newRound();
+b.appendChild(backBtn())}
+
+// ---- 283: catch the safe links
+function klinksGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('اقبض على الروابط الآمنة','Catch the safe links')));
+b.appendChild(E('p',S3('روابط بتنزل من فوق. دوس على الآمن وابعد عن الخطر.','Links fall from the top. Tap the safe ones and avoid the dangerous ones.'),'note'));
+const sc={v:0};const h=kHud('klinks');b.appendChild(h);
+const area=E('div');area.id='kArea';area.style.cssText='position:relative;height:340px;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg2);margin-top:10px';b.appendChild(area);
+const msg=kMsg();b.appendChild(msg);
+const go=kBig('kLinksGo',S3('ابدأ','Start'),'#c8442b');b.appendChild(go);
+let timerId=null,spawnId=null,running=false,timeLeft=20;
+function stop(){running=false;clearInterval(timerId);clearInterval(spawnId)}
+go.onclick=()=>{if(running)return;running=true;sc.v=0;timeLeft=20;kHudSet(h,'klinks',sc.v);area.textContent='';msg.textContent=S3('باقي: ','Left: ')+timeLeft;
+timerId=setInterval(()=>{if(!area.isConnected){stop();return}timeLeft--;msg.textContent=S3('باقي: ','Left: ')+timeLeft;
+if(timeLeft<=0){stop();area.textContent='';kSave('klinks',sc.v);msg.textContent=S3('خلص الوقت. نجومك: ','Time up. Your stars: ')+sc.v;go.textContent=S3('العب تاني','Play again')}},1000);
+spawnId=setInterval(()=>{if(!area.isConnected||!running){stop();return}
+const safe=Math.random()<0.6;const el=E('button',safe?S3('آمن','Safe'):S3('خطر','Danger'));
+el.type='button';el.style.cssText='position:absolute;left:'+(5+rnd(70))+'%;top:-40px;min-width:88px;min-height:44px;font:inherit;font-weight:700;border-radius:12px;border:2px solid '+(safe?'#2f7d4f':'#c8442b')+';background:'+(safe?'#e6efe4':'#f6e0d8')+';color:var(--fg);cursor:pointer;transition:top 3s linear';
+el.onclick=()=>{if(!running)return;
+if(safe){sc.v+=10}else{sc.v=Math.max(0,sc.v-10)}
+kHudSet(h,'klinks',sc.v);el.remove()};
+area.appendChild(el);
+requestAnimationFrame(()=>{el.style.top='340px'});
+setTimeout(()=>{if(el.isConnected)el.remove()},3200)},700)};
+b.appendChild(backBtn())}
+
+// ---- 284: tell a trusted adult
+function kadultGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('قول لحد كبير','Tell a grown-up')));
+b.appendChild(E('p',S3('حاجة وحشة حصلت. مين تقوله؟','Something bad happened. Who do you tell?'),'note'));
+const sc={v:0};const h=kHud('kadult');b.appendChild(h);
+const stage=E('div');b.appendChild(stage);
+function step1(){stage.textContent='';
+const c=kCard();
+c.appendChild(E('p',S3('واحد غريب بعتلك رسالة وقالك متقولش لحد.','A stranger messaged you and told you not to tell anyone.'),null,'font-size:17px'));
+const opts=shuffle([{t:S3('ماما أو بابا','Mum or Dad'),ok:1},{t:S3('حد غريب على النت','A stranger online'),ok:0},{t:S3('محدش، أخبيها','Nobody, keep it secret'),ok:0}]);
+const msg=kMsg();c.appendChild(msg);
+opts.forEach((o,i)=>{const x=kBig('kAd'+i,o.t,'var(--bg2)');
+x.onclick=()=>{if(o.ok){sc.v+=30;kSave('kadult',sc.v);kHudSet(h,'kadult',sc.v);step2()}
+else{sc.v=Math.max(0,sc.v-10);kHudSet(h,'kadult',sc.v);msg.textContent=S3('لأ. الكلام ده لازم تقوله لحد كبير بتثق فيه.','No. That has to be told to a grown-up you trust.')}};
+c.appendChild(x)});
+stage.appendChild(c)}
+function step2(){stage.textContent='';
+const c=kCard();
+c.appendChild(E('p',S3('قول إيه لما تروح لهم؟','What do you say when you get there?'),null,'font-size:17px'));
+const opts=shuffle([{t:S3('حد غريب كلمني وقالي متقولش لحد','A stranger messaged me and said not to tell'),ok:1},{t:S3('مفيش حاجة','Nothing happened'),ok:0}]);
+const msg=kMsg();c.appendChild(msg);
+opts.forEach((o,i)=>{const x=kBig('kAd2'+i,o.t,'var(--bg2)');
+x.onclick=()=>{if(o.ok){sc.v+=30;kSave('kadult',sc.v);kHudSet(h,'kadult',sc.v);
+msg.textContent=S3('تمام. الكلام بوضوح هو اللي بيحميك.','Right. Saying it clearly is what keeps you safe.');
+c.appendChild(kAgain(()=>{sc.v=sc.v;step1()}))}
+else{msg.textContent=S3('لأ، لازم تقول الحقيقة كاملة.','No, tell the whole truth.')}};
+c.appendChild(x)});
+stage.appendChild(c)}
+step1();
+b.appendChild(backBtn())}
+
+window.__t2.TOOLS.push(
+{id:'kmatch',n:{ar:'آمن ولا مش آمن',en:'Safe or not safe'},d:{ar:'صنّف الحاجات في الصندوق الصح.',en:'Sort things into the right box.'},f:kmatchGame},
+{id:'kpass',n:{ar:'ابني كلمة سر',en:'Build a password'},d:{ar:'بلوكات لحد ما المتر يبقى قوي.',en:'Blocks until the meter says strong.'},f:kpassGame},
+{id:'kscene',n:{ar:'مين الغريب',en:'Who is the stranger'},d:{ar:'دوس على اللي متعرفوش.',en:'Tap the one you do not know.'},f:ksceneGame},
+{id:'klinks',n:{ar:'اقبض على الآمن',en:'Catch the safe links'},d:{ar:'اقبض على الآمن وابعد عن الخطر.',en:'Catch safe, dodge danger.'},f:klinksGame},
+{id:'kadult',n:{ar:'قول لحد كبير',en:'Tell a grown-up'},d:{ar:'مين تقوله وإيه اللي تقوله.',en:'Who to tell and what to say.'},f:kadultGame}
+);
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
 const CAT_GAME=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat'];
-const CATMAP={};CAT_DATA.forEach(k=>CATMAP[k]='data');CAT_ASK.forEach(k=>CATMAP[k]='ask');CAT_GAME.forEach(k=>CATMAP[k]='game');
-let curCat='data';try{const c0=localStorage.getItem('yaqez_toolcat');if(c0==='old'||c0==='game')curCat=c0}catch(e){}
+const CAT_KIDS=['kmatch','kpass','kscene','klinks','kadult'];
+const CATMAP={};CAT_DATA.forEach(k=>CATMAP[k]='data');CAT_ASK.forEach(k=>CATMAP[k]='ask');CAT_GAME.forEach(k=>CATMAP[k]='game');CAT_KIDS.forEach(k=>CATMAP[k]='kids');
+let curCat='data';try{const c0=localStorage.getItem('yaqez_toolcat');if(c0==='old'||c0==='game'||c0==='kids')curCat=c0}catch(e){}
 let catBusy=false;
 function chipBtn(id,label,on){const c=E('button',label);c.type='button';c.id='tCat-'+id;
 c.style.cssText='padding:7px 13px;border-radius:99px;border:1px solid '+(on?'transparent':'var(--line)')+';background:'+(on?'var(--accent)':'var(--bg)')+';color:'+(on?'#fff':'var(--fg)')+';font:inherit;font-size:13px;cursor:pointer';return c}
 function catRender(){const tb=document.getElementById('toolsBox');if(!tb)return;catBusy=true;
 tb.textContent='';
 const bar=E('div');bar.id='tCatBar';bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px';
-[['data',S3('أدوات عملية','Practical tools')],['game',S3('ألعاب عملية','Hands-on games')],['old',S3('قديمة','Old')]].forEach(c=>{
+[['data',S3('أدوات عملية','Practical tools')],['game',S3('ألعاب عملية','Hands-on games')],['kids',S3('ألعاب الأطفال','Kids games')],['old',S3('قديمة','Old')]].forEach(c=>{
 const chip=chipBtn(c[0],c[1],curCat===c[0]);chip.onclick=()=>{curCat=c[0];try{localStorage.setItem('yaqez_toolcat',curCat)}catch(e){}catRender()};bar.appendChild(chip)});
 tb.appendChild(bar);
 const T=window.__t2.TOOLS;
@@ -3976,7 +4168,13 @@ det.appendChild(E('p',S3('أدوات من نسخ قديمة بتسأل أسئل�
 const oldWrap=E('div');oldWrap.id='tOldList';
 T.filter(t=>(CATMAP[t.id]||'data')==='ask').forEach(t=>addTool(oldWrap,t));
 det.appendChild(oldWrap);tb.appendChild(det);
-}else if(curCat==='game'){
+}else if(curCat==='kids'){
+const ksec=E('div');ksec.className='card';ksec.style.margin='10px 0 14px';
+ksec.appendChild(E('h4',S3('ألعاب الأطفال','Kids games'),null,'margin:0 0 4px'));
+ksec.appendChild(E('p',S3('خمس ألعاب بسيطة للصغيرين: دوس واختار، من غير قراية كتير.','Five simple games for younger kids: tap and choose, with little reading.'),'note'));
+T.filter(t=>(CATMAP[t.id]||'data')==='kids').forEach(t=>addTool(ksec,t));
+tb.appendChild(ksec)
+}else if(curCat=='game'){
 const gsec=E('div');gsec.className='card';gsec.style.margin='10px 0 14px';
 gsec.appendChild(E('h4',S3('ألعاب عملية','Hands-on games'),null,'margin:0 0 4px'));
 gsec.appendChild(E('p',S3('كل لعبة بتولّد جولة جديدة، وبتحسب نقطتك ووقتك وأفضل نتيجة على جهازك.','Each game generates a fresh round and keeps your score, time and best on this device.'),'note'));
