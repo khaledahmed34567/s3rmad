@@ -1,0 +1,40 @@
+{
+  "site": "https://www.sarmad.qd.je",
+  "source": "https://www.sarmad.qd.je/learn (COURSES, TRACKS, CDET)",
+  "note": "Snapshot of the cybersecurity and networking track in Sarmad Learning. Regenerate when the track changes.",
+  "track": {
+    "id": "cyber",
+    "ar": "مسار الأمن السيبراني والشبكات",
+    "en": "Cybersecurity & Networking Track",
+    "level": "beginner",
+    "url": "https://www.sarmad.qd.je/learn#track-cyber",
+    "course_ids": [
+      "net1",
+      "cyber1"
+    ]
+  },
+  "courses": [
+    {
+      "id": "net1",
+      "order": 1,
+      "ar": "أساسيات الشبكات",
+      "en": "Networking Fundamentals",
+      "desc_ar": "كيف يصل طلبك إلى الخادم؟ العناوين والبروتوكولات والمنافذ والجدران النارية.",
+      "desc_en": "How does your request reach the server? Addresses, protocols, ports and firewalls.",
+      "level": "beginner",
+      "hours": 3,
+      "url": "https://www.sarmad.qd.je/learn#course-net1"
+    },
+    {
+      "id": "cyber1",
+      "order": 2,
+      "ar": "أساسيات الأمن السيبراني للمطورين",
+      "en": "Cybersecurity Essentials for Developers",
+      "desc_ar": "تعلّم كيف تفكر كمهاجم وتبني كمدافع: تسجيل الدخول والجلسات وحماية البيانات.",
+      "desc_en": "Learn to think like an attacker and build like a defender: login, sessions and data protection.",
+      "level": "beginner",
+      "hours": 3,
+      "url": "https://www.sarmad.qd.je/learn#course-cyber1"
+    }
+  ]
+}
