@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 4,
  "booklets": [
   {
    "key": "sarmad",
@@ -8,14 +8,14 @@
    "files": {
     "ar": {
      "id": "SBK-SARMAD-AR",
-     "sha256": "12c56df3f61dcb72371ae6fd0f3bbeb023d8f4959cf1961e53816b563b486f49",
-     "bytes": 796202,
+     "sha256": "b1207aa23c96c92fc9b7db759ac0191ccb88d7434a41401abd6b514ef2a777af",
+     "bytes": 669362,
      "date": "2026-12-04"
     },
     "en": {
      "id": "SBK-SARMAD-EN",
-     "sha256": "35a2d75cb4bcc26d58a9d7db96c529df7f9548542f9b089679c1eb23486b52f3",
-     "bytes": 777561,
+     "sha256": "d481799a908f2efd23439a931a8f874fbca9ba3352af8aa483b9b096a77fafc2",
+     "bytes": 648278,
      "date": "2026-12-04"
     }
    }
@@ -27,14 +27,14 @@
    "files": {
     "ar": {
      "id": "SBK-LEARNING-AR",
-     "sha256": "c57e86f9f8389b72c8503e8906890e57b0587ea7c528f7cbd2b715d7f2e8414c",
-     "bytes": 378106,
+     "sha256": "41166e2b6daa13c0ff527b88eecff7d917529548b53de2db210bf7d26128b964",
+     "bytes": 503998,
      "date": "2026-12-04"
     },
     "en": {
      "id": "SBK-LEARNING-EN",
-     "sha256": "2512054f1d040dd3b45005fd303009ae608856c5823ddee5bc350289bb4a9c4c",
-     "bytes": 364056,
+     "sha256": "b48b11a3b7d51099e86223c7c3d521ee4eb09ba6c8d6a45e799648c7fb611092",
+     "bytes": 485805,
      "date": "2026-12-04"
     }
    }
@@ -46,14 +46,14 @@
    "files": {
     "ar": {
      "id": "SBK-TAMM-AR",
-     "sha256": "5899cde8f409f3a76249f00e75200ab06ece4c77d178c374931bbc5f24485f96",
-     "bytes": 501596,
+     "sha256": "5b37949eda9bc6925bab5a8f321521803a01bf74650d45a46a0ea67fde8d5daa",
+     "bytes": 630220,
      "date": "2026-12-04"
     },
     "en": {
      "id": "SBK-TAMM-EN",
-     "sha256": "88d3f5cb10d7d07be8880e665edebfc351184dbb9629a6b062ab6f5fb8cabf10",
-     "bytes": 472812,
+     "sha256": "839cc60d138a7d13ce15c23297a4fd9a591503ef0de8a3d16f263bc0f1375a3b",
+     "bytes": 594857,
      "date": "2026-12-04"
     }
    }
@@ -65,14 +65,14 @@
    "files": {
     "ar": {
      "id": "SBK-RAQEEM-AR",
-     "sha256": "13ee88fd1abfddd3f97c62f14d0f15de9ceca283db5c92ec7e5d5974545b0214",
-     "bytes": 562109,
+     "sha256": "75b77c1c6882fd51cc8cd4c5ca8cabf8502187727cf97248f6cc47b8dffd8465",
+     "bytes": 667103,
      "date": "2026-12-04"
     },
     "en": {
      "id": "SBK-RAQEEM-EN",
-     "sha256": "1f779c0e758167cacdb25f6393377a24a1c9947fd606dac8077e8740fa5565bb",
-     "bytes": 514172,
+     "sha256": "10bcb910e55efa6f356356beb3218c4a4f11e9a271b058f55fadd5a4f4f3b9cc",
+     "bytes": 619105,
      "date": "2026-12-04"
     }
    }
@@ -84,14 +84,14 @@
    "files": {
     "ar": {
      "id": "SBK-INJEDNI-AR",
-     "sha256": "15b19263a4a9fe8c92208a2e9ae9bf94fe2d711290bf1cbca4c9681153f55f8b",
-     "bytes": 674795,
+     "sha256": "6b4a2c2553d058e30e10fb747edc3464ab080973a9f8287c83fb4133a1216c6b",
+     "bytes": 619566,
      "date": "2026-12-04"
     },
     "en": {
      "id": "SBK-INJEDNI-EN",
-     "sha256": "1df8192b97245df493b52145e8ec820908a19a04203bdb5f0b60e89198b9ff9a",
-     "bytes": 657127,
+     "sha256": "33511646705181fbd34007cc1f3a4ce13d6f1f8e4ef883decc625f90c67d5a18",
+     "bytes": 569945,
      "date": "2026-12-04"
     }
    }
@@ -103,14 +103,14 @@
    "files": {
     "ar": {
      "id": "SBK-NAJDETAK-AR",
-     "sha256": "1ae54cd8dd9ec3ef4bd2172a9f82e6d2a974551ce39bf74937a2ad42fc827485",
-     "bytes": 536197,
+     "sha256": "82933366b51312e8808303f680f734154f00d5d4411281b7e2687d1d7b94e4ea",
+     "bytes": 630075,
      "date": "2026-12-04"
     },
     "en": {
      "id": "SBK-NAJDETAK-EN",
-     "sha256": "2f0411d7d1ccefd5a2eec0718b9edc62ec91e8464eddd908de7ed5a739a34d31",
-     "bytes": 524985,
+     "sha256": "9858749040befd3388db23308c9d6f9e531080199c522e5e11d3f53146772904",
+     "bytes": 616793,
      "date": "2026-12-04"
     }
    }
@@ -122,14 +122,14 @@
    "files": {
     "ar": {
      "id": "SBK-TABSHARK-AR",
-     "sha256": "e0373360d0333957a94021bb3a7eb7abdd2645171a9d36b242f1459dd40fd9b8",
-     "bytes": 660513,
+     "sha256": "9150100d56f76d344b52b5a2529774904dc655ff03c1a99e8de701744d9789db",
+     "bytes": 780261,
      "date": "2026-12-04"
     },
     "en": {
      "id": "SBK-TABSHARK-EN",
-     "sha256": "062e2793acd1c877618807e2af878393f5a9a747e771a8d38c6f538b58569b27",
-     "bytes": 453421,
+     "sha256": "898cdaccbc2db118962b99c9cc418a411a0f4cf4c595eb551b25e05d543532b5",
+     "bytes": 546804,
      "date": "2026-12-04"
     }
    }
