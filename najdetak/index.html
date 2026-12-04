@@ -280,6 +280,7 @@ function show(v){
   document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===v)});
   $('out').classList.toggle('hide',!S.tok);
   $('who').textContent=S.h?(S.h.name||''):'';
+  try{afterShow(v)}catch(e){}
 }
 function api(path,opt){
   opt=opt||{};
@@ -332,6 +333,7 @@ $('verify').onclick=function(){
   });
 };
 $('out').onclick=function(){S.tok=null;S.h=null;save();show('signin')};
+
 $('toreg').onclick=function(){err('regerr',null);show('register')};
 $('backsignin').onclick=function(){show('signin')};
 $('pendok').onclick=function(){show('signin')};
@@ -396,7 +398,7 @@ document.querySelectorAll('#tabs button').forEach(function(b){
 });
 $('gopen').onclick=function(){openCode(nd($('qcode').value).trim())};
 function openCode(v){
-  var c=String(v||'').trim().replace(/\s+/g,'');
+  var c=nd(v).trim().replace(/[\s\-_.]+/g,'');
   err('openerr',null);
   if(c.length<4){err('openerr','اكتب الكود الأول');return}
   show('open');
@@ -574,6 +576,37 @@ boot();
   bar.textContent='مفيش اتصال بالنت. الصفحة هتشتغل تاني لما يرجع.';document.body.appendChild(bar);
   function upd(){bar.style.display=navigator.onLine===false?'block':'none'}
   window.addEventListener('online',upd);window.addEventListener('offline',upd);upd();
+})();
+/* b17 */
+function afterShow(v){
+  idleTouch();
+  if(v==='home'){
+    var h=S.h||{},miss=!(h.name&&h.phone&&h.address),b=$('profnudge');
+    if(!b){b=document.createElement('div');b.id='profnudge';b.className='card soft';b.style.cssText='display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap';
+      b.innerHTML='<div><div class="h2" style="margin:0 0 2px">كمّل ملف المنشأة</div><p class="small" style="margin:0">الاسم والعنوان والتليفون بيظهروا للمريض في إيميل الاستلام.</p></div><button class="btn sm" id="profnudgebtn" type="button">كمّل دلوقتي</button>';
+      var hs=$('v_home'),st=hs.querySelector('.home-top');hs.insertBefore(b,st);
+      $('profnudgebtn').onclick=function(){show('profile')}}
+    b.classList.toggle('hide',!miss);
+  }
+  if(window.matchMedia&&matchMedia('(min-width:1000px)').matches){
+    var f={signin:'email',home:'qcode',register:'r_email'}[v];if(f&&$(f))try{$(f).focus({preventScroll:true})}catch(e){}
+  }
+}
+var IDLE=window.NAJ_IDLE_MS||900000,idleW=null,idleO=null,idleReady=0;
+function idleTouch(){
+  clearTimeout(idleW);clearTimeout(idleO);var bar=$('idlebar');if(bar)bar.style.display='none';
+  if(!S.tok||!IDLE||idleReady!==1)return;
+  idleW=setTimeout(function(){var b=$('idlebar');if(b)b.style.display='block'},Math.max(IDLE-60000<1000?IDLE*0.6:IDLE-60000,1000));
+  idleO=setTimeout(function(){if(!S.tok)return;S.tok=null;S.h=null;save();show('signin');err('signerr','اتسجّل خروجك لأنك سبت الصفحة فترة. ادخل تاني بالإيميل والكود.')},IDLE);
+}
+(function(){
+  var b=document.createElement('div');b.id='idlebar';b.setAttribute('role','alert');
+  b.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:98;background:#e50d06;color:#fff;text-align:center;padding:10px 12px;font-size:14px;font-weight:700;display:none';
+  b.textContent='هتتسجّل خروج بعد دقيقة لأنك ساكت. دوس أي حاجة عشان تكمّل.';document.body.appendChild(b);
+  ['click','keydown','touchstart','mousemove','scroll'].forEach(function(t){document.addEventListener(t,function(){if(S.tok)idleTouch()},{passive:true})});
+  var e=$('email');try{var le=localStorage.getItem('naj_em');if(le&&e&&!e.value)e.value=le}catch(x){}
+  var sc=$('sendcode');if(sc)sc.addEventListener('click',function(){try{var m=(e.value||'').trim().toLowerCase();if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m))localStorage.setItem('naj_em',m)}catch(x){}});
+  idleReady=1;if(S.tok)idleTouch();
 })();
 </script>
 </body></html>
