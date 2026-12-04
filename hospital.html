@@ -27,6 +27,7 @@ html,body{margin:0;background:#fdfbfb;color:var(--ink);font-family:var(--f)}
 .small{font-size:11.5px;color:#8b7d7c;line-height:1.7}
 .inp{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;font-family:var(--f);color:var(--ink);background:#fff;margin-top:6px}
 .inp:focus{outline:2px solid var(--soft);border-color:var(--red)}
+  :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--red);color:#fff;font-weight:700;font-size:15px;border-radius:16px;padding:14px;margin-top:12px;border:0;width:100%;font-family:var(--f);cursor:pointer}
 .btn[disabled]{opacity:.45}
 .btn.ghost{background:var(--soft2);color:var(--red)}
@@ -55,15 +56,16 @@ img{-webkit-user-drag:none}
       <div class="step">خطوة ١ من ٢</div>
       <p class="h">اكتب اسم المستشفى</p>
       <p class="p">الاسم ده هيتسجل في سجل المريض مع وقت الاستلام، وهو اللي هيبان له في تطبيق إنجدني.</p>
-      <input class="inp" id="who" placeholder="مثال: مستشفى النور — الإسكندرية" autocomplete="organization">
+      <input class="inp" id="who" placeholder="مثال: مستشفى النور — الإسكندرية" autocomplete="organization" aria-label="اسم المستشفى أو العيادة">
+      <div class="small hide" id="whoSaved" style="margin-top:6px">الاسم ده محفوظ على الجهاز ده، فهتلاقيه جاهز في الكود اللي بعده. <span id="whoClear" style="text-decoration:underline;cursor:pointer">امسحه</span></div>
       <div class="small" style="margin-top:8px">مفيش حساب ومفيش تسجيل دخول. الاسم بس.</div>
-      <div class="okbox hide" id="openmsg" style="margin-top:10px"></div>
+      <div class="okbox hide" id="openmsg" role="status" style="margin-top:10px"></div>
       <button class="btn" id="next" disabled>متابعة</button>
     </div>
     <div class="card">
       <p class="h">الكود</p>
       <p class="p">لو الكود مش في الرابط، الصقه هنا.</p>
-      <input class="inp mono" id="code" placeholder="c=...">
+      <input class="inp mono" id="code" placeholder="c=..." aria-label="كود المشاركة" dir="ltr" style="text-align:left">
     </div>
     <div class="card">
       <p class="h">إزاي الصفحة بتشتغل — ٣ خطوات</p>
@@ -101,15 +103,16 @@ img{-webkit-user-drag:none}
     </div>
     <div class="card hide" id="cardwrap" style="padding:10px"><img id="cardimg" alt="بطاقة البيانات" style="width:100%;border-radius:12px;display:block"></div>
     <button class="btn hide" id="dlcard">حمّل البطاقة كصورة</button>
-    <div class="err hide" id="imgnote">المريض مش سامح إن البيانات تتحفظ كصورة في الكود ده. البيانات تفضل على الشاشة بس، والنسخ مقفول.</div>
-    <div class="okbox" id="oknote">الكود اتقفل. الاستلام ده اتسجل في سجل المريض بالاسم والوقت.</div>
+    <div class="err hide" id="imgnote" role="alert">المريض مش سامح إن البيانات تتحفظ كصورة في الكود ده. البيانات تفضل على الشاشة بس، والنسخ مقفول.</div>
+    <div class="okbox" id="oknote" role="status">الكود اتقفل. الاستلام ده اتسجل في سجل المريض بالاسم والوقت.</div>
+    <button class="btn ghost hide" id="copyrid" style="margin-top:8px">انسخ رقم السجل</button>
     <div class="card" style="margin-top:12px"><p class="h">اللي بعد كده</p>
       <div class="row"><span class="k">السجل</span><span class="v">اكتب البيانات في ملف المريض</span></div>
       <div class="row"><span class="k">الخصوصية</span><span class="v">متبعتهاش على واتساب</span></div>
       <div class="row"><span class="k">الكود</span><span class="v">مش هيفتح تاني</span></div>
       <p class="small" style="margin-top:8px">الاسم اللي كتبته هو اللي ظهر في سجل المريض. إنجدني مش بتتحقق منه.</p>
     </div>
-    <div class="err hide" id="errnote"></div>
+    <div class="err hide" id="errnote" role="alert"></div>
     <button class="btn ghost" id="again">استلام كود تاني</button>
   </div>
 
@@ -2366,15 +2369,26 @@ var qrcode = function() {
   if(t0){tok=t0;$('code').value=t0;pingOpen()}
   $('code').addEventListener('input',function(){var v=this.value.trim();var m=v.match(/c=([A-Za-z0-9]+)/);tok=m?m[1]:(/^[A-Za-z0-9]{16,}$/.test(v)?v:'');check();if(tok)pingOpen()});
   $('who').addEventListener('input',function(){who=this.value.trim();check()});
+  function whoStored(){try{return localStorage.getItem('anq_hwho')||''}catch(e){return ''}}
+  (function(){
+    var sn=whoStored();
+    if(sn){if(!$('who').value){$('who').value=sn;who=sn}var w=$('whoSaved');if(w)w.classList.remove('hide')}
+    var cl=$('whoClear');
+    if(cl)cl.onclick=function(){
+      try{localStorage.removeItem('anq_hwho')}catch(e){}
+      $('who').value='';who='';$('whoSaved').classList.add('hide');check();
+    };
+  })();
   function check(){$('next').disabled=!(who.length>=2&&tok)}
   if(tok&&who)check();
   $('next').onclick=function(){
     if(!(who.length>=2&&tok))return;
+    try{localStorage.setItem('anq_hwho',who);var w0=$('whoSaved');if(w0)w0.classList.remove('hide')}catch(e){}
     $('who2').textContent='هيتسجل باسم: '+who;
     show('s2');
   };
   $('back').onclick=function(){show('s1')};
-  $('again').onclick=function(){tok='';who='';$('code').value='';$('who').value='';$('next').disabled=true;show('s1')};
+  $('again').onclick=function(){tok='';$('code').value='';$('next').disabled=true;show('s1')};
   function buildCard(res){
     var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
     var x=cv.getContext('2d');
@@ -2456,6 +2470,11 @@ var qrcode = function() {
       };
     }
   }
+  function toast2(m){
+    var t=document.createElement('div');
+    t.textContent=m;t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c1414;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:9999';
+    document.body.appendChild(t);setTimeout(function(){t.remove()},2000);
+  }
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   $('claim').onclick=function(){
     var b=$('claim'); b.disabled=true; b.textContent='جاري الاستلام…';
@@ -2478,6 +2497,18 @@ var qrcode = function() {
         });
         $('resbody').innerHTML=html||'<p class="p">مفيش حقول في الكود ده.</p>';
         $('restitle').textContent='تم استلام '+keys.length+' حقل';
+        var cr=$('copyrid');
+        if(cr&&o.j.record&&o.j.record.id){
+          cr.classList.remove('hide');
+          cr.onclick=function(){
+            var idv=o.j.record.id;
+            function ok(){cr.textContent='اتنسخ ✓';toast2('رقم السجل اتنسخ')}
+            function fb(){
+              try{var ta=document.createElement('textarea');ta.value=idv;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:-1000px';document.body.appendChild(ta);ta.select();var r=document.execCommand('copy');ta.remove();r?ok():toast2('مش قادر أنسخ — اكتبه بإيدك')}catch(e){toast2('مش قادر أنسخ — اكتبه بإيدك')}
+            }
+            if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(idv).then(ok,fb)}else fb();
+          };
+        }
         $('oknote').classList.remove('hide'); $('errnote').classList.add('hide');
       }else{
         var e=(o.j&&o.j.error)||'error';
