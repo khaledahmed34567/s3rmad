@@ -162,10 +162,10 @@ img{-webkit-user-drag:none}
   <div class=warn hide id=expwarn></div>
   <div class=warn hide id=nidwarn></div>
   <p class="small hide" id=imghint style="margin:8px 2px 0"></p>
-  <div class=card id=ocrbox><div class=h>اقرأ البطاقة تلقائيًا</div>
-    <p class=p>بندوّر على الرقم القومي والتواريخ في صورة البطاقة، وبنقترحهم عليك حقل حقل. مفيش حقل بيتغيّر غير لما توافق عليه، والكتابة بإيدك شغالة دايمًا.</p>
+  <div class=card id=ocrbox><div class=h>قراءة تلقائية</div>
+    <p class=p>صوّر البطاقة وبنكتب البيانات في الحقول لوحدنا. تقدر تعدّل أي حقل بعدها.</p>
     <p class="small" id=ocrstat>محرك القراءة بينزل مرة واحدة (~١٢ ميجا) وبيشتغل على موبايلك — الصورة مش بتطلع من الجهاز.</p>
-    <button class="btn ghost" id=ocrgo>اقرا الصورة واقترح البيانات</button>
+    <button class="btn ghost" id=ocrgo>اقرا البطاقة واكتب البيانات</button>
     <div id=ocrsug style="margin-top:10px"></div>
   </div>
   <div class=card id=revform></div>
@@ -2669,9 +2669,32 @@ function ocrPrep(url,cb){
     try{
       var d=x.getImageData(0,0,c.width,c.height),p=d.data,i,mn=255,mx=0;
       for(i=0;i<p.length;i+=4){var v=(p[i]*0.299+p[i+1]*0.587+p[i+2]*0.114)|0;p[i]=p[i+1]=p[i+2]=v;if(v<mn)mn=v;if(v>mx)mx=v}
-      var rg=Math.max(1,mx-mn);
-      for(i=0;i<p.length;i+=4){var q=(p[i]-mn)*255/rg;p[i]=p[i+1]=p[i+2]=(q<150?0:255)}
+      var W=c.width,H=c.height,I=new Float64Array((W+1)*(H+1)),xx,yy;
+      for(yy=0;yy<H;yy++){var rs=0;for(xx=0;xx<W;xx++){rs+=p[(yy*W+xx)*4];I[(yy+1)*(W+1)+xx+1]=I[yy*(W+1)+xx+1]+rs}}
+      var R=Math.max(12,Math.round(Math.min(W,H)/14)),out=new Uint8ClampedArray(W*H);
+      for(yy=0;yy<H;yy++){var y0=Math.max(0,yy-R),y1=Math.min(H,yy+R+1);for(xx=0;xx<W;xx++){var x0=Math.max(0,xx-R),x1=Math.min(W,xx+R+1);
+        var sm=I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0],mean=sm/((x1-x0)*(y1-y0));
+        out[yy*W+xx]=(p[(yy*W+xx)*4]<mean*0.88)?0:255}}
+      for(i=0;i<out.length;i++){var o4=i*4;p[o4]=p[o4+1]=p[o4+2]=out[i]}
       x.putImageData(d,0,0);
+    }catch(e){}
+    try{
+      var dd=x.getImageData(0,0,c.width,c.height).data,pts=[],W2=c.width,H2=c.height,st=3,px,py;
+      for(py=0;py<H2;py+=st)for(px=0;px<W2;px+=st)if(dd[(py*W2+px)*4]<128)pts.push(px,py);
+      var best=0,bv=-1,ang,cx=W2/2,cy=H2/2;
+      if(pts.length>400&&pts.length<400000){
+        for(ang=-6;ang<=6.01;ang+=0.5){
+          var cs=Math.cos(ang*Math.PI/180),sn=Math.sin(ang*Math.PI/180),hist=new Float64Array(Math.ceil(H2*1.6)+4),i2;
+          for(i2=0;i2<pts.length;i2+=2){var yr=Math.round((pts[i2+1]-cy)*cs-(pts[i2]-cx)*sn+H2*0.8);if(yr>=0&&yr<hist.length)hist[yr]++}
+          var sm=0,sq=0;for(i2=0;i2<hist.length;i2++){sm+=hist[i2];sq+=hist[i2]*hist[i2]}
+          if(sq>bv){bv=sq;best=ang}
+        }
+        if(Math.abs(best)>=0.5){
+          var c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;var x2=c2.getContext('2d');
+          x2.fillStyle='#fff';x2.fillRect(0,0,c2.width,c2.height);x2.translate(cx,cy);x2.rotate(-best*Math.PI/180);x2.drawImage(c,-cx,-cy);
+          c=c2;
+        }
+      }
     }catch(e){}
     cb(c.toDataURL('image/png'));
   };
@@ -2685,17 +2708,116 @@ function ocrNormDate(s){
   if(m)return m[3]+'-'+pad2(+m[2])+'-'+pad2(+m[1]);
   return '';
 }
+/* glyph reader: Arabic-Indic digit classifier (on-device template match), used next to Tesseract */
+var GL={tpl:null};
+function glInk(cv){var x=cv.getContext('2d'),W=cv.width,H=cv.height,d=x.getImageData(0,0,W,H).data,a=new Uint8Array(W*H);for(var i=0;i<a.length;i++)a[i]=d[i*4]<128?1:0;return {W:W,H:H,a:a}}
+function glFeat(ink,x0,x1,y0,y1){
+  var gw=x1-x0,gh=y1-y0,FW=14,FH=20,f=new Float32Array(FW*FH+1),W=ink.W;
+  for(var fy=0;fy<FH;fy++){var ya=y0+fy*gh/FH,yb=y0+(fy+1)*gh/FH;
+    for(var fx=0;fx<FW;fx++){var xa=x0+fx*gw/FW,xb=x0+(fx+1)*gw/FW,s=0,n=0;
+      for(var yy=Math.floor(ya);yy<Math.max(Math.floor(ya)+1,Math.ceil(yb));yy++)for(var xx=Math.floor(xa);xx<Math.max(Math.floor(xa)+1,Math.ceil(xb));xx++){n++;if(yy>=0&&yy<ink.H&&xx>=0&&xx<W)s+=ink.a[yy*W+xx]}
+      f[fy*FW+fx]=n?s/n:0}}
+  f[FW*FH]=Math.min(1.5,gw/Math.max(1,gh))*3;
+  return f;
+}
+function glBuildTemplates(){
+  var fonts=['"IBM Plex Sans Arabic"','Tahoma','Arial','"Noto Naskh Arabic"','"Noto Sans Arabic"','sans-serif','serif'],weights=['400','700'],chars='٠١٢٣٤٥٦٧٨٩/',T=[];
+  fonts.forEach(function(fn){weights.forEach(function(w){
+    var cv=document.createElement('canvas');cv.width=1400;cv.height=160;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1400,160);x.fillStyle='#000';x.font=w+' 90px '+fn;x.textBaseline='alphabetic';
+    var xs=[];for(var i=0;i<chars.length;i++){var px=20+i*110;x.fillText(chars.charAt(i),px,120);xs.push(px)}
+    var ink=glInk(cv),y0=159,y1=0,boxes=[];
+    for(i=0;i<chars.length;i++){var bx0=9999,bx1=0,by0=159,by1=0;for(var yy=0;yy<160;yy++)for(var xx=xs[i]-10;xx<xs[i]+100;xx++){if(ink.a[yy*1400+xx]){if(xx<bx0)bx0=xx;if(xx>bx1)bx1=xx;if(yy<by0)by0=yy;if(yy>by1)by1=yy}}
+      boxes.push([bx0,bx1+1,by0,by1+1]);if(i<10){if(by0<y0)y0=by0;if(by1+1>y1)y1=by1+1}}
+    for(i=0;i<chars.length;i++){var b=boxes[i];if(b[0]>=b[1])continue;
+      var yy0=i<10?y0:y0,yy1=i<10?y1:y1;T.push({c:chars.charAt(i),f:glFeat(ink,b[0],b[1],yy0,yy1)})}
+  })});
+  return T;
+}
+function glClass(f){
+  var best={},k;
+  GL.tpl.forEach(function(t){var d=0;for(var i=0;i<f.length;i++){var e=f[i]-t.f[i];d+=e*e}if(best[t.c]===undefined||d<best[t.c])best[t.c]=d});
+  var r=Object.keys(best).map(function(c){return {c:c,d:best[c]}}).sort(function(a,b){return a.d-b.d});
+  return r;
+}
+function glBands(ink){
+  var W=ink.W,H=ink.H,row=new Int32Array(H),y,x,bands=[],st=-1,gap=0;
+  for(y=0;y<H;y++){var s=0;for(x=0;x<W;x++)s+=ink.a[y*W+x];row[y]=s}
+  for(y=0;y<=H;y++){var on=y<H&&row[y]>0;if(on){if(st<0)st=y;gap=0}else if(st>=0){gap++;if(gap>=3||y===H){var e=y-gap+1;if(e-st>=14)bands.push([st,e]);st=-1;gap=0}}}
+  return bands;
+}
+function glComps(ink,y0,y1){
+  var W=ink.W,col=new Int32Array(W),x,y,out=[],st=-1,gap=0;
+  for(x=0;x<W;x++){var s=0;for(y=y0;y<y1;y++)s+=ink.a[y*W+x];col[x]=s}
+  for(x=0;x<=W;x++){var on=x<W&&col[x]>0;if(on){if(st<0)st=x;gap=0}else if(st>=0){gap++;if(gap>=2||x===W){var e=x-gap+1;if(e-st>=3)out.push([st,e]);st=-1;gap=0}}}
+  return out;
+}
+function ocrGlyphs(dataUrl,cb){
+  var im=new Image();
+  im.onload=function(){
+    try{
+      var fp=(document.fonts&&document.fonts.load)?document.fonts.load('700 90px "IBM Plex Sans Arabic"','٠١٢٣٤٥٦٧٨٩'):Promise.resolve();
+      Promise.resolve(fp).catch(function(){}).then(function(){
+        if(!GL.tpl)GL.tpl=glBuildTemplates();
+        var cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;cv.getContext('2d').drawImage(im,0,0);
+        var ink=glInk(cv),bands=glBands(ink),lines=[];
+        bands.forEach(function(b){
+          var comps=glComps(ink,b[0],b[1]);if(comps.length<8||comps.length>40)return;
+          var bh=b[1]-b[0],toks=comps.map(function(c){
+            var f=glFeat(ink,c[0],c[1],b[0],b[1]),r=glClass(f);return {c:r[0].c,a:r[1].c,d:r[0].d,x:c[0]}});
+          // number runs: windows of digit tokens (left to right)
+          var s=toks.map(function(t){return t.c==='/'?'/':'D'}).join('');
+          function lat(ch){return ch==='/'?'/':String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch))}
+          // NID windows
+          for(var a=0;a+14<=toks.length;a++){
+            var win=toks.slice(a,a+14),str=win.map(function(t){return lat(t.c)}).join('');
+            if(/\//.test(str))continue;
+            if(nidParse(str).ok){lines.push(str);break}
+            var fixed='';
+            for(var p=0;p<14&&!fixed;p++){var alt=win[p].a;if(alt==='/')continue;var s2=str.substr(0,p)+lat(alt)+str.substr(p+1);if(nidParse(s2).ok)fixed=s2}
+            for(p=0;p<14&&!fixed;p++)for(var q=p+1;q<14&&!fixed;q++){var al1=win[p].a,al2=win[q].a;if(al1==='/'||al2==='/')continue;var s3=str.substr(0,p)+lat(al1)+str.substr(p+1);s3=s3.substr(0,q)+lat(al2)+s3.substr(q+1);if(nidParse(s3).ok)fixed=s3}
+            if(fixed){lines.push(fixed);break}
+          }
+          // dates: 10-symbol windows, height taken from the window itself (label letters are taller)
+          var ty=comps.map(function(c){var t0=b[1],t1=b[0];for(var yy=b[0];yy<b[1];yy++)for(var xx=c[0];xx<c[1];xx++){if(ink.a[yy*ink.W+xx]){if(yy<t0)t0=yy;if(yy+1>t1)t1=yy+1}}return [t0,t1]});
+          var re=/^(\d{4}\/\d{2}\/\d{2})$|^(\d{2}\/\d{2}\/\d{4})$/;
+          for(var da=0;da+10<=comps.length;da++){
+            var y0=9999,y1=0,dj;
+            var href=9999;
+            for(dj=da;dj<da+10;dj++){var h0=ty[dj][1]-ty[dj][0];if(h0>=20&&h0<href)href=h0}
+            for(dj=da;dj<da+10;dj++){var hh=ty[dj][1]-ty[dj][0];if(hh<20||hh>href*1.3)continue;if(ty[dj][0]<y0)y0=ty[dj][0];if(ty[dj][1]>y1)y1=ty[dj][1]}
+            if(y1-y0<14)continue;
+            var ds='';
+            for(dj=da;dj<da+10;dj++){if(ty[dj][1]-ty[dj][0]>href*1.3&&comps[dj][1]-comps[dj][0]<href*1.4){ds+='/';continue}var f2=glFeat(ink,comps[dj][0],comps[dj][1],y0,y1),r2=glClass(f2);ds+=lat(r2[0].c)}
+            if(re.test(ds)&&ocrNormDate(ds)){lines.push(ds);break}
+          }
+        });
+        cb(lines.join('\n'));
+      }).catch(function(){cb('')});
+    }catch(e){cb('')}
+  };
+  im.onerror=function(){cb('')};
+  im.src=dataUrl;
+}
+function ocrGs(url){return new Promise(function(res){if(!url)return res('');ocrPrep(url,function(pp){if(!pp)return res('');ocrGlyphs(pp,res)})})}
 function ocrBuild(txt,conf){
   var t=ocrLatin(txt),out=[],now=new Date().getFullYear(),i;
-  var cands=t.match(/\d[\d\s\-]{11,22}\d/g)||[];
-  for(i=0;i<cands.length;i++){
-    var dg=cands[i].replace(/\D/g,'');
-    if(dg.length!==14)continue;
-    var np=nidParse(dg);
-    if(!np.ok)continue;
-    out.push({k:'nid',v:dg,why:'الرقم القومي · \u200E'+np.dob+'\u200E · '+np.sex+' · '+np.gov});
-    break;
+  var nidv='',nidLine=-1;
+  var tl=ocrLatin(txt).replace(/[Oo]/g,'0').replace(/[Il|]/g,'1').replace(/S/g,'5').replace(/B/g,'8').split(/\n/);
+  function scanNid(str){var d=str.replace(/\D/g,'');for(var a=0;a+14<=d.length;a++){var w=d.substr(a,14);if(nidParse(w).ok)return w}return ''}
+  for(i=0;i<tl.length&&!nidv;i++){var v1=scanNid(tl[i]);if(v1){nidv=v1;nidLine=i}}
+  if(!nidv){var v2=scanNid(tl.join(' '));if(v2)nidv=v2}
+  if(nidv){var np=nidParse(nidv);out.push({k:'nid',v:nidv,why:'الرقم القومي · \u200E'+np.dob+'\u200E · '+np.sex+' · '+np.gov})}
+  var rawl=String(txt||'').split(/\n/),stop=/جمهورية|مصر|العربية|بطاقة|تحقيق|الشخصية|وزارة|الداخلية|رخصة|قيادة|مرور|خاصة|تاريخ|الميلاد|الرقم|القومي/;
+  var nl=[];
+  for(i=0;i<rawl.length;i++){
+    if(nidLine>=0&&i>=nidLine)break;
+    var ln=rawl[i].replace(/[^\u0600-\u06FF\s]/g,' ').replace(/[\u064B-\u0652]/g,'').replace(/\s+/g,' ').trim();
+    if(ln.length<4||stop.test(ln))continue;
+    if(ln.split(' ').length>4)continue;
+    nl.push(ln);
   }
+  if(nl.length>=2)out.push({k:'name',v:nl[0]+' '+nl[1],why:'الاسم'});
+  else if(nl.length===1&&nl[0].split(' ').length>=2)out.push({k:'name',v:nl[0],why:'الاسم'});
   var raw=t.match(/(?:19|20)\d{2}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{2,4}/g)||[];
   var seen={},dates=[];
   for(i=0;i<raw.length;i++){
@@ -2708,7 +2830,7 @@ function ocrBuild(txt,conf){
   var dob='',issued='',expires='';
   dates.forEach(function(d0){
     var y=+d0.substr(0,4);
-    if(!dob&&y<=now-5&&y>=1930){dob=d0;return}
+    if(!dob&&!nidv&&y<=now-5&&y>=1930){dob=d0;return}
     if(!expires&&y>=now){expires=d0;return}
     if(!issued&&y>=now-20&&y<now){issued=d0;return}
   });
@@ -2720,7 +2842,7 @@ function ocrBuild(txt,conf){
 }
 function ocrRender(){
   var box=$('ocrsug');if(!box)return;
-  box.innerHTML='';
+  box.innerHTML='';return;
   if(!OCR.sug.length)return;
   if(OCR.sug.length>1){
     var all=el('button','btn','طبّق كل الاقتراحات ('+OCR.sug.length+')');
@@ -2748,10 +2870,26 @@ function ocrRender(){
     var w=el('div','sugw',s0.why);
     var b=el('button','sugbtn','استخدم');
     b.type='button';
+    if(s0.__done){b.textContent='اتحط ✓';b.className='sugbtn done';b.disabled=true}
     b.onclick=function(){ocrApply(s0.k,s0.v,b)};
     r.appendChild(v);r.appendChild(w);r.appendChild(b);
     box.appendChild(r);
   });
+}
+function ocrAuto(){
+  ID.fields=ID.fields||{};var n=0;
+  OCR.sug.forEach(function(s0){
+    if(ID.fields[s0.k]!==s0.v){ID.fields[s0.k]=s0.v;n++}
+    s0.__done=true;
+  });
+  var np=ID.fields.nid?nidParse(ID.fields.nid):null;
+  if(np&&np.ok){
+    if(!ID.fields.dob){ID.fields.dob=np.dob;n++}
+    if(!ID.fields.sex){ID.fields.sex=np.sex;n++}
+    if(!ID.fields.pob){ID.fields.pob=np.gov;n++}
+  }
+  if(n){save();try{renderReview()}catch(e){}}
+  return n;
 }
 function ocrApply(k,v,btn){
   ID.fields=ID.fields||{};
@@ -2772,9 +2910,9 @@ function ocrRun(){
   if($('ocrsug'))$('ocrsug').innerHTML='';
   ocrStatus('بنجهّز الصورة…');
   ocrPrep(SCAN.front,function(prep){
-    if(!prep){OCR.busy=false;if($('ocrgo'))$('ocrgo').disabled=false;ocrStatus('الصورة مش مقروءة');return}
+    if(!prep){OCR.busy=false;if($('ocrgo'))$('ocrgo').disabled=false;ocrStatus('الصورة مش واضحة. صوّرها تاني في ضوء أحسن.');return}
     ocrLoadLib(function(err){
-      if(err){OCR.busy=false;if($('ocrgo'))$('ocrgo').disabled=false;ocrStatus(err+' — اكتب البيانات بإيدك عادي.');return}
+      if(err){OCR.busy=false;if($('ocrgo'))$('ocrgo').disabled=false;ocrStatus('محرك القراءة مش متاح دلوقتي. جرّب تاني بعد شوية.');return}
       ocrStatus('بنحمّل محرك القراءة أول مرة (~١٢ ميجا)…');
       Tesseract.createWorker('ara+eng',1,{workerPath:ABASE+'tesseract/worker.min.js',corePath:ABASE+'tesseract/core',langPath:ABASE+'tesseract/lang',gzip:!(NATIVE&&!ASSET_REMOTE_USED),logger:function(m){
         if(!m)return;
@@ -2795,16 +2933,35 @@ function ocrRun(){
             });
           });
         }).then(function(txt){
+          ocrStatus('بنقرا الأرقام…');
+          return Promise.all([ocrGs(SCAN.front),ocrGs(SCAN.back)]).then(function(g){return (txt||'')+'\n'+g[0]+'\n'+g[1]});
+        }).then(function(txt){
           ocrBuild(txt||'',0);
+          if(OCR.sug.some(function(q){return q.k==='nid'}))return;
+          ocrStatus('بنقرا الرقم القومي…');
+          return new Promise(function(res){
+            var im=new Image();im.onload=function(){
+              var cv=document.createElement('canvas'),h0=Math.round(im.height*0.55);cv.width=im.width;cv.height=im.height-h0;
+              cv.getContext('2d').drawImage(im,0,h0,im.width,cv.height,0,0,cv.width,cv.height);res(cv.toDataURL('image/png'))};
+            im.onerror=function(){res(null)};im.src=prep;
+          }).then(function(crop){
+            if(!crop)return;
+            return w.setParameters({tessedit_char_whitelist:'0123456789٠١٢٣٤٥٦٧٨٩ ',tessedit_pageseg_mode:'6'}).then(function(){return w.recognize(crop)}).then(function(r3){
+              var t3=(r3&&r3.data&&r3.data.text)||'';
+              ocrBuild(txt+'\n'+t3,0);
+            });
+          });
         }).then(function(){return w.terminate().catch(function(){})});
       }).then(function(){
         OCR.busy=false;if($('ocrgo'))$('ocrgo').disabled=false;
+        var _na=OCR.sug.length?ocrAuto():0;
         ocrRender();
-        if(!OCR.sug.length){ocrStatus('مفيش حقل اتقرا بثقة من الصورة — اكتب البيانات بإيدك، ده أضمن.');return}
-        ocrStatus('لقينا '+OCR.sug.length+' حقل — بص على كل واحد ودوس «استخدم» لو صح.');
+        if(!OCR.sug.length){ocrStatus('الصورة مش واضحة. صوّرها تاني في ضوء أحسن، والبطاقة مسطّحة قدام الكاميرا.');return}
+        ocrStatus('اتكتب '+_na+' حقل. عدّل أي حقل لو محتاج.');
+        if(_na)toast('اتكتب '+_na+' حقل');
       },function(e){
         OCR.busy=false;if($('ocrgo'))$('ocrgo').disabled=false;
-        ocrStatus('القراءة ما اشتغلتش ('+((e&&e.message)||'خطأ')+') — اكتب بإيدك عادي.');
+        ocrStatus('القراءة وقفت ('+((e&&e.message)||'خطأ')+'). دوس الزر تاني.');
       });
     });
   });
@@ -3084,13 +3241,14 @@ $('otp_verify').onclick=function(){
     if(j&&j.token){S.token=j.token;S.email=otpEmail;try{localStorage.setItem('anq_s',JSON.stringify(S))}catch(e){}}
     otpUntil=Date.now()+600000;
     $('otp_wrap').classList.add('hide');
+    if(window._afterOtp){var _f=window._afterOtp;window._afterOtp=null;show('share');toast('اتأكد');_f();return}
     show('type');toast('اتأكد — افتح الكاميرا');$('file').click();
   },function(){
     b.disabled=false;b.textContent='تأكيد وابدأ القراءة';
     $('otp_msg').textContent='الكود غلط أو انتهت صلاحيته. جرّب تاني.';
   });
 };
-$('otp_cancel').onclick=function(){show('type')};
+$('otp_cancel').onclick=function(){var back=window._afterOtp?'share':'type';window._afterOtp=null;show(back)};
 $('cap').onclick=function(){
   if(needOtp()){openOtp();return}
   $('file').click();
@@ -3135,7 +3293,8 @@ function goReview(){
     bk.src=SCAN.back;bk.style.cursor='zoom-in';bk.onclick=function(){zoomPic(SCAN.back)};bk.classList.remove('hide')}
   else if(bk){bk.classList.add('hide')}
   renderReview();show('review');
-  toast('تقدر تقرا الصورة تلقائيًا أو تكتب بإيدك');
+  toast('بنقرا البطاقة…');
+  if((curKey==='id'||curKey==='licence')&&SCAN.front&&!OCR.busy)setTimeout(function(){ocrRun()},350);
 }
 var retake=false;
 if($('retake'))$('retake').onclick=function(){retake=true;$('file').click()};
@@ -3426,13 +3585,21 @@ if($('prevbtn'))$('prevbtn').onclick=function(){
 };
 if($('qrbig'))$('qrbig').onclick=function(){zoomQr()};
 $('mkqr').onclick=function(){
+  if(!S.token){window._afterOtp=function(){$('mkqr').click()};toast('لازم تأكد إيميلك الأول');openOtp();return}
+  var mb=$('mkqr');mb.disabled=true;var mt=mb.textContent;mb.textContent='بنجهّز الكود…';
   var picked={};Object.keys(share).forEach(function(k){if(share[k])picked[k]=ID.fields[k]});
   var withPhoto=!!(share.__photo&&ID.photo);
   api('/id/share',{type:curKey,fields:picked,photo:withPhoto,photoId:withPhoto?ID.photoId:null,image:!!share.__img}).then(function(j){
-    var c=j.c||j.code;startQr('https://'+HOST+'/hospital.html?c='+c,j.exp);toast('الكود جاهز — مرة واحدة بس');
+    mb.disabled=false;mb.textContent=mt;
+    var c=j.c||j.code;if(!c){toast('السيرفر رجّع رد غير متوقع. جرّب تاني.');return}startQr('https://'+HOST+'/hospital.html?c='+c,j.exp);toast('الكود جاهز — مرة واحدة بس');try{$('qrarea').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
     var hint=$('imghint');
     if(hint){hint.className=(j.image===undefined?'small':'hide');hint.textContent=(j.image===undefined?'السيرفر لسه مش بيدعم حفظ الصورة — الاختيار ده هيشتغل بعد تحديث السيرفر.':'')}
-  },function(){toast('مش قادر أعمل كود. جرّب تاني.')});
+  },function(x){
+    mb.disabled=false;mb.textContent=mt;var m=(x&&x.message)||'';
+    if(m==='auth'||/401|403/.test(m)){S.token=null;try{localStorage.setItem('anq_s',JSON.stringify(S))}catch(e){}window._afterOtp=function(){$('mkqr').click()};toast('الجلسة خلصت. أكّد إيميلك تاني.');openOtp();return}
+    if(/Failed to fetch|NetworkError|Load failed/i.test(m)||navigator.onLine===false){toast('مفيش اتصال بالسيرفر. شوف النت وجرّب تاني.');return}
+    toast('مش قادر أعمل كود'+(m?(' ('+m+')'):'')+'. جرّب تاني.');
+  });
 };
 $('cpylink').onclick=function(){
   var t=$('qrlink').textContent||'';
