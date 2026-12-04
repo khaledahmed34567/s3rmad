@@ -11453,5 +11453,26 @@ document.addEventListener("dragstart",function(e){var t=e.target;if(!t)return;va
 document.addEventListener("mousedown",function(e){if(e.button===2&&!ok(e.target))e.preventDefault();},true);
 })();</script>
 <style id="sl-noprint">@media print{html,body{background:#fff!important}body{visibility:hidden!important}body::before{content:"طباعة هذه الصفحة غير متاحة. اقرأ المحتوى على منصة سرمد ليرننج، أو نزّل شهادتك من صفحة الشهادة.";visibility:visible;display:block;position:fixed;top:28px;right:28px;left:28px;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;color:#111;text-align:right;direction:rtl}body::after{content:"Printing this page is not available. Read the content on Sarmad Learning, or download your certificate from the certificate page.";visibility:visible;display:block;position:fixed;top:96px;right:28px;left:28px;font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:#333;text-align:left;direction:ltr}}</style>
+<script id="yq-prog-strip">(function(){'use strict';if(window.__yqProg)return;window.__yqProg=1;
+function n(k){var v=parseInt(localStorage.getItem(k)||'0',10);return isNaN(v)?0:v;}
+function bc(){try{var b=JSON.parse(localStorage.getItem('yaqez_badges')||'[]');return Array.isArray(b)?b.length:0;}catch(e){return 0;}}
+function paint(){if(document.getElementById('yqProgStrip'))return true;
+ var host=document.querySelector('.yq-note')||document.querySelector('.yq-courses');if(!host)return false;
+ var best=n('yaqez_best'),b=bc(),earned=(best>0||b>0);
+ var d=document.createElement('div');d.id='yqProgStrip';
+ d.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12.5px;color:var(--ink2);margin:10px 0 0';
+ var s=document.createElement('span');
+ s.textContent=earned?('تقدّمك على يقظ: أفضل نتيجة '+best+' من 10 · '+(b?(b===1?'شارة واحدة':b+' شارات'):'لا شارات بعد')):'لم تبدأ تدريب يقظ بعد، وكل دورة في المسار لها تدريب على يقظ';
+ var a=document.createElement('a');
+ a.href='/yaqez/'+(earned?'#prog':'#quiz');a.target='_blank';a.rel='noopener';
+ a.style.cssText='color:var(--green);font-size:12.5px;text-decoration:none';
+ a.textContent=earned?'افتح تقدمي على يقظ':'ابدأ التدريب على يقظ';
+ d.appendChild(s);d.appendChild(a);host.parentNode.insertBefore(d,host.nextSibling);return true;}
+function boot(){if(paint())return;
+ var mo=new MutationObserver(function(){if(paint())mo.disconnect();});
+ mo.observe(document.documentElement,{childList:true,subtree:true});
+ setTimeout(function(){paint();},4000);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();</script>
 </body>
 </html>
