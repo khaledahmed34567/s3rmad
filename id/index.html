@@ -76,7 +76,8 @@ img{-webkit-user-drag:none}
 #scnvid{width:100%;height:100%;object-fit:cover;background:#000}
 #scnshot{max-width:100%;max-height:100%;display:block}
 .scnhint{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#fff;font-size:13px;opacity:.85}
-.scnframe{position:absolute;inset:12% 6%;border:2px solid rgba(255,255,255,.75);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none}
+.scnframe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88%;aspect-ratio:1.586/1;border:2px solid rgba(255,255,255,.8);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none;transition:border-color .2s,box-shadow .2s}
+.scnframe.ok{border-color:#4ade80;box-shadow:0 0 0 9999px rgba(0,0,0,.28),0 0 0 3px rgba(74,222,128,.35)}
 .scnbar{display:flex;gap:10px;padding:14px 16px 22px;background:#000}
 .scnbar .btn{flex:1}
 .scnbar.hide{display:none}
@@ -150,7 +151,7 @@ img{-webkit-user-drag:none}
 
 <section id=s_review class=hide>
   <div class=card soft><div class=h id=revhead>راجع البيانات</div><p class=p>كل حقل تقدر تعدّله. مفيش حاجة بتتحفظ قبل ما تدوس حفظ.</p></div>
-  <div class=card id=photocard><div class=h>الصورة اللي صورتها</div><img id=shot alt="صورة المستند اللي صورتها" style="width:100%;border-radius:12px;display:block;cursor:zoom-in"><button class="btn ghost" id="retake" style="margin-top:8px">صوّر تاني</button>
+  <div class=card id=photocard><div class=h>الصورة اللي صورتها</div><p class=small id=shotcap style="margin:0 0 6px">وش البطاقة</p><img id=shot alt="صورة المستند اللي صورتها" style="width:100%;border-radius:12px;display:block;cursor:zoom-in"><button class="btn ghost" id="retake" style="margin-top:8px">صوّر تاني</button>
     <p class=small style="margin-top:8px">دوس على الصورة تكبّرها. الصورة على موبايلك بس — مش بتترفع ولا بتتحفظ بعد ما تقفل الشاشة.</p></div>
   <div class=card id=mrzbox style="display:none"><div class=h>سطرين الـMRZ</div><p class=p>الصق السطرين اللي تحت الصورة في الجواز (44 حرف لكل سطر). البيانات بتتقرا منهم على طول.</p>
     <textarea id=mrzin class=inp style="min-height:92px;font-family:ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;font-size:13px" placeholder="P&lt;EGY...&#10;A123456784EGY..."></textarea>
@@ -178,7 +179,7 @@ img{-webkit-user-drag:none}
 
 <section id=s_saved class=hide>
   <div class=card soft><div class=h>اتحفظت</div><p class=p>البيانات محفوظة على موبايلك. لو شاركتها مع مستشفى، الكود بيبقى صالح مرة واحدة بس.</p></div>
-  <div class=card><div class=h>ملخص</div><div id=savedlist></div><p class="small" id="savedwhen" style="margin-top:8px"></p><img id=savedimg class=hide alt="" style="width:100%;border-radius:12px;display:block;margin-top:10px;cursor:zoom-in;max-height:320px;object-fit:contain"></div>
+  <div class=card><div class=h>ملخص</div><div id=savedlist></div><p class="small" id="savedwhen" style="margin-top:8px"></p><p class=small id=savedcapf style="margin:10px 0 4px;display:none">وش البطاقة</p><img id=savedimg class=hide alt="" style="width:100%;border-radius:12px;display:block;margin-top:2px;cursor:zoom-in;max-height:320px;object-fit:contain"><p class=small id=savedcapb style="margin:10px 0 4px;display:none">ظهر البطاقة</p><img id=savedimgb class=hide alt="" style="width:100%;border-radius:12px;display:block;margin-top:2px;cursor:zoom-in;max-height:320px;object-fit:contain"></div>
   <div class=card><div class=h>صورتك مع البيانات</div>
     <p class=p>لو حبيت، المستشفى تشوف صورتك مع البيانات. الصورة مش بتتشارك غير لما تختارها في كل كود، وبتتشال من السيرفر لما تمسحها.</p>
     <input id=facefile type=file accept="image/*" capture="user" class=hide>
@@ -2718,6 +2719,26 @@ function ocrRender(){
   var box=$('ocrsug');if(!box)return;
   box.innerHTML='';
   if(!OCR.sug.length)return;
+  if(OCR.sug.length>1){
+    var all=el('button','btn','طبّق كل الاقتراحات ('+OCR.sug.length+')');
+    all.type='button';all.style.cssText='margin:0 0 10px;width:100%';
+    all.onclick=function(){
+      var n=0;
+      OCR.sug.forEach(function(s0){
+        if(s0.__done)return;
+        ID.fields=ID.fields||{};
+        if(ID.fields[s0.k]!==s0.v){ID.fields[s0.k]=s0.v;n++}
+        var inp=document.querySelector('#revform input[data-k="'+s0.k+'"]');
+        if(inp)inp.value=s0.v;
+        s0.__done=true;
+      });
+      if(n){save();if(ID.fields.nid)nidSuggest();renderReview();ocrRender();
+        toast('اتحط '+n+' حقل — راجعهم قبل الحفظ');
+        ocrStatus('اتحط '+n+' حقل. راجع كل حقل، وعدّل اللي مش مضبوط.');
+      }else{toast('كل الاقتراحات متحطة خلاص')}
+    };
+    box.appendChild(all);
+  }
   OCR.sug.forEach(function(s0){
     var r=el('div','sug');
     var v=el('div','sugv',s0.v);
@@ -2736,6 +2757,7 @@ function ocrApply(k,v,btn){
   var inp=document.querySelector('#revform input[data-k="'+k+'"]');
   if(inp)inp.value=v;
   if(k==='nid')nidSuggest();
+  OCR.sug.forEach(function(q){if(q.k===k)q.__done=true});
   if(btn){btn.textContent='اتحط ✓';btn.className='sugbtn done';btn.disabled=true}
   toast(had?'اتغيّر — راجع الحقل':'اتحط في الحقل');
 }
@@ -2908,8 +2930,13 @@ function renderSaved(){
     $('savedwhen').textContent='آخر تحديث للبيانات '+pad2(d.getHours())+':'+pad2(d.getMinutes())+' · '+pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear();
   }
   if($('savedimg')){
-    var si=$('savedimg');
-    if(ID.cardImg){si.src=ID.cardImg;si.classList.remove('hide')}else{si.classList.add('hide')}
+    var si=$('savedimg'),sb=$('savedimgb');
+    if(ID.cardImg){si.src=ID.cardImg;si.classList.remove('hide');if($('savedcapf'))$('savedcapf').style.display='block'}
+    else{si.classList.add('hide');if($('savedcapf'))$('savedcapf').style.display='none'}
+    if(sb){
+      if(ID.cardImgBack){sb.src=ID.cardImgBack;sb.classList.remove('hide');if($('savedcapb'))$('savedcapb').style.display='block'}
+      else{sb.classList.add('hide');if($('savedcapb'))$('savedcapb').style.display='none'}
+    }
   }
   var n=0;
   cur.fields.forEach(function(f){
@@ -3095,6 +3122,7 @@ function goReview(){
   ID.fields=ID.fields||{};
   ID.type=curKey;save();
   if(SCAN.front){$('shot').src=SCAN.front;$('shot').onclick=function(){zoomPic(SCAN.front)};$('photocard').classList.remove('hide')}else{$('photocard').classList.add('hide')}
+  if($('shotcap'))$('shotcap').textContent=SCAN.back?'وش البطاقة':'صورة المستند';
   var bk=$('shotback');
   if(SCAN.back){if(!bk){bk=el('img');bk.id='shotback';bk.style.cssText='width:100%;border-radius:12px;display:block;margin-top:10px';$('photocard').appendChild(bk)}
     bk.src=SCAN.back;bk.style.cursor='zoom-in';bk.onclick=function(){zoomPic(SCAN.back)};bk.classList.remove('hide')}
@@ -3130,7 +3158,22 @@ if($('faceverify'))$('faceverify').onclick=faceVerify;
 /* ===== scanner: live camera + auto-straighten + crop ===== */
 var SC={stream:null,kind:'front',raw:null,out:null,angle:0};
 function scShow(on){$('scn').classList.toggle('hide',!on)}
-function scStop(){try{if(SC.stream){SC.stream.getTracks().forEach(function(t){t.stop()})}}catch(e){}SC.stream=null}
+function scStop(){clearInterval(SC.watch);SC.watch=null;try{if(SC.stream){SC.stream.getTracks().forEach(function(t){t.stop()})}}catch(e){}SC.stream=null}
+function scWatch(){
+  clearInterval(SC.watch);
+  SC.watch=setInterval(function(){
+    var v=$('scnvid');
+    if(!v||!v.videoWidth||$('scn').classList.contains('hide')||$('scnbar1').classList.contains('hide'))return;
+    try{
+      var c=document.createElement('canvas');c.width=160;c.height=Math.max(90,Math.round(160*v.videoHeight/v.videoWidth));
+      c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+      var bd=scBands(c);
+      var ok=(bd.score/4)>7&&bd.top>2&&bd.bottom<c.height-2&&bd.left>2&&bd.right<c.width-2;
+      $('scnframe').classList.toggle('ok',ok);
+      $('scnhint').textContent=ok?'الكرت واضح ✓ — دوس صوّر':'حط المستند جوه الإطار وقرّبه';
+    }catch(e){}
+  },800);
+}
 function scMode(m){ // 'live' | 'shot'
   $('scnvid').classList.toggle('hide',m!=='live');
   $('scnshot').classList.toggle('hide',m!=='shot');
@@ -3163,6 +3206,7 @@ function openScanner(kind){
         if(cap&&cap.torch){SC.track=tr;SC.torch=false;$('scntorch').classList.remove('hide')}
         else{$('scntorch').classList.add('hide')}
       }catch(e){$('scntorch').classList.add('hide')}
+      scWatch();
     })
     .catch(function(e){got=true;clearTimeout(to);scFallback(kind)});
 }
@@ -3213,6 +3257,7 @@ function scGrab(){
   else{$('scnhint').textContent='مقدرتش أحدد حواف الكرت — امسك الموبايل أفقي وصوّر تاني، أو استخدم الصورة زي ما هي';$('scnhint').classList.remove('hide')}
 }
 $('savedimg').onclick=function(){if(this.src&&this.src.length>200)zoomPic(this.src)};
+if($('savedimgb'))$('savedimgb').onclick=function(){if(this.src&&this.src.length>200)zoomPic(this.src)};
 $('scnshut').onclick=scGrab;
 $('scntorch').onclick=function(){
   if(!SC.track)return;
@@ -3263,6 +3308,7 @@ $('save').onclick=function(){
   }
   if($('saveerr'))$('saveerr').textContent='';
   ID.type=curKey;ID.savedAt=Date.now();
+  if(SCAN.back){ID.cardImgBack=SCAN.back}
   if(SCAN.front){
     ID.cardImg=SCAN.front;
     try{
