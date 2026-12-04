@@ -148,6 +148,7 @@ img{-webkit-user-drag:none}
     <div class=row><span class=k>حقل مش واضح</span><span class=v>سيبه فاضي</span></div>
   </div>
   <button class=btn id=save>احفظ البيانات</button>
+  <p class="small" id="saveerr" style="color:#b00000;margin-top:8px"></p>
 </section>
 
 <section id=s_saved class=hide>
@@ -2918,6 +2919,10 @@ function renderShare(){
   box.appendChild(el('p','small','لو فعّلتها، المستشفى تقدر تحفظ اللي شافته كصورة (مش نص). من غيرها مفيش تحميل خالص، والنسخ مقفول في الحالتين. الاختيار ده للكود ده بس.'));
   upd();
 }
+function logWhen(at){
+  var m=String(at||'').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  return m?(m[4]+':'+m[5]+' · '+m[3]+'/'+m[2]+'/'+m[1]):String(at||'');
+}
 function renderLog(items){
   var box=$('loglist');box.innerHTML='';
   if(!items||!items.length){box.appendChild(el('p','p','مفيش حد فتح بياناتك لسه.'));return}
@@ -2925,7 +2930,7 @@ function renderLog(items){
     var r=el('div','logrow'),l=el('div');
     var ttl=it.state==='opened'?'حد فتح الكود':(it.state==='saved_image'?'المستشفى حفظت البيانات كصورة':(it.who||'بدون اسم'));
     l.appendChild(el('div','v',ttl));
-    l.appendChild(el('div','small',(it.at||'')+' · '+(it.fields||'') ));
+    l.appendChild(el('div','small',logWhen(it.at)+' · '+(it.fields||'') ));
     r.appendChild(l);
     if(it.state==='opened'){l.appendChild(el('div','small','الكود اتفتح — لسه مفيش استلام'))}
     if(it.rid){var rl=el('div','small','رقم السجل: '+it.rid);rl.setAttribute('dir','ltr');rl.style.unicodeBidi='isolate';l.appendChild(rl)}
@@ -3062,6 +3067,15 @@ $('skipback').onclick=function(){goReview()};
 if($('ocrgo'))$('ocrgo').onclick=ocrRun;
 if($('faceverify'))$('faceverify').onclick=faceVerify;
 $('save').onclick=function(){
+  var f0=ID.fields||{},er0=[];
+  if(!String(f0.name||'').trim())er0.push('الاسم بالكامل مطلوب');
+  if(curKey==='id'){
+    var nd0=String(f0.nid||'').replace(/\D/g,'');
+    if(!nd0)er0.push('الرقم القومي مطلوب');
+    else if(nd0.length!==14)er0.push('الرقم القومي لازم ١٤ رقم (انت كتبت '+nd0.length+')');
+  }
+  if(er0.length){if($('saveerr'))$('saveerr').textContent=er0.join(' · ');toast(er0[0]);return}
+  if($('saveerr'))$('saveerr').textContent='';
   ID.type=curKey;ID.savedAt=Date.now();save();
   api('/id/card',{type:curKey,fields:ID.fields},'PUT').then(function(){
     toast('اتحفظ');$('savenote').innerHTML='بعتنالك إيميل تأكيد على <span class="mono" dir="ltr" style="unicode-bidi:isolate">'+((S.email)||'إيميل حسابك')+'</span>';
@@ -3101,6 +3115,7 @@ $('toshare').onclick=function(){share={};renderShare();show('share')};
 $('tolog').onclick=function(){loadLog()};
 if($('wipe'))$('wipe').onclick=function(){$('wipeconfirm').className='warn';$('wipeyes').classList.remove('hide')};
 if($('wipeyes'))$('wipeyes').onclick=function(){
+  try{api('/id/revoke',{},'POST').catch(function(){})}catch(e){}
   try{
     ID={};share={};ID.fields={};ID.photo=null;ID.photoId=null;ID.savedAt=null;ID.faceCheck=null;
     localStorage.removeItem('anq_id');
@@ -3179,7 +3194,17 @@ $('cpylink').onclick=function(){
     navigator.clipboard.writeText(t).then(done,fb);
   }else fb();
 };
-$('revokebtn').onclick=function(){api('/id/revoke',{},'POST').then(function(){toast('المشاركة اتقفلت')},function(){toast('مش قادر أقفل المشاركة دلوقتي')})};
+var revArm=0;
+$('revokebtn').onclick=function(){
+  var b=this;
+  if(Date.now()>revArm){
+    revArm=Date.now()+5000;b.textContent='متأكد؟ دوس تاني خلال ٥ ثواني';
+    setTimeout(function(){if(Date.now()>revArm){b.textContent='اقفل المشاركة خالص'}},5200);
+    return;
+  }
+  revArm=0;b.disabled=true;
+  api('/id/revoke',{},'POST').then(function(){b.textContent='اقفل المشاركة خالص';b.disabled=false;toast('المشاركة اتقفلت')},function(){b.textContent='اقفل المشاركة خالص';b.disabled=false;toast('مش قادر أقفل المشاركة دلوقتي')});
+};
 $('back').onclick=function(){
   if(screen==='review'){show('type');return}
   if(screen==='share'||screen==='log'){show('saved');return}
