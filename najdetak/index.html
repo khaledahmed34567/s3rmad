@@ -217,6 +217,14 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:26px 16px 8px
     <input class="inp code" id="qcode" inputmode="numeric" maxlength="24" dir="ltr" placeholder="الكود">
     <button class="btn" id="gopen" style="margin-top:12px" type="button">افتح الملف</button>
   </div>
+  <div class="card" id="chkcard">
+    <div class="h2">تحقق من ملف</div>
+    <p class="small">اكتب رقم السجل وكود التحقق المطبوعين على الملف. هتعرف لو الملف أصلي من غير ما تشوف أي بيانات مريض.</p>
+    <input class="inp" id="chk_rid" dir="ltr" maxlength="24" placeholder="رقم السجل" autocomplete="off" autocapitalize="characters" style="margin-top:8px">
+    <input class="inp code" id="chk_code" dir="ltr" maxlength="12" placeholder="كود التحقق  XXXX-XXXX" autocomplete="off" autocapitalize="characters" style="margin-top:8px">
+    <button class="btn" id="chk_go" style="margin-top:12px" type="button">تحقق</button>
+    <div id="chk_res" class="hide" role="status" style="margin-top:10px"></div>
+  </div>
 </div>
   <div class="tabs" id="tabs">
     <button data-v="home" class="on" type="button">الرئيسية</button>
@@ -397,6 +405,9 @@ document.querySelectorAll('#tabs button').forEach(function(b){
   b.onclick=function(){var v=b.getAttribute('data-v');if(v==='profile')fillProfile();show(v)};
 });
 $('gopen').onclick=function(){openCode(nd($('qcode').value).trim())};
+$('chk_go').onclick=doCheck;
+$('chk_code').oninput=function(){var v=vcFmt(this.value);if(v!==this.value)this.value=v};
+['chk_rid','chk_code'].forEach(function(i){$(i).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();doCheck()}})});
 function openCode(v){
   var c=nd(v).trim().replace(/[\s\-_.]+/g,'');
   err('openerr',null);
@@ -471,6 +482,19 @@ function fitText(x,txt,font,maxW,minPx){
   var t=txt;while(t.length>2&&x.measureText(t+'…').width>maxW)t=t.slice(0,-1);
   return t+'…';
 }
+function vcFmt(c){c=nd(c).toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length>4?c.slice(0,4)+'-'+c.slice(4,8):c}
+function doCheck(){
+  var rid=nd($('chk_rid').value).trim(),code=vcFmt($('chk_code').value),box=$('chk_res');
+  box.className='';
+  if(!rid||code.replace('-','').length<8){box.className='err';box.textContent='اكتب رقم السجل وكود التحقق كامل';return}
+  $('chk_go').disabled=true;box.className='small';box.textContent='لحظة…';
+  api('/naj/check?rid='+encodeURIComponent(rid)+'&code='+encodeURIComponent(code)).then(function(o){
+    $('chk_go').disabled=false;var j=o.j||{};
+    if(o.s===404||o.s===0||j.ok===false&&!('match' in j)){box.className='err';box.textContent=o.s===0?'مفيش اتصال. جرّب تاني.':'التحقق مش متاح دلوقتي.';return}
+    if(j.match){box.className='ok';box.textContent='✔ الملف أصلي. المنشأة: '+(j.facility||'—')+' · وقت الاستلام: '+(j.at||'—')}
+    else{box.className='err';box.textContent='✖ مفيش ملف بالرقم والكود ده. الملف ممكن يكون معدّل أو مش من نجدتك.'}
+  });
+}
 function makeCard(j,rid){
   var W=1000,FF='Tajawal,"IBM Plex Sans Arabic",sans-serif',h=S.h||{};
   var f=j.fields||{},ks=Object.keys(f).filter(function(k){return f[k]!=null&&f[k]!==''}).slice(0,16);
@@ -518,11 +542,19 @@ function makeCard(j,rid){
     }
   });
   var fy=H-72;
+  var vcl=((j.record&&j.record.vcode)||j.vcode)?'كود التحقق':'';
   x.strokeStyle='#f1d9d7';x.lineWidth=2;x.beginPath();x.moveTo(60,fy-26);x.lineTo(W-60,fy-26);x.stroke();
   x.fillStyle='#6f6463';x.font='400 20px '+FF;
   x.textAlign='right';x.fillText('رقم السجل: \u2066'+(rid||'—')+'\u2069',W-60,fy);
   x.fillText('المنشأة: '+((h.name)||'—'),W-60,fy+32);
   x.textAlign='left';x.fillText('\u2066'+nowStr()+'\u2069',60,fy);
+  var vc=(j.record&&j.record.vcode)||j.vcode||'';
+  if(vc){
+    x.textAlign='left';x.fillStyle='#e50d06';x.font='800 24px '+FF;
+    x.fillText('\u2066'+vcFmt(vc)+'\u2069',60,fy+32);
+    x.font='400 16px '+FF;x.fillStyle='#6f6463';x.fillText('كود التحقق',60,fy+54);
+    x.textAlign='right';
+  }
   return cv;
 }
 function saveVia(host,kind,dataUrl,name){
