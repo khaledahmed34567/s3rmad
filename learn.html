@@ -11474,5 +11474,22 @@ function boot(){if(paint())return;
  setTimeout(function(){paint();},4000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();</script>
+<script id="yq-lesson-tab">(function(){'use strict';if(window.__yqLessonTab)return;window.__yqLessonTab=1;
+var YQ='/yaqez/';
+var MAP=[[/كلمة\s*السر|كلمة\s*المرور|password|passphrase/i,'pw'],
+[/تصيد|رسال|بريد|مرسل|phish|message|email|sender/i,'msg'],
+[/رابط|روابط|link|url/i,'link'],
+[/رمز|تحقق|otp|code/i,'quiz'],
+[/اختبار|تمرين|quiz/i,'quiz']];
+function pick(t){for(var i=0;i<MAP.length;i++){if(MAP[i][0].test(t))return MAP[i][1];}return 'quiz';}
+function add(){var v=document.getElementById('v-lesson');if(!v||v.classList.contains('hidden'))return;
+ var row=document.getElementById('yq-lesson');if(!row||row.querySelector('.yq-ltab'))return;
+ var h=v.querySelector('h1,h2,h3,.lv-title,.lv-h');var t=h?h.textContent:'';
+ var a=document.createElement('a');a.className='yq-ltab';a.href=YQ+'#'+pick(t);a.target='_blank';a.rel='noopener';
+ a.style.cssText='font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--green);text-decoration:none';
+ a.textContent='تدرّب على هذا الدرس في يقظ';
+ row.appendChild(a);}
+var mo=new MutationObserver(add);mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();setTimeout(add,1200);})();</script>
 </body>
 </html>
