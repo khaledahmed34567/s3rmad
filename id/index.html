@@ -194,8 +194,11 @@ img{-webkit-user-drag:none}
   <div class=card><div class=h>اللي بعد كده</div><p class=p>اضغط «شارك مع مستشفى»، اختار الحقول اللي تظهر، واعرض الكود. المستشفى بتكتب اسمها الأول، وبعدها بس تشوف الحقول اللي اخترتها.</p></div>
   <p class="small" id=savenote style="margin-top:10px"></p>
   <button class=btn id=toshare>شارك مع مستشفى</button>
+  <div class="card" id="synccard" style="margin:10px 0">
+    <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="synctog" style="width:22px;height:22px;margin-top:2px;flex:none"><span><b>نسخة مشفّرة في حسابك</b><br><span class="small" id="syncnote">بطاقتك وصورتك تتحفظ مشفّرة على سيرفر سرمد وتفتح على أي جهاز بنفس الإيميل. لو قفلتها، النسخة بتتمسح من السيرفر وتفضل على الموبايل بس.</span></span></label>
+  </div>
   <button class="btn ghost" id=wipe>امسح بياناتي من الموبايل</button>
-  <div class=warn hide id=wipeconfirm style="margin-top:8px"><span>⚠</span><span>هتمسح بيانات البطاقة وصورتك من الموبايل. ده مش بيرجع.</span></div>
+  <div class="warn hide" id=wipeconfirm style="margin-top:8px"><span>⚠</span><span>هتمسح بيانات البطاقة وصورتك من الموبايل ومن السيرفر (لو كانت متزامنة). ده مش بيرجع.</span></div>
   <button class="btn ghost hide" id=wipeyes style="margin-top:8px">أيوه، امسح</button>
   <button class="btn ghost" id=tolog>سجل الدخول</button>
 </section>
@@ -2507,6 +2510,28 @@ function api(path,body,method){
   if(body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
   return fetch(API+path,o).then(function(r){return r.json().then(function(j){if(!r.ok||j.ok===false)throw new Error((j&&j.error)||('HTTP '+r.status));return j})});
 }
+/* one record per account: encrypted copy on the worker, pulled after sign-in */
+function syncOn(){try{return localStorage.getItem('anq_sync')!=='0'}catch(e){return true}}
+function serverWipe(){
+  return api('/id/wipe',{},'POST').catch(function(){return api('/id/data',null,'DELETE')});
+}
+function putPhoto(d){
+  return api('/id/photo',{photo:d},'PUT').catch(function(e){if(/HTTP (404|405)/.test(String(e&&e.message)))return api('/id/photo',{photo:d},'POST');throw e});
+}
+function pullRecord(quiet){
+  if(!S.token||!syncOn())return Promise.resolve(false);
+  return api('/id/card').then(function(j){
+    if(!j||j.empty||!j.fields||!Object.keys(j.fields).length)return false;
+    var at=typeof j.at==='number'?j.at:(Date.parse(j.at)||0);
+    var haveLocal=ID.fields&&Object.keys(ID.fields).some(function(k){return ID.fields[k]});
+    if(haveLocal&&ID.savedAt&&at&&ID.savedAt>=at)return false;
+    ID.fields=j.fields;if(j.type&&TYPES[j.type]){ID.type=j.type;curKey=j.type;cur=TYPES[j.type]}
+    ID.savedAt=at||Date.now();save();
+    var done=function(){try{renderSaved()}catch(e){}try{renderFace()}catch(e){}if(!quiet)toast('جبنا بطاقتك من حسابك');return true};
+    if(j.photo&&!ID.photo)return api('/id/photo').then(function(p){if(p&&p.photo){ID.photo=p.photo;save()}return done()},function(){return done()});
+    return done();
+  }).catch(function(){return false});
+}
 function secure(on){try{if(window.AnqSecure&&AnqSecure.set)AnqSecure.set(!!on)}catch(e){}}
 function show(name){
   screen=name;
@@ -3241,6 +3266,7 @@ $('otp_verify').onclick=function(){
     if(j&&j.token){S.token=j.token;S.email=otpEmail;try{localStorage.setItem('anq_s',JSON.stringify(S))}catch(e){}}
     otpUntil=Date.now()+600000;
     $('otp_wrap').classList.add('hide');
+    try{pullRecord()}catch(e){}
     if(window._afterOtp){var _f=window._afterOtp;window._afterOtp=null;show('share');toast('اتأكد');_f();return}
     show('type');toast('اتأكد — افتح الكاميرا');$('file').click();
   },function(){
@@ -3497,10 +3523,10 @@ $('save').onclick=function(){
     }catch(e){}
   }
   save();
-  api('/id/card',{type:curKey,fields:ID.fields},'PUT').then(function(){
+  (syncOn()?api('/id/card',{type:curKey,fields:ID.fields},'PUT'):Promise.reject(new Error('off'))).then(function(){
     toast('اتحفظ');$('savenote').innerHTML='بعتنالك إيميل تأكيد على <span class="mono" dir="ltr" style="unicode-bidi:isolate">'+((S.email)||'إيميل حسابك')+'</span>';
   },function(){
-    toast('اتحفظ على الموبايل');$('savenote').textContent='اتحفظ على الموبايل. السيرفر مش متاح، فمفيش إيميل تأكيد اتبعت.';
+    toast('اتحفظ على الموبايل');$('savenote').textContent=syncOn()?'اتحفظ على الموبايل. السيرفر مش متاح، فمفيش إيميل تأكيد اتبعت.':'اتحفظ على الموبايل بس (المزامنة مقفولة).';
   });
   renderSaved();show('saved');
 };
@@ -3521,7 +3547,8 @@ $('facefile').onchange=function(){
       var d=c.toDataURL('image/jpeg',0.7);
       if(d.length>210000){toast('الصورة كبيرة — جرّب صورة تانية');return}
       ID.photo=d;save();renderFace();
-      api('/id/photo',{photo:d}).then(function(j){ID.photoId=j.photoId;save();toast('الصورة اتحفظت')},function(){toast('الصورة على الموبايل. السيرفر مش متاح دلوقتي.')});
+      if(!syncOn()){toast('الصورة اتحفظت على الموبايل');return}
+      putPhoto(d).then(function(j){if(j&&j.photoId)ID.photoId=j.photoId;save();toast('الصورة اتحفظت')},function(){toast('الصورة على الموبايل. السيرفر مش متاح دلوقتي.')});
     };
     img.src=fr.result;
   };
@@ -3533,9 +3560,20 @@ $('facedel').onclick=function(){
 };
 $('toshare').onclick=function(){share={};renderShare();show('share')};
 $('tolog').onclick=function(){loadLog()};
+if($('synctog')){
+  $('synctog').checked=syncOn();
+  $('synctog').onchange=function(){
+    var on=this.checked;try{localStorage.setItem('anq_sync',on?'1':'0')}catch(e){}
+    if(on){toast('المزامنة اتفتحت');if(S.token&&ID.fields&&Object.keys(ID.fields).length){api('/id/card',{type:curKey,fields:ID.fields},'PUT').catch(function(){});if(ID.photo)putPhoto(ID.photo).catch(function(){})}}
+    else if(S.token){serverWipe().then(function(){toast('النسخة اتمسحت من السيرفر وفضلت على الموبايل')},function(){toast('المزامنة اتقفلت، بس مقدرناش نمسح النسخة من السيرفر. جرّب تاني.')})}
+    else toast('المزامنة اتقفلت');
+  };
+}
+try{if(S.token)pullRecord(true)}catch(e){}
 if($('wipe'))$('wipe').onclick=function(){$('wipeconfirm').className='warn';$('wipeyes').classList.remove('hide')};
 if($('wipeyes'))$('wipeyes').onclick=function(){
   try{api('/id/revoke',{},'POST').catch(function(){})}catch(e){}
+  try{if(S.token)serverWipe().catch(function(){})}catch(e){}
   try{
     ID={};share={};ID.fields={};ID.photo=null;ID.photoId=null;ID.savedAt=null;ID.faceCheck=null;
     localStorage.removeItem('anq_id');
