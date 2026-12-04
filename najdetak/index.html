@@ -10848,4 +10848,31 @@ function idleTouch(){
   idleReady=1;if(S.tok)idleTouch();
 })();
 </script>
+<script id="hx-back">
+/* Back-button support: each portal view becomes a history entry, so Back returns to the previous view instead of leaving the site. */
+(function(){
+  if(window.__hxBack) return; window.__hxBack=1;
+  var orig=window.show, cur=null, quiet=0;
+  if(typeof orig!=='function') return;
+  function paint(v){ quiet=1; try{ orig(v); } finally { quiet=0; } }
+  window.show=function(v){
+    var r=orig.apply(this,arguments);
+    if(!quiet){
+      if(cur===null){ cur=v; history.replaceState({hx:v},''); }
+      else if(v!==cur){ cur=v; history.pushState({hx:v},''); }
+    }
+    return r;
+  };
+  addEventListener('popstate', function(e){
+    var v=e.state && e.state.hx;
+    if(!v) return;
+    cur=v; paint(v);
+  });
+  var ids=['signin','register','pending','profile','home','open','records','howto'];
+  for(var i=0;i<ids.length;i++){
+    var el=document.getElementById(('v_')+ids[i]);
+    if(el && !el.classList.contains('hide')){ cur=ids[i]; history.replaceState({hx:cur},''); break; }
+  }
+})();
+</script>
 </body></html>
