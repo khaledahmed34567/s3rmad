@@ -3350,18 +3350,259 @@ window.__t2.TOOLS.push(
 );
 window.__t2.menu();
 
+(function(){
+const G={};
+function rnd(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[rnd(a.length)]}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);const t=a[i];a[i]=a[j];a[j]=t}return a}
+function bestKey(id){return 'yaqez_gbest_'+id}
+function gBest(id){try{return +localStorage.getItem(bestKey(id))||0}catch(e){return 0}}
+function gSave(id,v){try{const b=gBest(id);if(v>b){localStorage.setItem(bestKey(id),String(v));return true}}catch(e){}return false}
+function hud(id){const d=E('div');d.id='gHud-'+id;d.style.cssText='display:flex;gap:16px;flex-wrap:wrap;margin:10px 0;font-size:14px;font-weight:700';return d}
+function hudSet(el,id,score,secs){if(!el)return;el.textContent='';
+el.appendChild(E('span',S3('النقط: ','Score: ')+score));
+el.appendChild(E('span',S3('الوقت: ','Time: ')+secs+'s'));
+el.appendChild(E('span',S3('أفضل نتيجة: ','Best: ')+gBest(id)))}
+function timer(el,id,getScore,onTick){let secs=0;const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}
+secs++;hudSet(el,id,getScore(),secs);if(onTick)onTick(secs)},1000);return()=>clearInterval(iv)}
+function card(){const c=E('div',null,'card');c.style.marginTop='12px';return c}
+function pre(text){const p=E('div',text,null,'direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:12.5px;white-space:pre-wrap;line-height:1.6;max-height:300px;overflow:auto;background:var(--bg2);padding:10px;border-radius:var(--r)');return p}
+function inp(id,ph){const i=E('input');i.id=id;i.type='text';i.placeholder=ph;i.className='ltr';i.dir='ltr';i.autocomplete='off';
+i.style.cssText='flex:1;min-width:180px;padding:9px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';return i}
+function btn(id,ar,en){const b=E('button',S3(ar,en),'btn');b.type='button';b.id=id;return b}
+function again(id,fn){const b=E('button',S3('جولة جديدة','New round'),'btn');b.type='button';b.id=id;b.onclick=fn;return b}
+
+// ================= 1: cipher cracker
+function cipherGame(){
+const words=['SECURITY','PASSWORD','PHISHING','NETWORK','FIREWALL','BACKUP','PRIVACY','MALWARE','ENCRYPT','VERIFY','SARMAD','YAQEZ','INCIDENT','FORENSIC','TOKEN','SESSION'];
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('كاسر الشفرات','Cipher cracker')));
+b.appendChild(E('p',S3('رسالة مشفّرة قدامك. حرّك المفتاح لحد ما تقراها، وبعدين اكتب النص الأصلي أو دوس تحقق.','An encrypted message. Move the key until it reads, then submit.')),'note');
+const score={v:0,secs:0};
+const h=hud('cipher');b.appendChild(h);
+let plain='',mode='caesar',shift=0,vkey='',solved=false,dec=null;
+const stage=E('div');b.appendChild(stage);
+function caesar(t,k){return t.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+k+26)%26+65))}
+function vig(t,k){let out='';let j=0;for(let i=0;i<t.length;i++){const c=t[i];if(c>='A'&&c<='Z'){const s=k.charCodeAt(j%k.length)-65;out+=String.fromCharCode((c.charCodeAt(0)-65-s+26)%26+65);j++}else out+=c}return out}
+function vigEnc(t,k){let out='';let j=0;for(let i=0;i<t.length;i++){const c=t[i];if(c>='A'&&c<='Z'){const s=k.charCodeAt(j%k.length)-65;out+=String.fromCharCode((c.charCodeAt(0)-65+s+26)%26+65);j++}else out+=c}return out}
+function newRound(){solved=false;stage.textContent='';
+plain=shuffle(words.slice()).slice(0,2+rnd(2)).join(' ');
+mode=Math.random()<0.35?'vig':'caesar';
+const ct=mode==='caesar'?(shift=rnd(25)+1,caesar(plain,shift)):(vkey=pick(['KEY','SAFE','LOCK','YAQEZ']),vigEnc(plain,vkey));
+const c=card();
+c.appendChild(E('p',S3('الرسالة المشفّرة','The ciphertext'),'note'));
+const cp=pre(ct);c.appendChild(cp);
+c.appendChild(E('p',S3('النوع: ','Type: ')+(mode==='caesar'?S3('قيصر (إزاحة)','Caesar (shift)'):S3('فيجينير (كلمة مفتاح)','Vigenere (keyword)')),'note'));
+if(mode==='caesar'){
+const rw=E('div',null,'row');const lab=E('span',S3('الإزاحة: ','Shift: '));const out=E('b','0');
+const r=E('input');r.type='range';r.min=0;r.max=25;r.value=0;r.id='gCipherShift';r.style.cssText='flex:1';
+r.oninput=()=>{out.textContent=r.value;pv.textContent=caesar(ct,+r.value)};
+rw.appendChild(lab);rw.appendChild(r);rw.appendChild(out);c.appendChild(rw);
+}else{
+const rw=E('div',null,'row');rw.appendChild(E('span',S3('كلمة المفتاح: ','Key word: ')));
+const ki=inp('gCipherKey','KEY');ki.oninput=()=>{pv.textContent=vig(ct,ki.value.toUpperCase().replace(/[^A-Z]/g,'')||'A')};rw.appendChild(ki);c.appendChild(rw)}
+c.appendChild(E('p',S3('النص اللي طلع','Decoded so far'),'note'));
+const pv=pre(mode==='caesar'?caesar(ct,0):vig(ct,'A'));pv.id='gCipherPv';c.appendChild(pv);
+const rw2=E('div',null,'row');rw2.appendChild(btn('gCipherGo','تحقق','Check'));
+const ans=inp('gCipherAns',S3('اكتب النص الأصلي لو عايز تتأكد','Type the plaintext to confirm'));rw2.appendChild(ans);c.appendChild(rw2);
+const msg=E('p',null,'note');c.appendChild(msg);
+c.querySelector('#gCipherGo').onclick=()=>{
+if(solved)return;
+const guess=ans.value.trim().toUpperCase()||pv.textContent.trim().toUpperCase();
+if(guess===plain){solved=true;const pts=100+Math.max(0,60-score.secs);score.v+=pts;gSave('cipher',score.v);
+msg.textContent=S3('صح. النص كان: ','Correct. It was: ')+plain+' · +'+pts;
+hudSet(h,'cipher',score.v,score.secs);
+c.appendChild(again('gCipherNew',newRound));
+}else{score.v=Math.max(0,score.v-10);msg.textContent=S3('لسه مش مظبوط. جرّب مفتاح تاني.','Not right yet. Try another key.');hudSet(h,'cipher',score.v,score.secs)}};
+stage.appendChild(c)}
+timer(h,'cipher',()=>score.v,s=>score.secs=s);newRound();
+b.appendChild(backBtn())}
+
+// ================= 2: mini CTF
+function ctfGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('مهمة استخراج العلم','Mini CTF')));
+b.appendChild(E('p',S3('فيه علم مخبّي جوه الملف اللي تحت، شكله YQZ{...}. دوّر عليه واكتبه زي ما هو.','A flag shaped YQZ{...} is hidden in the dump below. Find it and type it exactly.')),'note');
+const score={v:0,secs:0};const h=hud('ctf');b.appendChild(h);
+const stage=E('div');b.appendChild(stage);
+let flag='',solved=false;
+function hex(s){return [...s].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')}
+function newRound(){solved=false;stage.textContent='';
+flag='YQZ{'+Array.from({length:8},()=>'0123456789abcdef'[rnd(16)]).join('')+'}';
+const mode=pick(['comment','b64','hex','split']);
+const c=card();
+let dump='',hint='';
+if(mode==='comment'){
+const lines=['<html>','<'+'head>','<title>invoice</title>','<!-- build: 4f2a91 -->','</'+'head>','<body>','<div class="wrap">','<!-- session debug: '+flag+' -->','<p>invoice ready</p>','</div>','</'+'body>','</html>'];
+dump=lines.join('\n');hint=S3('دوّر جوه تعليقات HTML.','Look inside the HTML comments.');
+}else if(mode==='b64'){
+dump='user=khaled\nrole=user\nnote=ok\ntoken='+btoa(flag)+'\ncsrf=9f1c2d\n';hint=S3('فيه قيمة base64، فكّها بالأداة تحت.','One value is base64. Decode it below.');
+}else if(mode==='hex'){
+dump='[header]\nname=dump.bin\nsize=1024\nchecksum='+hex(flag)+'\n[data]\n00 11 22 33\n';hint=S3('فيه قيمة hex، حوّلها بالأداة تحت.','One value is hex. Convert it below.');
+}else{
+const half=Math.ceil(flag.length/2);
+dump='log: start\npart1='+flag.slice(0,half)+'\nnoise=aa11bb22\npart2='+flag.slice(half)+'\nlog: end\n';hint=S3('العلم اتقسّم على سطرين.','The flag is split across two lines.');
+}
+c.appendChild(E('p',S3('نوع الملف: ','File kind: ')+mode,'note'));
+c.appendChild(pre(dump));
+c.appendChild(E('p',hint,'note'));
+const rw=E('div',null,'row');rw.appendChild(E('span',S3('فك تشفير سريع: ','Quick decode: ')));
+const di=inp('gCtfDec','base64 or hex');rw.appendChild(di);
+const db=E('button',S3('فك','Decode'));db.type='button';db.id='gCtfDecGo';rw.appendChild(db);c.appendChild(rw);
+const dout=pre('');dout.id='gCtfDecOut';c.appendChild(dout);
+db.onclick=()=>{const v=di.value.trim();if(!v)return;let r='';
+try{if(/^[0-9a-fA-F\s]+$/.test(v)&&v.replace(/\s/g,'').length%2===0){r=v.replace(/\s/g,'').match(/../g).map(x=>String.fromCharCode(parseInt(x,16))).join('')}
+else{r=atob(v)}}catch(e){r=S3('مش قادر أفكها.','Could not decode that.')}
+dout.textContent=r};
+const rw2=E('div',null,'row');const ai=inp('gCtfAns','YQZ{...}');rw2.appendChild(ai);rw2.appendChild(btn('gCtfGo','تسليم','Submit'));c.appendChild(rw2);
+const msg=E('p',null,'note');c.appendChild(msg);
+c.querySelector('#gCtfGo').onclick=()=>{if(solved)return;
+if(ai.value.trim()===flag){solved=true;const pts=120+Math.max(0,90-score.secs);score.v+=pts;gSave('ctf',score.v);
+msg.textContent=S3('تمام، لقيت العلم. ','Found it. ')+'+'+pts;hudSet(h,'ctf',score.v,score.secs);c.appendChild(again('gCtfNew',newRound))}
+else{msg.textContent=S3('مش هو. بص تاني في الدامب.','Not it. Look again in the dump.')}};
+stage.appendChild(c)}
+timer(h,'ctf',()=>score.v,s=>score.secs=s);newRound();
+b.appendChild(backBtn())}
+
+// ================= 3: spot the fake
+function fakeGame(){
+const brands=[['Sarmad','sarmad.qd.je'],['Misr Bank','misrbank.com.eg'],['Nile Store','nilestore.com'],['FastShip','fastship.co']];
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('اعرف الرسالة المزيفة','Spot the fake')));
+b.appendChild(E('p',S3('رسالتين، واحدة حقيقية وواحدة نصب. افتح الهيدرز واختار المزيفة.','Two messages, one real and one phishing. Open the headers and pick the fake.')),'note');
+const score={v:0,secs:0};const h=hud('fake');b.appendChild(h);
+const stage=E('div');b.appendChild(stage);
+let solved=false;
+function newRound(){solved=false;stage.textContent='';
+const br=pick(brands);const realSide=rnd(2);
+const subj=S3('تأكيد عملية على حسابك','Confirm activity on your account');
+const mkReal=()=>({from:br[0]+' <support@'+br[1]+'>',rp:'<support@'+br[1]+'>',rt:'<support@'+br[1]+'>',recv:'mail.'+br[1]+' (10.20.30.40) by mx.google.com',body:S3('دخلت من جهاز جديد؟ لو مش انت، غيّر كلمة السر من التطبيق.','Signed in from a new device? If it was not you, change your password in the app.')});
+const mkFake=()=>{const look=br[1].replace('.','-');
+const f={from:br[0]+' <security@'+look+'-secure.net>',rp:'<bounce@mail-relay-ru.ru>',rt:'<'+br[0].toLowerCase().replace(/ /g,'')+'.help@mailbox-free.com>',recv:'unknown.host-77.ru (185.44.12.9) by mx.google.com',body:S3('حسابك اتقفل مؤقتًا. ادخل من الرابط ده خلال ساعة وإلا هيتشال.','Your account is locked. Sign in from this link within an hour or it will be removed.')};return f};
+const real=mkReal(),fake=mkFake();
+const items=realSide===0?[real,fake]:[fake,real];
+const c=card();
+c.appendChild(E('p',S3('الموضوع: ','Subject: ')+subj,'note'));
+items.forEach((it,idx)=>{
+const box1=E('div');box1.style.cssText='border:1px solid var(--line);border-radius:var(--r);padding:10px;margin:8px 0;background:var(--bg2)';
+box1.appendChild(E('p',S3('المرسل: ','From: '),'note'));
+const f1=document.createElement('bdi');f1.dir='ltr';f1.textContent=it.from;box1.appendChild(f1);
+box1.appendChild(E('p',it.body,null,'margin:8px 0'));
+const det=document.createElement('details');const s=document.createElement('summary');s.textContent=S3('الهيدرز','Headers');s.style.cssText='cursor:pointer';det.appendChild(s);
+det.appendChild(pre('Return-Path: '+it.rp+'\nReply-To: '+it.rt+'\nReceived: from '+it.recv));
+box1.appendChild(det);
+const pickB=E('button',S3('دي المزيفة','This one is fake'));pickB.type='button';pickB.id='gFakePick'+idx;pickB.className='btn';pickB.style.marginTop='8px';
+pickB.onclick=()=>{if(solved)return;solved=true;
+const isFake=it===fake;
+if(isFake){const pts=100+Math.max(0,60-score.secs);score.v+=pts;gSave('fake',score.v);
+box1.style.borderColor='#c8442b';c.appendChild(E('p',S3('صح، دي المزيفة. ','Correct, that is the fake. ')+S3('السبب: ','Why: ')+'Return-Path '+it.rp+' · Reply-To '+it.rt+' · Received '+it.recv,'note'))}
+else{box1.style.borderColor='#2f7d4f';c.appendChild(E('p',S3('لأ، دي الحقيقية. المزيفة هي التانية: ','No, that one is real. The fake was the other one: ')+'Return-Path '+fake.rp+' · Reply-To '+fake.rt,'note'))}
+hudSet(h,'fake',score.v,score.secs);c.appendChild(again('gFakeNew',newRound))};
+box1.appendChild(pickB);c.appendChild(box1)});
+stage.appendChild(c)}
+timer(h,'fake',()=>score.v,s=>score.secs=s);newRound();
+b.appendChild(backBtn())}
+
+// ================= 4: cracking race
+function raceGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('سباق كسر كلمة السر','Cracking race')));
+b.appendChild(E('p',S3('مهاجم بيجرّب 10 مليار محاولة في الثانية. اكتب كلمة سر تصمد 30 ثانية من غير ما تتكسر.','An attacker tries 10 billion guesses a second. Type a password that holds for 30 seconds.')),'note');
+const score={v:0,secs:0};const h=hud('race');b.appendChild(h);
+const c=card();b.appendChild(c);
+const rw=E('div',null,'row');rw.appendChild(E('span',S3('كلمة السر: ','Password: ')));
+const pi=inp('gRacePw','');pi.type='text';rw.appendChild(pi);c.appendChild(rw);
+const stat=pre('');stat.id='gRaceStat';c.appendChild(stat);
+const barOut=E('div');barOut.style.cssText='height:14px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);overflow:hidden;margin:8px 0';
+const barFill=E('div');barFill.style.cssText='height:100%;width:0;background:var(--accent);transition:width .2s';barOut.appendChild(barFill);c.appendChild(barOut);
+const msg=E('p',null,'note');c.appendChild(msg);
+let space=0,startedAt=0,over=false,held=0;
+function charset(p){let n=0;if(/[a-z]/.test(p))n+=26;if(/[A-Z]/.test(p))n+=26;if(/[0-9]/.test(p))n+=10;if(/[^A-Za-z0-9]/.test(p))n+=33;return n}
+function calc(){const p=pi.value;space=charset(p);
+const bits=p.length?Math.round(p.length*Math.log2(Math.max(space,1))):0;
+const total=Math.pow(Math.max(space,1),p.length);
+const secsFast=total/1e10,secsOnline=total/1e4;
+const fmt=s=>s<1?'<1 s':s<60?Math.round(s)+' s':s<3600?Math.round(s/60)+' min':s<86400?Math.round(s/3600)+' h':s<31536000?Math.round(s/86400)+' d':Math.round(s/31536000)+' y';
+stat.textContent=S3('الطول: ','Length: ')+p.length+' · '+S3('مساحة الحروف: ','Charset: ')+space+' · '+S3('الإنتروبي: ','Entropy: ')+bits+' bits\n'+
+S3('هاش سريع (10 مليار/ث): ','Fast hash (10B/s): ')+fmt(secsFast)+'\n'+S3('تخمين أونلاين (10 آلاف/ث): ','Online guessing (10k/s): ')+fmt(secsOnline);
+startedAt=Date.now();held=0;over=false;barFill.style.width='0%';msg.textContent='';}
+pi.oninput=calc;
+const iv=setInterval(()=>{if(!stat.isConnected){clearInterval(iv);return}
+if(!startedAt||over||!pi.value)return;
+const el=(Date.now()-startedAt)/1000;const total=Math.pow(Math.max(space,1),pi.value.length);
+const pct=Math.min(100,el*1e10/total*100);barFill.style.width=pct.toFixed(2)+'%';
+held=el;
+if(pct>=100){over=true;const bits=Math.round(pi.value.length*Math.log2(Math.max(space,1)));
+msg.textContent=S3('اتكسرت بعد ','Cracked after ')+el.toFixed(1)+'s · '+S3('جرب كلمة أطول أو فيها رموز.','Try something longer, or with symbols.')}
+else if(el>=30){over=true;const bits=Math.round(pi.value.length*Math.log2(Math.max(space,1)));
+const pts=bits*8;score.v+=pts;gSave('race',score.v);hudSet(h,'race',score.v,score.secs);
+msg.textContent=S3('صمدت 30 ثانية. النقط: ','Held 30 seconds. Points: ')+pts}
+},200);
+timer(h,'race',()=>score.v,s=>score.secs=s);
+b.appendChild(backBtn())}
+
+// ================= 5: log hunter
+function logGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('صايد المتسلل','Log hunter')));
+b.appendChild(E('p',S3('لوج سيرفر فيه IP واحد بيسرق. لاقيه واكتبه.','One IP in this server log is intruding. Find it and type it.')),'note');
+const score={v:0,secs:0};const h=hud('logh');b.appendChild(h);
+const stage=E('div');b.appendChild(stage);
+let culprit='',solved=false;
+function ip(){return [rnd(200)+10,rnd(255),rnd(255),rnd(250)+2].join('.')}
+function newRound(){solved=false;stage.textContent='';
+culprit=ip();const others=[ip(),ip(),ip()];
+const lines=[];
+const paths=['/index.html','/login','/admin','/api/v1/user','/img/logo.png','/search?q=test','/favicon.ico'];
+for(let i=0;i<16;i++){
+const t='2026-12-04T'+String(10+rnd(6)).padStart(2,'0')+':'+String(rnd(60)).padStart(2,'0')+':'+String(rnd(60)).padStart(2,'0')+'Z';
+const who=rnd(5)===0?culprit:pick(others);
+const st=rnd(3)===0?'404':'200';
+lines.push(t+' '+who+' GET '+pick(paths)+' '+st)}
+for(let i=0;i<6;i++){
+const t='2026-12-04T11:'+String(20+i).padStart(2,'0')+':0'+rnd(9)+'Z';
+lines.push(t+' '+culprit+' POST /admin/login '+(i<4?'401':'200'))}
+shuffle(lines);
+const c=card();
+c.appendChild(E('p',S3('سطور اللوج','Log lines'),'note'));
+const filter=inp('gLogFilter',S3('فلتر (اكتب جزء من السطر)','Filter (part of a line)'));
+const view=pre(lines.join('\n'));view.id='gLogView';
+filter.oninput=()=>{const q=filter.value.trim();view.textContent=q?lines.filter(l=>l.indexOf(q)>=0).join('\n'):lines.join('\n')};
+c.appendChild(filter);c.appendChild(view);
+const rw=E('div',null,'row');const ai=inp('gLogAns','185.44.12.9');rw.appendChild(ai);rw.appendChild(btn('gLogGo','تسليم','Submit'));c.appendChild(rw);
+const msg=E('p',null,'note');c.appendChild(msg);
+c.querySelector('#gLogGo').onclick=()=>{if(solved)return;
+if(ai.value.trim()===culprit){solved=true;const pts=100+Math.max(0,90-score.secs);score.v+=pts;gSave('logh',score.v);
+msg.textContent=S3('صح. ','Correct. ')+culprit+' · +'+pts;hudSet(h,'logh',score.v,score.secs);c.appendChild(again('gLogNew',newRound))}
+else{msg.textContent=S3('مش هو. دوّر على IP بيجرّب /admin/login كتير.','Not it. Look for an IP hammering /admin/login.')}};
+stage.appendChild(c)}
+timer(h,'logh',()=>score.v,s=>score.secs=s);newRound();
+b.appendChild(backBtn())}
+
+G.cipher=cipherGame;G.ctf=ctfGame;G.fake=fakeGame;G.race=raceGame;G.logh=logGame;
+window.__t2.TOOLS.push(
+{id:'cipher',n:{ar:'كاسر الشفرات',en:'Cipher cracker'},d:{ar:'رسالة مشفّرة بمفتاح، حرّكه لحد ما تقراها.',en:'An encrypted message; move the key until it reads.'},f:cipherGame},
+{id:'ctf',n:{ar:'مهمة استخراج العلم',en:'Mini CTF'},d:{ar:'علم مخبّي في دامب، دوّر عليه واستخرجه.',en:'A flag hidden in a dump; dig it out.'},f:ctfGame},
+{id:'fake',n:{ar:'اعرف المزيفة',en:'Spot the fake'},d:{ar:'رسالتين، افتح الهيدرز واختار النصب.',en:'Two messages; open the headers and pick the phish.'},f:fakeGame},
+{id:'race',n:{ar:'سباق كسر كلمة السر',en:'Cracking race'},d:{ar:'اقاوم مهاجم بيجرّب 10 مليار في الثانية.',en:'Hold out against an attacker at 10 billion a second.'},f:raceGame},
+{id:'logh',n:{ar:'صايد المتسلل',en:'Log hunter'},d:{ar:'لاقي الـIP اللي بيتسلل في اللوج.',en:'Find the intruding IP in the log.'},f:logGame}
+);
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
-const CATMAP={};CAT_DATA.forEach(k=>CATMAP[k]='data');CAT_ASK.forEach(k=>CATMAP[k]='ask');
-let curCat='data';try{const c0=localStorage.getItem('yaqez_toolcat');if(c0==='old')curCat='old'}catch(e){}
+const CAT_GAME=['cipher','ctf','fake','race','logh'];
+const CATMAP={};CAT_DATA.forEach(k=>CATMAP[k]='data');CAT_ASK.forEach(k=>CATMAP[k]='ask');CAT_GAME.forEach(k=>CATMAP[k]='game');
+let curCat='data';try{const c0=localStorage.getItem('yaqez_toolcat');if(c0==='old'||c0==='game')curCat=c0}catch(e){}
 let catBusy=false;
 function chipBtn(id,label,on){const c=E('button',label);c.type='button';c.id='tCat-'+id;
 c.style.cssText='padding:7px 13px;border-radius:99px;border:1px solid '+(on?'transparent':'var(--line)')+';background:'+(on?'var(--accent)':'var(--bg)')+';color:'+(on?'#fff':'var(--fg)')+';font:inherit;font-size:13px;cursor:pointer';return c}
 function catRender(){const tb=document.getElementById('toolsBox');if(!tb)return;catBusy=true;
 tb.textContent='';
 const bar=E('div');bar.id='tCatBar';bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px';
-[['data',S3('أدوات عملية','Practical tools')],['old',S3('قديمة','Old')]].forEach(c=>{
+[['data',S3('أدوات عملية','Practical tools')],['game',S3('ألعاب عملية','Hands-on games')],['old',S3('قديمة','Old')]].forEach(c=>{
 const chip=chipBtn(c[0],c[1],curCat===c[0]);chip.onclick=()=>{curCat=c[0];try{localStorage.setItem('yaqez_toolcat',curCat)}catch(e){}catRender()};bar.appendChild(chip)});
 tb.appendChild(bar);
 const T=window.__t2.TOOLS;
@@ -3369,7 +3610,7 @@ const addTool=(parent,t)=>{const bt=E('button',t.n[L],'opt');bt.type='button';bt
 bt.style.cssText='display:block;width:100%;text-align:start;margin:8px 0 2px';
 bt.onclick=()=>{const tb2=document.querySelector('.tabs button[data-p="tools"]');if(tb2)tb2.click();window.__t2.open(t.id)};
 parent.appendChild(bt);parent.appendChild(E('p',t.d[L],'note'))};
-if(curCat!=='old'){
+if(curCat==='data'){
 const sec=E('div');sec.className='card';sec.style.margin='10px 0 14px';
 sec.appendChild(E('h4',S3('أدوات بتعالج مدخلاتك','Tools that process your input'),null,'margin:0 0 4px'));
 sec.appendChild(E('p',S3('كل أداة بتاخد حاجة منك وتطلعلك نتيجة أو ملف.','Each one takes something from you and gives back a result or a file.'),'note'));
@@ -3382,6 +3623,12 @@ det.appendChild(E('p',S3('أدوات من نسخ قديمة بتسأل أسئل�
 const oldWrap=E('div');oldWrap.id='tOldList';
 T.filter(t=>(CATMAP[t.id]||'data')==='ask').forEach(t=>addTool(oldWrap,t));
 det.appendChild(oldWrap);tb.appendChild(det);
+}else if(curCat==='game'){
+const gsec=E('div');gsec.className='card';gsec.style.margin='10px 0 14px';
+gsec.appendChild(E('h4',S3('ألعاب عملية','Hands-on games'),null,'margin:0 0 4px'));
+gsec.appendChild(E('p',S3('كل لعبة بتولّد جولة جديدة، وبتحسب نقطتك ووقتك وأفضل نتيجة على جهازك.','Each game generates a fresh round and keeps your score, time and best on this device.'),'note'));
+T.filter(t=>(CATMAP[t.id]||'data')==='game').forEach(t=>addTool(gsec,t));
+tb.appendChild(gsec)
 }else{
 const sec=E('div');sec.className='card';sec.style.margin='10px 0 14px';
 sec.appendChild(E('h4',S3('قديمة (ألعاب وأسئلة)','Old (games and questions)'),null,'margin:0 0 4px'));
