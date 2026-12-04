@@ -4201,6 +4201,95 @@ window.__t2.TOOLS.push({id:'guard',n:{ar:'حارس الشبكة',en:'Network gua
 })();
 
 
+/* Batch 1 rebuilt kids games: real play loops, no quizzes. */
+(function(){
+var KID='<svg viewBox="0 0 40 60" width="34" height="52"><circle cx="20" cy="12" r="9" fill="#3a6ea5"/><rect x="10" y="22" width="20" height="24" rx="6" fill="#3a6ea5"/><rect x="12" y="46" width="6" height="12" rx="3" fill="#2a4f78"/><rect x="22" y="46" width="6" height="12" rx="3" fill="#2a4f78"/></svg>';
+var BADG='<svg viewBox="0 0 40 60" width="34" height="52"><circle cx="20" cy="12" r="9" fill="#c8442b"/><rect x="10" y="22" width="20" height="24" rx="6" fill="#c8442b"/><rect x="12" y="46" width="6" height="12" rx="3" fill="#8f2f1d"/><rect x="22" y="46" width="6" height="12" rx="3" fill="#8f2f1d"/></svg>';
+var DOOR='<svg viewBox="0 0 60 90" width="54" height="80"><rect x="6" y="6" width="48" height="78" rx="6" fill="#b8860b"/><rect x="14" y="14" width="32" height="62" rx="4" fill="#f7edd2"/><circle cx="42" cy="48" r="3" fill="#b8860b"/></svg>';
+function shell(title,desc,id){var b=box();b.textContent='';
+b.appendChild(E('h3',S3(title[0],title[1])));
+b.appendChild(E('p',S3(desc[0],desc[1]),'note'));
+var hud=E('div');hud.id=id+'Hud';hud.style.cssText='display:flex;gap:16px;flex-wrap:wrap;font-weight:800;margin:8px 0;font-size:15px';b.appendChild(hud);
+var area=E('div');area.id=id+'Area';area.style.cssText='position:relative;height:400px;overflow:hidden;border-radius:18px;border:2px solid var(--line);background:linear-gradient(180deg,#eaf0f6,#f7f3ea);touch-action:none;user-select:none';b.appendChild(area);
+return {b:b,hud:hud,area:area}}
+function bestOf(k){try{return +localStorage.getItem('yaqez_gbest_'+k)||0}catch(e){return 0}}
+function saveBest(k,v){try{if(v>bestOf(k))localStorage.setItem('yaqez_gbest_'+k,String(v))}catch(e){}}
+
+/* ---- conveyor sort: items ride a belt, tap to grab, tap a bin to file them */
+function k2sort(){var S=shell(['فرز الحزام','The sorting belt'],['حاجات جاية على الحزام. المس الحاجة تمسكها، وبعدين المس الصندوق الصح قبل ما الحزام يخلص.','Things come down the belt. Tap an item to grab it, then tap the right box before the belt ends.'],'gSort');
+var st={items:[],score:0,lives:3,level:1,run:false,spawn:0,last:0,sel:null};
+var POOL=[['كلمة سر طويلة',1],['رابط غريب',0],['صورة قطة',1],['حد بيطلب صورتك',0],['لعبة من متجر رسمي',1],['رسالة كسبت فلوس',0],['ماما بتكلمك',1],['حد بيقولك سر',0]];
+function hud(){S.hud.textContent='';S.hud.appendChild(E('span',S3('النقط: ','Score: ')+st.score));S.hud.appendChild(E('span',S3('قلوب: ','Lives: ')+st.lives));S.hud.appendChild(E('span',S3('مستوى: ','Level: ')+st.level))}
+var belt=E('div');belt.style.cssText='position:absolute;left:0;right:0;top:0;height:230px;background:repeating-linear-gradient(90deg,#e6ded0 0 26px,#efe8d8 26px 52px);border-bottom:3px dashed #c9c0aa';S.area.appendChild(belt);
+var bins=E('div');bins.style.cssText='position:absolute;left:0;right:0;bottom:0;height:150px;display:flex;gap:10px;padding:10px';
+var bSafe=E('button',S3('آمن','Safe'));bSafe.id='gSortSafe';bSafe.style.cssText='flex:1;border-radius:16px;border:3px solid #2f7d4f;background:#e2efe6;font:inherit;font-size:18px;font-weight:800;cursor:pointer';
+var bBad=E('button',S3('خطر','Danger'));bBad.id='gSortBad';bBad.style.cssText='flex:1;border-radius:16px;border:3px solid #c8442b;background:#f7e2da;font:inherit;font-size:18px;font-weight:800;cursor:pointer';
+bins.appendChild(bSafe);bins.appendChild(bBad);S.area.appendChild(bins);
+function drop(want){if(!st.sel)return;var it=st.sel;st.sel=null;it.el.style.outline='none';
+if(it.safe===want){st.score+=10;saveBest('k2sort',st.score)}else{st.lives--}
+it.el.remove();st.items=st.items.filter(function(x){return x!==it});hud();
+if(st.lives<=0)over()}
+bSafe.onclick=function(){drop(1)};bBad.onclick=function(){drop(0)};
+function spawn(){var p=POOL[Math.floor(Math.random()*POOL.length)];
+var el=document.createElement('button');el.type='button';el.textContent=S3(p[0],p[0]);
+el.style.cssText='position:absolute;top:'+(20+Math.random()*150)+'px;right:-140px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap';
+var it={el:el,safe:p[1],x:-140};
+el.onclick=function(e){e.stopPropagation();st.sel=it;[].forEach.call(S.area.querySelectorAll('button'),function(x){x.style.outline=''});el.style.outline='3px solid var(--accent)'};
+S.area.appendChild(el);st.items.push(it);return it}
+function over(){st.run=false;var o=document.createElement('div');o.id='gSortOver';
+o.style.cssText='position:absolute;inset:0;background:rgba(247,243,234,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800';
+o.appendChild(E('p',S3('خلصت. نقطك: ','Game over. Score: ')+st.score,null,'font-size:20px'));
+var a=E('button',S3('العب تاني','Play again'),'btn');a.type='button';a.id='gSortAgain';a.onclick=function(){o.remove();start()};o.appendChild(a);S.area.appendChild(o)}
+function step(ts){if(!st.run)return;if(!st.last)st.last=ts;var dt=Math.min(50,ts-st.last);st.last=ts;
+st.spawn-=dt;if(st.spawn<=0){st.spawn=Math.max(900,2000-st.level*180);spawn()}
+var sp=(0.045+st.level*0.012)*dt, w=S.area.clientWidth||360;
+for(var i=st.items.length-1;i>=0;i--){var it=st.items[i];if(it===st.sel)continue;it.x+=sp;it.el.style.right=Math.min(w-120,it.x)+'px';
+if(it.x>w-120){it.el.remove();st.items.splice(i,1);st.lives--;hud();if(st.lives<=0){over();return}}}
+if(st.score>=st.level*100)st.level++;
+hud();requestAnimationFrame(step)}
+function start(){st.run=true;st.last=0;st.spawn=0;st.score=0;st.lives=3;st.level=1;st.sel=null;
+st.items.forEach(function(i){i.el.remove()});st.items=[];hud();requestAnimationFrame(step)}
+var go=E('button',S3('ابدأ','Start'),'btn');go.type='button';go.id='gSortGo';go.onclick=function(){go.remove();start()};S.b.appendChild(go);
+window.__k2sort={st:st,start:start,spawn:spawn,drop:drop};
+hud();S.b.appendChild(backBtn())}
+
+/* ---- street: steer the kid to the safe door, avoid the stranger */
+function k2street(){var S=shell(['الشارع','The street'],['حرّك العيل بإصبعك لحد باب البيت، وابعد عن الغريب اللي جاي.','Steer the kid to the door and keep away from the stranger.'],'gSt');
+var st={x:.12,tx:.12,score:0,lives:3,level:1,run:false,last:0,stranger:.9,sdir:-1};
+var door=E('div');door.innerHTML=DOOR;door.style.cssText='position:absolute;left:6px;bottom:6px';S.area.appendChild(door);
+var kid=E('div');kid.id='gStKid';kid.innerHTML=KID;kid.style.cssText='position:absolute;bottom:10px;width:34px;height:52px;will-change:left';S.area.appendChild(kid);
+var bad=E('div');bad.id='gStBad';bad.innerHTML=BADG;bad.style.cssText='position:absolute;bottom:10px;width:34px;height:52px;will-change:left';S.area.appendChild(bad);
+function hud(){S.hud.textContent='';S.hud.appendChild(E('span',S3('النقط: ','Score: ')+st.score));S.hud.appendChild(E('span',S3('قلوب: ','Lives: ')+st.lives));S.hud.appendChild(E('span',S3('مستوى: ','Level: ')+st.level));S.hud.appendChild(E('span',S3('أحسن: ','Best: ')+bestOf('k2street')))}
+function draw(){var w=S.area.clientWidth||360;kid.style.left=(st.x*w-17)+'px';bad.style.left=(st.stranger*w-17)+'px'}
+S.area.addEventListener('pointermove',function(e){var r=S.area.getBoundingClientRect();st.tx=Math.min(.95,Math.max(.02,(e.clientX-r.left)/r.width))});
+S.area.addEventListener('pointerdown',function(e){var r=S.area.getBoundingClientRect();st.tx=Math.min(.95,Math.max(.02,(e.clientX-r.left)/r.width))});
+document.addEventListener('keydown',function(e){if(!S.area.isConnected)return;
+if(e.key==='ArrowLeft')st.tx=Math.max(.02,st.tx-.08);if(e.key==='ArrowRight')st.tx=Math.min(.95,st.tx+.08)});
+function reset(){st.stranger=Math.random()<.5?.92:.02;st.sdir=st.stranger>.5?-1:1;st.x=.12;st.tx=.12;draw()}
+function over(){st.run=false;var o=document.createElement('div');o.id='gStOver';
+o.style.cssText='position:absolute;inset:0;background:rgba(247,243,234,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800';
+o.appendChild(E('p',S3('خلصت. نقطك: ','Game over. Score: ')+st.score,null,'font-size:20px'));
+var a=E('button',S3('العب تاني','Play again'),'btn');a.type='button';a.id='gStAgain';a.onclick=function(){o.remove();start()};o.appendChild(a);S.area.appendChild(o)}
+function step(ts){if(!st.run)return;if(!st.last)st.last=ts;var dt=Math.min(50,ts-st.last);st.last=ts;
+st.x+=(st.tx-st.x)*0.18;
+st.stranger+=st.sdir*(0.00010+st.level*0.00005)*dt;
+if(st.stranger<.02){st.stranger=.02;st.sdir=1}if(st.stranger>.94){st.stranger=.94;st.sdir=-1}
+if(Math.abs(st.stranger-st.x)<.075){st.lives--;S.area.style.boxShadow='inset 0 0 0 5px #c8442b';setTimeout(function(){S.area.style.boxShadow=''},200);reset();hud();
+if(st.lives<=0){over();return}}
+if(st.x<.10){st.score+=15;saveBest('k2street',st.score);if(st.score>=st.level*90)st.level++;reset();hud()}
+draw();requestAnimationFrame(step)}
+function start(){st.run=true;st.last=0;st.score=0;st.lives=3;st.level=1;reset();hud();requestAnimationFrame(step)}
+var go=E('button',S3('ابدأ','Start'),'btn');go.type='button';go.id='gStGo';go.onclick=function(){go.remove();start()};S.b.appendChild(go);
+window.__k2street={st:st,start:start,reset:reset};
+hud();reset();S.b.appendChild(backBtn())}
+
+window.__t2.TOOLS.push(
+{id:'k2sort',n:{ar:'فرز الحزام',en:'Sorting belt'},d:{ar:'امسك الحاجة وحطها في الصندوق الصح قبل الحزام ما يخلص.',en:'Grab items and file them before the belt ends.'},f:k2sort},
+{id:'k2street',n:{ar:'الشارع',en:'The street'},d:{ar:'وصّل العيل للباب وابعد عن الغريب.',en:'Get the kid to the door, dodge the stranger.'},f:k2street}
+);
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -5323,7 +5412,7 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
 var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat'];
-var KIDS=['guard','kmatch','kpass','kscene','klinks','kadult'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
 function L2(){try{return localStorage.getItem('yaqez_lang')||'ar'}catch(e){return 'ar'}}
