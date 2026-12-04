@@ -4141,6 +4141,66 @@ window.__t2.TOOLS.push(
 })();
 
 
+/* Sample real game: Network guard. Movement, dodging, catching, score, levels, lives. */
+(function(){
+var SVG_SHIELD='<svg viewBox="0 0 64 64" width="58" height="58"><path d="M32 4l22 8v18c0 14-10 24-22 30C20 54 10 44 10 30V12z" fill="#c8442b" stroke="#8f2f1d" stroke-width="3"/><path d="M32 14l14 5v11c0 9-6 16-14 21-8-5-14-12-14-21V19z" fill="#f7f3ea" opacity=".9"/></svg>';
+var SVG_GOOD='<svg viewBox="0 0 40 40" width="34" height="34"><rect x="4" y="10" width="32" height="22" rx="5" fill="#2f7d4f"/><rect x="9" y="15" width="22" height="4" rx="2" fill="#e2efe6"/><rect x="9" y="22" width="14" height="4" rx="2" fill="#e2efe6"/></svg>';
+var SVG_BAD='<svg viewBox="0 0 40 40" width="36" height="36"><circle cx="20" cy="20" r="14" fill="#c8442b"/><circle cx="20" cy="20" r="7" fill="#5a1a10"/><path d="M6 12l6 4M34 12l-6 4M6 28l6-4M34 28l-6-4" stroke="#8f2f1d" stroke-width="3" stroke-linecap="round"/></svg>';
+function guardGame(){
+var b=box();b.textContent='';
+b.appendChild(E('h3',S3('حارس الشبكة','Network guard')));
+b.appendChild(E('p',S3('حرّك الدرع بإصبعك أو بالأسهم. اقبض على الباكيت الأخضر وابعد عن الفيروس الأحمر.','Move the shield with your finger or the arrow keys. Catch the green packets, dodge the red virus.'),'note'));
+var hud=E('div');hud.id='gGuardHud';hud.style.cssText='display:flex;gap:16px;flex-wrap:wrap;font-weight:800;margin:8px 0;font-size:15px';b.appendChild(hud);
+var area=E('div');area.id='gGuardArea';area.style.cssText='position:relative;height:420px;overflow:hidden;border-radius:18px;border:2px solid var(--line);background:linear-gradient(180deg,#eaf0f6 0%,#f7f3ea 60%,#efe8d8 100%);touch-action:none;user-select:none';b.appendChild(area);
+var net=E('div');net.style.cssText='position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,#c9c0aa 0 8px,transparent 8px 16px)';area.appendChild(net);
+var shield=E('div');shield.id='gGuardShield';shield.innerHTML=SVG_SHIELD;shield.style.cssText='position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:58px;height:58px;will-change:left';area.appendChild(shield);
+var best=+(function(){try{return +localStorage.getItem('yaqez_gbest_guard')||0}catch(e){return 0}})();
+var st={x:.5,lives:3,score:0,level:1,items:[],run:false,last:0,spawn:0,over:false};
+function hudSet(){hud.textContent='';hud.appendChild(E('span',S3('النقط: ','Score: ')+st.score));hud.appendChild(E('span',S3('قلوب: ','Lives: ')+st.lives));hud.appendChild(E('span',S3('مستوى: ','Level: ')+st.level));hud.appendChild(E('span',S3('أحسن: ','Best: ')+best))}
+function place(){shield.style.left=(st.x*100)+'%'}
+function spawn(kind){var it={k:kind||(Math.random()<.62?'good':'bad'),x:.1+Math.random()*.8,y:-40,el:document.createElement('div')};
+it.el.innerHTML=it.k==='good'?SVG_GOOD:SVG_BAD;
+it.el.style.cssText='position:absolute;width:36px;height:36px;left:'+(it.x*100)+'%;top:'+it.y+'px;will-change:top';
+area.appendChild(it.el);st.items.push(it);return it}
+function step(ts){
+if(!st.run)return;
+if(!st.last)st.last=ts;var dt=Math.min(50,ts-st.last);st.last=ts;
+st.spawn-=dt;var gap=Math.max(320,760-st.level*70);
+if(st.spawn<=0){st.spawn=gap;spawn()}
+var sp=(0.11+st.level*0.035)*dt;
+var aw=area.clientWidth||360,sh=shield.getBoundingClientRect(),ar=area.getBoundingClientRect();
+for(var i=st.items.length-1;i>=0;i--){var it=st.items[i];it.y+=sp;it.el.style.top=it.y+'px';
+var ix=ar.left+it.x*aw, iy=ar.top+it.y;
+var hit=(iy+34>sh.top-ar.top+ar.top-ar.top)&&(iy<sh.bottom-ar.top)&&(ix+30>sh.left)&&(ix<sh.right);
+if(it.y>=(ar.height-70)&&it.y<=ar.height-8&&ix+30>sh.left&&ix<sh.right){
+if(it.k==='good'){st.score+=10;if(st.score>best){best=st.score;try{localStorage.setItem('yaqez_gbest_guard',String(best))}catch(e){}}}
+else{st.lives--;area.style.boxShadow='inset 0 0 0 4px #c8442b';setTimeout(function(){area.style.boxShadow=''},160)}
+it.el.remove();st.items.splice(i,1);hudSet();continue}
+if(it.y>ar.height+40){it.el.remove();st.items.splice(i,1)}
+}
+if(st.score>=st.level*100){st.level++;hudSet()}
+if(st.lives<=0){st.run=false;over();return}
+hudSet();requestAnimationFrame(step)}
+function over(){st.over=true;var o=document.createElement('div');o.id='gGuardOver';
+o.style.cssText='position:absolute;inset:0;background:rgba(247,243,234,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800';
+o.appendChild(E('p',S3('خلصت. نقطك: ','Game over. Score: ')+st.score,null,'font-size:20px'));
+var again=E('button',S3('العب تاني','Play again'),'btn');again.type='button';again.id='gGuardAgain';
+again.onclick=function(){o.remove();start()};o.appendChild(again);area.appendChild(o)}
+function start(){st.run=true;st.last=0;st.spawn=0;st.lives=3;st.score=0;st.level=1;st.over=false;
+st.items.forEach(function(i){i.el.remove()});st.items=[];hudSet();requestAnimationFrame(step)}
+area.addEventListener('pointermove',function(e){var r=area.getBoundingClientRect();st.x=Math.min(.94,Math.max(.06,(e.clientX-r.left)/r.width));place()});
+area.addEventListener('pointerdown',function(e){var r=area.getBoundingClientRect();st.x=Math.min(.94,Math.max(.06,(e.clientX-r.left)/r.width));place()});
+document.addEventListener('keydown',function(e){if(!area.isConnected)return;
+if(e.key==='ArrowLeft'){st.x=Math.max(.06,st.x-.08);place()}
+if(e.key==='ArrowRight'){st.x=Math.min(.94,st.x+.08);place()}});
+var go=E('button',S3('ابدأ','Start'),'btn');go.type='button';go.id='gGuardGo';go.onclick=function(){go.remove();start()};b.appendChild(go);
+window.__guard={st:st,start:start,spawn:spawn,place:place};
+place();hudSet();
+b.appendChild(backBtn())}
+window.__t2.TOOLS.push({id:'guard',n:{ar:'حارس الشبكة',en:'Network guard'},d:{ar:'اقبض على الباكيت وابعد عن الفيروس.',en:'Catch packets, dodge the virus.'},f:guardGame});
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -5263,7 +5323,7 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
 var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat'];
-var KIDS=['kmatch','kpass','kscene','klinks','kadult'];
+var KIDS=['guard','kmatch','kpass','kscene','klinks','kadult'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
 function L2(){try{return localStorage.getItem('yaqez_lang')||'ar'}catch(e){return 'ar'}}
