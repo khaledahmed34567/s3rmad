@@ -11443,5 +11443,15 @@ function qrCanvas(text,px){const q=qrcode(0,'M');q.addData(text);q.make();const 
   addEventListener('hashchange',function(){ setTimeout(function(){ decorate(); decorateCourses(); decorateLesson(); },600); });
 })();
 </script>
+<style id="sl-nosel">html,body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,option,[contenteditable="true"],[contenteditable=""],[contenteditable="plaintext-only"]{-webkit-user-select:text;-moz-user-select:text;user-select:text}
+img,video,canvas{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}</style>
+<script id="sl-nosel-js">(function(){function ok(t){for(var n=t;n&&n.nodeType===1;n=n.parentNode){var g=(n.tagName||"").toLowerCase();if(g==="input"||g==="textarea"||g==="select"||n.isContentEditable===true)return true;}return false;}
+function guard(ev){document.addEventListener(ev,function(e){if(!ok(e.target))e.preventDefault();},true);}
+guard("selectstart");guard("copy");guard("cut");guard("contextmenu");
+document.addEventListener("dragstart",function(e){var t=e.target;if(!t)return;var g=(t.tagName||"").toLowerCase();if(g==="img"||g==="canvas"||g==="video"||!ok(e.target))e.preventDefault();},true);
+document.addEventListener("mousedown",function(e){if(e.button===2&&!ok(e.target))e.preventDefault();},true);
+})();</script>
+<style id="sl-noprint">@media print{html,body{background:#fff!important}body{visibility:hidden!important}body::before{content:"طباعة هذه الصفحة غير متاحة. اقرأ المحتوى على منصة سرمد ليرننج، أو نزّل شهادتك من صفحة الشهادة.";visibility:visible;display:block;position:fixed;top:28px;right:28px;left:28px;font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;color:#111;text-align:right;direction:rtl}body::after{content:"Printing this page is not available. Read the content on Sarmad Learning, or download your certificate from the certificate page.";visibility:visible;display:block;position:fixed;top:96px;right:28px;left:28px;font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:#333;text-align:left;direction:ltr}}</style>
 </body>
 </html>
