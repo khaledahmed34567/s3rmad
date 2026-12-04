@@ -1,0 +1,138 @@
+{
+ "version": 2,
+ "booklets": [
+  {
+   "key": "sarmad",
+   "ar": "سرمد",
+   "en": "Sarmad",
+   "files": {
+    "ar": {
+     "id": "SBK-SARMAD-AR",
+     "sha256": "12c56df3f61dcb72371ae6fd0f3bbeb023d8f4959cf1961e53816b563b486f49",
+     "bytes": 796202,
+     "date": "2026-12-04"
+    },
+    "en": {
+     "id": "SBK-SARMAD-EN",
+     "sha256": "35a2d75cb4bcc26d58a9d7db96c529df7f9548542f9b089679c1eb23486b52f3",
+     "bytes": 777561,
+     "date": "2026-12-04"
+    }
+   }
+  },
+  {
+   "key": "learning",
+   "ar": "سرمد ليرننج",
+   "en": "Sarmad Learning",
+   "files": {
+    "ar": {
+     "id": "SBK-LEARNING-AR",
+     "sha256": "c57e86f9f8389b72c8503e8906890e57b0587ea7c528f7cbd2b715d7f2e8414c",
+     "bytes": 378106,
+     "date": "2026-12-04"
+    },
+    "en": {
+     "id": "SBK-LEARNING-EN",
+     "sha256": "2512054f1d040dd3b45005fd303009ae608856c5823ddee5bc350289bb4a9c4c",
+     "bytes": 364056,
+     "date": "2026-12-04"
+    }
+   }
+  },
+  {
+   "key": "tamm",
+   "ar": "تم",
+   "en": "Tamm",
+   "files": {
+    "ar": {
+     "id": "SBK-TAMM-AR",
+     "sha256": "5899cde8f409f3a76249f00e75200ab06ece4c77d178c374931bbc5f24485f96",
+     "bytes": 501596,
+     "date": "2026-12-04"
+    },
+    "en": {
+     "id": "SBK-TAMM-EN",
+     "sha256": "88d3f5cb10d7d07be8880e665edebfc351184dbb9629a6b062ab6f5fb8cabf10",
+     "bytes": 472812,
+     "date": "2026-12-04"
+    }
+   }
+  },
+  {
+   "key": "raqeem",
+   "ar": "رقيم",
+   "en": "Raqeem",
+   "files": {
+    "ar": {
+     "id": "SBK-RAQEEM-AR",
+     "sha256": "13ee88fd1abfddd3f97c62f14d0f15de9ceca283db5c92ec7e5d5974545b0214",
+     "bytes": 562109,
+     "date": "2026-12-04"
+    },
+    "en": {
+     "id": "SBK-RAQEEM-EN",
+     "sha256": "1f779c0e758167cacdb25f6393377a24a1c9947fd606dac8077e8740fa5565bb",
+     "bytes": 514172,
+     "date": "2026-12-04"
+    }
+   }
+  },
+  {
+   "key": "injedni",
+   "ar": "انجدني",
+   "en": "Injedni",
+   "files": {
+    "ar": {
+     "id": "SBK-INJEDNI-AR",
+     "sha256": "15b19263a4a9fe8c92208a2e9ae9bf94fe2d711290bf1cbca4c9681153f55f8b",
+     "bytes": 674795,
+     "date": "2026-12-04"
+    },
+    "en": {
+     "id": "SBK-INJEDNI-EN",
+     "sha256": "1df8192b97245df493b52145e8ec820908a19a04203bdb5f0b60e89198b9ff9a",
+     "bytes": 657127,
+     "date": "2026-12-04"
+    }
+   }
+  },
+  {
+   "key": "najdetak",
+   "ar": "نَجدِتك",
+   "en": "Najdetak",
+   "files": {
+    "ar": {
+     "id": "SBK-NAJDETAK-AR",
+     "sha256": "1ae54cd8dd9ec3ef4bd2172a9f82e6d2a974551ce39bf74937a2ad42fc827485",
+     "bytes": 536197,
+     "date": "2026-12-04"
+    },
+    "en": {
+     "id": "SBK-NAJDETAK-EN",
+     "sha256": "2f0411d7d1ccefd5a2eec0718b9edc62ec91e8464eddd908de7ed5a739a34d31",
+     "bytes": 524985,
+     "date": "2026-12-04"
+    }
+   }
+  },
+  {
+   "key": "tabshark",
+   "ar": "تابشارك",
+   "en": "TabShark",
+   "files": {
+    "ar": {
+     "id": "SBK-TABSHARK-AR",
+     "sha256": "e0373360d0333957a94021bb3a7eb7abdd2645171a9d36b242f1459dd40fd9b8",
+     "bytes": 660513,
+     "date": "2026-12-04"
+    },
+    "en": {
+     "id": "SBK-TABSHARK-EN",
+     "sha256": "062e2793acd1c877618807e2af878393f5a9a747e771a8d38c6f538b58569b27",
+     "bytes": 453421,
+     "date": "2026-12-04"
+    }
+   }
+  }
+ ]
+}
