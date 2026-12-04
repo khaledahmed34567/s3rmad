@@ -3395,6 +3395,260 @@ const isMenu=[].slice.call(tb.querySelectorAll('button')).some(b=>b.textContent=
 if(!isMenu)return;
 setTimeout(()=>{if(catBusy)return;const tb2=document.getElementById('toolsBox');if(tb2&&!tb2.querySelector('#tCatBar')&&[].slice.call(tb2.querySelectorAll('button')).some(b=>b.textContent===tx('open')))catRender()},0)});
 obs.observe(document.body,{childList:true,subtree:true});
+(function(){
+
+// ---- feature 250: JSON to CSV
+function j2cTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('تحويل JSON إلى CSV','JSON to CSV')));
+b.appendChild(E('p',S3('الصق JSON (مصفوفة كائنات) وهنطلعلك CSV يفتح في إكسل.','Paste JSON (an array of objects) and get CSV that opens in a spreadsheet.'),'note'));
+const ta=E('textarea');ta.id='tJ2cIn';ta.rows=6;ta.placeholder='[{"name":"a","age":3}]';ta.className='ltr';ta.dir='ltr';ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(ta);
+const go=E('button',S3('حوّل','Convert'),'btn');go.id='tJ2cGo';go.type='button';b.appendChild(go);
+const out=E('div');out.id='tJ2cOut';b.appendChild(out);
+const cell=v=>{let s=(v===null||v===undefined)?'':(typeof v==='object'?JSON.stringify(v):String(v));
+return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+go.onclick=()=>{out.textContent='';let data;
+try{data=JSON.parse(ta.value)}catch(e){out.appendChild(E('p',S3('JSON غير صالح: ','Invalid JSON: ')+e.message,'note'));return}
+if(!Array.isArray(data))data=[data];
+const head=[];data.forEach(o=>{if(o&&typeof o==='object')Object.keys(o).forEach(k=>{if(head.indexOf(k)<0)head.push(k)})});
+if(!head.length){out.appendChild(E('p',S3('مفيش كائنات في البيانات.','No objects in the data.'),'note'));return}
+const rows=[head.map(cell).join(',')].concat(data.map(o=>head.map(h=>cell(o?o[h]:'')).join(',')));
+const csv=rows.join('\n');
+const pre=E('pre',csv,null,'direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:12px;overflow:auto;max-height:300px;background:var(--bg2);padding:10px;border-radius:12px');pre.id='tJ2cPre';out.appendChild(pre);
+const rw=E('div',null,'row');rw.appendChild(cpb(csv));
+const db=E('button',S3('نزّل CSV','Download CSV'),'btn');db.id='tJ2cDl';db.type='button';
+db.onclick=()=>{const bl=new Blob([csv],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(bl);dl(u,'yaqez-data.csv');setTimeout(()=>URL.revokeObjectURL(u),4000)};
+rw.appendChild(db);out.appendChild(rw);
+out.appendChild(E('p',S3('الصفوف: ','Rows: ')+data.length+' · '+S3('الأعمدة: ','columns: ')+head.length,'note'))};
+b.appendChild(backBtn())}
+
+// ---- feature 251: text diff
+function diffTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('قارن نسختين من نص','Compare two versions of a text')));
+b.appendChild(E('p',S3('الصق النسخة القديمة والجديدة وهنبيّن السطور اللي اتغيرت.','Paste the old and new version and we show which lines changed.'),'note'));
+const a=E('textarea');a.id='tDiffA';a.rows=4;a.placeholder=S3('النسخة القديمة','Old version');a.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);margin-bottom:6px';b.appendChild(a);
+const c=E('textarea');c.id='tDiffB';c.rows=4;c.placeholder=S3('النسخة الجديدة','New version');c.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(c);
+const go=E('button',S3('قارن','Compare'),'btn');go.id='tDiffGo';go.type='button';b.appendChild(go);
+const out=E('div');out.id='tDiffOut';b.appendChild(out);
+go.onclick=()=>{out.textContent='';
+const A=a.value.split('\n'),B=c.value.split('\n');
+if(A.length>600||B.length>600){out.appendChild(E('p',S3('النص طويل جدًا للمقارنة هنا.','The text is too long to compare here.'),'note'));return}
+const n=A.length,m=B.length;
+const dp=[];for(let i=0;i<=n;i++){dp.push(new Array(m+1).fill(0))}
+for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+let i=0,j=0,add=0,del=0,same=0;const rows=[];
+while(i<n&&j<m){if(A[i]===B[j]){rows.push(['same',A[i]]);i++;j++;same++}
+else if(dp[i+1][j]>=dp[i][j+1]){rows.push(['del',A[i]]);i++;del++}
+else{rows.push(['add',B[j]]);j++;add++}}
+while(i<n){rows.push(['del',A[i]]);i++;del++}
+while(j<m){rows.push(['add',B[j]]);j++;add++}
+const card=E('div',null,'card');card.style.marginTop='10px';
+const pre=E('div');pre.id='tDiffRes';pre.style.cssText='direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:13px;white-space:pre-wrap;max-height:340px;overflow:auto';
+rows.forEach(r=>{const line=E('div',(r[0]==='add'?'+ ':r[0]==='del'?'- ':'  ')+r[1]);
+line.style.cssText='padding:2px 6px;border-radius:6px;'+(r[0]==='add'?'background:#e6f2e8;color:#2e6b3a':r[0]==='del'?'background:#fbe9e6;color:#c8442b':'color:var(--muted)');
+pre.appendChild(line)});
+card.appendChild(pre);
+card.appendChild(E('p',S3('متطابق: ','Same: ')+same+' · '+S3('اتشال: ','removed: ')+del+' · '+S3('اتضاف: ','added: ')+add,'note'));
+out.appendChild(card)};
+b.appendChild(backBtn())}
+
+// ---- feature 252: image resizer
+function resizeTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('تصغير الصورة لمقاس محدد','Resize an image to exact dimensions')));
+b.appendChild(E('p',S3('حدد العرض والارتفاع بالسنتيمتر الرقمي (بكسل) وهنطلعلك الصورة بالمقاس.','Set the width and height in pixels and get the image at that size.'),'note'));
+const fi=E('input');fi.id='tRsFile';fi.type='file';fi.accept='image/*';b.appendChild(fi);
+const rw=E('div',null,'row');
+const wi=E('input');wi.id='tRsW';wi.type='number';wi.min='16';wi.max='4000';wi.placeholder='width';wi.style.cssText='width:110px;padding:8px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';
+const hi=E('input');hi.id='tRsH';hi.type='number';hi.min='16';hi.max='4000';hi.placeholder='height';hi.style.cssText='width:110px;padding:8px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';
+rw.appendChild(wi);rw.appendChild(hi);b.appendChild(rw);
+const out=E('div');out.id='tRsOut';b.appendChild(out);
+let img=null;
+fi.onchange=()=>{const f=fi.files[0];if(!f)return;out.textContent='';
+img=new Image();img.onload=()=>{wi.value=wi.value||img.naturalWidth;hi.value=hi.value||img.naturalHeight;
+out.appendChild(E('p',S3('المقاس الأصلي: ','Original: ')+img.naturalWidth+'×'+img.naturalHeight,'note'));run()};
+img.onerror=()=>out.appendChild(E('p',S3('مش قادر يقرا الصورة.','Could not read the image.'),'note'));
+img.src=URL.createObjectURL(f)};
+const run=()=>{if(!img)return;const w=Math.max(16,Math.min(4000,+wi.value||img.naturalWidth)),h=Math.max(16,Math.min(4000,+hi.value||img.naturalHeight));
+const cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(img,0,0,w,h);
+const old=document.getElementById('tRsCard');if(old)old.remove();
+const card=E('div',null,'card');card.id='tRsCard';card.style.marginTop='10px';
+card.appendChild(E('p',S3('المقاس الجديد: ','New size: ')+w+'×'+h,'note'));
+const rw2=E('div',null,'row');const db=E('button',S3('نزّل PNG','Download PNG'),'btn');db.id='tRsDl';db.type='button';
+db.onclick=()=>dl(cv.toDataURL('image/png'),'yaqez-'+w+'x'+h+'.png');rw2.appendChild(db);card.appendChild(rw2);out.appendChild(card)};
+wi.oninput=run;hi.oninput=run;
+b.appendChild(backBtn())}
+
+// ---- feature 253: timestamp converter
+function tsTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('محوّل التاريخ والوقت','Date and time converter')));
+b.appendChild(E('p',S3('حوّل بين التاريخ الميلادي والطابع الزمني (unix)، وشوف التوقيت المحلي وUTC.','Convert between a date and a unix timestamp, and see local and UTC time.'),'note'));
+const inp=E('input');inp.id='tTsIn';inp.type='text';inp.placeholder='1733500000 or 2026-12-04T22:00:00';inp.className='ltr';inp.dir='ltr';inp.autocomplete='off';inp.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(inp);
+const rw=E('div',null,'row');
+const now=E('button',S3('الوقت الحالي','Now'));now.id='tTsNow';now.type='button';now.onclick=()=>{inp.value=Math.floor(Date.now()/1000);run()};
+rw.appendChild(now);b.appendChild(rw);
+const out=E('div');out.id='tTsOut';b.appendChild(out);
+const run=()=>{const v=inp.value.trim();out.textContent='';if(!v)return;
+let d=null;
+if(/^\d{9,13}$/.test(v))d=new Date(v.length===13?+v:+v*1000);
+else{const t=Date.parse(v);if(!isNaN(t))d=new Date(t)}
+const card=E('div',null,'card');card.style.marginTop='10px';
+if(!d||isNaN(d.getTime())){card.appendChild(E('p',S3('مش قادر أفهم التاريخ ده. جرّب صيغة 2026-12-04T22:00:00.','Could not read that date. Try 2026-12-04T22:00:00.'),'note'))}
+else{
+const rows=[['Unix (s)',Math.floor(d.getTime()/1000)],['Unix (ms)',d.getTime()],
+['ISO / UTC',d.toISOString()],
+[S3('محلي','Local'),d.toLocaleString('ar-EG',{dateStyle:'full',timeStyle:'short'})],
+[S3('اليوم','Weekday'),d.toLocaleDateString('ar-EG',{weekday:'long'})]];
+rows.forEach(r=>{const line=E('div',null,null,'margin:4px 0;direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:13px');
+line.textContent=r[0]+': '+r[1];card.appendChild(line)})}
+out.appendChild(card)};
+inp.oninput=run;
+b.appendChild(backBtn())}
+
+// ---- feature 254: secure token generator
+function tokTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('توليد مفاتيح عشوائية','Random token generator')));
+b.appendChild(E('p',S3('مفاتيح آمنة للمراسلة أو للاختبار، بتتولد على جهازك.','Secure tokens for messaging or testing, generated on your device.'),'note'));
+const sel=E('select');sel.id='tTokType';[['hex32','HEX 32'],['hex64','HEX 64'],['uuid','UUID v4'],['b64','Base64 URL 24']].forEach((t,i)=>{const o=E('option',t[1]);o.value=t[0];sel.appendChild(o)});sel.style.cssText='width:100%;box-sizing:border-box;margin-bottom:8px;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(sel);
+const go=E('button',S3('ولّد 5','Generate 5'),'btn');go.id='tTokGo';go.type='button';b.appendChild(go);
+const out=E('div');out.id='tTokOut';b.appendChild(out);
+const rnd=n=>{const u=new Uint8Array(n);crypto.getRandomValues(u);return u};
+go.onclick=()=>{const t=sel.value;out.textContent='';const list=[];
+for(let i=0;i<5;i++){
+if(t==='uuid'){const u=rnd(16);u[6]=(u[6]&0x0f)|0x40;u[8]=(u[8]&0x3f)|0x80;
+const h=[...u].map(x=>x.toString(16).padStart(2,'0')).join('');
+list.push(h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20))}
+else if(t==='b64'){list.push(u8ToB64(rnd(18)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''))}
+else{const n=t==='hex32'?16:32;list.push([...rnd(n)].map(x=>x.toString(16).padStart(2,'0')).join(''))}}
+const card=E('div',null,'card');card.style.marginTop='10px';
+const pre=E('div',list.join('\n'),null,'direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:13px;white-space:pre-wrap');pre.id='tTokList';card.appendChild(pre);
+const rw=E('div',null,'row');rw.appendChild(cpb(list.join('\n')));card.appendChild(rw);
+out.appendChild(card)};
+b.appendChild(backBtn())}
+
+// ---- feature 255: find and replace
+function replTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('استبدال نص في دفعة','Find and replace')));
+b.appendChild(E('p',S3('بدّل كلمة أو نمط في نص طويل، مع خيار التعبيرات النمطية وحساسية الحروف.','Replace a word or pattern across a long text, with regex and case options.'),'note'));
+const ta=E('textarea');ta.id='tRepIn';ta.rows=5;ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(ta);
+const rw=E('div',null,'row');
+const fi=E('input');fi.id='tRepFind';fi.type='text';fi.placeholder=S3('دوّر على','Find');fi.style.cssText='flex:1;padding:8px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';
+const ri=E('input');ri.id='tRepWith';ri.type='text';ri.placeholder=S3('بدّل بـ','Replace with');ri.style.cssText='flex:1;padding:8px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';
+rw.appendChild(fi);rw.appendChild(ri);b.appendChild(rw);
+const rw2=E('div',null,'row');
+const cbRe=E('input');cbRe.type='checkbox';cbRe.id='tRepRegex';const lbRe=E('label',S3('تعبير نمطي','Regex'));lbRe.htmlFor='tRepRegex';lbRe.style.cssText='cursor:pointer';
+const cbCi=E('input');cbCi.type='checkbox';cbCi.id='tRepCase';const lbCi=E('label',S3('حساس للحروف','Match case'));lbCi.htmlFor='tRepCase';lbCi.style.cssText='cursor:pointer';
+rw2.appendChild(cbRe);rw2.appendChild(lbRe);rw2.appendChild(cbCi);rw2.appendChild(lbCi);b.appendChild(rw2);
+const go=E('button',S3('استبدل','Replace'),'btn');go.id='tRepGo';go.type='button';b.appendChild(go);
+const out=E('div');out.id='tRepOut';b.appendChild(out);
+go.onclick=()=>{out.textContent='';const find=fi.value;if(!find)return;
+let re;try{re=cbRe.checked?new RegExp(find,cbCi.checked?'g':'gi'):new RegExp(find.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),cbCi.checked?'g':'gi')}
+catch(e){out.appendChild(E('p',S3('التعبير النمطي غلط: ','Bad regex: ')+e.message,'note'));return}
+let count=0;const res=ta.value.replace(re,m=>{count++;return ri.value});
+const card=E('div',null,'card');card.style.marginTop='10px';
+const pre=E('div',res,null,'white-space:pre-wrap;line-height:1.8;max-height:300px;overflow:auto');pre.id='tRepRes';card.appendChild(pre);
+const rw3=E('div',null,'row');rw3.appendChild(cpb(res));card.appendChild(rw3);
+card.appendChild(E('p',S3('عدد الاستبدالات: ','Replacements: ')+count,'note'));
+out.appendChild(card)};
+b.appendChild(backBtn())}
+
+// ---- feature 256: Arabic-Indic digits
+function digTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('الأرقام العربية والإنجليزية','Arabic and Western digits')));
+b.appendChild(E('p',S3('حوّل ١٢٣ إلى 123 والعكس، في أي نص.','Turn ١٢٣ into 123 and back, inside any text.'),'note'));
+const ta=E('textarea');ta.id='tDigIn';ta.rows=4;ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(ta);
+const rw=E('div',null,'row');
+const toW=E('button',S3('عربي ← إنجليزي','Arabic to Western'));toW.id='tDigToW';toW.type='button';
+const toA=E('button',S3('إنجليزي ← عربي','Western to Arabic'));toA.id='tDigToA';toA.type='button';
+rw.appendChild(toW);rw.appendChild(toA);b.appendChild(rw);
+const out=E('div');out.id='tDigOut';b.appendChild(out);
+const conv=(s,dir)=>{const ar='٠١٢٣٤٥٦٧٨٩',fa='۰۱۲۳۴۵۶۷۸۹';
+if(dir==='w'){return s.replace(/[٠-٩۰-۹]/g,c=>{const i=ar.indexOf(c);return String(i>=0?i:fa.indexOf(c))})}
+return s.replace(/[0-9]/g,c=>ar[+c])};
+const show=s=>{out.textContent='';const card=E('div',null,'card');card.style.marginTop='10px';
+const pre=E('div',s,null,'white-space:pre-wrap;line-height:1.8');pre.id='tDigRes';card.appendChild(pre);
+const rw2=E('div',null,'row');rw2.appendChild(cpb(s));card.appendChild(rw2);out.appendChild(card)};
+toW.onclick=()=>show(conv(ta.value,'w'));
+toA.onclick=()=>show(conv(ta.value,'a'));
+b.appendChild(backBtn())}
+
+// ---- feature 257: colour picker from an image
+function pickTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('لون من صورة','Colour from an image')));
+b.appendChild(E('p',S3('حمّل صورة واضغط على أي نقطة فيها وهنطلعلك كود اللون.','Load an image and tap any point to get its colour code.'),'note'));
+const fi=E('input');fi.id='tPickFile';fi.type='file';fi.accept='image/*';b.appendChild(fi);
+const out=E('div');out.id='tPickOut';b.appendChild(out);
+fi.onchange=()=>{const f=fi.files[0];if(!f)return;out.textContent='';
+const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');const maxW=800;const sc=Math.min(1,maxW/img.naturalWidth);
+cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);
+const cx=cv.getContext('2d');cx.drawImage(img,0,0,cv.width,cv.height);
+cv.id='tPickCv';cv.style.cssText='max-width:100%;border:1px solid var(--line);border-radius:12px;cursor:crosshair';
+const sw=E('div');sw.id='tPickSw';sw.style.cssText='width:56px;height:56px;border-radius:12px;border:1px solid var(--line);display:inline-block;vertical-align:middle';
+const info=E('p',null,'note');info.id='tPickInfo';
+cv.onclick=e=>{const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;
+const x=Math.min(cv.width-1,Math.max(0,Math.floor((e.clientX-r.left)*(cv.width/r.width)))),y=Math.min(cv.height-1,Math.max(0,Math.floor((e.clientY-r.top)*(cv.height/r.height))));
+const d=cx.getImageData(x,y,1,1).data;const hex='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
+sw.style.background=hex;info.textContent=hex.toUpperCase()+' · rgb('+d[0]+', '+d[1]+', '+d[2]+')'};
+out.appendChild(cv);const rw=E('div',null,'row');rw.appendChild(sw);rw.appendChild(info);out.appendChild(rw);
+out.appendChild(E('p',S3('دوس على الصورة عند اللون اللي عايزه.','Tap the image at the colour you want.'),'note'))};
+img.onerror=()=>out.appendChild(E('p',S3('مش قادر يقرا الصورة.','Could not read the image.'),'note'));
+img.src=URL.createObjectURL(f)};
+b.appendChild(backBtn())}
+
+// ---- feature 258: file type inspector
+function ftypeTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('نوع الملف الحقيقي','What the file really is')));
+b.appendChild(E('p',S3('حمّل ملف وهنقولك نوعه من أول بايتات، وهل امتداده مطابق ولا متغيّر.','Load a file and we tell you its real type from the first bytes, and whether the extension matches.'),'note'));
+const fi=E('input');fi.id='tFtFile';fi.type='file';b.appendChild(fi);
+const out=E('div');out.id='tFtOut';b.appendChild(out);
+const SIG=[[[0xff,0xd8,0xff],'JPEG','jpg,jpeg'],[[0x89,0x50,0x4e,0x47],'PNG','png'],[[0x47,0x49,0x46,0x38],'GIF','gif'],[[0x25,0x50,0x44,0x46],'PDF','pdf'],[[0x50,0x4b,0x03,0x04],'ZIP / DOCX / XLSX','zip,docx,xlsx,pptx,apk'],[[0x1f,0x8b],'GZIP','gz,tgz'],[[0x52,0x49,0x46,0x46],'RIFF (WAV/AVI)','wav,avi,webp'],[[0x7f,0x45,0x4c,0x46],'ELF binary','elf,so,bin'],[[0x4d,0x5a],'Windows EXE','exe,dll'],[[0x49,0x44,0x33],'MP3','mp3'],[[0x00,0x00,0x00],'MP4 / MOV','mp4,mov,m4a']];
+fi.onchange=async()=>{const f=fi.files[0];if(!f)return;out.textContent='';
+const head=new Uint8Array(await f.slice(0,16).arrayBuffer());
+let kind='نص أو نوع مش معروف',exts='';
+SIG.forEach(s=>{const ok=s[0].every((v,i)=>head[i]===v);if(ok&&kind.indexOf('مش معروف')>=0){kind=s[1];exts=s[2]}});
+if(kind.indexOf('مش معروف')>=0&&head.every(b=>b===0x20||b===0x0a||b===0x0d||(b>=0x20&&b<0x7f)||b>=0x80)){kind='نص (TXT/HTML/JSON)';exts='txt,html,json,csv'}
+const ext=(f.name.split('.').pop()||'').toLowerCase();
+const match=exts?exts.split(',').indexOf(ext)>=0:false;
+const card=E('div',null,'card');card.style.marginTop='10px';
+card.appendChild(E('p',S3('النوع الحقيقي: ','Real type: ')+kind,'note'));
+const extLine=E('p',S3('الامتداد: ','Extension: '),'note');const extB=document.createElement('bdi');extB.dir='ltr';extB.textContent='.'+ext;extLine.appendChild(extB);extLine.appendChild(document.createTextNode(' · '+S3('الحجم: ','size: ')+(f.size<1024?f.size+' B':(f.size/1024).toFixed(1)+' KB')));card.appendChild(extLine);
+card.appendChild(E('p',match?S3('الامتداد مطابق للنوع.','The extension matches the type.'):S3('الامتداد مش مطابق للنوع الحقيقي — خد بالك قبل ما تفتحه.','The extension does not match the real type. Be careful before opening it.'),'note'));
+const byLine=E('p',S3('أول بايتات: ','First bytes: '),'note');const byB=document.createElement('bdi');byB.dir='ltr';byB.textContent=[...head.slice(0,8)].map(x=>x.toString(16).padStart(2,'0')).join(' ');byLine.appendChild(byB);card.appendChild(byLine);
+out.appendChild(card)};
+b.appendChild(backBtn())}
+
+// ---- feature 259: text statistics
+function statTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('إحصائيات نص','Text statistics')));
+b.appendChild(E('p',S3('عدد الحروف والكلمات والسطور ووقت القراءة.','Characters, words, lines and reading time.'),'note'));
+const ta=E('textarea');ta.id='tStatIn';ta.rows=6;ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(ta);
+const out=E('div');out.id='tStatOut';b.appendChild(out);
+const run=()=>{const s=ta.value;out.textContent='';
+const words=s.trim()?s.trim().split(/\s+/).length:0;
+const lines=s?s.split('\n').length:0;
+const uniq=s.trim()?new Set(s.trim().split(/\s+/)).size:0;
+const mins=Math.max(1,Math.round(words/200));
+const card=E('div',null,'card');card.style.marginTop='10px';
+[[S3('الحروف','Characters'),s.length],[S3('من غير مسافات','Without spaces'),s.replace(/\s/g,'').length],[S3('الكلمات','Words'),words],[S3('كلمات مختلفة','Unique words'),uniq],[S3('السطور','Lines'),lines],[S3('وقت القراءة','Reading time'),mins+' '+S3('دقيقة','min')]].forEach(r=>{
+const line=E('div',null,null,'margin:4px 0');line.textContent=r[0]+': '+r[1];card.appendChild(line)});
+out.appendChild(card)};
+ta.oninput=run;
+b.appendChild(backBtn())}
+
+// ---- register pack 6
+window.__t2.TOOLS.push(
+{id:'j2c',n:{ar:'JSON إلى CSV',en:'JSON to CSV'},d:{ar:'حوّل بيانات JSON لجدول يفتح في إكسل.',en:'Turn JSON data into a table that opens in a spreadsheet.'},f:j2cTool},
+{id:'diff',n:{ar:'قارن نصين',en:'Compare two texts'},d:{ar:'شوف السطور اللي اتغيرت بين نسختين.',en:'See which lines changed between two versions.'},f:diffTool},
+{id:'resize',n:{ar:'تصغير لمقاس محدد',en:'Resize to exact size'},d:{ar:'حدد العرض والارتفاع بالسنتيمتر الرقمي.',en:'Set the width and height in pixels.'},f:resizeTool},
+{id:'tsconv',n:{ar:'محوّل التاريخ',en:'Date converter'},d:{ar:'بين التاريخ والطابع الزمني.',en:'Between a date and a unix timestamp.'},f:tsTool},
+{id:'token',n:{ar:'مفاتيح عشوائية',en:'Random tokens'},d:{ar:'HEX وUUID لمفاتيح آمنة.',en:'HEX and UUID for safe keys.'},f:tokTool},
+{id:'replace',n:{ar:'استبدال نص',en:'Find and replace'},d:{ar:'بدّل كلمة أو تعبير نمطي في نص طويل.',en:'Replace a word or regex across a long text.'},f:replTool},
+{id:'digits',n:{ar:'أرقام عربية وإنجليزية',en:'Arabic and Western digits'},d:{ar:'حوّل ١٢٣ إلى 123 والعكس.',en:'Turn ١٢٣ into 123 and back.'},f:digTool},
+{id:'pick',n:{ar:'لون من صورة',en:'Colour from an image'},d:{ar:'دوس على أي لون في صورة وخد كوده.',en:'Tap any colour in an image and get its code.'},f:pickTool},
+{id:'ftype',n:{ar:'نوع الملف الحقيقي',en:'What the file really is'},d:{ar:'اكشف الملف المتنكر من أول بايتات.',en:'Spot a disguised file from its first bytes.'},f:ftypeTool},
+{id:'stats',n:{ar:'إحصائيات نص',en:'Text statistics'},d:{ar:'حروف وكلمات وسطور ووقت قراءة.',en:'Characters, words, lines and reading time.'},f:statTool}
+);
+
+})();
+
 catRender();
 
 })();
