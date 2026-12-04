@@ -5537,6 +5537,89 @@ window.__BATCHG=D.map(function(c){return c.id});
 })();
 
 
+/* Spell-the-word mechanic: tap the shuffled letters in the right order. */
+(function(){
+var G=window.__GE;
+function S(a,b){return G.S(a,b)}
+function tint(sh,cfg){try{if(cfg.palette&&cfg.palette.length>=2)sh.area.style.background='linear-gradient(180deg,'+cfg.palette[0]+','+cfg.palette[1]+')'}catch(e){}}
+
+G.spellGame=function(cfg){
+  var sh=G.shell(cfg);tint(sh,cfg);
+  var st={run:false,score:0,lives:3,idx:0,word:'',lock:false,round:0};
+  var ans=document.createElement('div');ans.style.cssText='position:absolute;left:8%;right:8%;top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:46px';sh.area.appendChild(ans);
+  var bank=document.createElement('div');bank.style.cssText='position:absolute;left:8%;right:8%;bottom:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap';sh.area.appendChild(bank);
+  function hud(){sh.setHud([S('النقط: ','Score: ')+st.score,S('قلوب: ','Lives: ')+st.lives,S('كلمات: ','Words: ')+st.round,S('مستوى: ','Level: ')+sh.level])}
+  function build(){ans.textContent='';bank.textContent='';var c=cfg.levels[sh.level-1];
+    var pool=cfg.words.filter(function(w){return w.length<=c.len});
+    if(!pool.length)pool=cfg.words;
+    st.word=pool[Math.floor(Math.random()*pool.length)];st.idx=0;st.lock=false;
+    for(var i=0;i<st.word.length;i++){var slot=document.createElement('div');slot.dataset.slot=i;slot.textContent='·';
+      slot.style.cssText='width:40px;height:44px;border-radius:12px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font:inherit;font-weight:800;font-size:20px;color:#3b3629;background:#fdfbf6';
+      ans.appendChild(slot)}
+    var letters=st.word.split('');
+    for(var j=letters.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=letters[j];letters[j]=letters[k];letters[k]=t}
+    letters.forEach(function(ch){var b=document.createElement('button');b.type='button';b.dataset.ch=ch;b.textContent=ch;
+      b.style.cssText='width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:#fff;color:#1a1a1a;font:inherit;font-weight:800;font-size:20px;cursor:pointer';
+      b.onclick=function(){pick(b)};bank.appendChild(b)})
+  }
+  function pick(b){if(!st.run||st.lock||b.disabled)return;
+    var want=st.word.charAt(st.idx);
+    if(b.dataset.ch===want){
+      b.disabled=true;b.style.opacity='.35';
+      var slot=ans.children[st.idx];slot.textContent=want;slot.style.borderColor='#2f7d4f';slot.style.background='#e2efe6';
+      var ad=G.hit(st,true,5);st.score+=ad;st.idx++;hud();
+      if(st.idx>=st.word.length){
+        st.round++;var bonus=10;st.score+=bonus;G.pop(sh.area,'+'+bonus,'#2f7d4f');
+        var c=cfg.levels[sh.level-1];
+        if(st.score>=c.goal){st.run=false;end(true);return}
+        st.lock=true;setTimeout(function(){if(st.run)build()},450);
+      }
+    }else{
+      G.hit(st,false,0);st.lives--;b.style.background='#fbe9e6';b.style.borderColor='#c8442b';
+      G.pop(sh.area,'-1','#c8442b');hud();
+      st.lock=true;setTimeout(function(){b.style.background='#fff';b.style.borderColor='var(--line)';st.lock=false},320);
+      if(st.lives<=0){st.run=false;end(false)}}
+  }
+  function end(won){st.run=false;
+    if(won)sh.finish(st.score,G.starFor(0.5+0.5*Math.min(1,st.lives/3)),function(a){start(a==='next'?sh.level+1:sh.level)});
+    else sh.finish(st.score,0,function(){start(sh.level)})}
+  function start(lv){sh.level=Math.max(1,Math.min(5,lv));st.run=false;st.score=0;st.lives=3;st.idx=0;st.round=0;st.lock=false;
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    sh.drawStrip(sh.level,start);build();hud();st.run=true}
+  sh.start=start;window['__g_'+cfg.id]={st:st,start:start,end:end,pick:pick,ans:ans,bank:bank,shell:sh};
+  hud();sh.drawStrip(1,start);sh.b.appendChild(backBtn());start(1)
+};
+})();
+
+/* Batch H: eight spell-the-word games. */
+(function(){
+var G=window.__GE;function S(a,b){return G.S(a,b)}
+function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.spellGame(cfg)}})}
+function SP(id,n,d,words,pal){return {id:id,n:n,d:d,words:words,palette:pal,
+ levels:[{len:4,goal:80},{len:5,goal:110},{len:6,goal:140},{len:7,goal:170},{len:8,goal:200}]}}
+var D=[
+ SP('kspell',['رتّب الحروف','Order the letters'],['الحروف مبعترة. دوس عليها بالترتيب عشان تكمّل الكلمة.','The letters are scrambled. Tap them in order to finish the word.'],
+   [S('قفل','lock'),S('مفتاح','key'),S('درع','shield'),S('باب','door'),S('شبكة','net'),S('كلمة','word'),S('نسخة','backup'),S('حماية','safety')],['#f7edd2','#f2e6c8']),
+ SP('kspell2',['كلمة السر','The password'],['كمّل كلمات كلمة السر.','Finish the password words.'],
+   [S('رقم','number'),S('رمز','code'),S('بصمة','finger'),S('سري','secret'),S('قوية','strong'),S('تغيير','change'),S('تسريب','leak'),S('تحقق','verify')],['#e2efe6','#d8ece0']),
+ SP('kspell3',['كلمات الشبكة','Network words'],['كمّل كلمات الشبكة.','Finish the network words.'],
+   [S('شبكة','network'),S('رابط','link'),S('موقع','site'),S('رسالة','message'),S('حساب','account'),S('تنبيه','alert'),S('تحديث','update'),S('ملف','file')],['#e2eaf4','#d6e2f0']),
+ SP('kspell4',['كلمات الأمان','Safety words'],['كمّل كلمات الأمان.','Finish the safety words.'],
+   [S('أمان','safety'),S('حماية','protect'),S('نسخة','backup'),S('قفل','lock'),S('مفتاح','key'),S('درع','shield'),S('تحقق','verify'),S('خصوصية','privacy')],['#eee2f5','#e6d8ee']),
+ SP('aspell',['مصطلح أمني','Security term'],['رتّب حروف المصطلح الأمني.','Order the letters of the security term.'],
+   [S('تشفير','encrypt'),S('تصيّد','phishing'),S('ثغرة','exploit'),S('جدار','firewall'),S('منفذ','port'),S('حزمة','packet'),S('صلاحية','permission'),S('شهادة','cert'),S('بصمة','fingerprint'),S('تسريب','leak')],['#e6f2e8','#d8ecdc']),
+ SP('aspell2',['سجل الحادث','Incident log'],['كمّل مصطلحات سجل الحادث.','Finish the incident log terms.'],
+   [S('حادث','incident'),S('أثر','impact'),S('دليل','proof'),S('احتواء','contain'),S('تحليل','analyse'),S('تقرير','report'),S('أثر','impact'),S('دليل','evidence'),S('استجابة','response'),S('إصلاح','fix')],['#f7e2da','#f2d8ce']),
+ SP('aspell3',['مصطلحات الشبكة','Network terms'],['كمّل مصطلحات الشبكة.','Finish the network terms.'],
+   [S('منفذ','port'),S('حزمة','packet'),S('وكيل','proxy'),S('بروتوكول','protocol'),S('حزمة','packet'),S('توجيه','routing'),S('سيرفر','server'),S('وكيل','proxy'),S('شبكة','network'),S('اتصال','session')],['#eaf0f6','#dfe8f2']),
+ SP('aspell4',['مصطلحات الشهادات','Cert terms'],['كمّل مصطلحات الشهادات.','Finish the certificate terms.'],
+   [S('شهادة','cert'),S('نطاق','domain'),S('مفتاح','key'),S('توقيع','signature'),S('سلطة','authority'),S('نطاق','domain'),S('صلاحية','validity'),S('سلسلة','chain'),S('إلغاء','revoke')],['#f7edd2','#efe4c8'])
+];
+D.forEach(reg);
+window.__BATCHH=D.map(function(c){return c.id});
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -6683,8 +6766,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
