@@ -13194,6 +13194,9 @@ var EP='https://sarmad-bot.khaledahmedelbrbary80.workers.dev/anq/admin/mail';
 function $id(i){return document.getElementById(i)}
 function en(){try{return String(document.documentElement.lang||'ar').slice(0,2)==='en'}catch(e){return false}}
 function TT(a,b){return en()?b:a}
+var PORTALS=[['sarmad','سرمد','Sarmad'],['learning','سرمد ليرننج','Sarmad Learning'],['raqeem','رقيم','Raqeem'],['tabshark','تاب شارك','TabShark'],['anqudni','انجدني','Injedni'],['yaqez','يقظ','Yaqez'],['najdetak','نجدتك','Najdetak']];
+function portalOpts(sel){return PORTALS.map(function(p){return '<option value="'+p[0]+'"'+(p[0]===sel?' selected':'')+'>'+TT(p[1],p[2])+'</option>'}).join('')}
+function portalOk(v){for(var i=0;i<PORTALS.length;i++){if(PORTALS[i][0]===v)return true}return false}
 function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]})}
 function shell(){
  return '<div class="mm-card" dir="'+(en()?'ltr':'rtl')+'">'
@@ -13211,6 +13214,7 @@ function shell(){
  +'</div>'
  +'<div class="mm-row">'
  +'<div class="mm-f"><label for="mm-img">'+TT('صورة (اختياري)','Image (optional)')+'</label><input id="mm-img" type="file" accept="image/png,image/jpeg,image/gif,image/webp"><div class="mm-hint">'+TT('PNG أو JPEG أو GIF أو WebP، أقل من 1 ميجا.','PNG, JPEG, GIF or WebP, under 1 MB.')+'</div><div class="mm-thumb" id="mm-thumb" hidden></div></div>'
+ +'<div class="mm-f"><label for="mm-portal">'+TT('البوابة','Portal')+'</label><select id="mm-portal">'+portalOpts('sarmad')+'</select><div class="mm-hint">'+TT('البوابة تحدد الشعار واللون والإيميل المرسل.','The portal decides the logo, the colour and the sender.')+'</div></div>'
  +'<div class="mm-f"><label for="mm-lang">'+TT('لغة الرسالة','Message language')+'</label><select id="mm-lang"><option value="ar">'+TT('عربي','Arabic')+'</option><option value="en">'+TT('إنجليزي','English')+'</option></select></div>'
  +'</div>'
  +'<div class="mm-actions"><button type="button" class="btn sm primary" id="mm-send">'+TT('إرسال','Send')+'</button><button type="button" class="btn sm" id="mm-clear">'+TT('تفريغ','Clear')+'</button></div>'
@@ -13226,7 +13230,10 @@ function errText(code,extra){
  if(code==='url')return TT('الرابط لازم يبدأ بـ http:// أو https://','The link must start with http:// or https://');
  if(code==='image')return TT('الصورة لازم PNG أو JPEG أو GIF أو WebP وأقل من 1 ميجا.','The image must be PNG, JPEG, GIF or WebP and under 1 MB.');
  if(code==='token'||code==='auth')return TT('الجلسة انتهت. اعمل خروج وادخل تاني.','Your session ended. Sign out and sign in again.');
- if(code==='rate'){var w=parseInt(extra,10);return w>0?TT('وصلت حد الإرسال. استنى '+Math.ceil(w/60)+' دقيقة.','Sending limit reached. Wait '+Math.ceil(w/60)+' minute(s).'):TT('وصلت حد الإرسال. استنى شوية وجرب تاني.','Sending limit reached. Wait a bit and try again.');}
+ if(code==='portal')return TT('اختر بوابة من القائمة.','Pick a portal from the list.');
+ if(code==='rate'){var w=parseInt(extra,10),m=w>0?Math.ceil(w/60):0,sc=arguments[2]||'';
+  if(sc==='recipient')return m>0?TT('المستلم ده استلم الحد المسموح (3 رسائل في الساعة). استنى '+m+' دقيقة.','This recipient has had the limit (3 an hour). Wait '+m+' minute(s).'):TT('المستلم ده استلم الحد المسموح (3 رسائل في الساعة).','This recipient has had the limit (3 an hour).');
+  return m>0?TT('وصلت حد الإرسال (20 رسالة في الساعة). استنى '+m+' دقيقة.','Sending limit reached (20 an hour). Wait '+m+' minute(s).'):TT('وصلت حد الإرسال (20 رسالة في الساعة).','Sending limit reached (20 an hour).');}
  if(code==='mail_failed')return TT('الإيميل مبعتش. جرب تاني بعد شوية.','The email did not go out. Try again shortly.');
  return TT('حصلت مشكلة، حاول تاني.','Something went wrong. Try again.');
 }
@@ -13238,7 +13245,7 @@ function pickImage(){
   if(!IMG_OK[mime]) return res({err:'image'});
   if(f.size>MAXB) return res({err:'image'});
   var r=new FileReader();
-  r.onload=function(){ var d=String(r.result||''); if(th){th.innerHTML='<img alt="" src="'+d.replace(/"/g,'&quot;')+'">';th.hidden=false} res({data:d,mime:IMG_OK[mime]}) };
+  r.onload=function(){ var d=String(r.result||''); if(th){th.innerHTML='<img alt="" src="'+d.replace(/"/g,'&quot;')+'">';th.hidden=false} res({data:d,mime:mime}) };
   r.onerror=function(){ res({err:'image'}) };
   r.readAsDataURL(f);
  });
@@ -13255,7 +13262,9 @@ async function send(){
  if(img&&img.err) return st(errText('image'),'err');
  var u=(typeof fbAuth!=='undefined'&&fbAuth)?fbAuth.currentUser:null;
  if(!u) return st(errText('token'),'err');
- var body={to:to,text:text,lang:(($id('mm-lang')||{}).value==='en'?'en':'ar')};
+ var portal=((($id('mm-portal')||{}).value)||'sarmad');
+ if(!portalOk(portal)) return st(errText('portal'),'err');
+ var body={to:to,text:text,lang:(($id('mm-lang')||{}).value==='en'?'en':'ar'),portal:portal};
  var t=(($id('mm-title')||{}).value||'').trim(), s=(($id('mm-subject')||{}).value||'').trim();
  if(t)body.title=t; if(s)body.subject=s;
  if(url){body.linkUrl=url; if(label)body.linkLabel=label;}
@@ -13266,13 +13275,13 @@ async function send(){
   var tok=await u.getIdToken();
   var res=await fetch(EP,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify(body)});
   var j=null; try{j=await res.json()}catch(e){}
-  if(res.ok&&j&&j.ok!==false){ st(TT('اتبعتت','Sent')+(j.id?' — '+TT('رقم الرسالة','Message id')+': '+j.id:''),'ok'); }
+  if(res.ok&&j&&j.ok!==false){ st(TT('اتبعتت','Sent')+' — sent: '+(j.sent!=null?j.sent:1)+(j.id?' — '+TT('رقم الرسالة','Message id')+': '+j.id:''),'ok'); }
   else{
-   var code=(j&&(j.error||j.why))||''; var waitS=(j&&(j.wait||j.retryAfter))||0;
+   var code=(j&&(j.error||j.why))||''; var waitS=(j&&(j.wait||j.retryAfter))||0; var scopeS=(j&&j.scope)||'';
    if(res.status===429)code='rate';
    else if((res.status===401||res.status===403)&&!code)code='token';
    else if(res.status===502)code='mail_failed';
-   st(errText(code,waitS),'err');
+   st(errText(code,waitS,scopeS),'err');
   }
  }catch(e){ st(TT('مفيش اتصال. جرب تاني.','No connection. Try again.'),'err'); }
  busy=false; if(btn){btn.disabled=false;btn.textContent=TT('إرسال','Send')}
