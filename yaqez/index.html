@@ -81,6 +81,7 @@ body.gated.pubver #p-acct{display:none}body.gated.pubver #p-ver{display:block}bo
   <button role="tab" aria-selected="false" data-p="how" data-i="thow">كيفية الاستخدام</button>
   <button role="tab" aria-selected="false" data-p="adv" data-i="z0">اختبار متقدم</button>
   <button role="tab" aria-selected="false" data-p="lab" data-i="lb0">معمل التدريب</button>
+  <button role="tab" aria-selected="false" data-p="tools" data-i="tt0">الأدوات</button>
   <button role="tab" aria-selected="false" data-p="ver" data-i="t7">تحقق من شهادة</button>
 </div>
 
@@ -181,6 +182,10 @@ body.gated.pubver #p-acct{display:none}body.gated.pubver #p-ver{display:block}bo
   <input type="text" id="vid" class="ltr" placeholder="YQZ-XXXXXXXXXX / CRT-XXXXXXXXXX" aria-label="certificate id" autocomplete="off">
   <div class="row"><button class="btn" id="vgo" data-i="check">افحص</button></div>
   <div id="vres"></div>
+</section>
+<section class="panel" id="p-tools">
+  <h2 data-i="tt1">أدوات الأمان</h2>
+  <div id="toolsBox"></div>
 </section>
 </main>
 <footer><img class="lgs" src="data:image/png;base64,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" alt="Sarmad" style="height:24px;width:auto;opacity:.95;display:block;margin:0 auto 8px"><span data-i="foot">يقظ جزء من سرمد. معلومات تعليمية، ومش بديل عن البنك أو الجهات الرسمية.</span></footer>
@@ -1805,10 +1810,10 @@ var qrcode = function() {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let L=localStorage.getItem('yaqez_lang')||'ar';
 const UI={
-ar:{by:'من سرمد',h1:'اعرف النصب قبل ما يوصلك.',sub:'افحص رابط أو رسالة مشبوهة، وتدرّب على كشف الاحتيال، واختبر كلمة سرك. كل ده بيتم على جهازك.',priv:'مفيش حاجة بتتبعت لأي سيرفر، إلا فحص كلمة السر بالطريقة الآمنة (أول 5 حروف من البصمة بس).',t1:'فاحص الروابط',t2:'فاحص الرسائل',t3:'تدريب النصب',t4:'كلمة السر',t5:'قائمة الأمان',t6:'تقدمي',lb0:'معمل التدريب',lb1:'معمل التدريب',z37:'الكل',z38:'رسايل',z39:'صفحات',z40:'محادثات',z41:'راجع اللي غلطت فيه',z42:'الوقت:',z43:'دقيقة',z44:'ثانية',z45:'تلميح',z46:'التمارين الصح:',z47:'انسخ النتيجة',z48:'اتنسخت',z49:'الاختبار المتقدم:',z50:'ناجح',z51:'لسه',z52:'مسح الإحصائيات',z53:'تأكيد المسح',z54:'مشبوه',z55:'سليم',z56:'بص على الروابط، والمهل القصيرة، وأي طلب لكود أو بيانات.',z57:'قارن عنوان الصفحة بالموقع الرسمي، واسأل: ليه الصفحة دي محتاجة البيانات دي؟',z58:'الحل الآمن غالبًا إنك توقف وتتأكد من مصدر تاني.',z21:'تمرين سريع',z22:'علّم على كل جزء مشبوه في الصفحة. سيب الأجزاء السليمة من غير علامة.',z23:'كان لازم تعلّم عليه',z24:'ده كان سليم',z25:'التالي',z27:'اختار ردّك:',z28:'المحتال:',z29:'إنت:',z30:'إجابة صح',z31:'إجابة غلط',z32:'عدد الإجابات الصح ورا بعض:',z33:'اختيارك:',z34:'الأفضل:',z35:'تمرين مش بيتحسب في الاختبار.',z36:'رجوع',z20:'الاختبار المتقدم',z12:'محاولاتك:',z13:'أحسن نتيجة:',z14:'نجحت في الاختبار المتقدم',z15:'لسه منجحتش في الاختبار',z16:'نتيجتك:',z17:'جرّب تاني',z18:'الإجابة الصح:',z19:'مواقف غلطت فيها',z6:'نصب',z7:'حقيقية',z8:'الموقف',z9:'من',z10:'تأكيد',z11:'اختار لكل رسالة: نصب ولا حقيقية.',z0:'اختبار متقدم',z1:'الاختبار المتقدم',z2:'مواقف حقيقية من الحياة اليومية. كل موقف بيتحسب صح لو جاوبت كل أجزائه صح.',z3:'المطلوب للنجاح:',z4:'ابدأ الاختبار',z5:'ده الاختبار اللي شهادة الأمن السيبراني في سرمد ليرننج بتطلبه.',yp:'كمّل من حيث وقفت',yq:'الدرس الجاي:',yo:'سرمد ليرننج',yk:'الرسالة طويلة جدًا. افحص الجزء المشكوك فيه بس.',yj:'مفتاح Caps Lock شغال',yi:'روابط مختصرة في الرسالة:',yf:'وقت التخمين التقريبي:',yg:'أقل من ثانية',yh:'سنين كتير',yl:'دقيقة',ym:'ساعة',yn:'سنة',ya:'الأنواع:',yb:'صغيرة',yc:'كبيرة',yd:'أرقام',ye:'رموز',xj:'عدد الفحوصات اللي عملتها:',xj1:'روابط',xj2:'رسائل',xl:'عدد الروابط في الرسالة:',xw:'عدد الكلمات:',xo:'مفيش إنترنت دلوقتي. الفحص بيشتغل عادي، ما عدا فحص التسريب.',xk:'الرابط ده فيه علامات خطر كتير. متدخلش أي بيانات.',xn:'لو الخطر عالي: متفتحش الرابط ولا ترد، وبلّغ البنك أو الجهة اللي اتنسب لها.',xn2:'لو فيه شك: ادخل على الموقع بنفسك من المتصفح وتأكد.',xn3:'الفحص مش ضمان. خد بالك برضه.',xr:'ابدأ القائمة من جديد',xv:'لصق من الحافظة',xq:'انسخ نتيجتك',xs:'عدد علامات الخطر اللي ظهرت:',xc:'مسح',xe:'جرّب مثال',xe1:'مثال لرابط مشبوه',xe2:'مثال لرسالة نصب',xa:'تفاصيل الرابط',xa1:'البروتوكول',xa2:'الدومين',xa3:'الامتداد',xa4:'المسار',xa5:'الباراميترات',ph2:'ولّد عبارة سر سهلة',plen:'طول كلمة السر المولّدة',phbits:'قوة العبارة',hist:'آخر الفحوصات',histn:'محفوظة على جهازك بس. اضغط على واحد لإعادة فحصه.',histclr:'امسح السجل',t8:'فاحص المرسل',sn:'اكتب إيميل المرسل واسمه الظاهر (لو فيه). بنقارن الاسم بالدومين وبنفحص الدومين.',sph1:'الاسم الظاهر (اختياري)',entersend:'اكتب إيميل المرسل الأول.',hl:'الأجزاء المشبوهة في الرسالة',copy:'انسخ التقرير',copied:'تم النسخ',copyfail:'النسخ مش متاح هنا',thow:'كيفية الاستخدام',hown:'شاهد الفيديو بالصوت أو من غير صوت.',hv1:'فيديو بالعربي',hv2:'فيديو بالإنجليزي',hv3:'فيديو بدون صوت',crs:'كورسات الأمن السيبراني',crsn:'كمّل التعلم على سرمد ليرننج.',crs1:'مسار الأمن السيبراني',crs2:'أساسيات الأمن السيبراني للمطورين',crs3:'كورس الشبكات',samp:'نموذج شهادة سرمد ليرننج',sampn:'للعرض فقط. ده مثال من شهادات سرمد ليرننج، مش شهادتك.',t7:'تحقق من شهادة',vn:'اكتب رقم الشهادة (YQZ-... أو CRT-...) أو امسح الـQR اللي على الشهادة.',vok:'شهادة مسجّلة وسليمة',vbad:'مفيش شهادة بالرقم ده',verr:'مقدرتش أوصل لخدمة التحقق. جرّب بعدين.',vnote:'التحقق بيأكد إن الشهادة اتسجلت في يقظ بالبيانات دي. الدرجة بتتسجل من التدريب على جهاز صاحب الشهادة.',vname:'الاسم',vscore:'الدرجة',vdate:'التاريخ',cfail:'مقدرتش أسجّل الشهادة للتحقق، فنزلت من غير QR. جرّب تاني لما النت يبقى أحسن.',dtip:'نصيحة اليوم',badges:'الأوسمة',cert:'شهادة يقظ',cdl:'نزّل الشهادة (عربي)',cdle:'Download certificate (English)',linkn:'الفحص بيقرأ شكل الرابط بس، من غير ما يفتحه. النتيجة تقدير مش ضمان.',msgn:'الصق رسالة SMS أو واتساب أو إيميل مشكوك فيها. بتتحلل على جهازك.',check:'افحص',pwn:'التقييم بيتم على جهازك. زرار فحص التسريب بيبعت أول 5 حروف من بصمة SHA-1 بس لخدمة Have I Been Pwned، فكلمة السر نفسها مش بتخرج من جهازك.',leak:'افحص التسريب',gen:'ولّد كلمة سر قوية',tipn:'علّم على اللي عملته. القائمة بتتحفظ على جهازك بس.',foot:'يقظ جزء من سرمد. معلومات تعليمية، ومش بديل عن البنك أو الجهات الرسمية.',
+ar:{tt0:'الأدوات',tt1:'أدوات الأمان',by:'من سرمد',h1:'اعرف النصب قبل ما يوصلك.',sub:'افحص رابط أو رسالة مشبوهة، وتدرّب على كشف الاحتيال، واختبر كلمة سرك. كل ده بيتم على جهازك.',priv:'مفيش حاجة بتتبعت لأي سيرفر، إلا فحص كلمة السر بالطريقة الآمنة (أول 5 حروف من البصمة بس).',t1:'فاحص الروابط',t2:'فاحص الرسائل',t3:'تدريب النصب',t4:'كلمة السر',t5:'قائمة الأمان',t6:'تقدمي',lb0:'معمل التدريب',lb1:'معمل التدريب',z37:'الكل',z38:'رسايل',z39:'صفحات',z40:'محادثات',z41:'راجع اللي غلطت فيه',z42:'الوقت:',z43:'دقيقة',z44:'ثانية',z45:'تلميح',z46:'التمارين الصح:',z47:'انسخ النتيجة',z48:'اتنسخت',z49:'الاختبار المتقدم:',z50:'ناجح',z51:'لسه',z52:'مسح الإحصائيات',z53:'تأكيد المسح',z54:'مشبوه',z55:'سليم',z56:'بص على الروابط، والمهل القصيرة، وأي طلب لكود أو بيانات.',z57:'قارن عنوان الصفحة بالموقع الرسمي، واسأل: ليه الصفحة دي محتاجة البيانات دي؟',z58:'الحل الآمن غالبًا إنك توقف وتتأكد من مصدر تاني.',z21:'تمرين سريع',z22:'علّم على كل جزء مشبوه في الصفحة. سيب الأجزاء السليمة من غير علامة.',z23:'كان لازم تعلّم عليه',z24:'ده كان سليم',z25:'التالي',z27:'اختار ردّك:',z28:'المحتال:',z29:'إنت:',z30:'إجابة صح',z31:'إجابة غلط',z32:'عدد الإجابات الصح ورا بعض:',z33:'اختيارك:',z34:'الأفضل:',z35:'تمرين مش بيتحسب في الاختبار.',z36:'رجوع',z20:'الاختبار المتقدم',z12:'محاولاتك:',z13:'أحسن نتيجة:',z14:'نجحت في الاختبار المتقدم',z15:'لسه منجحتش في الاختبار',z16:'نتيجتك:',z17:'جرّب تاني',z18:'الإجابة الصح:',z19:'مواقف غلطت فيها',z6:'نصب',z7:'حقيقية',z8:'الموقف',z9:'من',z10:'تأكيد',z11:'اختار لكل رسالة: نصب ولا حقيقية.',z0:'اختبار متقدم',z1:'الاختبار المتقدم',z2:'مواقف حقيقية من الحياة اليومية. كل موقف بيتحسب صح لو جاوبت كل أجزائه صح.',z3:'المطلوب للنجاح:',z4:'ابدأ الاختبار',z5:'ده الاختبار اللي شهادة الأمن السيبراني في سرمد ليرننج بتطلبه.',yp:'كمّل من حيث وقفت',yq:'الدرس الجاي:',yo:'سرمد ليرننج',yk:'الرسالة طويلة جدًا. افحص الجزء المشكوك فيه بس.',yj:'مفتاح Caps Lock شغال',yi:'روابط مختصرة في الرسالة:',yf:'وقت التخمين التقريبي:',yg:'أقل من ثانية',yh:'سنين كتير',yl:'دقيقة',ym:'ساعة',yn:'سنة',ya:'الأنواع:',yb:'صغيرة',yc:'كبيرة',yd:'أرقام',ye:'رموز',xj:'عدد الفحوصات اللي عملتها:',xj1:'روابط',xj2:'رسائل',xl:'عدد الروابط في الرسالة:',xw:'عدد الكلمات:',xo:'مفيش إنترنت دلوقتي. الفحص بيشتغل عادي، ما عدا فحص التسريب.',xk:'الرابط ده فيه علامات خطر كتير. متدخلش أي بيانات.',xn:'لو الخطر عالي: متفتحش الرابط ولا ترد، وبلّغ البنك أو الجهة اللي اتنسب لها.',xn2:'لو فيه شك: ادخل على الموقع بنفسك من المتصفح وتأكد.',xn3:'الفحص مش ضمان. خد بالك برضه.',xr:'ابدأ القائمة من جديد',xv:'لصق من الحافظة',xq:'انسخ نتيجتك',xs:'عدد علامات الخطر اللي ظهرت:',xc:'مسح',xe:'جرّب مثال',xe1:'مثال لرابط مشبوه',xe2:'مثال لرسالة نصب',xa:'تفاصيل الرابط',xa1:'البروتوكول',xa2:'الدومين',xa3:'الامتداد',xa4:'المسار',xa5:'الباراميترات',ph2:'ولّد عبارة سر سهلة',plen:'طول كلمة السر المولّدة',phbits:'قوة العبارة',hist:'آخر الفحوصات',histn:'محفوظة على جهازك بس. اضغط على واحد لإعادة فحصه.',histclr:'امسح السجل',t8:'فاحص المرسل',sn:'اكتب إيميل المرسل واسمه الظاهر (لو فيه). بنقارن الاسم بالدومين وبنفحص الدومين.',sph1:'الاسم الظاهر (اختياري)',entersend:'اكتب إيميل المرسل الأول.',hl:'الأجزاء المشبوهة في الرسالة',copy:'انسخ التقرير',copied:'تم النسخ',copyfail:'النسخ مش متاح هنا',thow:'كيفية الاستخدام',hown:'شاهد الفيديو بالصوت أو من غير صوت.',hv1:'فيديو بالعربي',hv2:'فيديو بالإنجليزي',hv3:'فيديو بدون صوت',crs:'كورسات الأمن السيبراني',crsn:'كمّل التعلم على سرمد ليرننج.',crs1:'مسار الأمن السيبراني',crs2:'أساسيات الأمن السيبراني للمطورين',crs3:'كورس الشبكات',samp:'نموذج شهادة سرمد ليرننج',sampn:'للعرض فقط. ده مثال من شهادات سرمد ليرننج، مش شهادتك.',t7:'تحقق من شهادة',vn:'اكتب رقم الشهادة (YQZ-... أو CRT-...) أو امسح الـQR اللي على الشهادة.',vok:'شهادة مسجّلة وسليمة',vbad:'مفيش شهادة بالرقم ده',verr:'مقدرتش أوصل لخدمة التحقق. جرّب بعدين.',vnote:'التحقق بيأكد إن الشهادة اتسجلت في يقظ بالبيانات دي. الدرجة بتتسجل من التدريب على جهاز صاحب الشهادة.',vname:'الاسم',vscore:'الدرجة',vdate:'التاريخ',cfail:'مقدرتش أسجّل الشهادة للتحقق، فنزلت من غير QR. جرّب تاني لما النت يبقى أحسن.',dtip:'نصيحة اليوم',badges:'الأوسمة',cert:'شهادة يقظ',cdl:'نزّل الشهادة (عربي)',cdle:'Download certificate (English)',linkn:'الفحص بيقرأ شكل الرابط بس، من غير ما يفتحه. النتيجة تقدير مش ضمان.',msgn:'الصق رسالة SMS أو واتساب أو إيميل مشكوك فيها. بتتحلل على جهازك.',check:'افحص',pwn:'التقييم بيتم على جهازك. زرار فحص التسريب بيبعت أول 5 حروف من بصمة SHA-1 بس لخدمة Have I Been Pwned، فكلمة السر نفسها مش بتخرج من جهازك.',leak:'افحص التسريب',gen:'ولّد كلمة سر قوية',tipn:'علّم على اللي عملته. القائمة بتتحفظ على جهازك بس.',foot:'يقظ جزء من سرمد. معلومات تعليمية، ومش بديل عن البنك أو الجهات الرسمية.',
 safe:'يبدو سليمًا',warn:'مشبوه، خد حذرك',bad:'خطر عالي، متفتحوش',score:'درجة الخطر',none:'مفيش علامات خطر واضحة، لكن ده مش ضمان. ادخل على المواقع المهمة بكتابة عنوانها بنفسك.',enter:'اكتب رابط الأول.',entermsg:'الصق الرسالة الأول.',next:'التالي',again:'ابدأ من جديد',final:'نتيجتك',of:'من',
 weak:'ضعيفة',mid:'متوسطة',strong:'قوية',vstrong:'قوية جدًا',pwbad:'كلمة شائعة جدًا',leaked:'ظهرت في تسريبات بيانات مرات:',notleaked:'مظهرتش في التسريبات المعروفة. ده مش معناه إنها قوية.',leakerr:'مقدرتش أوصل للخدمة دلوقتي. جرّب بعدين.',gened:'اتولدت كلمة سر. انسخها واحفظها في مدير كلمات سر.',len:'الطول',cn:'الشهادة بتفتح لما تجيب 7 من 10 في التدريب على الأقل. اكتب اسمك ونزّلها.',cl:'الشهادة لسه مقفولة: خلّص التدريب بدرجة 7 من 10 على الأقل.',ph:'اسمك على الشهادة',sc:'جاهز من القائمة'},
-en:{by:'by Sarmad',h1:'Spot the scam before it reaches you.',sub:'Check a suspicious link or message, train to catch fraud, and test your password. It all runs on your device.',priv:'Nothing is sent to any server, except the password leak check which sends only the first 5 characters of a hash.',t1:'Link checker',t2:'Message checker',t3:'Scam training',t4:'Password',t5:'Safety checklist',t6:'Progress',lb0:'Training lab',lb1:'Training lab',z37:'All',z38:'Inbox',z39:'Pages',z40:'Chats',z41:'Review what you missed',z42:'Time:',z43:'min',z44:'sec',z45:'Hint',z46:'Drills right:',z47:'Copy result',z48:'Copied',z49:'Advanced assessment:',z50:'passed',z51:'not yet',z52:'Reset stats',z53:'Confirm reset',z54:'Suspicious',z55:'Safe',z56:'Look for links, short deadlines and any request for codes or details.',z57:'Compare the address with the official site and ask why this page needs these details.',z58:'The safe move is usually to stop and verify through another channel.',z21:'Quick drill',z22:'Tap every suspicious part of the page. Leave the safe parts unmarked.',z23:'You should have flagged it',z24:'This one was safe',z25:'Next',z27:'Choose your reply:',z28:'Scammer:',z29:'You:',z30:'Correct',z31:'Wrong',z32:'Correct in a row:',z33:'You chose:',z34:'Best:',z35:'Practice, not counted in the assessment.',z36:'Back',z20:'Advanced assessment',z12:'Your attempts:',z13:'Best result:',z14:'You passed the advanced assessment',z15:'Not passed yet',z16:'Your score:',z17:'Try again',z18:'Correct answer:',z19:'Situations you missed',z6:'Scam',z7:'Real',z8:'Situation',z9:'of',z10:'Confirm',z11:'For each message, choose: scam or real.',z0:'Advanced assessment',z1:'Advanced assessment',z2:'Real everyday situations. A situation counts only if every part is right.',z3:'To pass:',z4:'Start the assessment',z5:'The Sarmad Learning cybersecurity certificate asks for this assessment.',yp:'Continue where you stopped',yq:'Next lesson:',yo:'Sarmad Learning',yk:'This message is very long. Check only the suspicious part.',yj:'Caps Lock is on',yi:'Shortened links in the message:',yf:'Rough time to guess:',yg:'under a second',yh:'many years',yl:'min',ym:'h',yn:'years',ya:'Types:',yb:'lowercase',yc:'uppercase',yd:'digits',ye:'symbols',xj:'Checks you have run:',xj1:'Links',xj2:'Messages',xl:'Links in the message:',xw:'Words:',xo:'You are offline. Checks still work, except the leak check.',xk:'This link has many warning signs. Do not enter any details.',xn:'If the risk is high: do not open the link or reply, and tell the bank or organisation it claims to be.',xn2:'If in doubt: open the site yourself from the browser and check.',xn3:'The check is not a guarantee. Stay careful.',xr:'Reset the checklist',xv:'Paste from clipboard',xq:'Copy my score',xs:'Warning signs found:',xc:'Clear',xe:'Try an example',xe1:'Suspicious link example',xe2:'Scam message example',xa:'Link anatomy',xa1:'Protocol',xa2:'Domain',xa3:'Extension',xa4:'Path',xa5:'Parameters',ph2:'Generate an easy passphrase',plen:'Generated password length',phbits:'Passphrase strength',hist:'Recent checks',histn:'Saved on your device only. Tap one to check it again.',histclr:'Clear history',t8:'Sender checker',sn:'Enter the sender email and the display name (if any). We compare the name to the domain and check the domain.',sph1:'Display name (optional)',entersend:'Enter the sender email first.',hl:'Suspicious parts of the message',copy:'Copy report',copied:'Copied',copyfail:'Copy not available here',thow:'How to use',hown:'Watch the video with sound or without.',hv1:'Arabic video',hv2:'English video',hv3:'Silent video',crs:'Cybersecurity courses',crsn:'Keep learning on Sarmad Learning.',crs1:'Cybersecurity track',crs2:'Cybersecurity Essentials for Developers',crs3:'Networking course',samp:'Sarmad Learning sample certificate',sampn:'Display only. This is an example of a Sarmad Learning certificate, not yours.',t7:'Verify a certificate',vn:'Enter the certificate number (YQZ-... or CRT-...) or scan the QR on the certificate.',vok:'Registered and valid certificate',vbad:'No certificate with this number',verr:'Could not reach the verification service. Try later.',vnote:'Verification confirms this certificate was registered with Yaqez with these details. The score comes from training done on the holder device.',vname:'Name',vscore:'Score',vdate:'Date',cfail:'Could not register the certificate for verification, so it was downloaded without a QR. Try again with a better connection.',dtip:'Tip of the day',badges:'Badges',cert:'Yaqez certificate',cdl:'Download certificate (Arabic)',cdle:'Download certificate (English)',linkn:'This reads the shape of the link only and never opens it. The result is an estimate, not a guarantee.',msgn:'Paste a suspicious SMS, WhatsApp message or email. It is analysed on your device.',check:'Check',pwn:'Strength is scored on your device. The leak check sends only the first 5 characters of a SHA-1 hash to Have I Been Pwned, so your password never leaves your device.',leak:'Check for leaks',gen:'Generate a strong password',tipn:'Tick what you have done. The list is saved on your device only.',foot:'Yaqez is part of Sarmad. Educational information, not a replacement for your bank or official bodies.',
+en:{tt0:'Tools',tt1:'Security tools',by:'by Sarmad',h1:'Spot the scam before it reaches you.',sub:'Check a suspicious link or message, train to catch fraud, and test your password. It all runs on your device.',priv:'Nothing is sent to any server, except the password leak check which sends only the first 5 characters of a hash.',t1:'Link checker',t2:'Message checker',t3:'Scam training',t4:'Password',t5:'Safety checklist',t6:'Progress',lb0:'Training lab',lb1:'Training lab',z37:'All',z38:'Inbox',z39:'Pages',z40:'Chats',z41:'Review what you missed',z42:'Time:',z43:'min',z44:'sec',z45:'Hint',z46:'Drills right:',z47:'Copy result',z48:'Copied',z49:'Advanced assessment:',z50:'passed',z51:'not yet',z52:'Reset stats',z53:'Confirm reset',z54:'Suspicious',z55:'Safe',z56:'Look for links, short deadlines and any request for codes or details.',z57:'Compare the address with the official site and ask why this page needs these details.',z58:'The safe move is usually to stop and verify through another channel.',z21:'Quick drill',z22:'Tap every suspicious part of the page. Leave the safe parts unmarked.',z23:'You should have flagged it',z24:'This one was safe',z25:'Next',z27:'Choose your reply:',z28:'Scammer:',z29:'You:',z30:'Correct',z31:'Wrong',z32:'Correct in a row:',z33:'You chose:',z34:'Best:',z35:'Practice, not counted in the assessment.',z36:'Back',z20:'Advanced assessment',z12:'Your attempts:',z13:'Best result:',z14:'You passed the advanced assessment',z15:'Not passed yet',z16:'Your score:',z17:'Try again',z18:'Correct answer:',z19:'Situations you missed',z6:'Scam',z7:'Real',z8:'Situation',z9:'of',z10:'Confirm',z11:'For each message, choose: scam or real.',z0:'Advanced assessment',z1:'Advanced assessment',z2:'Real everyday situations. A situation counts only if every part is right.',z3:'To pass:',z4:'Start the assessment',z5:'The Sarmad Learning cybersecurity certificate asks for this assessment.',yp:'Continue where you stopped',yq:'Next lesson:',yo:'Sarmad Learning',yk:'This message is very long. Check only the suspicious part.',yj:'Caps Lock is on',yi:'Shortened links in the message:',yf:'Rough time to guess:',yg:'under a second',yh:'many years',yl:'min',ym:'h',yn:'years',ya:'Types:',yb:'lowercase',yc:'uppercase',yd:'digits',ye:'symbols',xj:'Checks you have run:',xj1:'Links',xj2:'Messages',xl:'Links in the message:',xw:'Words:',xo:'You are offline. Checks still work, except the leak check.',xk:'This link has many warning signs. Do not enter any details.',xn:'If the risk is high: do not open the link or reply, and tell the bank or organisation it claims to be.',xn2:'If in doubt: open the site yourself from the browser and check.',xn3:'The check is not a guarantee. Stay careful.',xr:'Reset the checklist',xv:'Paste from clipboard',xq:'Copy my score',xs:'Warning signs found:',xc:'Clear',xe:'Try an example',xe1:'Suspicious link example',xe2:'Scam message example',xa:'Link anatomy',xa1:'Protocol',xa2:'Domain',xa3:'Extension',xa4:'Path',xa5:'Parameters',ph2:'Generate an easy passphrase',plen:'Generated password length',phbits:'Passphrase strength',hist:'Recent checks',histn:'Saved on your device only. Tap one to check it again.',histclr:'Clear history',t8:'Sender checker',sn:'Enter the sender email and the display name (if any). We compare the name to the domain and check the domain.',sph1:'Display name (optional)',entersend:'Enter the sender email first.',hl:'Suspicious parts of the message',copy:'Copy report',copied:'Copied',copyfail:'Copy not available here',thow:'How to use',hown:'Watch the video with sound or without.',hv1:'Arabic video',hv2:'English video',hv3:'Silent video',crs:'Cybersecurity courses',crsn:'Keep learning on Sarmad Learning.',crs1:'Cybersecurity track',crs2:'Cybersecurity Essentials for Developers',crs3:'Networking course',samp:'Sarmad Learning sample certificate',sampn:'Display only. This is an example of a Sarmad Learning certificate, not yours.',t7:'Verify a certificate',vn:'Enter the certificate number (YQZ-... or CRT-...) or scan the QR on the certificate.',vok:'Registered and valid certificate',vbad:'No certificate with this number',verr:'Could not reach the verification service. Try later.',vnote:'Verification confirms this certificate was registered with Yaqez with these details. The score comes from training done on the holder device.',vname:'Name',vscore:'Score',vdate:'Date',cfail:'Could not register the certificate for verification, so it was downloaded without a QR. Try again with a better connection.',dtip:'Tip of the day',badges:'Badges',cert:'Yaqez certificate',cdl:'Download certificate (Arabic)',cdle:'Download certificate (English)',linkn:'This reads the shape of the link only and never opens it. The result is an estimate, not a guarantee.',msgn:'Paste a suspicious SMS, WhatsApp message or email. It is analysed on your device.',check:'Check',pwn:'Strength is scored on your device. The leak check sends only the first 5 characters of a SHA-1 hash to Have I Been Pwned, so your password never leaves your device.',leak:'Check for leaks',gen:'Generate a strong password',tipn:'Tick what you have done. The list is saved on your device only.',foot:'Yaqez is part of Sarmad. Educational information, not a replacement for your bank or official bodies.',
 safe:'Looks fine',warn:'Suspicious, be careful',bad:'High risk, do not open',score:'Risk score',none:'No clear warning signs, but this is not a guarantee. Open important sites by typing the address yourself.',enter:'Enter a link first.',entermsg:'Paste a message first.',next:'Next',again:'Start over',final:'Your score',of:'of',
 weak:'Weak',mid:'Medium',strong:'Strong',vstrong:'Very strong',pwbad:'Very common password',leaked:'Seen in data breaches this many times:',notleaked:'Not in known breaches. That does not mean it is strong.',leakerr:'Could not reach the service. Try later.',gened:'Password generated. Copy it and keep it in a password manager.',len:'Length',cn:'The certificate unlocks when you score at least 7 of 10 in training. Enter your name and download it.',cl:'Certificate locked: finish training with at least 7 of 10.',ph:'Your name on the certificate',sc:'done'}
 };
@@ -2340,8 +2345,470 @@ addEventListener('hashchange',gateApply);$('#lang').addEventListener('click',()=
 aPaint();gateApply();$('#lang').addEventListener('click',()=>setTimeout(aPaint,0));if(SES)syncPull();
 function setCertPh(){$('#cname').placeholder=L=='ar'?'اسمك بالعربي (للشهادة العربية)':'Your name in Arabic (for the Arabic certificate)';$('#cnameEn').placeholder=L=='ar'?'اسمك بالإنجليزي (للشهادة الإنجليزية)':'Your name in English (for the English certificate)'}
 setCertPh();$('#lang').addEventListener('click',()=>setTimeout(setCertPh,0));
-function hashTab(){let h=location.hash.replace('#','');if(h=='howto')h='how';if(['link','msg','send','quiz','pw','tips','prog','ver','how','acct'].includes(h)){const b=document.querySelector('.tabs button[data-p="'+h+'"]');if(b)b.click();else{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id=='p-'+h))}}}
+function hashTab(){let h=location.hash.replace('#','');if(h=='howto')h='how';if(['link','msg','send','quiz','pw','tips','prog','ver','how','acct','tools'].includes(h)){const b=document.querySelector('.tabs button[data-p="'+h+'"]');if(b)b.click();else{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id=='p-'+h))}}}
 addEventListener('hashchange',hashTab);hashTab();
+(function(){
+const TK='yaqez_tools';
+const tget=()=>{try{return JSON.parse(localStorage.getItem(TK)||'{}')}catch(e){return{}}};
+const tset=o=>{try{localStorage.setItem(TK,JSON.stringify(o))}catch(e){}};
+const E=advEl;
+const T2={
+title:{ar:'أدوات الأمان',en:'Security tools'},
+intro:{ar:'أدوات عملية بتشتغل على جهازك. مفيش بيانات بتتبعت لأي سيرفر.',en:'Practical tools that run on your device. No data is sent to any server.'},
+open:{ar:'افتح',en:'Open'},
+back:{ar:'رجوع للأدوات',en:'Back to tools'},
+run:{ar:'افحص',en:'Analyze'},
+res:{ar:'النتيجة',en:'Result'},
+copy:{ar:'انسخ',en:'Copy'},
+copied:{ar:'اتنسخت',en:'Copied'},
+print:{ar:'اطبع',en:'Print'},
+yes:{ar:'نعم',en:'Yes'},
+no:{ar:'لا',en:'No'},
+donep:{ar:'خلصت',en:'done'},
+of:{ar:'من',en:'of'},
+flags:{ar:'علامات لازم تنتبه لها',en:'Signs to watch'},
+noflags:{ar:'مفيش علامات خطر واضحة. ده مش ضمان.',en:'No clear warning signs. Not a guarantee.'},
+parts:{ar:'أجزاء الرابط',en:'Link parts'},
+clear:{ar:'امسح',en:'Clear'},
+saveok:{ar:'محفوظ على جهازك',en:'Saved on your device'}
+};
+const tx=k=>T2[k][L];
+const hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const box=()=>$('#toolsBox');
+let cur=null;
+function cpb(txt){const b=E('button',tx('copy'));b.type='button';b.onclick=async()=>{try{await navigator.clipboard.writeText(txt)}catch(e){}b.textContent=tx('copied')};return b}
+function backBtn(){const b=E('button',tx('back'));b.type='button';b.id='tBack';b.onclick=menu;return b}
+function verdict(el,score){el.className='res '+(score>=60?'bad':score>=30?'warn':'safe');el.style.cssText='border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:10px 0'}
+
+// ---- tool 200: email header analyzer
+function hdrTool(){cur=hdrTool;const b=box();b.textContent='';
+b.appendChild(E('h3',L=='ar'?'محلل ترويسات الإيميل':'Email header analyzer'));
+b.appendChild(E('p',L=='ar'?'من الإيميل اختار "عرض الرسالة الأصلية" أو "Show original" والصق كل الترويسات هنا. التحليل بيتم على جهازك.':'In your email choose "Show original" or "View message source" and paste all the headers here. Analysis runs on your device.','note'));
+const ta=E('textarea');ta.id='tHdrIn';ta.rows=8;ta.placeholder='From: ...\nReturn-Path: <...>\nReceived: ...\nAuthentication-Results: ...';ta.dir='ltr';ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(ta);
+const go=E('button',tx('run'),'btn');go.id='tHdrGo';go.type='button';b.appendChild(E('div',null,'row')).lastChild;const r=E('div',null,'row');r.appendChild(go);b.appendChild(r);
+const out=E('div');out.id='tHdrOut';b.appendChild(out);
+go.onclick=()=>{const raw=ta.value;if(!raw.trim())return;const lines=raw.replace(/\r/g,'').split('\n');const H={};
+let lastk=null;for(const ln of lines){if(/^[ \t]/.test(ln)&&lastk){H[lastk][H[lastk].length-1]+=' '+ln.trim();continue}const m=ln.match(/^([A-Za-z-]+):\s*(.*)$/);if(m){lastk=m[1].toLowerCase();(H[lastk]=H[lastk]||[]).push(m[2])}}
+const first=k=>(H[k]||[''])[0];
+const addrOf=s=>{const m=(s||'').match(/[<(\s]([A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,}))[>)\s]?/)|| (s||'').match(/([A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,}))/);return m?{addr:m[1].toLowerCase(),dom:m[2].toLowerCase()}:null};
+const from=addrOf(first('from')),rp=addrOf(first('return-path')),rt=addrOf(first('reply-to'));
+const auth=(H['authentication-results']||[]).join(' ').toLowerCase();
+const recv=(H['received']||[]).length;
+const flags=[],goods=[];
+const domName=first('from').replace(/<.*>/,'').replace(/"/g,'').trim();
+const look=domName.match(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/);
+if(look&&from&&look[1].toLowerCase()!==from.addr)flags.push(L=='ar'?'الاسم الظاهر فيه إيميل مختلف عن عنوان المرسل الحقيقي.':'The display name holds an email address different from the real sender.');
+if(from&&rp&&from.dom!==rp.dom)flags.push(L=='ar'?`دومين From (${from.dom}) مختلف عن Return-Path (${rp.dom}). شائع في النشرات البريدية، لكن مع إيميل شخصي علامة تزوير.`:`From domain (${from.dom}) differs from Return-Path (${rp.dom}). Normal for mailing lists, a spoofing sign for personal mail.`);
+if(from&&rt&&from.dom!==rt.dom)flags.push(L=='ar'?`الرد بيروح لدومين مختلف (${rt.dom}).`:`Replies go to a different domain (${rt.dom}).`);
+if(auth){['spf','dkim','dmarc'].forEach(p=>{const m=auth.match(new RegExp(p+'=(pass|fail|softfail|none|neutral)'));if(m){if(m[1]==='pass')goods.push(p.toUpperCase()+' pass');else flags.push(p.toUpperCase()+' '+m[1]+(L=='ar'?' — التحقق فشل أو مش مكتمل.':' — the check failed or is incomplete.'))}else flags.push(L=='ar'?`مفيش نتيجة ${p.toUpperCase()} في الترويسات.`:`No ${p.toUpperCase()} result in the headers.`)})}
+else flags.push(L=='ar'?'مفيش سطر Authentication-Results. بعض مزودي البريد بيخفوه، لكن غيابه بيمنع التأكد.':'No Authentication-Results line. Some providers hide it, but without it there is no proof of authentication.');
+if(recv===0)flags.push(L=='ar'?'مفيش أسطر Received — ده مش شكل ترويسات إيميل حقيقي كامل.':'No Received lines — this is not a complete real header set.');
+let score=0;score+=flags.length*18;if(from&&rp&&from.dom!==rp.dom)score+=10;score=Math.min(100,score);
+out.textContent='';const v=E('div');verdict(v,score);
+v.appendChild(E('div',(score>=60?(L=='ar'?'علامات تزوير قوية':'Strong spoofing signs'):score>=30?(L=='ar'?'فيه حاجات تستاهل الانتباه':'Worth a closer look'):(L=='ar'?'شكله سليم':'Looks fine')),'verdict'));
+if(from)v.appendChild(E('p',(L=='ar'?'المرسل: ':'From: ')+from.addr,'note'));
+if(recv)v.appendChild(E('p',(L=='ar'?'عدد محطات التسليم (Received): ':'Delivery hops (Received): ')+recv,'note'));
+if(goods.length)v.appendChild(E('p',(L=='ar'?'نجح: ':'Passed: ')+goods.join(' · '),'note'));
+v.appendChild(E('h3',tx('flags')));if(!flags.length)v.appendChild(E('p',tx('noflags'),'note'));
+flags.forEach(f=>v.appendChild(E('p','- '+f,'note')));
+const rep='Yaqez | '+(L=='ar'?'تحليل ترويسات':'Header analysis')+'\n'+(from?'From: '+from.addr+'\n':'')+(goods.length?'Pass: '+goods.join(', ')+'\n':'')+flags.map(f=>'- '+f).join('\n');
+v.appendChild(cpb(rep));out.appendChild(v)};
+b.appendChild(backBtn())}
+
+// ---- tool 201: advanced link anatomy
+const SLD2=['com.eg','org.eg','net.eg','edu.eg','gov.eg','co.uk','org.uk','com.sa','com.tr','co.jp','com.au','com.br','co.il','co.in','com.mx','com.cn'];
+const SHORT=['bit.ly','tinyurl.com','t.co','goo.gl','is.gd','cutt.ly','rebrand.ly','shorturl.at','rb.gy','tiny.cc','ow.ly','buff.ly'];
+const BADTLD=['xyz','top','win','click','link','loan','work','quest','rest','cfd','icu','cam','monster','beauty','hair','mom'];
+const SUSW=['login','verify','secure','update','billing','wallet','support','gift','free','account','confirm','password','signin','bank','otp','activate','suspend'];
+function regDom(h){h=h.toLowerCase();const p=h.split('.');if(p.length<=2)return h;const last2=p.slice(-2).join('.');if(SLD2.includes(last2))return p.slice(-3).join('.');return last2}
+function lnkTool(){cur=lnkTool;const b=box();b.textContent='';
+b.appendChild(E('h3',L=='ar'?'تشريح رابط متقدم':'Advanced link anatomy'));
+b.appendChild(E('p',L=='ar'?'بيفكك الرابط لأجزاء ويكشف حيل التمويه من غير ما يفتحه. أعمق من الفاحص الأساسي.':'Takes a link apart and exposes disguise tricks without opening it. Deeper than the basic checker.','note'));
+const inp=E('input');inp.id='tLnkIn';inp.type='text';inp.className='ltr';inp.placeholder='https://example.com/...';inp.autocomplete='off';inp.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);direction:ltr';b.appendChild(inp);
+const r=E('div',null,'row');const go=E('button',tx('run'),'btn');go.id='tLnkGo';go.type='button';r.appendChild(go);b.appendChild(r);
+const out=E('div');out.id='tLnkOut';b.appendChild(out);
+const analyze=raw=>{const flags=[];let u=raw.trim();if(!u)return null;if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(u))u='https://'+u;
+let url;try{url=new URL(u)}catch(e){return{err:1}}
+const host=url.hostname;const parts={};
+parts[L=='ar'?'البروتوكول':'Protocol']=url.protocol.replace(':','');
+parts[L=='ar'?'المستخدم (userinfo)':'Userinfo']=url.username||'';
+parts[L=='ar'?'الهوست الكامل':'Full host']=host;
+parts[L=='ar'?'الدومين المسجّل':'Registered domain']=regDom(host);
+const rd=regDom(host);const sub=host===rd?'':host.slice(0,host.length-rd.length).replace(/\.$/,'');
+parts[L=='ar'?'النطاق الفرعي':'Subdomain']=sub||'-';
+parts[L=='ar'?'المنفذ':'Port']=url.port||'-';
+parts[L=='ar'?'المسار (مفكوك)':'Path (decoded)']=(()=>{try{return decodeURIComponent(url.pathname)}catch(e){return url.pathname}})();
+parts[L=='ar'?'عدد المتغيرات':'Parameters']=''+[...url.searchParams.keys()].length;
+if(url.username||url.password)flags.push(L=='ar'?'الرابط فيه userinfo (علامة @). المتصفح بيروح للجزء اللي بعد @ بس، واللي قبلها تمويه.':'The link contains userinfo (@). The browser only goes to what comes after @; the rest is disguise.');
+if(/[^\x00-\x7F]/.test(host)||host.includes('xn--'))flags.push(L=='ar'?'الهوست فيه حروف غير لاتينية أو punycode — حيلة تقليد الحروف.':'The host has non-Latin characters or punycode, a lookalike-letter trick.');
+if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host))flags.push(L=='ar'?'الهوست عنوان IP مش اسم دومين — المواقع الكبيرة مش بتعمل كده.':'The host is an IP address, not a domain name. Big sites do not do that.');
+if(SHORT.includes(rd))flags.push(L=='ar'?'دومين اختصار روابط — الوجهة الحقيقية مخفية. افتحه بس لو واثق في المرسل.':'A link-shortener domain. The real destination is hidden.');
+if(BADTLD.includes(host.split('.').pop()))flags.push(L=='ar'?'امتداد رخيص بيتستخدم كتير في النصب: .'+host.split('.').pop():'A cheap ending often abused by scammers: .'+host.split('.').pop());
+if(sub){const words=sub.toLowerCase();if(/(paypal|facebook|google|apple|microsoft|whatsapp|instagram|vodafone|amazon|netflix|bank|nbe|cbe|fawry|instapay)/.test(words)&&!rd.match(/(paypal|facebook|google|apple|microsoft|whatsapp|instagram|meta|vodafone|amazon|netflix)\./))flags.push(L=='ar'?'اسم جهة معروفة موجود في النطاق الفرعي بس، مش في الدومين المسجّل.':'A well-known name appears only in the subdomain, not in the registered domain.')}
+const all=u.toLowerCase();const hits=SUSW.filter(w=>all.includes(w));if(hits.length>=2)flags.push(L=='ar'?'كلمات ضغط/إغراء كتير في الرابط: '+hits.join(', '):'Many pressure/lure words in the link: '+hits.join(', '));
+if((host.match(/-/g)||[]).length>=3)flags.push(L=='ar'?'شرطات كتير في اسم الدومين.':'Many hyphens in the domain name.');
+if(url.port&&!['80','443',''].includes(url.port))flags.push(L=='ar'?'منفذ غير معتاد: '+url.port:'Unusual port: '+url.port);
+if(url.protocol==='http:')flags.push(L=='ar'?'من غير تشفير HTTPS.':'No HTTPS encryption.');
+let dcm='';try{dcm=decodeURIComponent(url.pathname+url.search)}catch(e){dcm=url.pathname+url.search}
+if(/[A-Za-z0-9+/]{24,}={0,2}/.test(dcm))flags.push(L=='ar'?'فيه نص طويل شكله مشفّر (Base64) في المسار — بيستخدموه لإخفاء الوجهة.':'A long encoded-looking (Base64) string in the path, often used to hide the destination.');
+if(/https?%3A/i.test(url.search)||/https?:\/\//.test(dcm.slice(1)))flags.push(L=='ar'?'رابط جوه رابط (إعادة توجيه مخفية).':'A link inside a link (hidden redirect).');
+return{parts,flags,rd}};
+go.onclick=()=>{const r2=analyze(inp.value);if(!r2)return;out.textContent='';if(r2.err){out.appendChild(E('p',L=='ar'?'الرابط مش مفهوم. راجع كتابته.':'The link could not be parsed. Check it.','note'));return}
+const score=Math.min(100,r2.flags.length*15);const v=E('div');verdict(v,score);
+v.appendChild(E('div',score>=60?(L=='ar'?'خطر عالي':'High risk'):score>=30?(L=='ar'?'مشبوه':'Suspicious'):(L=='ar'?'مفيش علامات واضحة':'No clear signs'),'verdict'));
+v.appendChild(E('h3',tx('parts')));Object.keys(r2.parts).forEach(k=>{if(r2.parts[k])v.appendChild(E('p',k+': '+r2.parts[k],'note'))});
+v.appendChild(E('h3',tx('flags')));if(!r2.flags.length)v.appendChild(E('p',tx('noflags'),'note'));
+r2.flags.forEach(f=>v.appendChild(E('p','- '+f,'note')));
+out.appendChild(v)};b.appendChild(backBtn())}
+
+// ---- tool 202: SHA-256 file hash
+function hashTool(){cur=hashTool;const b=box();b.textContent='';
+b.appendChild(E('h3',L=='ar'?'بصمة ملف SHA-256':'SHA-256 file fingerprint'));
+b.appendChild(E('p',L=='ar'?'احسب بصمة أي ملف عندك وقارنها بالبصمة الرسمية من موقع التحميل. لو مختلفة، الملف اتغيّر. الملف مبيطلعش من جهازك.':'Compute the fingerprint of any file and compare it with the official one from the download site. A mismatch means the file was changed. The file never leaves your device.','note'));
+const fi=E('input');fi.id='tHashFile';fi.type='file';b.appendChild(fi);
+const prog=E('p',null,'note');prog.id='tHashProg';b.appendChild(prog);
+const res=E('p',null,'verdict');res.id='tHashRes';res.style.cssText='word-break:break-all;direction:ltr;text-align:left';b.appendChild(res);
+const exp=E('input');exp.id='tHashExp';exp.type='text';exp.className='ltr';exp.placeholder=L=='ar'?'الصق البصمة الرسمية للمقارنة (اختياري)':'Paste the official fingerprint to compare (optional)';exp.autocomplete='off';exp.style.cssText='width:100%;box-sizing:border-box;margin-top:8px;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);direction:ltr';b.appendChild(exp);
+const cmp=E('p');cmp.id='tHashCmp';b.appendChild(cmp);
+let last='';
+fi.onchange=async()=>{const f=fi.files[0];if(!f)return;res.textContent='';cmp.textContent='';prog.textContent=L=='ar'?'بيحسب...':'Computing...';
+try{const buf=await f.arrayBuffer();const dg=await crypto.subtle.digest('SHA-256',buf);last=hx(dg);prog.textContent=f.name+' | '+(f.size/1024).toFixed(1)+' KB';res.textContent=last;const ex=exp.value.trim().toLowerCase();if(ex)cmp.innerHTML='';if(ex){cmp.textContent=ex===last?(L=='ar'?'متطابقة. الملف سليم.':'Match. The file is intact.'):(L=='ar'?'مش متطابقة. الملف مختلف عن الأصل.':'No match. The file differs from the original.');cmp.className=ex===last?'verdict':'note'}}catch(e){prog.textContent=L=='ar'?'مش قادر يقرا الملف.':'Could not read the file.'}};
+exp.oninput=()=>{const ex=exp.value.trim().toLowerCase();if(!last||!ex){cmp.textContent='';return}cmp.textContent=ex===last?(L=='ar'?'متطابقة. الملف سليم.':'Match. The file is intact.'):(L=='ar'?'مش متطابقة. الملف مختلف عن الأصل.':'No match. The file differs from the original.');cmp.className=ex===last?'verdict':'note'};
+b.appendChild(backBtn())}
+
+// ---- tool 203: passphrase generator
+const WORDS=('apple river stone cloud tiger lamp bread chair table garden market window door bridge camel desert night morning coffee lemon olive falcon palm cedar marble copper silver golden silent bright gentle rapid hollow narrow ancient modern secret hidden forest meadow valley summit harbor anchor compass lantern mirror pillow blanket curtain basket bottle candle crystal dagger ember feather guitar helmet ivory jacket kettle ladder magnet needle orchid pencil quarrel ribbon saddle temple umbrella violet walnut yellow zebra jacket planet rocket satellite comet galaxy orbit lunar solar cosmic stellar bazaar caravan jasmine lotus papyrus sphinx obelisk pyramid temple scarab amulet scroll cipher riddle puzzle maze tower castle fortress gate tunnel arch column dome vault chest crown scepter throne shield sword arrow bow spear helmet armor banner trumpet drum flute harp lyre storm thunder lightning rain snow wind breeze frost ember blaze flame spark smoke ashes dust sand wave tide current foam pearl coral shell driftwood harbor lighthouse beacon signal flare torch lantern candle glow shade shadow dusk dawn twilight sunrise sunset noon midnight hour minute season winter spring summer autumn harvest seed root branch leaf petal thorn vine moss fern pine oak willow birch maple olive fig date grape melon peach plum cherry apricot almond walnut hazel pistachio cinnamon pepper saffron cumin thyme basil mint sage rosemary amber musk silk cotton linen wool velvet satin leather bronze iron steel lead tin zinc nickel cobalt quartz granite basalt marble slate clay brick tile mortar beam plank nail hinge lock key bolt chain rope knot sail oar rudder mast deck cabin crew captain pilot sailor diver swimmer runner walker climber hunter farmer baker builder painter writer reader singer dancer player watcher listener speaker thinker dreamer').split(' ');
+function ppgTool(){cur=ppgTool;const b=box();b.textContent='';
+b.appendChild(E('h3',L=='ar'?'مولّد عبارات مرور':'Passphrase generator'));
+b.appendChild(E('p',L=='ar'?'عبارة مرور: كلمات عشوائية سهلة التذكر وصعبة التخمين. التوليد بيتم على جهازك بمولّد عشوائي آمن، ومفيش حاجة بتتبعت.':'A passphrase: random words that are easy to remember and hard to guess. Generated on your device with a secure random source. Nothing is sent.','note'));
+const row=E('div',null,'row');
+const lbl=E('label',(L=='ar'?'عدد الكلمات: ':'Words: '),'note');const cnt=E('input');cnt.id='tPpgN';cnt.type='range';cnt.min='4';cnt.max='8';cnt.value='5';lbl.appendChild(cnt);row.appendChild(lbl);
+const sep=E('select');sep.id='tPpgSep';['-','.',' ','_'].forEach(s=>{const o=E('option',s===' '?(L=='ar'?'مسافة':'space'):s);o.value=s;sep.appendChild(o)});sep.style.cssText='margin:0 8px;padding:6px;font:inherit';row.appendChild(sep);
+const cap=E('label',null,'note');const capc=E('input');capc.id='tPpgCap';capc.type='checkbox';cap.appendChild(capc);cap.appendChild(document.createTextNode(L=='ar'?' حرف كبير':' Capitalize'));row.appendChild(cap);
+const num=E('label',null,'note');const numc=E('input');numc.id='tPpgNum';numc.type='checkbox';num.appendChild(numc);num.appendChild(document.createTextNode(L=='ar'?' أرقام':' Digits'));row.appendChild(num);
+b.appendChild(row);
+const r2=E('div',null,'row');const go=E('button',L=='ar'?'ولّد عبارة':'Generate','btn');go.id='tPpgGo';go.type='button';r2.appendChild(go);b.appendChild(r2);
+const out=E('p',null,'verdict');out.id='tPpgOut';out.style.cssText='word-break:break-all;direction:ltr;text-align:left;font-size:1.15em';b.appendChild(out);
+const info=E('p',null,'note');info.id='tPpgInfo';b.appendChild(info);
+go.onclick=()=>{const n=+cnt.value;const a=new Uint32Array(n+2);crypto.getRandomValues(a);const w=[];for(let i=0;i<n;i++){let x=WORDS[a[i]%WORDS.length];if(capc.checked)x=x[0].toUpperCase()+x.slice(1);w.push(x)}
+let p=w.join(sep.value);let bits=n*Math.log2(WORDS.length);if(numc.checked){p+=(sep.value===' '?'':sep.value)+(a[n]%90+10);bits+=Math.log2(90)}if(capc.checked)bits+=n;
+out.textContent=p;const years=Math.pow(2,bits)/2/1e10/3.15e7;const yrs=years>1e6?(L=='ar'?'أكتر من مليون سنة':'over a million years'):years>1000?Math.round(years/1000)+'k '+(L=='ar'?'سنة':'years'):Math.max(1,Math.round(years))+' '+(L=='ar'?'سنة':'years');
+info.textContent=(L=='ar'?'القوة: ':'Strength: ')+Math.round(bits)+(L=='ar'?' بت · تخمين بمليارات المحاولات في الثانية ياخد تقريبًا: ':' bits · guessing at billions of tries per second takes about: ')+yrs+(L=='ar'?'. كل كلمة زيادة بتضاعف الصعوبة '+WORDS.length+' مرة.':'. Each extra word multiplies the difficulty by '+WORDS.length+'.');out.appendChild(document.createTextNode(''));const c=cpb(p);c.id='tPpgCopy';info.appendChild(c)};
+go.onclick();b.appendChild(backBtn())}
+
+// ---- tool 204: personal security audit with printable action plan
+const AUD=[
+{c:{ar:'كلمات السر',en:'Passwords'},q:[
+[{ar:'كل حساب مهم ليه كلمة سر مختلفة',en:'Every important account has a different password'},{ar:'استخدم مدير كلمات سر وولّد كلمة مختلفة لكل حساب',en:'Use a password manager and generate a unique password per account'}],
+[{ar:'مفيش كلمة سر مكتوبة في مكان ظاهر أو ملف مفتوح',en:'No password is written somewhere visible or in a plain file'},{ar:'انقل أي كلمة سر مكتوبة لمدير كلمات سر وامسح الورقة أو الملف',en:'Move any written password into a password manager and destroy the note'}],
+[{ar:'غيّرت أي كلمة سر ظهرت في تسريب',en:'You changed every password that appeared in a leak'},{ar:'افحص كلماتك المهمة في صفحة كلمة السر وغيّر المسرّب منها فورًا',en:'Check your important passwords on the password tab and change any leaked one now'}]]},
+{c:{ar:'التحقق بخطوتين',en:'Two-step verification'},q:[
+[{ar:'التحقق بخطوتين شغّال على الإيميل الأساسي',en:'Two-step is on for your main email'},{ar:'فعّل التحقق بخطوتين على إيميلك الأساسي من دليل الأدوات هنا',en:'Turn on two-step on your main email using the guide in these tools'}],
+[{ar:'التحقق بخطوتين شغّال على المحفظة والبنك',en:'Two-step is on for your wallet and bank'},{ar:'فعّل التحقق بخطوتين على محفظتك وتطبيق البنك',en:'Turn on two-step on your wallet and banking app'}],
+[{ar:'عندك أكواد استرجاع محفوظة في مكان آمن',en:'You have recovery codes saved somewhere safe'},{ar:'ولّد أكواد استرجاع لحساباتك المهمة واحفظها في مكان آمن',en:'Generate recovery codes for your important accounts and store them safely'}]]},
+{c:{ar:'الأجهزة والتحديثات',en:'Devices and updates'},q:[
+[{ar:'الموبايل والكمبيوتر محدثين لآخر إصدار',en:'Your phone and computer run the latest updates'},{ar:'حدّث نظام الموبايل والكمبيوتر وفعّل التحديث التلقائي',en:'Update your phone and computer and turn on automatic updates'}],
+[{ar:'شاشة القفل عليها رمز أو بصمة',en:'Your lock screen needs a code or fingerprint'},{ar:'فعّل قفل الشاشة برمز قوي أو بصمة',en:'Turn on a strong lock-screen code or fingerprint'}],
+[{ar:'عندك نسخة احتياطية حديثة من ملفاتك المهمة',en:'You have a recent backup of your important files'},{ar:'اعمل نسخة احتياطية لملفاتك المهمة على سحابة أو هارد خارجي',en:'Back up your important files to a cloud drive or an external disk'}]]},
+{c:{ar:'المشاركة والخصوصية',en:'Sharing and privacy'},q:[
+[{ar:'حساباتك على السوشيال خاصة مش عامة',en:'Your social accounts are private, not public'},{ar:'حوّل حساباتك لوضع خاص من قوائم خصوصية التطبيقات هنا',en:'Switch your accounts to private using the app checklists in these tools'}],
+[{ar:'مبتشاركش موقعك أو تفاصيل يومك مع الغرباء',en:'You do not share your location or daily details with strangers'},{ar:'قيّد من يشوف موقعك ومنشوراتك على الأصدقاء بس',en:'Restrict who sees your location and posts to friends only'}],
+[{ar:'راجعت صلاحيات التطبيقات وشلت الزيادة',en:'You reviewed app permissions and removed extras'},{ar:'افتح إعدادات التطبيقات واشطب الصلاحيات غير الضرورية',en:'Open app settings and remove permissions that are not needed'}]]}
+];
+function auditTool(){cur=auditTool;const b=box();b.textContent='';
+b.appendChild(E('h3',L=='ar'?'تدقيق الأمان الشخصي':'Personal security audit'));
+b.appendChild(E('p',L=='ar'?'جاوب بصراحة على 12 سؤال. في الآخر هتاخد درجة وخطة عمل مخصوصة تقدر تطبعها. الإجابات بتتحفظ على جهازك.':'Answer 12 questions honestly. You get a score and a personal action plan you can print. Answers stay on your device.','note'));
+const st=tget();st.audit=st.audit||{};const ans=st.audit;
+const list=E('div');list.id='tAuditQ';b.appendChild(list);
+const total=AUD.reduce((s,c)=>s+c.q.length,0);
+const draw=()=>{list.textContent='';let qi=0;let yes=0;let answered=0;const plan=[];
+AUD.forEach((cat,ci)=>{const cd=E('div',null,'card');cd.appendChild(E('h3',cat.c[L]));
+cat.q.forEach((q,si)=>{const qn=qi;const p=E('p',(qn+1)+'. '+q[0][L],null,'margin:6px 0');cd.appendChild(p);
+const rw=E('div',null,'row');
+const yb=E('button',tx('yes'),ans[qn]===true?'btn':null);yb.type='button';yb.dataset.q=qn;yb.dataset.v='1';
+const nb=E('button',tx('no'),ans[qn]===false?'btn':null);nb.type='button';nb.dataset.q=qn;nb.dataset.v='0';
+yb.onclick=()=>{ans[qn]=true;tset(st);draw()};nb.onclick=()=>{ans[qn]=false;tset(st);draw()};
+rw.appendChild(yb);rw.appendChild(nb);cd.appendChild(rw);
+if(ans[qn]===true){yes++;answered++}else if(ans[qn]===false){answered++;plan.push(q[1][L])}
+qi++});
+list.appendChild(cd)});
+const out=$('#tAuditOut');out.textContent='';
+if(answered<total){out.appendChild(E('p',(L=='ar'?'جاوب على كل الأسئلة عشان تطلع الخطة. متبقي: ':'Answer every question to get the plan. Left: ')+(total-answered),'note'));return}
+const pct=Math.round(yes/total*100);const v=E('div');verdict(v,100-pct);
+v.appendChild(E('div',(L=='ar'?'درجتك: ':'Your score: ')+yes+' '+tx('of')+' '+total+' ('+pct+'%)','verdict'));
+const bar=E('div',null,null,'height:10px;border-radius:5px;background:var(--line)');const f=E('div',null,null,'height:10px;border-radius:5px;background:var(--accent)');f.style.width=pct+'%';bar.appendChild(f);v.appendChild(bar);
+v.appendChild(E('h3',L=='ar'?'خطتك بالترتيب':'Your plan, in order'));
+if(!plan.length)v.appendChild(E('p',L=='ar'?'ممتاز. مفيش إجراءات مطلوبة. راجع التدقيق كل شوية.':'Excellent. No actions needed. Re-run this audit every so often.','note'));
+plan.forEach((p,i)=>v.appendChild(E('p',(i+1)+'. '+p,'note')));
+const rw=E('div',null,'row');
+const txt='Yaqez | '+(L=='ar'?'تدقيق الأمان':'Security audit')+' | '+yes+'/'+total+'\n'+plan.map((p,i)=>(i+1)+'. '+p).join('\n');
+rw.appendChild(cpb(txt));
+const pb=E('button',tx('print'));pb.id='tAuditPrint';pb.type='button';pb.onclick=()=>window.print();rw.appendChild(pb);
+v.appendChild(rw);out.appendChild(v)};
+const out=E('div');out.id='tAuditOut';b.appendChild(out);
+draw();b.appendChild(backBtn())}
+
+// ---- generic grouped-checklist renderer (tools 206, 208, 209)
+function checklistTool(key,title,desc,groups){return function(){cur=checklistTool(key,title,desc,groups);const b=box();b.textContent='';
+b.appendChild(E('h3',title[L]));b.appendChild(E('p',desc[L],'note'));
+const st=tget();st[key]=st[key]||{};const done=st[key];
+let gid=groups[0].id;const tabs=E('div',null,'row');tabs.id='tCkTabs';b.appendChild(tabs);
+const body=E('div');body.id='tCkBody';b.appendChild(body);
+const drawTabs=()=>{tabs.textContent='';groups.forEach(g=>{const tb=E('button',g.n[L],g.id===gid?'btn':null);tb.type='button';tb.dataset.g=g.id;tb.onclick=()=>{gid=g.id;drawTabs();drawBody()};tabs.appendChild(tb)})};
+const drawBody=()=>{body.textContent='';const g=groups.find(x=>x.id===gid);let dn=0;
+g.items.forEach((it,i)=>{const k2=gid+':'+i;const cd=E('div',null,'card');const rw=E('div',null,'row');
+const cb=E('input');cb.type='checkbox';cb.checked=!!done[k2];cb.dataset.k=k2;cb.id='ck-'+gid+'-'+i;
+cb.onchange=()=>{done[k2]=cb.checked;tset(st);drawPct()};
+const lb=E('label',it.t[L]);lb.htmlFor=cb.id;lb.style.cssText='flex:1;cursor:pointer';
+rw.appendChild(cb);rw.appendChild(lb);cd.appendChild(rw);cd.appendChild(E('p',it.w[L],'note'));body.appendChild(cd);
+if(done[k2])dn++});
+body.dataset.dn=dn;body.dataset.n=g.items.length;drawPct()};
+const pct=E('p',null,'verdict');pct.id='tCkPct';b.insertBefore(pct,body);
+const drawPct=()=>{const g=groups.find(x=>x.id===gid);const n=g.items.length;const dn=g.items.filter((it,i)=>done[gid+':'+i]).length;pct.textContent=g.n[L]+': '+dn+' '+tx('of')+' '+n+' '+(dn===n?'· '+tx('donep'):'');pct.dataset.v=dn+'/'+n};
+drawTabs();drawBody();b.appendChild(backBtn())}}
+
+const HARD=[
+{id:'win',n:{ar:'ويندوز',en:'Windows'},items:[
+{t:{ar:'فعّل التحديث التلقائي لويندوز',en:'Turn on Windows automatic updates'},w:{ar:'الإعدادات > Windows Update > التحديث التلقائي.','en':'Settings > Windows Update > automatic updates.'}},
+{t:{ar:'فعّل Windows Defender والفحص الدوري',en:'Keep Microsoft Defender on with periodic scans'},w:{ar:'أمان Windows > الحماية من الفيروسات.','en':'Windows Security > Virus & threat protection.'}},
+{t:{ar:'فعّل جدار الحماية',en:'Turn on the firewall'},w:{ar:'أمان Windows > جدار الحماية والشبكة.','en':'Windows Security > Firewall & network protection.'}},
+{t:{ar:'فعّل تشفير القرص (BitLocker أو تشفير الجهاز)',en:'Turn on device encryption (BitLocker)'},w:{ar:'الإعدادات > الخصوصية والأمان > تشفير الجهاز.','en':'Settings > Privacy & security > Device encryption.'}},
+{t:{ar:'استخدم حساب عادي مش حساب مدير للاستخدام اليومي',en:'Use a standard account for daily work, not an admin'},w:{ar:'حساب المدير للتثبيت والتغييرات بس.','en':'Keep the admin account for installs and changes only.'}},
+{t:{ar:'اقفل الشاشة تلقائيًا بعد دقايق',en:'Auto-lock the screen after a few minutes'},w:{ar:'الإعدادات > الحسابات > خيارات تسجيل الدخول.','en':'Settings > Accounts > Sign-in options.'}},
+{t:{ar:'فعّل PIN أو Windows Hello بدل كلمة السر بس',en:'Use a PIN or Windows Hello instead of a password alone'},w:{ar:'أسرع وأصعب في التخمين على الجهاز نفسه.','en':'Faster and harder to guess on the device itself.'}},
+{t:{ar:'راجع التطبيقات اللي بتشتغل مع بدء التشغيل',en:'Review startup apps'},w:{ar:'إدارة المهام > بدء التشغيل. عطّل اللي مش محتاجه.','en':'Task Manager > Startup. Disable what you do not need.'}}]},
+{id:'and',n:{ar:'أندرويد',en:'Android'},items:[
+{t:{ar:'فعّل تحديثات النظام والتطبيقات التلقائية',en:'Turn on automatic system and app updates'},w:{ar:'الإعدادات > النظام > تحديث النظام.','en':'Settings > System > System update.'}},
+{t:{ar:'حمّل التطبيقات من جوجل بلاي بس',en:'Install apps from Google Play only'},w:{ar:'متصفحات الملفات والمواقع مصدر شائع للبرامج الخبيثة.','en':'Unknown sources are a common malware route.'}},
+{t:{ar:'فعّل Google Play Protect',en:'Turn on Google Play Protect'},w:{ar:'جوجل بلاي > الصورة الشخصية > Play Protect.','en':'Play Store > profile > Play Protect.'}},
+{t:{ar:'قفل شاشة برقم أو بصمة، وإخفاء الإشعارات الحساسة',en:'Lock screen with PIN or fingerprint; hide sensitive notifications'},w:{ar:'الإعدادات > الأمان > قفل الشاشة.','en':'Settings > Security > Screen lock.'}},
+{t:{ar:'راجع صلاحيات التطبيقات (المايك والكاميرا والموقع)',en:'Review app permissions (mic, camera, location)'},w:{ar:'الإعدادات > الخصوصية > مدير الأذونات.','en':'Settings > Privacy > Permission manager.'}},
+{t:{ar:'فعّل "العثور على جهازي"',en:'Turn on Find My Device'},w:{ar:'الإعدادات > الأمان > العثور على جهازي.','en':'Settings > Security > Find My Device.'}},
+{t:{ar:'فعّل التشفير وخاصية النسخ الاحتياطي',en:'Keep encryption and backup on'},w:{ar:'أندرويد الحديث بيشفر افتراضيًا مع قفل الشاشة.','en':'Modern Android encrypts by default with a lock screen.'}},
+{t:{ar:'شيل التطبيقات اللي مش بتستخدمها',en:'Remove apps you do not use'},w:{ar:'كل تطبيق زيادة هو باب زيادة.','en':'Every extra app is an extra door.'}}]},
+{id:'ios',n:{ar:'آيفون',en:'iPhone'},items:[
+{t:{ar:'فعّل التحديثات التلقائية لـ iOS',en:'Turn on automatic iOS updates'},w:{ar:'الإعدادات > عام > تحديث البرنامج.','en':'Settings > General > Software Update.'}},
+{t:{ar:'رمز مرور من 6 أرقام أو أكتر مع Face ID',en:'A 6+ digit passcode with Face ID'},w:{ar:'الإعدادات > Face ID ورمز الدخول.','en':'Settings > Face ID & Passcode.'}},
+{t:{ar:'فعّل الحماية من الأجهزة المسروقة',en:'Turn on Stolen Device Protection'},w:{ar:'الإعدادات > Face ID ورمز الدخول.','en':'Settings > Face ID & Passcode.'}},
+{t:{ar:'فعّل العثور على الآيفون',en:'Turn on Find My iPhone'},w:{ar:'الإعدادات > اسمك > Find My.','en':'Settings > your name > Find My.'}},
+{t:{ar:'راجع الخصوصية: الموقع والمايك والكاميرا',en:'Review privacy: location, mic, camera'},w:{ar:'الإعدادات > الخصوصية والأمان.','en':'Settings > Privacy & Security.'}},
+{t:{ar:'قفل الرسائل والصور بـ Face ID',en:'Lock sensitive apps with Face ID'},w:{ar:'اضغط مطولًا على التطبيق > Require Face ID.','en':'Long-press the app > Require Face ID.'}},
+{t:{ar:'عطّل إظهار الإشعارات الحساسة على شاشة القفل',en:'Hide sensitive notifications on the lock screen'},w:{ar:'الإعدادات > الإشعارات > إظهار المعاينات.','en':'Settings > Notifications > Show Previews.'}},
+{t:{ar:'فعّل النسخ الاحتياطي على iCloud',en:'Turn on iCloud backup'},w:{ar:'الإعدادات > اسمك > iCloud > النسخ الاحتياطي.','en':'Settings > your name > iCloud > Backup.'}}]},
+{id:'rtr',n:{ar:'الراوتر',en:'Router'},items:[
+{t:{ar:'غيّر باسورد صفحة إعدادات الراوتر الافتراضية',en:'Change the router admin password from the default'},w:{ar:'الباسورد الافتراضي معروف للجميع.','en':'The default password is public knowledge.'}},
+{t:{ar:'استخدم تشفير WPA2 أو WPA3 للواي فاي',en:'Use WPA2 or WPA3 Wi-Fi encryption'},w:{ar:'WEP و WPA القديمة متخترقة.','en':'WEP and old WPA are broken.'}},
+{t:{ar:'باسورد واي فاي قوي ومختلف عن باسورد الإعدادات',en:'A strong Wi-Fi password, different from the admin one'},w:{ar:'12 حرف على الأقل.','en':'At least 12 characters.'}},
+{t:{ar:'حدّث سوفتوير الراوتر (الفيرموير)',en:'Update the router firmware'},w:{ar:'من صفحة الإعدادات > التحديث.','en':'From the admin page > update.'}},
+{t:{ar:'عطّل WPS و UPnP',en:'Disable WPS and UPnP'},w:{ar:'ثغرات معروفة بتتستغل.','en':'Known, exploited weaknesses.'}},
+{t:{ar:'اعمل شبكة ضيوف منفصلة',en:'Set up a separate guest network'},w:{ar:'أجهزة الضيوف والأجهزة الذكية بعيد عن أجهزتك.','en':'Keeps guests and smart devices away from your own.'}},
+{t:{ar:'عطّل الإدارة عن بعد من الإنترنت',en:'Disable remote management from the internet'},w:{ar:'صفحة الإعدادات تتفتح من شبكتك الداخلية بس.','en':'The admin page should open from your home network only.'}},
+{t:{ar:'راجع الأجهزة المتصلة واشيل الغريب',en:'Review connected devices and remove strangers'},w:{ar:'قائمة الأجهزة في صفحة الإعدادات.','en':'The device list is on the admin page.'}}]}
+];
+const hardTool=checklistTool('hard',{ar:'تقوية الأجهزة',en:'Device hardening'},{ar:'قوائم عملية لتأمين أجهزتك، خطوة خطوة. تقدمك بيتحفظ على جهازك.',en:'Practical checklists to secure your devices, step by step. Progress is saved on your device.'},HARD);
+
+// ---- tool 208: 2FA / passkey setup guides
+const TFA=[
+{id:'gg',n:{ar:'جوجل',en:'Google'},items:[
+{t:{ar:'افتح myaccount.google.com > الأمان',en:'Open myaccount.google.com > Security'},w:{ar:'من المتصفح على أي جهاز.','en':'From any browser.'}},
+{t:{ar:'اختار "التحقق بخطوتين" وابدأ الإعداد',en:'Choose "2-Step Verification" and start setup'},w:{ar:'هيطلب رقم موبايلك كبداية.','en':'It asks for your phone number first.'}},
+{t:{ar:'ضيف تطبيق مصادقة (Google Authenticator أو غيره)',en:'Add an authenticator app (Google Authenticator or similar)'},w:{ar:'أقوى من الرسايل النصية.','en':'Stronger than SMS.'}},
+{t:{ar:'فعّل مفتاح مرور (Passkey) لو متاح',en:'Turn on a passkey if offered'},w:{ar:'بصمة أو وش الجهاز بدل كلمة السر.','en':'Your device unlock replaces the password.'}},
+{t:{ar:'نزّل أكواد الاسترجاع الاحتياطية',en:'Download backup codes'},w:{ar:'احفظهم في مكان آمن بره الموبايل.','en':'Store them somewhere safe off your phone.'}}]},
+{id:'fb',n:{ar:'فيسبوك',en:'Facebook'},items:[
+{t:{ar:'الإعدادات > مركز الحسابات > كلمة السر والأمان',en:'Settings > Accounts Center > Password and security'},w:{ar:'من التطبيق أو المتصفح.','en':'From the app or a browser.'}},
+{t:{ar:'اختار "المصادقة الثنائية"',en:'Choose "Two-factor authentication"'},w:{ar:'حدد الحساب المطلوب.','en':'Pick the account.'}},
+{t:{ar:'اختار تطبيق مصادقة مش SMS',en:'Pick an authenticator app, not SMS'},w:{ar:'الرسايل النصية ممكن تتسرق باستنساخ الخط.','en':'SMS can be hijacked by SIM swapping.'}},
+{t:{ar:'احفظ أكواد الاسترجاع',en:'Save the recovery codes'},w:{ar:'بتنجدك لو الموبايل ضاع.','en':'They save you if the phone is lost.'}}]},
+{id:'ig',n:{ar:'إنستجرام',en:'Instagram'},items:[
+{t:{ar:'الإعدادات > مركز الحسابات > كلمة السر والأمان',en:'Settings > Accounts Center > Password and security'},w:{ar:'نفس مركز فيسبوك.','en':'Same center as Facebook.'}},
+{t:{ar:'فعّل المصادقة الثنائية بتطبيق',en:'Turn on two-factor with an app'},w:{ar:'أفضل من الرسايل.','en':'Better than SMS.'}},
+{t:{ar:'راجع الأجهزة اللي داخلة منها',en:'Review where you are logged in'},w:{ar:'اطلع من أي جهاز مش بتاعك.','en':'Log out of any device that is not yours.'}},
+{t:{ar:'فعّل تنبيهات تسجيل الدخول',en:'Turn on login alerts'},w:{ar:'توصلك رسالة عند أي دخول جديد.','en':'You get a message on any new login.'}}]},
+{id:'wa',n:{ar:'واتساب',en:'WhatsApp'},items:[
+{t:{ar:'الإعدادات > الحساب > التحقق بخطوتين',en:'Settings > Account > Two-step verification'},w:{ar:'بتضيف رقم PIN.','en':'It adds a PIN.'}},
+{t:{ar:'اعمل PIN من 6 أرقام مش تاريخ ميلادك',en:'Set a 6-digit PIN that is not your birthday'},w:{ar:'واتساب هيسألك عنه كل فترة.','en':'WhatsApp asks for it from time to time.'}},
+{t:{ar:'ضيف إيميل للاسترجاع',en:'Add a recovery email'},w:{ar:'لو نسيت الـ PIN.','en':'In case you forget the PIN.'}},
+{t:{ar:'فعّل مفتاح المرور (Passkey)',en:'Turn on the passkey'},w:{ar:'الإعدادات > الحساب > مفاتيح المرور.','en':'Settings > Account > Passkeys.'}}]},
+{id:'ms',n:{ar:'مايكروسوفت',en:'Microsoft'},items:[
+{t:{ar:'افتح account.microsoft.com > الأمان',en:'Open account.microsoft.com > Security'},w:{ar:'سجّل دخولك الأول.','en':'Sign in first.'}},
+{t:{ar:'اختار "خيارات الأمان المتقدمة" > التحقق بخطوتين',en:'Choose "Advanced security options" > two-step verification'},w:{ar:'وكمّل الخطوات.','en':'Follow the steps.'}},
+{t:{ar:'نزّل تطبيق Microsoft Authenticator',en:'Install Microsoft Authenticator'},w:{ar:'موافقة بضغطة بدل كتابة كود.','en':'One-tap approval instead of typing a code.'}},
+{t:{ar:'فعّل الدخول من غير كلمة سر',en:'Turn on passwordless sign-in'},w:{ar:'من التطبيق نفسه.','en':'From the app itself.'}}]},
+{id:'ap',n:{ar:'آبل',en:'Apple'},items:[
+{t:{ar:'الإعدادات > اسمك > تسجيل الدخول والأمان',en:'Settings > your name > Sign-In & Security'},w:{ar:'على الآيفون أو الآيباد.','en':'On iPhone or iPad.'}},
+{t:{ar:'فعّل المصادقة الثنائية',en:'Turn on two-factor authentication'},w:{ar:'بتربط الحساب برقم موبايل موثوق.','en':'It binds the account to a trusted number.'}},
+{t:{ar:'فعّل مفاتيح المرور لآي كلاود',en:'Turn on iCloud passkeys'},w:{ar:'المزامنة بتخلي المفاتيح على كل أجهزتك.','en':'Sync keeps keys on all your devices.'}},
+{t:{ar:'ضيف جهة اتصال للاسترداد',en:'Add a recovery contact'},w:{ar:'شخص تثق فيه يساعدك ترجع الحساب.','en':'A trusted person helps you recover the account.'}}]}
+];
+const tfaTool=checklistTool('tfa',{ar:'أدلة التحقق بخطوتين',en:'Two-step setup guides'},{ar:'دليل عملي لكل خدمة: التحقق بخطوتين ومفاتيح المرور. علّم اللي خلصته.',en:'A practical guide per service: two-step verification and passkeys. Check off what you finish.'},TFA);
+
+// ---- tool 209: per-app privacy checklists
+const PRIV=[
+{id:'wa',n:{ar:'واتساب',en:'WhatsApp'},items:[
+{t:{ar:'آخر ظهور: جهات اتصالي بس',en:'Last seen: my contacts only'},w:{ar:'الإعدادات > الخصوصية > آخر ظهور ومتصل.','en':'Settings > Privacy > Last seen & online.'}},
+{t:{ar:'الصورة الشخصية: جهات اتصالي بس',en:'Profile photo: my contacts only'},w:{ar:'الإعدادات > الخصوصية > الصورة الشخصية.','en':'Settings > Privacy > Profile photo.'}},
+{t:{ar:'مين يضيفني للجروبات: جهات اتصالي',en:'Who can add me to groups: my contacts'},w:{ar:'الإعدادات > الخصوصية > المجموعات.','en':'Settings > Privacy > Groups.'}},
+{t:{ar:'قفل التطبيق بالبصمة',en:'App lock with fingerprint'},w:{ar:'الإعدادات > الخصوصية > قفل التطبيق.','en':'Settings > Privacy > App lock.'}},
+{t:{ar:'الرسائل المختفية للمحادثات الحساسة',en:'Disappearing messages for sensitive chats'},w:{ar:'من إعدادات المحادثة.','en':'From the chat settings.'}},
+{t:{ar:'عطّل حفظ الصور في المعرض تلقائيًا',en:'Stop auto-saving media to the gallery'},w:{ar:'الإعدادات > الدردشات > رؤية الوسائط.','en':'Settings > Chats > Media visibility.'}}]},
+{id:'fb',n:{ar:'فيسبوك',en:'Facebook'},items:[
+{t:{ar:'الملف الشخصي خاص: المنشورات للأصدقاء بس',en:'Posts visible to friends only'},w:{ar:'الإعدادات > الخصوصية > المنشورات.','en':'Settings > Privacy > Posts.'}},
+{t:{ar:'راجع طلبات الصداقة ومين يقدر يلاقيك',en:'Limit who can find and friend you'},w:{ar:'الإعدادات > كيف يعثر الناس عليك.','en':'Settings > How people find you.'}},
+{t:{ar:'عطّل التعرف على الوجه',en:'Turn off face recognition'},w:{ar:'الإعدادات > التعرف على الوجه.','en':'Settings > Face recognition.'}},
+{t:{ar:'حدّ من تتبع الإعلانات خارج التطبيق',en:'Limit off-app ad tracking'},w:{ar:'الإعدادات > الإعلانات > إعدادات الإعلان.','en':'Settings > Ads > Ad settings.'}},
+{t:{ar:'راجع التطبيقات الموصولة بالحساب',en:'Review apps connected to the account'},w:{ar:'الإعدادات > التطبيقات والمواقع.','en':'Settings > Apps and websites.'}},
+{t:{ar:'فحص الخصوصية السريع',en:'Run the Privacy Checkup'},w:{ar:'الإعدادات > فحص الخصوصية.','en':'Settings > Privacy Checkup.'}}]},
+{id:'ig',n:{ar:'إنستجرام',en:'Instagram'},items:[
+{t:{ar:'الحساب خاص',en:'Private account'},w:{ar:'الإعدادات > خصوصية الحساب.','en':'Settings > Account privacy.'}},
+{t:{ar:'حدّد مين يراسلك',en:'Limit who can message you'},w:{ar:'الإعدادات > الرسائل.','en':'Settings > Messages.'}},
+{t:{ar:'اخفِ عدد اللايكات والنشاط',en:'Hide like counts and activity status'},w:{ar:'الإعدادات > الخصوصية.','en':'Settings > Privacy.'}},
+{t:{ar:'راجع المتابعين واشيل الغرباء',en:'Review followers and remove strangers'},w:{ar:'من قائمة المتابعين.','en':'From the followers list.'}},
+{t:{ar:'قيّد التعليقات والإشارات',en:'Restrict comments and mentions'},w:{ar:'الإعدادات > الخصوصية > التعليقات والإشارات.','en':'Settings > Privacy > Comments and mentions.'}},
+{t:{ar:'عطّل مشاركة الموقع الدقيق',en:'Turn off precise location sharing'},w:{ar:'من إعدادات الموبايل للتطبيق.','en':'From the phone settings for the app.'}}]},
+{id:'tk',n:{ar:'تيك توك',en:'TikTok'},items:[
+{t:{ar:'الحساب خاص',en:'Private account'},w:{ar:'الإعدادات > الخصوصية > حساب خاص.','en':'Settings > Privacy > Private account.'}},
+{t:{ar:'حمّل الفيديوهات: لا أحد',en:'Downloads: no one'},w:{ar:'الإعدادات > الخصوصية > التنزيلات.','en':'Settings > Privacy > Downloads.'}},
+{t:{ar:'الرسائل: الأصدقاء بس أو لا أحد',en:'Messages: friends or no one'},w:{ar:'الإعدادات > الخصوصية > الرسائل المباشرة.','en':'Settings > Privacy > Direct messages.'}},
+{t:{ar:'الدويت والستيتش: مقيد',en:'Duet and Stitch: restricted'},w:{ar:'الإعدادات > الخصوصية.','en':'Settings > Privacy.'}},
+{t:{ar:'عطّل اقتراح حسابك للغرباء',en:'Stop suggesting your account to strangers'},w:{ar:'الإعدادات > الخصوصية > قابلية الاكتشاف.','en':'Settings > Privacy > Suggest your account.'}},
+{t:{ar:'قلل تخصيص الإعلانات',en:'Reduce ad personalization'},w:{ar:'الإعدادات > الإعلانات.','en':'Settings > Ads.'}}]},
+{id:'tg',n:{ar:'تليجرام',en:'Telegram'},items:[
+{t:{ar:'رقم الموبايل: لا أحد يشوفه',en:'Phone number: nobody sees it'},w:{ar:'الإعدادات > الخصوصية والأمان > رقم الهاتف.','en':'Settings > Privacy > Phone number.'}},
+{t:{ar:'آخر ظهور: جهات اتصالي',en:'Last seen: my contacts'},w:{ar:'الإعدادات > الخصوصية والأمان.','en':'Settings > Privacy & Security.'}},
+{t:{ar:'رمز قفل للتطبيق',en:'App passcode lock'},w:{ar:'الإعدادات > الخصوصية والأمان > رمز القفل.','en':'Settings > Privacy & Security > Passcode lock.'}},
+{t:{ar:'التحقق بخطوتين (كلمة سر إضافية)',en:'Two-step verification (extra password)'},w:{ar:'الإعدادات > الخصوصية والأمان.','en':'Settings > Privacy & Security.'}},
+{t:{ar:'راجع الجلسات النشطة',en:'Review active sessions'},w:{ar:'الإعدادات > الأجهزة.','en':'Settings > Devices.'}},
+{t:{ar:'مين يضيفني للقنوات والجروبات: جهات اتصالي',en:'Group invites: my contacts'},w:{ar:'الإعدادات > الخصوصية والأمان > المجموعات.','en':'Settings > Privacy > Groups.'}}]}
+];
+const privTool=checklistTool('priv',{ar:'خصوصية التطبيقات',en:'App privacy checklists'},{ar:'أهم إعدادات الخصوصية في كل تطبيق. علّم اللي خلصته ونسبتك بتتحسب تلقائيًا.',en:'The key privacy settings in each app. Check what you finish and your percentage updates.'},PRIV);
+
+// ---- generic scenario-plan renderer (tools 205, 207)
+function planTool(key,title,desc,scn){return function(){cur=planTool(key,title,desc,scn);const b=box();b.textContent='';
+b.appendChild(E('h3',title[L]));b.appendChild(E('p',desc[L],'note'));
+const st=tget();st[key]=st[key]||{};const done=st[key];
+let sid=scn[0].id;const tabs=E('div',null,'row');tabs.id='tPlanTabs';b.appendChild(tabs);
+const body=E('div');body.id='tPlanBody';b.appendChild(body);
+const drawTabs=()=>{tabs.textContent='';scn.forEach(s=>{const tb=E('button',s.n[L],s.id===sid?'btn':null);tb.type='button';tb.dataset.s=s.id;tb.onclick=()=>{sid=s.id;drawTabs();drawBody()};tabs.appendChild(tb)})};
+const drawBody=()=>{body.textContent='';const s=scn.find(x=>x.id===sid);let dn=0;
+s.steps.forEach((stx,i)=>{const k2=sid+':'+i;const cd=E('div',null,'card');const rw=E('div',null,'row');
+const cb=E('input');cb.type='checkbox';cb.checked=!!done[k2];cb.dataset.k=k2;cb.id='pl-'+sid+'-'+i;
+cb.onchange=()=>{done[k2]=cb.checked;tset(st)};
+const lb=E('label',(i+1)+'. '+stx.L[L]);lb.htmlFor=cb.id;lb.style.cssText='flex:1;cursor:pointer';
+rw.appendChild(cb);rw.appendChild(lb);cd.appendChild(rw);body.appendChild(cd);if(done[k2])dn++});
+const rw2=E('div',null,'row');
+const txt='Yaqez | '+s.n[L]+'\n'+s.steps.map((x,i)=>(done[sid+':'+i]?'[x] ':'[ ] ')+(i+1)+'. '+x.L[L]).join('\n');
+rw2.appendChild(cpb(txt));
+const pb=E('button',tx('print'));pb.type='button';pb.onclick=()=>window.print();rw2.appendChild(pb);
+body.appendChild(rw2);
+body.dataset.dn=dn;body.dataset.n=s.steps.length};
+drawTabs();drawBody();b.appendChild(backBtn())}}
+
+// ---- tool 205: hacked-account response plans
+const BRCH=[
+{id:'em',n:{ar:'الإيميل اتسرق',en:'Email hacked'},steps:[
+{L:{ar:'جاوب بسرعة ومن جهاز نظيف: حاول تسجيل الدخول',en:'Act fast, from a clean device: try to sign in'}},
+{L:{ar:'لو دخلت: غيّر كلمة السر فورًا لواحدة جديدة تمامًا',en:'If you get in: change the password at once to a brand-new one'}},
+{L:{ar:'اطلع من كل الجلسات والأجهزة التانية',en:'Sign out of all other sessions and devices'}},
+{L:{ar:'فعّل التحقق بخطوتين',en:'Turn on two-step verification'}},
+{L:{ar:'راجع قواعد إعادة التوجيه والفلاتر وامسح أي حاجة مش بتاعتك',en:'Check forwarding rules and filters; remove anything that is not yours'}},
+{L:{ar:'غيّر كلمة سر أي حساب مربوط بالإيميل ده',en:'Change the password of every account tied to this email'}},
+{L:{ar:'حذّر أصحابك من أي رسايل اتبعتت من حسابك',en:'Warn your contacts about any messages sent from your account'}},
+{L:{ar:'لو مقدرتش تدخل: استخدم صفحة استرجاع الحساب الرسمية',en:'If you cannot get in: use the provider official account-recovery page'}}]},
+{id:'fb',n:{ar:'فيسبوك أو إنستجرام',en:'Facebook or Instagram'},steps:[
+{L:{ar:'افتح facebook.com/hacked أو صفحة استرجاع إنستجرام',en:'Open facebook.com/hacked or the Instagram recovery page'}},
+{L:{ar:'لو لسه داخل: غيّر كلمة السر واطلع من كل الأجهزة',en:'If still in: change the password and log out of all devices'}},
+{L:{ar:'راجع الإيميل ورقم الموبايل المربوطين بالحساب',en:'Check the email and phone linked to the account'}},
+{L:{ar:'فعّل المصادقة الثنائية بتطبيق',en:'Turn on app-based two-factor'}},
+{L:{ar:'امسح أي منشورات أو رسايل مش منك وحذّر أصحابك',en:'Remove any posts or messages that are not yours and warn friends'}},
+{L:{ar:'راجع التطبيقات الموصولة وامسح الغريب',en:'Review connected apps and remove the strange ones'}}]},
+{id:'wa',n:{ar:'واتساب اتسرق',en:'WhatsApp hacked'},steps:[
+{L:{ar:'سجّل رقمك في واتساب من جديد على موبايلك',en:'Re-register your number in WhatsApp on your phone'}},
+{L:{ar:'الكود اللي هيوصلك بيطرد المخترق فورًا',en:'The code you receive kicks the intruder out at once'}},
+{L:{ar:'فعّل التحقق بخطوتين (PIN) من الإعدادات',en:'Turn on two-step (PIN) in Settings'}},
+{L:{ar:'راجع الأجهزة المرتبطة وافصل الغريب',en:'Review linked devices and disconnect strange ones'}},
+{L:{ar:'بلّغ أصحابك إن حسابك اتسرق وميطلبوش أكواد',en:'Tell your contacts your account was stolen and to ignore code requests'}},
+{L:{ar:'لو الخط اتسرق نفسه: اتصل بشركة المحمول توقف الشريحة',en:'If the SIM itself was stolen: call your carrier to block the SIM'}}]},
+{id:'bk',n:{ar:'البنك أو المحفظة',en:'Bank or wallet'},steps:[
+{L:{ar:'اتصل بالبنك أو المحفظة فورًا من الرقم الرسمي اللي على الكارت',en:'Call the bank or wallet at once using the official number on the card'}},
+{L:{ar:'اطلب تجميد الكارت أو المحفظة',en:'Ask to freeze the card or wallet'}},
+{L:{ar:'سجّل أرقام العمليات المشبوهة ووقتها',en:'Record the suspicious transaction numbers and times'}},
+{L:{ar:'غيّر كلمات السر والرموز من جهاز نظيف',en:'Change passwords and PINs from a clean device'}},
+{L:{ar:'قدّم شكوى رسمية عند البنك وخد رقمها',en:'File an official complaint with the bank and get its number'}},
+{L:{ar:'بلّغ الجهات المختصة (مباحث الإنترنت / egcert.eg)',en:'Report to the authorities (internet police / egcert.eg)'}}]},
+{id:'ph',n:{ar:'الموبايل اتسرق أو ضاع',en:'Phone stolen or lost'},steps:[
+{L:{ar:'من جهاز تاني: استخدم Find My Device أو Find My iPhone',en:'From another device: use Find My Device or Find My iPhone'}},
+{L:{ar:'اقفل الموبايل عن بعد واعرض رقم للتواصل',en:'Lock the phone remotely and show a contact number'}},
+{L:{ar:'اتصل بشركة المحمول ووقف الشريحة',en:'Call your carrier and block the SIM'}},
+{L:{ar:'غيّر كلمات سر الإيميل والحسابات المهمة فورًا',en:'Change your email and key account passwords at once'}},
+{L:{ar:'اطلع من جلسات الحسابات على الموبايل المفقود',en:'Sign out of account sessions on the lost phone'}},
+{L:{ar:'بلّغ البنك لو فيه تطبيقات بنكية على الموبايل',en:'Tell the bank if banking apps were on the phone'}},
+{L:{ar:'اعمل محضر بالرقم المسلسل (IMEI)',en:'File a police report with the IMEI number'}}]}
+];
+const breachTool=planTool('breach',{ar:'حسابي اتسرق: خطة إنقاذ',en:'My account was hacked: rescue plan'},{ar:'اختار الموقف وامشِ على الخطوات بالترتيب. علّم اللي خلصته وتقدر تنسخ أو تطبع الخطة.',en:'Pick the situation and follow the steps in order. Check off what you finish; you can copy or print the plan.'},BRCH);
+
+// ---- tool 207: phishing report guide with real addresses
+const REP=[
+{id:'em',n:{ar:'إيميل نصب',en:'Phishing email'},steps:[
+{L:{ar:'متفتحش اللينكات ومتنزلش المرفقات',en:'Do not open the links or download attachments'}},
+{L:{ar:'اعمل Forward كمرفق (Forward as attachment) لـ reportphishing@apwg.org',en:'Forward it as an attachment to reportphishing@apwg.org'}},
+{L:{ar:'في جيميل: زرار النقط > الإبلاغ عن تصيّد',en:'In Gmail: the three-dots menu > Report phishing'}},
+{L:{ar:'بلّغ EG-CERT من egcert.eg/report-an-incident',en:'Report to EG-CERT at egcert.eg/report-an-incident'}},
+{L:{ar:'لو بيتقمص جهة شغل معاك: بلّغهم من قناة رسمية',en:'If it impersonates an organisation you deal with: tell them through an official channel'}},
+{L:{ar:'امسح الإيميل بعد الإبلاغ',en:'Delete the email after reporting'}}]},
+{id:'sm',n:{ar:'رسالة SMS نصب',en:'Scam SMS'},steps:[
+{L:{ar:'متدوسش على اللينك ومترجعش أي كود',en:'Do not tap the link or send back any code'}},
+{L:{ar:'خد سكرين شوت للرسالة والرقم',en:'Screenshot the message and the number'}},
+{L:{ar:'قدّم شكوى للجهاز القومي لتنظيم الاتصالات على الخط الساخن 155',en:'File a complaint with the NTRA hotline 155'}},
+{L:{ar:'بلّغ شركة المحمول بالرقم المزعج',en:'Report the number to your mobile carrier'}},
+{L:{ar:'احظر الرقم وامسح الرسالة',en:'Block the number and delete the message'}}]},
+{id:'wapp',n:{ar:'واتساب',en:'WhatsApp'},steps:[
+{L:{ar:'متردش ومتوصلش أي كود أو لينك',en:'Do not reply and do not pass any code or link'}},
+{L:{ar:'افتح المحادثة > بيانات جهة الاتصال > الإبلاغ عن جهة الاتصال',en:'Open the chat > contact info > Report contact'}},
+{L:{ar:'احظر الرقم',en:'Block the number'}},
+{L:{ar:'لو بيتقمص حد تعرفه: كلّمه من رقمه المعروف وطمنه',en:'If it impersonates someone you know: call them on their known number'}},
+{L:{ar:'بلّغ EG-CERT لو فيه احتيال فعلي: egcert.eg/report-an-incident',en:'Report actual fraud to EG-CERT: egcert.eg/report-an-incident'}}]},
+{id:'web',n:{ar:'موقع نصب',en:'Scam website'},steps:[
+{L:{ar:'انسخ رابط الموقع من غير ما تدخل بيانات',en:'Copy the site link without entering any data'}},
+{L:{ar:'بلّغ جوجل: safebrowsing.google.com/safebrowsing/report_phish',en:'Report to Google: safebrowsing.google.com/safebrowsing/report_phish'}},
+{L:{ar:'بلّغ مايكروسوفت من نموذج الإبلاغ عن موقع غير آمن',en:'Report to Microsoft through its unsafe-site report form'}},
+{L:{ar:'ابعت اللينك لـ reportphishing@apwg.org',en:'Send the link to reportphishing@apwg.org'}},
+{L:{ar:'بلّغ EG-CERT: egcert.eg/report-an-incident',en:'Report to EG-CERT: egcert.eg/report-an-incident'}},
+{L:{ar:'لو كتبت بياناتك في الموقع: نفّذ خطة "حسابي اتسرق" فورًا',en:'If you typed your data into the site: run the "account hacked" plan now'}}]},
+{id:'bnk',n:{ar:'انتحال بنك أو محفظة',en:'Bank or wallet impersonation'},steps:[
+{L:{ar:'متديلوش أي رقم أو كود مهما ضغطوا',en:'Never give any number or code, however hard they push'}},
+{L:{ar:'اقفل واتصل بالبنك من الرقم الرسمي اللي على الكارت',en:'Hang up and call the bank on the official number on your card'}},
+{L:{ar:'بلّغ البنك بمحاولة الانتحال',en:'Tell the bank about the impersonation attempt'}},
+{L:{ar:'سجّل الرقم اللي اتصل بيك وبلّغ الـ NTRA على 155',en:'Note the caller number and report to the NTRA on 155'}},
+{L:{ar:'لو حصلت خسارة: محضر في قسم الشرطة أو مباحث الإنترنت',en:'If money was lost: file a report at the police or internet-crimes unit'}}]}
+];
+const repTool=planTool('rep',{ar:'بلّغ عن النصب',en:'Report the scam'},{ar:'الإبلاغ بيحمي غيرك. اختار القناة وهتشوف بالظبط تبلّغ فين وإزاي، بعناوين حقيقية.',en:'Reporting protects others. Pick the channel and see exactly where and how to report, with real addresses.'},REP);
+
+// ---- registry, menu, boot
+const TOOLS=[
+{id:'hdr',n:{ar:'محلل ترويسات الإيميل',en:'Email header analyzer'},d:{ar:'يكشف تزوير المرسل ونتايج SPF وDKIM وDMARC.',en:'Reveals sender spoofing and SPF, DKIM, DMARC results.'},f:hdrTool},
+{id:'lnkx',n:{ar:'تشريح رابط متقدم',en:'Advanced link anatomy'},d:{ar:'يفكك الرابط ويكشف حيل التمويه من غير ما يفتحه.',en:'Takes a link apart and exposes disguise tricks without opening it.'},f:lnkTool},
+{id:'hash',n:{ar:'بصمة ملف SHA-256',en:'SHA-256 file fingerprint'},d:{ar:'اتأكد إن الملف اللي نزّلته مطابق للأصل.',en:'Make sure a downloaded file matches the original.'},f:hashTool},
+{id:'ppg',n:{ar:'مولّد عبارات مرور',en:'Passphrase generator'},d:{ar:'عبارة سهلة التذكر وصعبة التخمين، مع شرح قوتها.',en:'An easy-to-remember, hard-to-guess passphrase, with a strength explanation.'},f:ppgTool},
+{id:'audit',n:{ar:'تدقيق الأمان الشخصي',en:'Personal security audit'},d:{ar:'12 سؤال بيدوك درجة وخطة عمل للطباعة.',en:'12 questions that give you a score and a printable action plan.'},f:auditTool},
+{id:'breach',n:{ar:'حسابي اتسرق: خطة إنقاذ',en:'Hacked-account rescue plan'},d:{ar:'خطوات الإنقاذ بالترتيب لكل موقف.',en:'Rescue steps in order, for every situation.'},f:breachTool},
+{id:'hard',n:{ar:'تقوية الأجهزة',en:'Device hardening'},d:{ar:'ويندوز وأندرويد وآيفون والراوتر، خطوة خطوة.',en:'Windows, Android, iPhone and the router, step by step.'},f:hardTool},
+{id:'rep',n:{ar:'بلّغ عن النصب',en:'Report the scam'},d:{ar:'فين وإزاي تبلّغ، بعناوين حقيقية.',en:'Where and how to report, with real addresses.'},f:repTool},
+{id:'tfa',n:{ar:'أدلة التحقق بخطوتين',en:'Two-step setup guides'},d:{ar:'جوجل وفيسبوك وواتساب وغيرهم، مع مفاتيح المرور.',en:'Google, Facebook, WhatsApp and more, with passkeys.'},f:tfaTool},
+{id:'priv',n:{ar:'خصوصية التطبيقات',en:'App privacy checklists'},d:{ar:'أهم إعدادات الخصوصية في واتساب وفيسبوك وإنستجرام وتيك توك وتليجرام.',en:'The key privacy settings in WhatsApp, Facebook, Instagram, TikTok and Telegram.'},f:privTool}
+];
+function menu(){cur=menu;const b=box();b.textContent='';
+b.appendChild(E('p',tx('intro'),'note'));
+TOOLS.forEach(g=>{const c=E('div',null,'card');c.dataset.t=g.id;
+c.appendChild(E('h3',g.n[L]));c.appendChild(E('p',g.d[L],'note'));
+const o=E('button',tx('open'),'btn');o.type='button';o.id='tOpen-'+g.id;o.onclick=()=>{location.hash='tools-'+g.id;g.f()};c.appendChild(o);b.appendChild(c)})}
+$('#lang').addEventListener('click',()=>setTimeout(()=>{if(cur)cur()},0));
+const openTool=()=>{const m=location.hash.match(/^#tools-([a-z]+)$/);if(!m)return;const g=TOOLS.find(x=>x.id===m[1]);if(!g)return;const tb=document.querySelector('.tabs button[data-p="tools"]');if(tb)tb.click();g.f()};
+window.addEventListener('hashchange',openTool);
+menu();setTimeout(openTool,300);
+window.__t2={menu,TOOLS,open:(id)=>{const g=TOOLS.find(x=>x.id===id);if(g)g.f()},tget};
+})();
+
 
 })();
 </script>
