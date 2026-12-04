@@ -13430,5 +13430,49 @@ addEventListener('hashchange',function(){ setTimeout(mount,120) });
   later();
 })();
 </script>
+<script id="hx-step">
+/* Step-level Back for the Tam checkout and the learner quiz: each forward step records a history entry, and Back presses the flow's own Previous control, so the step machine stays the app's. */
+(function(){
+  if(window.__hxStep) return; window.__hxStep=1;
+  var own=0, suppress=false, quiet=false;
+  function ctrl(kind){
+    if(kind==='tp'){
+      var l=document.querySelectorAll('[data-tp^="back"]');
+      return l.length?l[0]:null;
+    }
+    if(kind==='qz'){
+      var b=document.querySelector('[data-act="tBack"]');
+      return (b && !b.disabled) ? b : null;
+    }
+    return null;
+  }
+  function push(kind){ try{ history.replaceState({hxStep:kind},''); history.pushState({hxStep:kind},''); own++; }catch(e){} }
+  function drop(){
+    if(own>0){ own--; try{ if(history.state && history.state.hxStep){ suppress=true; history.back(); } }catch(e){ suppress=false; } }
+  }
+  document.addEventListener('click', function(e){
+    try{
+      if(quiet || !e.target.closest) return;
+      var t=e.target.closest('[data-tp],[data-act]');
+      if(!t) return;
+      var tp=t.getAttribute('data-tp')||'', act=t.getAttribute('data-act')||'';
+      var fwd = /^(go[0-9]|submit|pay)$/.test(tp) || act==='tNext';
+      var back = /^back[0-9]$/.test(tp) || act==='tBack';
+      if(fwd){ setTimeout(function(){ if(!quiet) push(tp?'tp':'qz'); },0); }
+      else if(back){ setTimeout(function(){ if(!quiet) drop(); },0); }
+    }catch(err){}
+  }, true);
+  addEventListener('popstate', function(e){
+    try{
+      if(suppress){ suppress=false; return; }
+      var kind=e.state && e.state.hxStep;
+      if(!kind) return;
+      if(own>0) own--;
+      var b=ctrl(kind);
+      if(b){ quiet=true; try{ b.click(); } catch(err){} setTimeout(function(){ quiet=false; },80); }
+    }catch(err){}
+  });
+})();
+</script>
 </body>
 </html>
