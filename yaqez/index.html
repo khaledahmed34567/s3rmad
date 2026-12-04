@@ -5371,15 +5371,40 @@ window.__t2.menu();
           if (why === 'exp') { lock(LANG === 'ar' ? 'انتهت صلاحية الكود' : 'Code expired', LANG === 'ar' ? 'افتح المحاضرة لكود جديد.' : 'Open the lecture for a new code.'); return; }
           lock(LANG === 'ar' ? 'الكود غير صالح' : 'Invalid code', LANG === 'ar' ? 'اطلب كودًا جديدًا من المحاضرة.' : 'Get a fresh code from the lecture.'); return;
         }
-        mount(j.lab && j.lab.labs ? j.lab : P);
+        var labP = j.lab;
+        if (typeof labP === 'string') { try { labP = JSON.parse(labP); } catch (e) { labP = null; } }
+        if (!(labP && labP.labs)) labP = P;
+        if (!(labP && labP.labs)) { lock(LANG === 'ar' ? 'خدمة الأكواد ردّت بيانات ناقصة' : 'The code service sent an incomplete payload', LANG === 'ar' ? 'جرّب تاني، ولو كررت اطلب كودًا جديدًا من المحاضرة.' : 'Try again, and if it repeats get a fresh code from the lecture.'); return; }
+        try { mount(labP); } catch (e2) { lock(LANG === 'ar' ? 'تعذر فتح المعامل' : 'Could not open the lab', LANG === 'ar' ? 'الكود صحيح لكن المعامل ما فتحش. جرّب تحديث الصفحة.' : 'The code is valid but the lab did not open. Reload the page and try again.'); return; }
         if (j.exp) {
           var exp = String(j.exp).length < 13 ? j.exp * 1000 : j.exp, ms = exp - Date.now();
           if (ms > 0) setTimeout(function () { lock(LANG === 'ar' ? 'انتهت صلاحية الكود' : 'Code expired', LANG === 'ar' ? 'افتح المحاضرة لكود جديد.' : 'Open the lecture for a new code.'); }, ms);
         }
       })
-      .catch(function () {
-        lock(LANG === 'ar' ? 'مش قادر أوصل لخدمة الأكواد من المكان ده' : 'Could not reach the code service from here',
-             LANG === 'ar' ? 'لو فاتح يقظ من التطبيق أو من رابط مش رسمي، افتحه في المتصفح على www.sarmad.qd.je.' : 'If you opened Yaqez from the app or a non-official link, open it in the browser at www.sarmad.qd.je.');
+      .catch(function (err) {
+        var ar = LANG === 'ar';
+        var offOrigin = !/^https:\/\/(www\.)?sarmad\.qd\.je$/.test(location.origin || '');
+        if (!navigator.onLine) {
+          lock(ar ? 'مفيش اتصال بالإنترنت' : 'No internet connection',
+               ar ? 'اتأكد من الشبكة وجرّب تاني.' : 'Check your connection and try again.');
+          return;
+        }
+        if (offOrigin) {
+          lock(ar ? 'خدمة الأكواد بتقبل يقظ من www.sarmad.qd.je بس' : 'The code service only accepts Yaqez from www.sarmad.qd.je',
+               ar ? 'افتح يقظ من الموقع الرسمي في المتصفح، أو من التطبيق بعد تحديثه.' : 'Open Yaqez on the official site in a browser, or from the updated app.');
+          var r0 = root(), lk0 = r0.querySelector('.lock');
+          if (lk0 && code) {
+            var a0 = document.createElement('a');
+            a0.href = 'https://www.sarmad.qd.je/yaqez/#netlab=' + encodeURIComponent(code);
+            a0.textContent = ar ? 'افتح في المتصفح' : 'Open in the browser';
+            a0.style.cssText = 'display:inline-block;margin-top:14px;padding:10px 16px;border-radius:12px;background:#c8442b;color:#fff;text-decoration:none;font-weight:700';
+            lk0.appendChild(document.createElement('br'));
+            lk0.appendChild(a0);
+          }
+          return;
+        }
+        lock(ar ? 'تعذر الاتصال بخدمة الأكواد' : 'Could not reach the code service',
+             ar ? 'السيرفر ما ردّش (' + ((err && err.name) || 'network') + '). جرّب تاني بعد شوية، ولو كرر افتح المحاضرة لكود جديد.' : 'The server did not answer (' + ((err && err.name) || 'network') + '). Try again shortly, and if it repeats get a fresh code from the lecture.');
         var r = root(), lk = r.querySelector('.lock');
         if (lk && code) {
           var a = document.createElement('a');
