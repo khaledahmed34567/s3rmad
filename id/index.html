@@ -36,6 +36,7 @@ body{padding-bottom:78px}
 .grp{font-size:12px;color:#b00000;font-weight:700;margin:12px 2px 4px}
 .inp{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;font-size:13.5px;font-family:var(--f);color:var(--ink);background:#fff}
 .inp:focus{outline:2px solid var(--soft);border-color:var(--red)}
+  :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .tick{width:22px;height:22px;border-radius:7px;border:2px solid #d8c6c5;background:#fff;position:relative;flex:0 0 auto;cursor:pointer}
 .tick.on{border-color:var(--red);background:var(--red)}
 .tick.on:after{content:'';position:absolute;left:6px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
@@ -106,14 +107,14 @@ img{-webkit-user-drag:none}
   <div class=card soft><div class=h>تأكيد قبل قراءة البطاقة</div><p class=p>قبل ما نقرا بيانات المستند، بنبعت كود على إيميل حسابك. الكود ده بيحمي بياناتك لو حد فتح التطبيق على موبايلك.</p></div>
   <div class=card>
     <div class=k>الإيميل</div>
-    <input class=inp id=otp_email placeholder=name@example.com style="margin-top:6px" inputmode=email autocomplete=email>
+    <input class=inp id=otp_email aria-label="الإيميل" placeholder=name@example.com style="margin-top:6px" inputmode=email autocomplete=email>
     <button class="btn ghost" id=otp_send>ابعت الكود</button>
     <div id=otp_wrap class=hide style="margin-top:10px">
       <div class=k>الكود (٦ أرقام)</div>
-      <input class="inp mono" id=otp_code inputmode=numeric maxlength=6 placeholder="······" style="margin-top:6px;letter-spacing:6px;text-align:center">
+      <input class="inp mono" id=otp_code inputmode=numeric maxlength=6 autocomplete="one-time-code" enterkeyhint="done" aria-label="كود التحقق" placeholder="······" style="margin-top:6px;letter-spacing:6px;text-align:center">
       <button class=btn id=otp_verify>تأكيد وابدأ القراءة</button>
     </div>
-    <p class="small" id=otp_msg style="margin-top:8px"></p>
+    <p class="small" id=otp_msg role=status aria-live=polite style="margin-top:8px"></p>
   </div>
   <div class=card><div class=h>ليه الكود ده؟</div><p class=p>بيانات البطاقة خطيرة لو حد فتح التطبيق على موبايلك. الكود بيتأكد إن اللي بيقرا البطاقة هو صاحب الإيميل.</p>
     <div class=row><span class=k>بيتبعت على</span><span class=v>إيميل حسابك بس</span></div>
@@ -162,6 +163,9 @@ img{-webkit-user-drag:none}
   <div class=card><div class=h>اللي بعد كده</div><p class=p>اضغط «شارك مع مستشفى»، اختار الحقول اللي تظهر، واعرض الكود. المستشفى بتكتب اسمها الأول، وبعدها بس تشوف الحقول اللي اخترتها.</p></div>
   <p class="small" id=savenote style="margin-top:10px"></p>
   <button class=btn id=toshare>شارك مع مستشفى</button>
+  <button class="btn ghost" id=wipe>امسح بياناتي من الموبايل</button>
+  <div class=warn hide id=wipeconfirm style="margin-top:8px"><span>⚠</span><span>هتمسح بيانات البطاقة وصورتك من الموبايل. ده مش بيرجع.</span></div>
+  <button class="btn ghost hide" id=wipeyes style="margin-top:8px">أيوه، امسح</button>
   <button class="btn ghost" id=tolog>سجل الدخول</button>
 </section>
 
@@ -2457,7 +2461,7 @@ var cur=TYPES.id,curKey='id',screen='type',share={},qrTimer=null,shareExp=0;
 
 function $(x){return document.getElementById(x)}
 function el(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
-function toast(m){var t=$('toast');t.textContent=m;t.className='toast on';setTimeout(function(){t.className='toast'},2200)}
+function toast(m){var t=$('toast');t.setAttribute('role','status');t.setAttribute('aria-live','polite');t.textContent=m;t.className='toast on';setTimeout(function(){t.className='toast'},2200)}
 function save(){localStorage.setItem('anq_id',JSON.stringify(ID))}
 function netUI(){try{document.body.classList.toggle('off',navigator.onLine===false)}catch(e){}}
 window.addEventListener('online',netUI);window.addEventListener('offline',netUI);
@@ -2799,7 +2803,7 @@ function renderReview(){
     var r=el('div');r.style.padding='7px 0';
     r.appendChild(el('div','k',f[1]));
     var i=el('input','inp');i.type='text';i.value=(ID.fields&&ID.fields[f[0]])||'';i.placeholder='—';
-    i.setAttribute('data-k',f[0]);
+    i.setAttribute('data-k',f[0]);i.setAttribute('aria-label',f[1]);
     i.oninput=function(){ID.fields=ID.fields||{};ID.fields[f[0]]=i.value;if(f[0]==='nid')nidSuggest()};
     if(f[0]==='nid'){
       i.onblur=function(){var d=arDigits(i.value).replace(/[^0-9]/g,'');if(d&&d!==i.value){i.value=d;ID.fields.nid=d;save();renderReview()}};
@@ -2843,26 +2847,49 @@ function renderSaved(){
 }
 function renderShare(){
   var box=$('shareform');box.innerHTML='';
+  var bar=el('div','row');bar.style.cssText='align-items:center;gap:8px;padding:2px 0 10px';
+  var all=el('button','btn ghost','اختار الكل');all.type='button';all.style.cssText='width:auto;padding:6px 14px;font-size:13px;margin:0';
+  var cnt=el('span','small','');cnt.setAttribute('role','status');cnt.setAttribute('aria-live','polite');cnt.style.flex='1';cnt.style.textAlign='right';
+  bar.appendChild(all);bar.appendChild(cnt);box.appendChild(bar);
+  function picked(){return cur.fields.filter(function(f){return (ID.fields||{})[f[0]]}).map(function(f){return f[0]})}
+  function upd(){
+    var f=picked(),n=f.filter(function(k){return share[k]}).length;
+    cnt.textContent='هيبان '+n+' من '+f.length+' حقل'+(share.__photo?' + صورتك':'')+(share.__img?' + صورة البطاقة':'');
+    all.textContent=(f.length&&f.every(function(k){return share[k]}))?'شيل الكل':'اختار الكل';
+    $('mkqr').disabled=!Object.keys(share).filter(function(k){return share[k]}).length;
+  }
+  all.onclick=function(){
+    var f=picked(),on=f.length&&f.every(function(k){return share[k]});
+    f.forEach(function(k){share[k]=!on});renderShare();
+  };
   cur.fields.forEach(function(f){
     var v=(ID.fields||{})[f[0]];if(!v)return;
     var r=el('div','row');r.appendChild(el('span','k',f[1]));
     var t=el('span','tick'+(share[f[0]]?' on':''));
-    t.onclick=function(){share[f[0]]=!share[f[0]];t.className='tick'+(share[f[0]]?' on':'');$('mkqr').disabled=!Object.keys(share).filter(function(k){return share[k]}).length};
+    t.setAttribute('role','checkbox');t.setAttribute('aria-checked',share[f[0]]?'true':'false');t.setAttribute('aria-label',f[1]);t.setAttribute('tabindex','0');
+    function tog(){share[f[0]]=!share[f[0]];t.className='tick'+(share[f[0]]?' on':'');t.setAttribute('aria-checked',share[f[0]]?'true':'false');upd()}
+    t.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();tog()};t.onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}};
+    r.style.cursor='pointer';r.onclick=tog;
     r.appendChild(t);box.appendChild(r);
   });
   if(ID.photo){
     var rp=el('div','row');rp.appendChild(el('span','k','صورتك'));
     var tp=el('span','tick'+(share.__photo?' on':''));
-    tp.onclick=function(){share.__photo=!share.__photo;tp.className='tick'+(share.__photo?' on':'');
-      $('mkqr').disabled=!Object.keys(share).filter(function(k){return share[k]}).length};
+    tp.setAttribute('role','checkbox');tp.setAttribute('aria-checked',share.__photo?'true':'false');tp.setAttribute('aria-label','صورتك');tp.setAttribute('tabindex','0');
+    tp.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();share.__photo=!share.__photo;tp.className='tick'+(share.__photo?' on':'');tp.setAttribute('aria-checked',share.__photo?'true':'false');upd()};
+    rp.style.cursor='pointer';rp.onclick=function(){tp.click()};
+    tp.onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();tp.click()}};
     rp.appendChild(tp);box.appendChild(rp);
   }
   var ri=el('div','row');ri.appendChild(el('span','k','حفظ البيانات كصورة'));
   var ti=el('span','tick'+(share.__img?' on':''));
-  ti.onclick=function(){share.__img=!share.__img;ti.className='tick'+(share.__img?' on':'')};
+  ti.setAttribute('role','checkbox');ti.setAttribute('aria-checked',share.__img?'true':'false');ti.setAttribute('aria-label','حفظ البيانات كصورة');ti.setAttribute('tabindex','0');
+  ti.onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();share.__img=!share.__img;ti.className='tick'+(share.__img?' on':'');ti.setAttribute('aria-checked',share.__img?'true':'false');upd()};
+  ri.style.cursor='pointer';ri.onclick=function(){ti.click()};
+  ti.onkeydown=function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();ti.click()}};
   ri.appendChild(ti);box.appendChild(ri);
   box.appendChild(el('p','small','لو فعّلتها، المستشفى تقدر تحفظ اللي شافته كصورة (مش نص). من غيرها مفيش تحميل خالص، والنسخ مقفول في الحالتين. الاختيار ده للكود ده بس.'));
-  $('mkqr').disabled=!Object.keys(share).filter(function(k){return share[k]}).length;
+  upd();
 }
 function renderLog(items){
   var box=$('loglist');box.innerHTML='';
@@ -2918,6 +2945,7 @@ $('otp_send').onclick=function(){
     $('otp_msg').textContent='مش قادر أبعت الكود دلوقتي'+(x&&x.message?(' ('+x.message+')'):'')+'. جرّب بعد شوية.';
   });
 };
+$('otp_code').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('otp_verify').click()}});
 $('otp_verify').onclick=function(){
   var c=($('otp_code').value||'').replace(/\D/g,'');
   if(c.length!==6){$('otp_msg').textContent='الكود ٦ أرقام.';return}
@@ -2926,6 +2954,7 @@ $('otp_verify').onclick=function(){
     b.disabled=false;b.textContent='تأكيد وابدأ القراءة';
     if(j&&j.token){S.token=j.token;S.email=otpEmail;try{localStorage.setItem('anq_s',JSON.stringify(S))}catch(e){}}
     otpUntil=Date.now()+600000;
+    $('otp_wrap').classList.add('hide');
     show('type');toast('اتأكد — افتح الكاميرا');$('file').click();
   },function(){
     b.disabled=false;b.textContent='تأكيد وابدأ القراءة';
@@ -3028,6 +3057,18 @@ $('facedel').onclick=function(){
 };
 $('toshare').onclick=function(){share={};renderShare();show('share')};
 $('tolog').onclick=function(){loadLog()};
+if($('wipe'))$('wipe').onclick=function(){$('wipeconfirm').className='warn';$('wipeyes').classList.remove('hide')};
+if($('wipeyes'))$('wipeyes').onclick=function(){
+  try{
+    ID={};share={};ID.fields={};ID.photo=null;ID.photoId=null;ID.savedAt=null;ID.faceCheck=null;
+    localStorage.removeItem('anq_id');
+    SCAN.front=null;SCAN.back=null;
+  }catch(e){}
+  try{$('savedlist').innerHTML='';$('facebox').classList.add('hide');$('faceout').className='hide';$('faceout').innerHTML='';}catch(e){}
+  renderFace();renderSaved();
+  $('wipeconfirm').className='hide';$('wipeyes').classList.add('hide');
+  show('type');toast('اتمسحت بيانات الموبايل');
+};
 $('mkqr').onclick=function(){
   var picked={};Object.keys(share).forEach(function(k){if(share[k])picked[k]=ID.fields[k]});
   var withPhoto=!!(share.__photo&&ID.photo);
