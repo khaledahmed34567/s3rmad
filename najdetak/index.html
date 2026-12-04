@@ -10427,7 +10427,7 @@ $('sendcode').onclick=function(){
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){err('signerr','اكتب إيميل صحيح');return}
   this.disabled=true;this.textContent='بنبعت…';
   var b=this;
-  api('/naj/signin',{method:'POST',body:{email:m}}).then(function(o){
+  api('/naj/signin',{method:'POST',body:{email:m,portal:'najdetak'}}).then(function(o){
     b.disabled=false;b.textContent='ابعت كود الدخول';
     if(o.s===404){err('signerr','الإيميل ده مش مسجل. اطلب من إدارة إنجدني تضيف المنشأة.');return}
     if(o.s!==200&&o.s!==0){err('signerr','حصلت مشكلة في الإرسال. جرّب تاني.');return}
