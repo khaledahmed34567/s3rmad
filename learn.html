@@ -11691,7 +11691,7 @@ D.addEventListener('hashchange',function(){setTimeout(boot,500)});
 <script id="learn-q21-js">
 try{(function(){'use strict';var D=document;
 if(window.__yqCertGate)return;window.__yqCertGate=1;
-var GATED='cyber1',PASSED=null,BUSY=0;
+var GATED=['cyber1','cybersec-intro'],PASSED=null,BUSY=0;
 function AR(){var l=(D.documentElement.lang||'').toLowerCase();return l.indexOf('ar')===0}
 function T(a,e){return AR()?a:e}
 function APP(){try{return firebase.app('learn')}catch(e){}try{return firebase.apps&&firebase.apps[0]}catch(e){}return null}
@@ -11725,7 +11725,7 @@ D.addEventListener('click',function(e){
   var b=e.target&&e.target.closest?e.target.closest('[data-reqcert]'):null;
   if(!b)return;
   var cid=b.getAttribute('data-reqcert');
-  if(cid!==GATED)return;
+  if(GATED.indexOf(cid)<0)return;
   check(function(ok){
     if(ok===true){clear();return}
     e.preventDefault();e.stopPropagation();
