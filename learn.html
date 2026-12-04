@@ -12246,11 +12246,20 @@ window.__lqExamState=function(){return {open:open(),user:!!USER(),last:LAST,atte
     msg.textContent = t; msg.style.display = 'block';
     if (ms) setTimeout(function () { msg.style.display = 'none'; }, ms);
   }
+  function srmApp() {
+    try { if (window.firebase && firebase.app) return firebase.app('learn'); } catch (e) {}
+    try { if (window.firebase && firebase.apps && firebase.apps.length) return firebase.apps[0]; } catch (e) {}
+    return null;
+  }
+  function srmUser() {
+    var u = null, a = srmApp();
+    try { if (a && window.firebase && firebase.auth) u = firebase.auth(a).currentUser; } catch (e) {}
+    if (!u) { try { if (window.firebase && firebase.auth) u = firebase.auth().currentUser; } catch (e) {} }
+    return u;
+  }
   function token() {
-    try {
-      var a = window.firebase && firebase.auth && firebase.auth().currentUser;
-      if (a) return a.getIdToken();
-    } catch (e) {}
+    var u = srmUser();
+    if (u && u.getIdToken) return u.getIdToken();
     if (window.SRM_ID_TOKEN) return Promise.resolve(window.SRM_ID_TOKEN);
     return Promise.reject(new Error('no session'));
   }
