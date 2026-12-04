@@ -13134,6 +13134,57 @@ try{new MutationObserver(function(){setTimeout(run,120)}).observe(app,{childList
 D.addEventListener('hashchange',function(){setTimeout(run,350)});
 setInterval(run,3000);
 })()}catch(e){if(window.console)console.warn('learn-q30',e)}
+</script><style id="learn-q31-css">
+#lqWeakCard{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:12px 14px;margin:10px 0 14px}
+#lqWeakCard .lq-w-h b{font-size:15px}
+#lqWeakCard p{font-size:12.5px;color:var(--ink2);margin:4px 0 8px}
+#lqWeakCard ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#lqWeakCard li{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px}
+#lqWeakCard li a{color:var(--ink);text-decoration:underline}
+#lqWeakCard li span.n{flex:0 0 auto;font-size:12px;color:#b4453c;font-weight:700}
+</style><script id="learn-q31-js">
+try{(function(){'use strict';var D=document;
+if(window.__lqWeak)return;window.__lqWeak=1;
+function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
+ l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
+function T2(a,e){return LANG()==='ar'?a:e}
+function gs(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+function gl(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function pool(){try{var o=JSON.parse(gs('lqSrsPool')||'');return o&&o.items&&o.items.length?o.items:null}catch(e){return null}}
+function store(){var best={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+ if(k&&k.indexOf('sl_srs_v1_')===0){var o;try{o=JSON.parse(gl(k)||'')}catch(e){continue}
+ if(o&&o.v===1&&o.it&&Object.keys(o.it).length>Object.keys(best).length)best=o.it}}}catch(e){}return best}
+function weak(){
+ var p=pool();if(!p)return [];var st=store(),m={};
+ p.forEach(function(it){var x=st[it.id];if(!x||!(x.lapses>0)||x.cleared)return;
+  var lid=String(it.id).split(':')[1];if(!lid)return;var k=it.cid+':'+lid;
+  var r=m[k]||(m[k]={cid:it.cid,lid:lid,n:0,ct:it.ct||{},lt:it.lt||{}});r.n+=x.lapses});
+ var a=Object.keys(m).map(function(k){return m[k]});
+ a.sort(function(x,y){return y.n-x.n});return a.slice(0,5)}
+function card(){
+ var host=D.getElementById('v-home'),box=D.getElementById('lqWeakCard'),w=weak();
+ if(!host||!w.length){if(box&&box.parentNode)box.parentNode.removeChild(box);return}
+ if(!box){box=D.createElement('div');box.id='lqWeakCard';
+  var after=D.getElementById('lqPracCard')||D.getElementById('lqPairCard')||D.getElementById('lqQuizCard');
+  if(after&&after.parentNode===host)host.insertBefore(box,after.nextSibling);
+  else if(host.firstChild)host.insertBefore(box,host.firstChild);else host.appendChild(box)}
+ box.textContent='';
+ var h=D.createElement('div');h.className='lq-w-h';var b=D.createElement('b');b.textContent=T2('أضعف دروسك','Your weakest lessons');h.appendChild(b);box.appendChild(h);
+ var p=D.createElement('p');p.textContent=T2('الدروس اللي غلطت في أسئلتها أكتر. افتح الدرس وراجعه.','Lessons where you missed the most questions. Open one and review it.');box.appendChild(p);
+ var ul=D.createElement('ul');
+ w.forEach(function(r){var li=D.createElement('li');var a=D.createElement('a');
+  a.href='/learn#learn-'+encodeURIComponent(r.cid)+'-'+encodeURIComponent(r.lid);
+  var ar=LANG()==='ar';var ct=(ar?(r.ct.ar||r.ct.en):(r.ct.en||r.ct.ar))||r.cid,lt=(ar?(r.lt.ar||r.lt.en):(r.lt.en||r.lt.ar))||r.lid;
+  var bd=D.createElement('bdi');bd.setAttribute('dir','auto');bd.textContent=ct+' \u00b7 '+lt;a.appendChild(bd);
+  var n=D.createElement('span');n.className='n';var bn=D.createElement('bdi');bn.setAttribute('dir','ltr');bn.textContent=String(r.n);n.appendChild(bn);
+  n.setAttribute('title',T2('عدد الغلطات','Misses'));
+  li.appendChild(a);li.appendChild(n);ul.appendChild(li)});
+ box.appendChild(ul)}
+function run(){try{card()}catch(e){}}
+run();var n=0,iv=setInterval(function(){run();if(++n>300)clearInterval(iv)},1500);
+D.addEventListener('hashchange',function(){setTimeout(run,400)});
+window.__lqWeakState=function(){return weak()};
+})()}catch(e){if(window.console)console.warn('learn-q31',e)}
 </script></body>
 </html>
 <!-- ============================================================
