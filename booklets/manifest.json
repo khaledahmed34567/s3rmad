@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "booklets": [
   {
    "key": "sarmad",
@@ -130,6 +130,25 @@
      "id": "SBK-TABSHARK-EN",
      "sha256": "898cdaccbc2db118962b99c9cc418a411a0f4cf4c595eb551b25e05d543532b5",
      "bytes": 546804,
+     "date": "2026-12-04"
+    }
+   }
+  },
+  {
+   "key": "yaqez",
+   "ar": "يقظ",
+   "en": "Yaqez",
+   "files": {
+    "ar": {
+     "id": "SBK-YAQEZ-AR",
+     "sha256": "c38086964c409a177a924fd397d3ac67aa908d5afb7c3efffcbf0bfbedd25c5d",
+     "bytes": 776379,
+     "date": "2026-12-04"
+    },
+    "en": {
+     "id": "SBK-YAQEZ-EN",
+     "sha256": "46a18c6c99c80164a7e9b58b70ed0dff11687e4e6e5de45774dca782a7790766",
+     "bytes": 754719,
      "date": "2026-12-04"
     }
    }
