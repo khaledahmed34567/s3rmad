@@ -2808,6 +2808,351 @@ window.addEventListener('hashchange',openTool);
 menu();setTimeout(openTool,300);
 window.__t2={menu,TOOLS,open:(id)=>{const g=TOOLS.find(x=>x.id===id);if(g)g.f()},tget};
 })();
+(function(){
+if(!window.__t2)return;
+const tget=window.__t2.tget;
+const tset=o=>{try{localStorage.setItem('yaqez_tools',JSON.stringify(o))}catch(e){}};
+const E=advEl;
+const box=()=>$('#toolsBox');
+const S3=(a,e)=>L=='ar'?a:e;
+const t3=k=>({back:S3('رجوع للأدوات','Back to tools'),copy:S3('انسخ','Copy'),copied:S3('اتنسخت','Copied'),print:S3('اطبع','Print'),of:S3('من','of'),donep:S3('خلصت','done'),yes:S3('نعم','Yes'),no:S3('لا'),open:S3('افتح','Open'),run:S3('افحص','Analyze'),out:S3('النتيجة النظيفة','Clean result')})[k];
+function cpb(txt){const b=E('button',t3('copy'));b.type='button';b.onclick=async()=>{try{await navigator.clipboard.writeText(txt)}catch(e){}b.textContent=t3('copied')};return b}
+function backBtn(){const b=E('button',t3('back'));b.type='button';b.className='t2Back';b.onclick=()=>window.__t2.menu();return b}
+function verdict(el,score){el.className='res '+(score>=60?'bad':score>=30?'warn':'safe');el.style.cssText='border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:10px 0'}
+
+// ---- tool 210: link cleaner (strip trackers)
+const TRK=['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','fbclid','gclid','dclid','gbraid','wbraid','msclkid','igshid','igsh','mc_cid','mc_eid','ref','ref_','spm','scm','_hsenc','_hsmi','vero_id','wickedid','ttclid','twclid','li_fat_id','si','feature','pp','fb_ref','src'];
+function cleanTool(){let cur2=cleanTool;window.__t2.setCur&&window.__t2.setCur(cur2);const b=box();b.textContent='';
+b.appendChild(E('h3',S3('منضّف الروابط من التتبع','Link tracker cleaner')));
+b.appendChild(E('p',S3('لينكات كتير فيها باراميترات تتبع بتقول للموقع جيت منين ومين انت. الصق اللينك وهناك نسخة نظيفة، من غير ما يتفتح أي حاجة.','Many links carry tracking parameters that tell the site where you came from and who you are. Paste a link and get a clean copy. Nothing is opened.'),'note'));
+const inp=E('input');inp.id='tCleanIn';inp.type='text';inp.className='ltr';inp.placeholder='https://example.com/page?utm_source=...&id=123';inp.autocomplete='off';inp.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);direction:ltr';b.appendChild(inp);
+const r=E('div',null,'row');const go=E('button',S3('نضّف','Clean'),'btn');go.id='tCleanGo';go.type='button';r.appendChild(go);b.appendChild(r);
+const out=E('div');out.id='tCleanOut';b.appendChild(out);
+go.onclick=()=>{let u=inp.value.trim();if(!u)return;if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(u))u='https://'+u;
+let url;try{url=new URL(u)}catch(e){out.textContent='';out.appendChild(E('p',S3('الرابط مش مفهوم.','The link could not be parsed.'),'note'));return}
+const removed=[];[...url.searchParams.keys()].forEach(k=>{if(TRK.includes(k.toLowerCase())||/^utm_/i.test(k)){removed.push(k);url.searchParams.delete(k)}});
+out.textContent='';const v=E('div');verdict(v,0);
+v.appendChild(E('div',S3('اللينك النظيف:','Clean link:'),'verdict'));
+const p=E('p',url.toString(),null,'word-break:break-all;direction:ltr;text-align:left');p.id='tCleanRes';v.appendChild(p);
+if(removed.length)v.appendChild(E('p',S3('اتشال: ','Removed: ')+removed.join(', '),'note'));
+else v.appendChild(E('p',S3('مفيش باراميترات تتبع معروفة في اللينك ده.','No known tracking parameters in this link.'),'note'));
+const rw=E('div',null,'row');const c=cpb(url.toString());c.id='tCleanCopy';rw.appendChild(c);v.appendChild(rw);out.appendChild(v)};
+b.appendChild(backBtn())}
+
+// ---- tool 211: photo privacy check (local EXIF reader)
+function exifParse(buf){const dv=new DataView(buf);if(dv.byteLength<4||dv.getUint16(0)!==0xFFD8)return{err:'notjpeg'};
+let off=2;while(off+4<=dv.byteLength){if(dv.getUint8(off)!==0xFF)break;const mk=dv.getUint8(off+1);const ln=dv.getUint16(off+2);
+if(mk===0xE1){const base=off+4;let ok=true;for(let i=0;i<6;i++){if(dv.getUint8(base+i)!==[0x45,0x78,0x69,0x66,0,0][i]){ok=false}}
+if(ok){const t=base+6;const le=dv.getUint16(t)===0x4949;const U16=o=>le?dv.getUint16(t+o,true):dv.getUint16(t+o,false);const U32=o=>le?dv.getUint32(t+o,true):dv.getUint32(t+o,false);
+const sz=(ty,cn)=>[0,1,cn,cn,cn*2,cn*4,cn*8,cn,cn,cn*4,cn*8][ty]||cn;
+const rd=(ty,o,cn)=>{if(ty===2){let s='';for(let i=0;i<cn-1;i++)s+=String.fromCharCode(dv.getUint8(t+o+i));return s}
+if(ty===3)return U16(o);if(ty===4)return U32(o);if(ty===5){const n=U32(o),d=U32(o+4);return d?n/d:0}return null};
+const ifd=(o)=>{const m={};const n=U16(o);for(let i=0;i<n;i++){const e2=o+2+i*12;if(e2+12>t+dv.byteLength-t)break;const tag=U16(e2),ty=U16(e2+2),cn=U32(e2+4);const need=sz(ty,cn);const vo=need<=4?e2+8:U32(e2+8);if(t+vo+need>dv.byteLength)continue;m[tag]=rd(ty,vo,cn)}return m};
+const i0=ifd(U32(4));const out={};
+if(i0[0x010F])out.make=i0[0x010F];if(i0[0x0110])out.model=i0[0x0110];if(i0[0x0132])out.date=i0[0x0132];
+if(i0[0x8825]!=null){const g=ifd(i0[0x8825]);if(g[1]!=null&&g[3]!=null){const lat=g[1],lon=g[3];out.lat=lat.toFixed(5)+(g[0]==='S'?'S':'N');out.lon=lon.toFixed(5)+(g[2]==='W'?'W':'E')}}
+return out}}
+if(mk===0xDA)break;off+=2+ln}
+return{none:1}}
+function exifTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('خصوصية الصور قبل النشر','Photo privacy check')));
+b.appendChild(E('p',S3('الصور اللي بتتصور بالموبايل ممكن تكون جواها بيانات مخفية: مكان التصوير بالـ GPS، نوع الموبايل، ووقت الصورة. اختار صورة وهنوريك اللي جواها. الصورة بتتقري على جهازك بس ومش بتتبعت.','Phone photos can hide data: the GPS location, phone model and time. Pick a photo and see what is inside. It is read on your device only and never sent.'),'note'));
+const fi=E('input');fi.id='tExifFile';fi.type='file';fi.accept='image/jpeg,image/jpg';b.appendChild(fi);
+const out=E('div');out.id='tExifOut';b.appendChild(out);
+fi.onchange=async()=>{const f=fi.files[0];if(!f)return;out.textContent='';
+const buf=await f.arrayBuffer();const r=exifParse(buf);const v=E('div');
+if(r.err){out.appendChild(E('p',S3('الملف ده مش صورة JPEG. الأداة بتقرا JPEG بس حاليًا.','This file is not a JPEG. The tool reads JPEG only for now.'),'note'));return}
+if(r.none){verdict(v,0);v.appendChild(E('div',S3('مفيش بيانات EXIF ظاهرة في الصورة دي.','No visible EXIF data in this photo.'),'verdict'));v.appendChild(E('p',S3('متأكد برضه إن الخلفية مش بتوري حاجة حساسة قبل النشر.','Still make sure the background shows nothing sensitive before posting.'),'note'));out.appendChild(v);return}
+verdict(v,r.lat?60:30);v.appendChild(E('div',r.lat?S3('الصورة فيها مكانك بالـ GPS.','This photo carries your GPS location.'):S3('الصورة فيها بيانات عن الجهاز أو الوقت.','The photo carries device or time data.'),'verdict'));
+if(r.make||r.model)v.appendChild(E('p',S3('الجهاز: ','Device: ')+((r.make||'')+' '+(r.model||'')).trim(),'note'));
+if(r.date)v.appendChild(E('p',S3('وقت التصوير: ','Taken at: ')+r.date,'note'));
+if(r.lat)v.appendChild(E('p',S3('الإحداثيات: ','Coordinates: ')+r.lat+', '+r.lon,'note'));
+v.appendChild(E('p',S3('نصيحة: واتساب وإنستجرام بيمسحوا البيانات دي من الصور المنشورة، لكن إرسال الصورة "كملف" أو على تليجرام بيحتفظ بيها. عطّل حفظ الموقع في الكاميرا من إعداداتها.','Tip: WhatsApp and Instagram strip this data from posted photos, but sending the photo "as a file" or on Telegram keeps it. Turn off location saving in your camera settings.'),'note'));
+out.appendChild(v)};
+b.appendChild(backBtn())}
+
+// ---- tool 212: Wi-Fi network safety assessment
+const WIFIQ=[
+{q:S3('الشبكة دي بتاعتك (البيت) ولا عامة؟','Is this your own (home) network or a public one?'),opts:[S3('البيت','Home'),S3('عامة (كافيه/مول/فندق)','Public (cafe, mall, hotel)')],w:[0,2]},
+{q:S3('الشبكة عليها باسورد؟','Does the network need a password?'),opts:[S3('أيوه','Yes'),S3('مفتوحة','Open')],w:[0,2]},
+{q:S3('هتدخل على حسابات بنكية أو محفظة وانت على الشبكة دي؟','Will you use banking or wallet accounts on this network?'),opts:[S3('لأ','No'),S3('أيوه','Yes')],w:[0,2]},
+{q:S3('الراوتر بتاع البيت: غيّرت باسورد الإعدادات الافتراضي؟','Home router: did you change the default admin password?'),opts:[S3('أيوه أو مش راوتي','Yes or not mine'),S3('لأ أو مش متأكد','No or not sure')],w:[0,1]},
+{q:S3('عندك VPN موثوق على الجهاز؟','Do you have a trusted VPN on the device?'),opts:[S3('أيوه','Yes'),S3('لأ','No')],w:[0,1]}
+];
+function wifiTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('هل الشبكة دي آمنة؟','Is this network safe?')));
+b.appendChild(E('p',S3('جاوب على أسئلة سريعة عن الشبكة اللي انت عليها وهتعرف مستوى الخطورة واللي تعمله.','Answer quick questions about the network you are on and learn the risk level and what to do.'),'note'));
+const ans={};const list=E('div');list.id='tWifiQ';b.appendChild(list);
+const out=E('div');out.id='tWifiOut';b.appendChild(out);
+const draw=()=>{list.textContent='';let answered=0,score=0;
+WIFIQ.forEach((qq,i)=>{const cd=E('div',null,'card');cd.appendChild(E('p',(i+1)+'. '+qq.q,null,'margin:6px 0'));
+const rw=E('div',null,'row');qq.opts.forEach((op,k)=>{const bt=E('button',op,ans[i]===k?'btn':null);bt.type='button';bt.dataset.q=i;bt.dataset.v=k;
+bt.onclick=()=>{ans[i]=k;draw()};rw.appendChild(bt)});cd.appendChild(rw);list.appendChild(cd);
+if(ans[i]!=null){answered++;score+=qq.w[ans[i]]}});
+out.textContent='';if(answered<WIFIQ.length){out.appendChild(E('p',S3('باقي أسئلة: ','Questions left: ')+(WIFIQ.length-answered),'note'));return}
+const v=E('div');verdict(v,score*12.5);
+v.appendChild(E('div',score>=5?S3('خطورة عالية على الشبكة دي.','High risk on this network.'):score>=3?S3('خد حذرك على الشبكة دي.','Be careful on this network.'):S3('الشبكة دي أوضحها سليم.','This network looks fine.'),'verdict'));
+const fixes=[];
+if(ans[0]===1)fixes.push(S3('شبكة عامة: متدخلش على البنك أو المحفظة منها. استخدم بيانات الموبايل للحاجات المهمة.','Public network: do not use banking or wallets on it. Use mobile data for important things.'));
+if(ans[1]===1)fixes.push(S3('شبكة مفتوحة: أي حد يقدر يتجسس على المرور غير المشفر. اتأكد إن المواقع HTTPS.','Open network: anyone can snoop unencrypted traffic. Make sure sites use HTTPS.'));
+if(ans[0]===1&&ans[4]===1)fixes.push(S3('على شبكة عامة، VPN موثوق بيقلل التجسس بشكل كبير.','On public networks, a trusted VPN greatly reduces snooping.'));
+if(ans[3]===1)fixes.push(S3('غيّر باسورد إعدادات الراوتر الافتراضي من قائمة تقوية الأجهزة.','Change the router default admin password, see the device-hardening list.'));
+if(ans[2]===1&&ans[0]===1)fixes.push(S3('لو لازم بنك دلوقتي: افتح من بيانات الموبايل مش من الواي فاي العام.','If you must bank now: use mobile data, not the public Wi-Fi.'));
+if(!fixes.length)fixes.push(S3('استمر على نفس العادات، وراجع القوائم في الأدوات كل فترة.','Keep the same habits and review the checklists here every so often.'));
+v.appendChild(E('h3',S3('اعمل إيه','What to do')));fixes.forEach(f=>v.appendChild(E('p','- '+f,'note')));
+out.appendChild(v)};
+draw();b.appendChild(backBtn())}
+
+// ---- tool 218: app permission risk checker
+const PERMS=[
+[S3('قراءة الرسائل SMS','Read SMS'),3],
+[S3('جهات الاتصال','Contacts'),2],
+[S3('الميكروفون','Microphone'),2],
+[S3('الكاميرا','Camera'),2],
+[S3('الموقع الدقيق','Precise location'),2],
+[S3('تسجيل المكالمات أو سجلها','Call log or recording'),3],
+[S3('الملفات والصور كلها','All files and photos'),2],
+[S3('خدمات الوصول (Accessibility)','Accessibility services'),3],
+[S3('الرسم فوق التطبيقات','Draw over other apps'),3],
+[S3('إدارة الجهاز (Device admin)','Device admin'),3]
+];
+const PTYPES=[S3('كشاف أو أدوات بسيطة','Flashlight or simple utility'),S3('لعبة','Game'),S3('تواصل اجتماعي','Social app'),S3('بنك أو محفظة','Bank or wallet'),S3('كاميرا أو تعديل صور','Camera or photo editor'),S3('توصيل أو خرائط','Delivery or maps')];
+function permTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('فاحص صلاحيات التطبيقات','App permission checker')));
+b.appendChild(E('p',S3('اختار نوع التطبيق وعلّم الصلاحيات اللي بيطلبها، وهتعرف لو طلباته منطقية ولا مريبة.','Pick the app type and check the permissions it asks for, and see whether its requests make sense.'),'note'));
+const typ=E('select');typ.id='tPermType';PTYPES.forEach((p,i)=>{const o=E('option',p);o.value=i;typ.appendChild(o)});typ.style.cssText='width:100%;box-sizing:border-box;margin:6px 0;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(typ);
+const list=E('div');list.id='tPermList';b.appendChild(list);
+PERMS.forEach((p,i)=>{const rw=E('div',null,'row');const cb=E('input');cb.type='checkbox';cb.id='tPerm-'+i;cb.onchange=draw;
+const lb=E('label',p[0]);lb.htmlFor=cb.id;lb.style.cssText='flex:1;cursor:pointer';rw.appendChild(cb);rw.appendChild(lb);list.appendChild(rw)});
+const out=E('div');out.id='tPermOut';b.appendChild(out);
+const NEED={0:[],1:[3,4],2:[1,2,3,4],3:[],4:[2,3],5:[2,4]};
+function draw(){const t=+typ.value;let sc=0,flagged=[];PERMS.forEach((p,i)=>{const on=$('#tPerm-'+i).checked;if(!on)return;const ok=(NEED[t]||[]).includes(i);if(!ok){sc+=p[1];flagged.push(p[0])}});
+out.textContent='';const v=E('div');verdict(v,sc*9);
+v.appendChild(E('div',sc>=6?S3('صلاحيات مريبة لنوع التطبيق ده. فكّر مرتين قبل التثبيت.','Suspicious permissions for this app type. Think twice before installing.'):sc>=3?S3('فيه صلاحيات زيادة عن اللزوم.','More permissions than needed.'):S3('الصلاحيات منطقية للتطبيق ده.','The permissions make sense for this app.'),'verdict'));
+if(flagged.length){v.appendChild(E('h3',S3('اللي مريب','What looks odd')));flagged.forEach(f=>v.appendChild(E('p','- '+f,'note')))}
+if(sc>0)v.appendChild(E('p',S3('تقدر ترفض الصلاحية وتشوف لو التطبيق شغال من غيرها، أو تدور على بديل أخف.','You can deny a permission and see if the app still works, or look for a lighter alternative.'),'note'));
+out.appendChild(v)}
+typ.onchange=draw;b.appendChild(backBtn())}
+
+// ---- generic builder: fields -> generated plan text with copy/print
+function builderTool(title,desc,fields,make){return function(){const b=box();b.textContent='';
+b.appendChild(E('h3',title[L]));b.appendChild(E('p',desc[L],'note'));
+const vals={};const form=E('div');form.id='tBForm';b.appendChild(form);
+fields.forEach((f,i)=>{const cd=E('div',null,'card');cd.appendChild(E('p',f.n[L],null,'margin:6px 0'));
+if(f.type==='text'){const inp=E('input');inp.id='tB-'+i;inp.type='text';inp.autocomplete='off';if(f.ltr){inp.className='ltr';inp.dir='ltr'}inp.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';cd.appendChild(inp)}
+else{const rw=E('div',null,'row');f.opts.forEach((op,k)=>{const bt=E('button',op[L],vals[i]===k?'btn':null);bt.type='button';bt.id='tB-'+i+'-'+k;bt.onclick=()=>{vals[i]=k;redraw()};rw.appendChild(bt)});cd.appendChild(rw)}
+form.appendChild(cd)});
+const out=E('div');out.id='tBOut';b.appendChild(out);
+function redraw(){form.querySelectorAll('button').forEach(x=>x.className='');
+fields.forEach((f,i)=>{if(f.type!=='text'&&vals[i]!=null){const bt=document.getElementById('tB-'+i+'-'+vals[i]);if(bt)bt.className='btn'}})}
+const rw2=E('div',null,'row');const go=E('button',S3('ولّد الخطة','Build the plan'),'btn');go.id='tBGo';go.type='button';rw2.appendChild(go);b.appendChild(rw2);
+go.onclick=()=>{fields.forEach((f,i)=>{if(f.type==='text'){vals[i]=document.getElementById('tB-'+i).value.trim()}});
+out.textContent='';const txt=make(vals,S3);const v=E('div');verdict(v,0);
+v.appendChild(E('div',S3('خطتك جاهزة','Your plan is ready'),'verdict'));
+const pre=E('pre',txt,null,'white-space:pre-wrap;font:inherit;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px;word-break:break-word');pre.id='tBText';v.appendChild(pre);
+const rw3=E('div',null,'row');const c=cpb(txt);c.id='tBCopy';rw3.appendChild(c);
+const pb=E('button',t3('print'));pb.type='button';pb.onclick=()=>window.print();rw3.appendChild(pb);v.appendChild(rw3);out.appendChild(v)};
+b.appendChild(backBtn())}}
+
+// ---- tool 213: backup plan builder (3-2-1)
+const backupTool=builderTool(
+{ar:'خطة النسخ الاحتياطي 3-2-1',en:'3-2-1 backup plan'},
+{ar:'جاوب عن جهازك وحاجاتك المهمة، وهتاخد خطة نسخ احتياطي واضحة على قاعدة 3-2-1: تلات نسخ، على وسيطين مختلفين، واحدة بره البيت.',en:'Answer about your devices and important data and get a clear backup plan on the 3-2-1 rule: three copies, two kinds of storage, one off-site.'},
+[{n:{ar:'إيه أهم حاجة تخسرها لو الجهاز ضاع؟',en:'What would hurt most to lose?'},type:'choice',opts:[{ar:'الصور والفيديو',en:'Photos and videos'},{ar:'ملفات وشغل',en:'Files and work'},{ar:'الاتنين',en:'Both'}]},
+{n:{ar:'عندك هارد خارجي أو فلاشة كبيرة؟',en:'Do you have an external disk or large USB stick?'},type:'choice',opts:[{ar:'أيوه',en:'Yes'},{ar:'لأ',en:'No'}]},
+{n:{ar:'عندك حساب سحابة (جوجل درايف أو آي كلاود)؟',en:'Do you have a cloud account (Google Drive or iCloud)?'},type:'choice',opts:[{ar:'أيوه',en:'Yes'},{ar:'لأ',en:'No'}]},
+{n:{ar:'كل قد إيه تقدر تعمل نسخة؟',en:'How often can you back up?'},type:'choice',opts:[{ar:'كل أسبوع',en:'Weekly'},{ar:'كل شهر',en:'Monthly'}]}],
+(vals,S3)=>{const what=vals[0]===0?S3('الصور والفيديو','photos and videos'):vals[0]===1?S3('الملفات والشغل','files and work'):S3('الصور والملفات','photos and files');
+const disk=vals[1]===0,cloud=vals[2]===0,freq=vals[3]===0?S3('كل أسبوع','weekly'):S3('كل شهر','monthly');
+const steps=[];
+steps.push(S3('1) النسخة الأصلية: سيب '+what+' على جهازك زي ما هي.','1) Original copy: keep your '+what+' on the device as they are.'));
+if(disk)steps.push(S3('2) النسخة التانية: انسخ '+what+' على الهارد الخارجي '+freq+'. بعد النسخ افصل الهارد وخزّنه في مكان ثابت.','2) Second copy: copy your '+what+' to the external disk '+freq+'. Unplug it after copying and keep it in a fixed place.'));
+else steps.push(S3('2) النسخة التانية: هات هارد خارجي أو فلاشة كبيرة، وانسخ عليها '+freq+'.','2) Second copy: get an external disk or large USB stick and copy to it '+freq+'.'));
+if(cloud)steps.push(S3('3) النسخة التالتة (بره البيت): فعّل الرفع التلقائي للسحابة. للصور: Google Photos أو iCloud. فعّل التحقق بخطوتين على حساب السحابة.','3) Third copy (off-site): turn on automatic cloud upload. For photos: Google Photos or iCloud. Turn on two-step on the cloud account.'));
+else steps.push(S3('3) النسخة التالتة (بره البيت): اعمل حساب جوجل وارفع '+what+' على Google Drive. فعّل التحقق بخطوتين عليه.','3) Third copy (off-site): make a Google account and upload your '+what+' to Google Drive. Turn on two-step on it.'));
+steps.push(S3('4) جرّب الاسترجاع مرة: نزّل ملف من النسخة واتأكد إنه بيفتح. النسخة اللي مش متجرّبة مش نسخة.','4) Test a restore once: download a file from the backup and open it. An untested backup is not a backup.'));
+steps.push(S3('5) حط تذكير '+freq+' في الموبايل ليوم النسخ.','5) Set a '+freq+' reminder on your phone for backup day.'));
+return S3('خطة النسخ الاحتياطي (3-2-1)','Your 3-2-1 backup plan')+'\n'+steps.join('\n')});
+
+// ---- tool 214: emergency recovery sheet
+const sheetTool=builderTool(
+{ar:'ورقة الطوارئ للحسابات',en:'Account emergency sheet'},
+{ar:'لو موبايلك ضاع أو حسابك اتسرق، الورقة دي هتوفر وقت كتير. املا اللي تعرفه، اطبعها، وخزّنها في مكان آمن بره الموبايل. مبتتبعتش لأي حد.',en:'If your phone is lost or an account is stolen, this sheet saves hours. Fill what you know, print it, and store it somewhere safe away from the phone. It is sent nowhere.'},
+[{n:{ar:'إيميلك الأساسي',en:'Your main email'},type:'text',ltr:true},
+{n:{ar:'إيميل استرجاع (لو عندك)',en:'Recovery email (if any)'},type:'text',ltr:true},
+{n:{ar:'رقم موبايلك',en:'Your mobile number'},type:'text',ltr:true},
+{n:{ar:'اسم البنك أو المحفظة',en:'Bank or wallet name'},type:'text'},
+{n:{ar:'رقم خدمة عملاء البنك (من ظهر الكارت)',en:'Bank customer-service number (from the back of the card)'},type:'text',ltr:true},
+{n:{ar:'شخص تثق فيه للطوارئ (الاسم ورقمه)',en:'A trusted emergency contact (name and number)'},type:'text'},
+{n:{ar:'أكواد الاسترجاع محفوظة فين؟',en:'Where are your recovery codes stored?'},type:'choice',opts:[{ar:'في مكان آمن',en:'Somewhere safe'},{ar:'لسه مش موجودة',en:'Do not have them yet'}]}],
+(vals,S3)=>{const L2=[];
+L2.push(S3('ورقة الطوارئ — اطبعها وخزّنها في مكان آمن','EMERGENCY SHEET — print and keep somewhere safe'));
+L2.push(S3('الإيميل الأساسي: ','Main email: ')+(vals[0]||'-'));
+L2.push(S3('إيميل الاسترجاع: ','Recovery email: ')+(vals[1]||'-'));
+L2.push(S3('الموبايل: ','Phone: ')+(vals[2]||'-'));
+L2.push(S3('البنك/المحفظة: ','Bank/wallet: ')+(vals[3]||'-'));
+L2.push(S3('رقم البنك الرسمي: ','Bank official number: ')+(vals[4]||'-'));
+L2.push(S3('شخص الطوارئ: ','Emergency contact: ')+(vals[5]||'-'));
+L2.push(S3('أكواد الاسترجاع: ','Recovery codes: ')+(vals[6]===0?S3('محفوظة','stored'):S3('لازم تتعمل — من أدلة التحقق بخطوتين في الأدوات','must be created — see the two-step guides in the tools')));
+L2.push(S3('خطوات أول 30 دقيقة لو الموبايل ضاع: اتصل بالبنك من رقمه الرسمي، وقّف الشريحة من شركة المحمول، غيّر باسورد الإيميل من جهاز تاني، سجّل خروج من كل الأجهزة.','First 30 minutes if the phone is lost: call the bank on its official number, block the SIM at the carrier, change the email password from another device, sign out of all devices.'));
+return L2.join('\n')});
+
+// ---- tool 215: family digital safety agreement builder
+const FRULES=[
+{ar:'منشاركش كلمات السر مع حد، حتى أقرب صاحب',en:'We never share passwords, even with a best friend'},
+{ar:'مننزلش لعبة أو تطبيق من غير إذن',en:'No game or app is downloaded without permission'},
+{ar:'مقابلة أي حد اتعرفنا عليه أونلاين ممنوعة من غير أهل',en:'Meeting anyone we met online is not allowed without a parent'},
+{ar:'لو حاجة ضايقتك أو خضّتك على النت، اتكلم فورًا من غير خوف من العقاب',en:'If anything online upsets or scares you, speak up right away with no fear of punishment'},
+{ar:'الصور الخاصة مبتتبعتش لأي حد مهما كان',en:'Private photos are never sent to anyone, no matter what'},
+{ar:'الشاشات بتقفل قبل النوم بساعة',en:'Screens go off one hour before sleep'},
+{ar:'الأكل والمذاكرة من غير موبايلات',en:'No phones during meals and homework'},
+{ar:'الأهل يقدروا يشوفوا الحسابات بالاتفاق مش بالتجسس',en:'Parents can review accounts by agreement, not by spying'},
+{ar:'مشتريات الألعاب بإذن مسبق بس',en:'In-game purchases only with prior permission'},
+{ar:'لو حصل غلط، بنبلّغ بعض ومنخفّش',en:'If a mistake happens, we tell each other instead of hiding it'}
+];
+function famTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('اتفاق الأمان الرقمي للعيلة','Family digital safety agreement')));
+b.appendChild(E('p',S3('اختاروا القواعد اللي تناسب عيلتكم، اكتبوا اسم الابن أو البنت، واطلعوا باتفاق مطبوع يتعلّق في البيت.','Pick the rules that fit your family, add the child name, and get a printable agreement for the house.'),'note'));
+const nm=E('input');nm.id='tFamName';nm.type='text';nm.placeholder=S3('اسم الابن أو البنت','Child name');nm.autocomplete='off';nm.style.cssText='width:100%;box-sizing:border-box;margin-bottom:8px;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(nm);
+const list=E('div');list.id='tFamList';b.appendChild(list);
+FRULES.forEach((r,i)=>{const rw=E('div',null,'row');const cb=E('input');cb.type='checkbox';cb.checked=true;cb.id='tFam-'+i;
+const lb=E('label',r[L]);lb.htmlFor=cb.id;lb.style.cssText='flex:1;cursor:pointer';rw.appendChild(cb);rw.appendChild(lb);list.appendChild(rw)});
+const rw2=E('div',null,'row');const go=E('button',S3('ولّد الاتفاق','Build the agreement'),'btn');go.id='tFamGo';go.type='button';rw2.appendChild(go);b.appendChild(rw2);
+const out=E('div');out.id='tFamOut';b.appendChild(out);
+go.onclick=()=>{const picked=FRULES.filter((r,i)=>document.getElementById('tFam-'+i).checked).map((r,i)=>(i+1)+'. '+r[L]);
+if(!picked.length){out.textContent='';out.appendChild(E('p',S3('اختار قاعدة واحدة على الأقل.','Pick at least one rule.'),'note'));return}
+const who=nm.value.trim()||S3('(الاسم)','(name)');
+const txt=S3('اتفاق الأمان الرقمي للعيلة','Family digital safety agreement')+'\n'+S3('بين: ','Between: ')+who+S3(' وأهله/أهلها',' and their parents')+'\n'+picked.join('\n')+'\n'+S3('التوقيع: ______________    التاريخ: ______________','Signature: ______________    Date: ______________');
+out.textContent='';const v=E('div');verdict(v,0);v.appendChild(E('div',S3('الاتفاق جاهز','The agreement is ready'),'verdict'));
+v.appendChild(E('pre',txt,null,'white-space:pre-wrap;font:inherit;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px'));
+const rw3=E('div',null,'row');const c=cpb(txt);c.id='tFamCopy';rw3.appendChild(c);
+const pb=E('button',t3('print'));pb.type='button';pb.onclick=()=>window.print();rw3.appendChild(pb);v.appendChild(rw3);out.appendChild(v)};
+b.appendChild(backBtn())}
+
+// ---- compact scenario-plan renderer clone (tools 216, 219)
+function planTool2(key,title,desc,scn){return function(){const b=box();b.textContent='';
+b.appendChild(E('h3',title[L]));b.appendChild(E('p',desc[L],'note'));
+const st=tget();st[key]=st[key]||{};const done=st[key];
+let sid=scn[0].id;const tabs=E('div',null,'row');tabs.className='tPlan2Tabs';b.appendChild(tabs);
+const body=E('div');body.className='tPlan2Body';b.appendChild(body);
+const drawTabs=()=>{tabs.textContent='';scn.forEach(s=>{const tb=E('button',s.n[L],s.id===sid?'btn':null);tb.type='button';tb.dataset.s=s.id;tb.onclick=()=>{sid=s.id;drawTabs();drawBody()};tabs.appendChild(tb)})};
+const drawBody=()=>{body.textContent='';const s=scn.find(x=>x.id===sid);
+s.steps.forEach((stx,i)=>{const k2=sid+':'+i;const cd=E('div',null,'card');const rw=E('div',null,'row');
+const cb=E('input');cb.type='checkbox';cb.checked=!!done[k2];cb.dataset.k=k2;cb.id='p2-'+sid+'-'+i;
+cb.onchange=()=>{done[k2]=cb.checked;tset(st)};
+const lb=E('label',(i+1)+'. '+stx[L]);lb.htmlFor=cb.id;lb.style.cssText='flex:1;cursor:pointer';
+rw.appendChild(cb);rw.appendChild(lb);cd.appendChild(rw);body.appendChild(cd)});
+const rw2=E('div',null,'row');
+const txt='Yaqez | '+s.n[L]+'\n'+s.steps.map((x,i)=>(done[sid+':'+i]?'[x] ':'[ ] ')+(i+1)+'. '+x[L]).join('\n');
+rw2.appendChild(cpb(txt));
+const pb=E('button',t3('print'));pb.type='button';pb.onclick=()=>window.print();rw2.appendChild(pb);
+body.appendChild(rw2)};
+drawTabs();drawBody();b.appendChild(backBtn())}}
+
+// ---- tool 216: digital legacy plan
+const LEGACY=[
+{id:'go',n:{ar:'جوجل',en:'Google'},steps:[
+{L:{ar:'افتح myaccount.google.com > البيانات والخصوصية > "عمل خطط لحسابك الرقمي" (Inactive Account Manager)',en:'Open myaccount.google.com > Data & privacy > Inactive Account Manager'}},
+{L:{ar:'حدد بعد قد إيه من عدم النشاط يتفعّل (3-18 شهر)',en:'Set after how long of inactivity it triggers (3-18 months)'}},
+{L:{ar:'ضيف شخص موثوق يوصله إشعار وبيانات مختارة',en:'Add a trusted person to be notified and receive chosen data'}},
+{L:{ar:'اكتب قرارك: يتم حذف الحساب ولا تسليمه',en:'Record your choice: delete the account or hand it over'}}]},
+{id:'fb',n:{ar:'فيسبوك',en:'Facebook'},steps:[
+{L:{ar:'الإعدادات > مركز الحسابات > إعدادات إحياء الذكرى',en:'Settings > Accounts Center > Memorialisation settings'}},
+{L:{ar:'اختار "جهة اتصال للإرث" (Legacy Contact) تدير الحساب التذكاري',en:'Choose a Legacy Contact to manage the memorial account'}},
+{L:{ar:'أو اطلب حذف الحساب نهائيًا بعد الوفاة',en:'Or request permanent deletion after death'}}]},
+{id:'pa',n:{ar:'كلمات السر والأجهزة',en:'Passwords and devices'},steps:[
+{L:{ar:'استخدم مدير كلمات سر فيه مشاركة طوارئ، أو اكتب الباسورد الرئيسي وخزّنه في مكان آمن موثق',en:'Use a password manager with emergency access, or write the master password and store it safely'}},
+{L:{ar:'وثّق رموز قفل الأجهزة المهمة في ورقة مختومة عند شخص تثق فيه',en:'Document the lock codes of important devices in a sealed note with a trusted person'}},
+{L:{ar:'اكتب قائمة بالحسابات المهمة (مش كلمات السر) في الورقة',en:'List the important accounts (not the passwords) on the sheet'}}]},
+{id:'mn',n:{ar:'الفلوس والمحافظ',en:'Money and wallets'},steps:[
+{L:{ar:'وثّق المحافظ الإلكترونية والبنوك المشترك فيها',en:'Document the wallets and banks you use'}},
+{L:{ar:'اسأل بنكك عن إجراءات الورثة الرسمية',en:'Ask your bank about the official heirs procedures'}},
+{L:{ar:'متكتبش رموز المحافظ في مكان واحد مع أرقامها',en:'Never store wallet PINs together with their numbers'}}]}
+];
+const legacyTool=planTool2('legacy',{ar:'خطة الإرث الرقمي',en:'Digital legacy plan'},{ar:'حساباتك وصورك وفلوسك الرقمية محتاجة خطة واضحة لأهلك. خطوات عملية لكل جزء.',en:'Your accounts, photos and digital money need a clear plan for your family. Practical steps for each part.'},LEGACY);
+
+// ---- checklist clone (tool 217)
+function checkTool2(key,title,desc,groups){return function(){const b=box();b.textContent='';
+b.appendChild(E('h3',title[L]));b.appendChild(E('p',desc[L],'note'));
+const st=tget();st[key]=st[key]||{};const done=st[key];
+let gid=groups[0].id;const tabs=E('div',null,'row');tabs.className='tCk2Tabs';b.appendChild(tabs);
+const pct=E('p',null,'verdict');pct.className='verdict tCk2Pct';b.appendChild(pct);
+const body=E('div');body.className='tCk2Body';b.appendChild(body);
+const drawTabs=()=>{tabs.textContent='';groups.forEach(g=>{const tb=E('button',g.n[L],g.id===gid?'btn':null);tb.type='button';tb.dataset.g=g.id;tb.onclick=()=>{gid=g.id;drawTabs();drawBody()};tabs.appendChild(tb)})};
+const drawBody=()=>{body.textContent='';const g=groups.find(x=>x.id===gid);
+g.items.forEach((it,i)=>{const k2=gid+':'+i;const cd=E('div',null,'card');const rw=E('div',null,'row');
+const cb=E('input');cb.type='checkbox';cb.checked=!!done[k2];cb.id='c2-'+gid+'-'+i;
+cb.onchange=()=>{done[k2]=cb.checked;tset(st);drawPct()};
+const lb=E('label',it.t[L]);lb.htmlFor=cb.id;lb.style.cssText='flex:1;cursor:pointer';
+rw.appendChild(cb);rw.appendChild(lb);cd.appendChild(rw);cd.appendChild(E('p',it.w[L],'note'));body.appendChild(cd)});
+drawPct()};
+const drawPct=()=>{const g=groups.find(x=>x.id===gid);const n=g.items.length;const dn=g.items.filter((it,i)=>done[gid+':'+i]).length;pct.textContent=g.n[L]+': '+dn+' '+t3('of')+' '+n+(dn===n?' · '+t3('donep'):'');pct.dataset.v=dn+'/'+n};
+drawTabs();drawBody();b.appendChild(backBtn())}}
+
+// ---- tool 217: private/secure DNS setup guides
+const DNSG=[
+{id:'and',n:{ar:'أندرويد',en:'Android'},items:[
+{t:{ar:'الإعدادات > الشبكة والإنترنت > DNS خاص (Private DNS)',en:'Settings > Network & internet > Private DNS'},w:{ar:'موجود في أندرويد 9 وأحدث.','en':'Available on Android 9 and newer.'}},
+{t:{ar:'اختار "اسم مضيف DNS خاص" واكتب: one.one.one.one',en:'Choose "Private DNS provider hostname" and type: one.one.one.one'},w:{ar:'دي خدمة Cloudflare 1.1.1.1 المجانية.','en':'That is the free Cloudflare 1.1.1.1 service.'}},
+{t:{ar:'احفظ وجرب تفتح موقع',en:'Save and open any site'},w:{ar:'لو النت وقف، ارجع للوضع التلقائي.','en':'If the internet stops, switch back to automatic.'}},
+{t:{ar:'للعائلات: استخدم family.cloudflare-dns.com بدلًا منها',en:'For families: use family.cloudflare-dns.com instead'},w:{ar:'بيحجب المحتوى غير اللائق تلقائيًا.','en':'It blocks adult content automatically.'}}]},
+{id:'ios',n:{ar:'آيفون',en:'iPhone'},items:[
+{t:{ar:'نزّل تطبيق 1.1.1.1 الرسمي من App Store',en:'Install the official 1.1.1.1 app from the App Store'},w:{ar:'أسهل طريقة على iOS.','en':'The easiest route on iOS.'}},
+{t:{ar:'شغّل المفتاح داخل التطبيق ووافق على ملف الـ VPN',en:'Turn on the switch in the app and approve the VPN profile'},w:{ar:'ده مش VPN تتبع، ده تشفير DNS بس.','en':'It is not a tracking VPN, only encrypted DNS.'}},
+{t:{ar:'أو لكل شبكة واي فاي: الإعدادات > Wi-Fi > (i) > تكوين DNS > يدوي > 1.1.1.1',en:'Or per Wi-Fi: Settings > Wi-Fi > (i) > Configure DNS > Manual > 1.1.1.1'},w:{ar:'بيتطبق على الشبكة دي بس.','en':'Applies to that network only.'}}]},
+{id:'win',n:{ar:'ويندوز',en:'Windows'},items:[
+{t:{ar:'الإعدادات > الشبكة والإنترنت > خصائص الاتصال',en:'Settings > Network & internet > connection properties'},w:{ar:'اختار Wi-Fi أو Ethernet.','en':'Pick Wi-Fi or Ethernet.'}},
+{t:{ar:'تعيين خادم DNS > يدوي > IPv4',en:'Edit DNS server assignment > Manual > IPv4'},w:{ar:'','en':''}},
+{t:{ar:'اكتب المفضل 1.1.1.1 والبديل 1.0.0.1',en:'Enter preferred 1.1.1.1 and alternate 1.0.0.1'},w:{ar:'وفعّل تشفير DNS لو متاح.','en':'Turn on DNS encryption if offered.'}},
+{t:{ar:'احفظ وافتح موقع للتجربة',en:'Save and open a site to test'},w:{ar:'','en':''}}]},
+{id:'rtr',n:{ar:'الراوتر (لكل البيت)',en:'Router (whole home)'},items:[
+{t:{ar:'افتح صفحة إعدادات الراوتر (غالبًا 192.168.1.1)',en:'Open the router admin page (often 192.168.1.1)'},w:{ar:'من جهاز على شبكتك.','en':'From a device on your network.'}},
+{t:{ar:'دور على إعدادات الإنترنت أو WAN > DNS',en:'Find Internet or WAN settings > DNS'},w:{ar:'','en':''}},
+{t:{ar:'اكتب 1.1.1.1 و 1.0.0.1 واحفظ',en:'Enter 1.1.1.1 and 1.0.0.1 and save'},w:{ar:'كل الأجهزة على الشبكة هتستفيد.','en':'Every device on the network benefits.'}},
+{t:{ar:'أعد تشغيل الراوتر',en:'Restart the router'},w:{ar:'','en':''}}]}
+];
+const dnsTool=checkTool2('dns',{ar:'إعداد DNS آمن وخاص',en:'Private DNS setup'},{ar:'DNS مزود الخدمة بيشوف كل المواقع اللي بتزورها. DNS مشفر وموثوق بيقلل التتبع والتزوير. خطوات كل جهاز هنا.',en:'Your provider DNS sees every site you visit. A trusted encrypted DNS reduces tracking and spoofing. Steps for each device here.'},DNSG);
+
+// ---- tool 219: marketplace safe buying and selling
+const MKT=[
+{id:'buy',n:{ar:'بتشتري',en:'Buying'},steps:[
+{L:{ar:'شوف المنتج بعينك قبل أي فلوس',en:'See the item with your own eyes before any money'}},
+{L:{ar:'ممنوع عربون أو تحويل مقدم لحد مبتعرفوش',en:'No deposit or advance transfer to a stranger'}},
+{L:{ar:'اتقابل في مكان عام فيه ناس وكاميرات',en:'Meet in a public place with people and cameras'}},
+{L:{ar:'لو موبايل: افحص الـ IMEI (*#06#) واتأكد إنه مش مسروق والحسابات متسجل منها خروج',en:'For a phone: check the IMEI (*#06#) and make sure it is not stolen and accounts are signed out'}},
+{L:{ar:'جرّب المنتج شغال قدامك',en:'Test the item working in front of you'}},
+{L:{ar:'ادفع كاش أو تحويل لحظي بعد الاستلام مباشرة',en:'Pay cash or instant transfer only at handover'}}]},
+{id:'sell',n:{ar:'بتبيع',en:'Selling'},steps:[
+{L:{ar:'متحولش المنتج قبل ما الفلوس توصل فعلًا في حسابك',en:'Never hand over the item before the money actually arrives in your account'}},
+{L:{ar:'سكرين شوت التحويل مش إثبات: افتح تطبيقك انت واتأكد',en:'A transfer screenshot is not proof: open your own app and verify'}},
+{L:{ar:'مفيش مشتري حقيقي محتاج كود وصلك على الموبايل',en:'No real buyer ever needs a code sent to your phone'}},
+{L:{ar:'اتقابل في مكان عام، وخد حد معاك لو الحاجة غالية',en:'Meet in public, and bring someone if the item is expensive'}},
+{L:{ar:'اعمل إعادة ضبط مصنع للأجهزة قبل البيع',en:'Factory-reset devices before selling'}}]},
+{id:'rent',n:{ar:'إيجار أو حجز',en:'Renting or booking'},steps:[
+{L:{ar:'معاينة حقيقية قبل أي مقدم، الصور تتسرق من إعلانات تانية',en:'A real viewing before any deposit; photos get stolen from other listings'}},
+{L:{ar:'اتأكد إن اللي قدامك صاحب المكان أو وكيل رسمي بإثبات',en:'Make sure the person is the owner or an official agent with proof'}},
+{L:{ar:'عقد مكتوب حتى لو بسيط، وإيصال بأي مبلغ',en:'A written contract, even a simple one, and a receipt for any payment'}},
+{L:{ar:'ابحث عن رقم المعلن واسمه في جوجل وفيسبوك',en:'Search the advertiser number and name on Google and Facebook'}}]}
+];
+const mktTool=planTool2('mkt',{ar:'البيع والشراء الآمن شخص لشخص',en:'Safe person-to-person deals'},{ar:'قواعد ذهبية للبيع والشراء والإيجار من إعلانات مباشرة. أكثر نصب مصر بيحصل هنا.',en:'Golden rules for buying, selling and renting from direct listings. This is where most fraud happens.'},MKT);
+
+// ---- register and boot
+window.__t2.TOOLS.push(
+{id:'clean',n:{ar:'منضّف الروابط من التتبع',en:'Link tracker cleaner'},d:{ar:'يشيل باراميترات التتبع من اللينك قبل ما تفتحه أو تبعته.',en:'Strips tracking parameters from a link before you open or send it.'},f:cleanTool},
+{id:'exif',n:{ar:'خصوصية الصور قبل النشر',en:'Photo privacy check'},d:{ar:'يكشف بيانات المكان والجهاز المخفية جوه صورك.',en:'Reveals the location and device data hidden inside your photos.'},f:exifTool},
+{id:'wifi',n:{ar:'هل الشبكة دي آمنة؟',en:'Is this network safe?'},d:{ar:'تقييم سريع لخطورة الواي فاي اللي انت عليه.',en:'A quick risk check for the Wi-Fi you are on.'},f:wifiTool},
+{id:'backup',n:{ar:'خطة النسخ الاحتياطي 3-2-1',en:'3-2-1 backup plan'},d:{ar:'خطة نسخ احتياطي مخصوصة ليك للطباعة.',en:'A personal backup plan you can print.'},f:backupTool},
+{id:'sheet',n:{ar:'ورقة الطوارئ للحسابات',en:'Account emergency sheet'},d:{ar:'كل أرقامك المهمة في ورقة واحدة للطباعة.',en:'All your key numbers on one printable sheet.'},f:sheetTool},
+{id:'fam',n:{ar:'اتفاق الأمان للعيلة',en:'Family safety agreement'},d:{ar:'قواعد متفق عليها بين الأهل والأولاد، للطباعة.',en:'Agreed rules between parents and kids, printable.'},f:famTool},
+{id:'legacy',n:{ar:'خطة الإرث الرقمي',en:'Digital legacy plan'},d:{ar:'حساباتك تروح لمين وإزاي لو حصلك حاجة.',en:'Where your accounts go and how, if something happens to you.'},f:legacyTool},
+{id:'dns',n:{ar:'إعداد DNS آمن وخاص',en:'Private DNS setup'},d:{ar:'قلل التتبع والتزوير بخطوات بسيطة على كل جهاز.',en:'Cut tracking and spoofing with simple steps on every device.'},f:dnsTool},
+{id:'perm',n:{ar:'فاحص صلاحيات التطبيقات',en:'App permission checker'},d:{ar:'هل طلبات التطبيق منطقية ولا مريبة؟',en:'Are the app requests reasonable or suspicious?'},f:permTool},
+{id:'mkt',n:{ar:'البيع والشراء الآمن',en:'Safe buying and selling'},d:{ar:'قواعد ذهبية ضد نصب الإعلانات المباشرة.',en:'Golden rules against direct-listing fraud.'},f:mktTool}
+);
+window.__t2.menu();
+window.__t2.exifParse=exifParse;
+setTimeout(()=>{const m=location.hash.match(/^#tools-([a-z]+)$/);if(m){const g=window.__t2.TOOLS.find(x=>x.id===m[1]);if(g){const tb=document.querySelector('.tabs button[data-p="tools"]');if(tb)tb.click();g.f()}}},350);
+})();
 
 
 })();
