@@ -11491,5 +11491,197 @@ function add(){var v=document.getElementById('v-lesson');if(!v||v.classList.cont
  row.appendChild(a);}
 var mo=new MutationObserver(add);mo.observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();setTimeout(add,1200);})();</script>
+<style id="learn-q18-css">
+#yqCloudNote{font-size:12px;color:var(--ink2,#6b6b6b);margin:6px 0 0}
+</style>
+<script id="learn-q18-js">
+try{(function(){'use strict';var D=document;
+if(window.__yqCloud)return;window.__yqCloud=1;
+function APP(){try{return firebase.app('learn')}catch(e){}try{if(firebase.apps&&firebase.apps.length)return firebase.apps[0]}catch(e){}return null}
+function AR(){var l=(D.documentElement.lang||'ar').toLowerCase();return l.indexOf('ar')===0}
+function T(a,e){return AR()?a:e}
+function merge(lb,lbs,cb,cbs){
+  var best=Math.max(+(lb||0)||0,+(cb||0)||0);
+  var a=Array.isArray(lbs)?lbs.slice():[],b=Array.isArray(cbs)?cbs:[];
+  b.forEach(function(x){if(a.indexOf(x)<0)a.push(x)});
+  return {best:best,badges:a}}
+window.__yqMerge=merge;
+function repaint(r){
+  var s=D.getElementById('yqProgStrip');if(!s)return;
+  var sp=s.querySelector('span');if(!sp)return;
+  var b=r.badges.length;
+  sp.textContent=r.best>0||b>0
+    ?(T('تقدّمك على يقظ: أفضل نتيجة '+r.best+' من 10 · '+(b?(b===1?'شارة واحدة':b+' شارات'):'لا شارات بعد'),
+        'Your Yaqez progress: best score '+r.best+' out of 10 · '+(b?(b===1?'1 badge':b+' badges'):'no badges yet')))
+    :T('لم تبدأ تدريب يقظ بعد','You have not started the Yaqez training yet')}
+function apply(){
+  var lb=+(localStorage.getItem('yaqez_best')||0)||0,lbs=[];
+  try{lbs=JSON.parse(localStorage.getItem('yaqez_badges')||'[]')}catch(e){lbs=[]}
+  if(!Array.isArray(lbs))lbs=[];
+  var A=APP();if(!A)return;
+  var uid=null;try{var u=firebase.auth(A).currentUser;uid=u&&u.uid}catch(e){}
+  if(!uid)return;
+  var fs;try{fs=firebase.firestore(A)}catch(e){return}
+  fs.collection('yaqezProgress').doc(uid).get().then(function(s){
+    var d=s&&s.exists?s.data():{},cb=+(d.best||0)||0,cbs=[];
+    try{cbs=JSON.parse(d.badges||'[]')}catch(e){cbs=[]}
+    if(!Array.isArray(cbs))cbs=[];
+    var r=merge(lb,lbs,cb,cbs);
+    try{if(r.best!==lb)localStorage.setItem('yaqez_best',String(r.best))}catch(e){}
+    try{if(r.badges.length!==lbs.length)localStorage.setItem('yaqez_badges',JSON.stringify(r.badges))}catch(e){}
+    repaint(r);
+  }).catch(function(){});
+  try{firebase.auth(A).onAuthStateChanged(function(u){if(u&&u.uid)setTimeout(apply,400)})}catch(e){}
+}
+function boot(){var A=APP();if(!A)return false;
+  try{firebase.auth(A).onAuthStateChanged(function(){setTimeout(apply,300)})}catch(e){}
+  setTimeout(apply,1200);return true}
+var n=0,iv=setInterval(function(){if(boot()){clearInterval(iv);return}if(++n>40)clearInterval(iv)},800);
+D.addEventListener('hashchange',function(){setTimeout(apply,600)});
+})()}catch(e){if(window.console)console.warn('learn-q18',e)}
+</script>
+<style id="learn-q19-css">
+</style>
+<script id="learn-q19-js">
+try{(function(){'use strict';var D=document;
+if(window.__yqSnap)return;window.__yqSnap=1;
+var TRACK_IDS=['cyber1','net1'],TRACK_AR='مسار الأمن السيبراني والشبكات',TRACK_EN='Cybersecurity & Networking Track';
+function T(a,e){var l=(D.documentElement.lang||'ar').toLowerCase();return l.indexOf('ar')===0?a:e}
+function APP(){try{return firebase.app('learn')}catch(e){}try{if(firebase.apps&&firebase.apps.length)return firebase.apps[0]}catch(e){}return null}
+function lessonsOf(cdet,cid){
+  var out=[],c=cdet&&cdet[cid];if(!c)return out;
+  (c.modules||[]).forEach(function(m){(m.lessons||[]).forEach(function(l){
+    var t=l.t||{};out.push({id:l.id,ar:t.ar||t.en||l.id,en:t.en||t.ar||l.id})})});
+  return out}
+window.__yqLessonsOf=lessonsOf;
+window.__yqSnapBuild=function(o){
+  var cdet=o.cdet||{},prog=o.prog||{},ids=o.courseIds||TRACK_IDS;
+  var done=[],total=0,nextC=null,nextL=null,nextAr='',nextEn='';
+  ids.forEach(function(cid){
+    var ls=lessonsOf(cdet,cid),pr=prog[cid]||{};
+    ls.forEach(function(l){total++;if(pr[l.id]&&pr[l.id].done){if(done.length<60)done.push(cid+'-'+l.id)}
+      else if(!nextL){nextC=cid;nextL=l.id;nextAr=l.ar;nextEn=l.en}})});
+  var lastId='',lastName='';
+  try{lastId=localStorage.getItem('sl_last_lesson')||''}catch(e){}
+  try{lastName=localStorage.getItem('sl_last_lesson_name')||''}catch(e){}
+  var lc=null,ll=null;
+  if(lastId){var p=String(lastId).split('-');if(p.length>1){lc=p[0];ll=p.slice(1).join('-')}else{ll=lastId}}
+  var s={v:1,email:o.email||'',track:'cyber',trackAr:TRACK_AR,trackEn:TRACK_EN,
+    lessonsDone:done.length,lessonsTotal:total,doneIds:done,
+    nextCourseId:nextC,nextLessonId:nextL,nextLessonAr:nextAr,nextLessonEn:nextEn,
+    lastCourseId:lc,lastLessonId:ll,lastLessonName:lastName};
+  return s};
+var SIG='';
+function write(){
+  var A=APP();if(!A)return;
+  var u=null;try{u=firebase.auth(A).currentUser}catch(e){}
+  if(!u||!u.uid)return;
+  var fs;try{fs=firebase.firestore(A)}catch(e){return}
+  fs.collection('users').doc(u.uid).collection('progress').get().then(function(q){
+    var prog={};q.forEach(function(d){prog[d.id]=(d.data()||{}).lessons||{}});
+    var snap=window.__yqSnapBuild({cdet:window.CDET||{},prog:prog,email:u.email||''});
+    var sig=JSON.stringify([snap.lessonsDone,snap.lessonsTotal,snap.doneIds,snap.nextCourseId,snap.nextLessonId,snap.lastLessonId]);
+    if(sig===SIG)return;SIG=sig;
+    snap.updatedAt=firebase.firestore.FieldValue.serverTimestamp();
+    snap.lastAt=firebase.firestore.FieldValue.serverTimestamp();
+    fs.collection('learnSnap').doc(u.uid).set(snap,{merge:true}).then(function(){
+      try{localStorage.setItem('sl_snap_ok',String(Date.now()))}catch(e){}
+    }).catch(function(){});
+  }).catch(function(){});
+}
+window.__yqSnapWrite=write;
+var n=0,iv=setInterval(function(){
+  var A=APP();if(!A)return;clearInterval(iv);
+  try{firebase.auth(A).onAuthStateChanged(function(u){if(u&&u.uid)setTimeout(write,1500)})}catch(e){}
+  setTimeout(write,2000)},900);
+D.addEventListener('hashchange',function(){setTimeout(write,3000)});
+})()}catch(e){if(window.console)console.warn('learn-q19',e)}
+</script>
+<style id="learn-q20-css">
+#yqHeadLink{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:inherit;flex:0 0 auto}
+#yqHeadLink img{height:16px;width:16px;border-radius:4px;display:block}
+#yqPanel,#yqPanelLogin{margin:14px 0 4px;border:1px solid var(--line,#e2dccd);border-radius:16px;padding:14px 16px;background:var(--card,#fff);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#yqPanelLogin{max-width:560px;margin:16px auto 0;text-align:start}
+#yqPanel .yqp-l,#yqPanelLogin .yqp-l{display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-width:0}
+#yqPanel img.yqp-ico,#yqPanelLogin img.yqp-ico{height:34px;width:34px;border-radius:9px;display:block}
+#yqPanel b,#yqPanelLogin b{font-size:14.5px}
+#yqPanel p,#yqPanelLogin p{margin:2px 0 0;font-size:12.5px;color:var(--ink2,#6b6b6b);max-width:52ch}
+#yqPanel .yqp-a,#yqPanelLogin .yqp-a{display:inline-flex;gap:8px;flex-wrap:wrap}
+#yqPanel a.yqp-b,#yqPanelLogin a.yqp-b{font-size:13px;text-decoration:none;border:1px solid var(--line,#e2dccd);border-radius:999px;padding:6px 13px;color:inherit}
+#yqPanel a.yqp-b.p,#yqPanelLogin a.yqp-b.p{background:var(--green,#1d7a4d);border-color:var(--green,#1d7a4d);color:#fff}
+</style>
+<script id="learn-q20-js">
+try{(function(){'use strict';var D=document;
+if(window.__yqLinks)return;window.__yqLinks=1;
+function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
+ l=String(l).replace(/"/g,'').toLowerCase();if(l.indexOf('en')===0)return 'en';return 'ar'}
+function T(a,e){return LANG()==='ar'?a:e}
+var CUR='';
+function head(){
+  if(D.getElementById('yqHeadLink'))return true;
+  var bar=D.querySelector('header.lh .lh-in')||D.querySelector('header.lh');
+  if(!bar)return false;
+  var a=D.createElement('a');a.id='yqHeadLink';a.className='ghost';a.href='/yaqez/';
+  a.title=T('يقظ · فحص النصب والاحتيال','Yaqez · Scam and fraud check');
+  var im=D.createElement('img');im.src='/yaqez/icon.png';im.alt='';im.loading='lazy';im.decoding='async';
+  a.appendChild(im);var sp=D.createElement('span');sp.textContent=T('يقظ','Yaqez');a.appendChild(sp);
+  var anchor=D.getElementById('dkBtn');
+  if(anchor&&anchor.parentNode===bar)bar.insertBefore(a,anchor);else bar.appendChild(a);
+  return true}
+function signedIn(){try{var A=(function(){try{return firebase.app('learn')}catch(e){}try{return firebase.apps&&firebase.apps[0]}catch(e){}return null})();
+  var u=A?firebase.auth(A).currentUser:null;return u&&u.uid?u:null}catch(e){return null}}
+function card(id,short){
+  var d=D.createElement('div');d.id=id;
+  var left=D.createElement('div');left.className='yqp-l';
+  var im=D.createElement('img');im.className='yqp-ico';im.src='/yaqez/icon.png';im.alt='';im.loading='lazy';im.decoding='async';
+  var tx=D.createElement('div');
+  var b=D.createElement('b');b.textContent=T('مسار الأمن السيبراني مدعوم من يقظ','The cybersecurity track is supported by Yaqez');
+  var p=D.createElement('p');
+  p.textContent=short?T('التدريب على يقظ جزء من المسار. سجّل دخولك عشان تقدمك يتحفظ في سرمد ليرننج ويقظ.','The Yaqez training is part of the track. Sign in so your progress is saved in both Sarmad Learning and Yaqez.')
+                  :T('التدريب على يقظ جزء من المسار، وتقدمك بيتحفظ على حسابك في الاتنين.','The Yaqez training is part of the track, and your progress is saved to your account in both.');
+  tx.appendChild(b);tx.appendChild(p);left.appendChild(im);left.appendChild(tx);
+  var acts=D.createElement('div');acts.className='yqp-a';
+  var go=D.createElement('a');go.className='yqp-b p';go.href='/yaqez/';go.textContent=T('افتح يقظ','Open Yaqez');
+  if(short){acts.appendChild(go)}
+  else{go.id='yqPanelGo';var pr=D.createElement('a');pr.className='yqp-b';pr.href='/yaqez/#prog';pr.textContent=T('تقدّمك على يقظ','Your Yaqez progress');acts.appendChild(go);acts.appendChild(pr)}
+  d.appendChild(left);d.appendChild(acts);
+  return d}
+function panel(){
+  var host=D.getElementById('v-paths');
+  if(host&&!D.getElementById('yqPanel')){var d=card('yqPanel',false);if(host.firstChild)host.insertBefore(d,host.firstChild);else host.appendChild(d)}
+  var lw=D.getElementById('loginWrap');
+  if(lw&&!D.getElementById('yqPanelLogin'))lw.appendChild(card('yqPanelLogin',true));
+  return true}
+function relabel(){
+  var hl=D.getElementById('yqHeadLink');
+  if(hl){var sp=hl.querySelector('span');if(sp)sp.textContent=T('يقظ','Yaqez');hl.title=T('يقظ · فحص النصب والاحتيال','Yaqez · Scam and fraud check')}
+  var pn=D.getElementById('yqPanel');
+  if(pn){var b=pn.querySelector('b');if(b)b.textContent=T('مسار الأمن السيبراني مدعوم من يقظ','The cybersecurity track is supported by Yaqez');
+   var p=pn.querySelector('p');if(p)p.textContent=T('التدريب على يقظ جزء من المسار، وتقدمك بيتحفظ على حسابك في الاتنين.','The Yaqez training is part of the track, and your progress is saved to your account in both.');
+   var g=D.getElementById('yqPanelGo');if(g&&g.getAttribute('href')==='/yaqez/')g.textContent=T('افتح يقظ','Open Yaqez');
+   var as=pn.querySelectorAll('a');if(as[1])as[1].textContent=T('تقدّمك على يقظ','Your Yaqez progress')}
+  var lg=D.getElementById('yqPanelLogin');
+  if(lg){var b2=lg.querySelector('b');if(b2)b2.textContent=T('مسار الأمن السيبراني مدعوم من يقظ','The cybersecurity track is supported by Yaqez');
+   var p2=lg.querySelector('p');if(p2)p2.textContent=T('التدريب على يقظ جزء من المسار. سجّل دخولك عشان تقدمك يتحفظ في سرمد ليرننج ويقظ.','The Yaqez training is part of the track. Sign in so your progress is saved in both Sarmad Learning and Yaqez.');
+   var a2=lg.querySelector('a');if(a2)a2.textContent=T('افتح يقظ','Open Yaqez')}}
+function cont(){
+  var A=(function(){try{return firebase.app('learn')}catch(e){}try{return firebase.apps&&firebase.apps[0]}catch(e){}return null})();
+  if(!A)return;
+  var u=null;try{u=firebase.auth(A).currentUser}catch(e){}
+  if(!u||!u.uid)return;
+  var fs;try{fs=firebase.firestore(A)}catch(e){return}
+  fs.collection('learnSnap').doc(u.uid).get().then(function(s){
+    if(!s.exists)return;var d=s.data()||{};
+    if(!d.nextLessonId||!d.nextCourseId)return;
+    var a=D.getElementById('yqPanelGo');if(!a)return;
+    a.href='/learn#learn-'+d.nextCourseId+'-'+d.nextLessonId;
+    a.textContent=T('كمّل من حيث وقفت: '+(d.nextLessonAr||d.nextLessonId),'Continue where you left off: '+(d.nextLessonEn||d.nextLessonId));
+  }).catch(function(){})}
+function boot(){var L=LANG();head();panel();if(L!==CUR){CUR=L;relabel()}cont()}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
+var n=0,iv=setInterval(function(){boot();if(++n>60)clearInterval(iv)},1000);
+D.addEventListener('hashchange',function(){setTimeout(boot,500)});
+})()}catch(e){if(window.console)console.warn('learn-q20',e)}
+</script>
 </body>
 </html>
