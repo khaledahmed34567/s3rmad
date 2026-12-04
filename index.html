@@ -2353,7 +2353,7 @@ function vTam() {
     <div class="card tam-card" style="gap:18px"><div class="sum"><div><span class="muted">${T('رسوم الربط', 'Integration fee')}</span><b>${T('مجانًا', 'Free')}</b></div><div><span class="muted">${T('النطاق', 'Scope')}</span><b>${T('مشاريع سرمد فقط', 'Sarmad projects only')}</b></div><div><span class="muted">${T('العملة', 'Currency')}</span><b>${L(SITE.currency)}</b></div></div></div></div></section>
   <section class="sec alt"><div class="wrap">${secHead(T('المزايا', 'Features'), T('ما تحصل عليه مع تم', 'What you get with Tam'))}<div class="grid g3">${feats.map(([i, t, d]) => `<div class="card"><div class="ic">${icon(i)}</div><h3 class="h3">${t}</h3><p class="muted sm">${d}</p></div>`).join('')}</div></div></section>
   <section class="sec"><div class="wrap">${secHead(T('كيف يعمل', 'How it works'), T('ثلاث خطوات', 'Three steps'))}<div class="grid g3">${[T('نبني مشروعك ونحدد ما تبيعه.', 'We build your project and define what you sell.'), T('نربط تم داخله دون أي رسوم ربط.', 'We connect Tam inside it with no integration fee.'), T('تتابع الطلبات والإيصالات من حسابك.', 'You track orders and receipts from your account.')].map((x, i) => `<div class="card"><span class="mono muted">0${i + 1}</span><p>${x}</p></div>`).join('')}</div></div></section>
-  <section class="sec alt"><div class="wrap split" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)"><div>${secHead(T('أسئلة شائعة', 'FAQ'), T('عن تم', 'About Tam'))}</div>${faqBlock(3)}</div></section>` + ctaBand();
+  <section class="sec alt"><div class="wrap split" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)"><div>${secHead(T('أسئلة شائعة', 'FAQ'), T('عن تم', 'About Tam'))}</div>${faqBlock(3)}</div></section>` + `<div class="rq-pwr-wrap"><a class="rq-pwr" href="https://www.sarmad.qd.je/" aria-label="Powered by Sarmad"><span>${T('مدعوم من', 'Powered by')}</span><span class="rq-pwr-m" aria-hidden="true"></span></a></div>` + ctaBand();
 }
 
 /* ---------- pricing ---------- */
@@ -13024,5 +13024,13 @@ addEventListener('hashchange',function(){ setTimeout(mount,120) });
 })();
 </script>
 <!--rq-mail-end-->
+<!--rq-pwr-start-->
+<style>
+.rq-pwr{display:inline-flex;align-items:center;gap:10px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;line-height:1}
+.rq-pwr .rq-pwr-m{display:block;width:58px;aspect-ratio:4.861;background:currentColor;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+.rq-pwr:hover{color:var(--fg)}
+.rq-pwr-wrap{display:flex;justify-content:center;padding:4px 0 26px}
+</style>
+<!--rq-pwr-end-->
 </body>
 </html>
