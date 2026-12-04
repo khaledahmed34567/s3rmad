@@ -2516,7 +2516,40 @@ function serverWipe(){
   return api('/id/wipe',{},'POST').catch(function(){return api('/id/data',null,'DELETE')});
 }
 function putPhoto(d){
-  return api('/id/photo',{photo:d},'PUT').catch(function(e){if(/HTTP (404|405)/.test(String(e&&e.message)))return api('/id/photo',{photo:d},'POST');throw e});
+  function once(dd,m){return api('/id/photo',{photo:dd},m).catch(function(e){if(/HTTP (404|405)/.test(String(e&&e.message)))return api('/id/photo',{photo:dd},m==='PUT'?'POST':'PUT');throw e})}
+  var tries=0;
+  function send(dd){
+    return once(dd,'PUT').catch(function(e){
+      if(!/too_big|413/.test(String(e&&e.message))||tries>=2)throw e;
+      tries++;
+      return photoFit(dd,Math.max(50000,Math.floor(dd.length*0.55))).then(function(small){
+        if(!small||small.length>=dd.length)throw e;
+        ID.photo=small;save();return send(small);
+      });
+    });
+  }
+  return send(d);
+}
+/* shrink a photo data URL until it fits the worker limit (cap in characters, ~545000 on the server) */
+function photoFit(src,cap){
+  cap=cap||500000;
+  return new Promise(function(res){
+    var im=new Image();
+    im.onload=function(){
+      var k=Math.min(1,720/Math.max(im.width,im.height)),q=0.72,d='';
+      for(var t=0;t<10;t++){
+        var cc=document.createElement('canvas');
+        cc.width=Math.max(120,Math.round(im.width*k));cc.height=Math.max(120,Math.round(im.height*k));
+        var cx=cc.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cc.width,cc.height);cx.drawImage(im,0,0,cc.width,cc.height);
+        d=cc.toDataURL('image/jpeg',q);
+        if(d.length<=cap)break;
+        if(q>0.5)q=Math.max(0.5,q-0.1);else k*=0.75;
+      }
+      res(d&&d.length<=cap?d:'');
+    };
+    im.onerror=function(){res('')};
+    im.src=src;
+  });
 }
 function pullRecord(quiet){
   if(!S.token||!syncOn())return Promise.resolve(false);
@@ -3541,14 +3574,14 @@ $('facefile').onchange=function(){
   fr.onload=function(){
     var img=new Image();
     img.onload=function(){
-      var k=Math.min(1,480/Math.max(img.width,img.height));
-      var c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-      var d=c.toDataURL('image/jpeg',0.7);
-      if(d.length>210000){toast('الصورة كبيرة — جرّب صورة تانية');return}
-      ID.photo=d;save();renderFace();
-      if(!syncOn()){toast('الصورة اتحفظت على الموبايل');return}
-      putPhoto(d).then(function(j){if(j&&j.photoId)ID.photoId=j.photoId;save();toast('الصورة اتحفظت')},function(){toast('الصورة على الموبايل. السيرفر مش متاح دلوقتي.')});
+      photoFit(fr.result).then(function(d){
+        if(!d){toast('مقدرناش نجهّز الصورة — جرّب صورة تانية');return}
+        ID.photo=d;save();renderFace();
+        if(!syncOn()){toast('الصورة اتحفظت على الموبايل');return}
+        putPhoto(d).then(function(j){if(j&&j.photoId)ID.photoId=j.photoId;save();toast('الصورة اتحفظت')},function(e){
+          toast(/too_big|413/.test(String(e&&e.message))?'الصورة كبيرة على السيرفر — اتحفظت على الموبايل بس':'الصورة على الموبايل. السيرفر مش متاح دلوقتي.');
+        });
+      });
     };
     img.src=fr.result;
   };
