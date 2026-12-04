@@ -105,6 +105,7 @@ img{-webkit-user-drag:none}
     </div>
     <div class="card hide" id="cardwrap" style="padding:10px"><img id="cardimg" alt="بطاقة البيانات" style="width:100%;border-radius:12px;display:block"></div>
     <button class="btn hide" id="dlcard">حمّل البطاقة كصورة</button>
+    <button class="btn ghost hide" id="dlpdf" style="margin-top:8px">حمّل البطاقة PDF</button>
     <div class="err hide" id="imgnote" role="alert">المريض مش سامح إن البيانات تتحفظ كصورة في الكود ده. البيانات تفضل على الشاشة بس، والنسخ مقفول.</div>
     <div class="okbox" id="oknote" role="status">الكود اتقفل. الاستلام ده اتسجل في سجل المريض بالاسم والوقت.</div>
     <button class="btn ghost hide" id="copyrid" style="margin-top:8px">انسخ رقم السجل</button>
@@ -2479,7 +2480,31 @@ var qrcode = function() {
       x.fillText(fit('اسم المستشفى اللي كتبه: '+who,700),W-60,H-158);
       x.fillText(fit('الاسم ده مش متحقق منه من إنجدني',700),W-60,H-116);
       var url=cv.toDataURL('image/png');
-      $('cardimg').src=url;$('cardwrap').classList.remove('hide');$('dlcard').classList.remove('hide');
+      $('cardimg').src=url;$('cardwrap').classList.remove('hide');$('dlcard').classList.remove('hide');$('dlpdf').classList.remove('hide');
+      $('dlpdf').onclick=function(){
+        var jp=cv.toDataURL('image/jpeg',0.92),b64=jp.split(',')[1],bin=atob(b64),n=bin.length,u8=new Uint8Array(n);
+        for(var q=0;q<n;q++)u8[q]=bin.charCodeAt(q);
+        var pw=595,ph=Math.round(595*cv.height/cv.width);
+        function enc(t){var o=new Uint8Array(t.length);for(var z=0;z<t.length;z++)o[z]=t.charCodeAt(z)&255;return o}
+        var parts=[],offs=[],len=0;
+        function put(x){var b=(typeof x==='string')?enc(x):x;parts.push(b);len+=b.length}
+        function obj(i,body){offs[i]=len;put(i+' 0 obj\n');put(body);put('\nendobj\n')}
+        put('%PDF-1.4\n');
+        obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+        obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+        obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+        offs[4]=len;put('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+n+' >>\nstream\n');put(u8);put('\nendstream\nendobj\n');
+        var cs='q '+pw+' 0 0 '+ph+' 0 0 cm /Im0 Do Q';
+        obj(5,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+        var xr=len;put('xref\n0 6\n0000000000 65535 f \n');
+        for(var m=1;m<=5;m++){put(('0000000000'+offs[m]).slice(-10)+' 00000 n \n')}
+        put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+        var blob=new Blob(parts,{type:'application/pdf'}),a=document.createElement('a');
+        a.href=URL.createObjectURL(blob);a.download='injedni-card-'+rid+'.pdf';document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+        fetch(BASE+'/id/savelog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({c:tok,who:who,rid:rid,kind:'image'})}).catch(function(){});
+        $('oknote').textContent='الكود اتقفل. الاستلام اتسجل في سجل المريض بالاسم والوقت، وحفظ البطاقة PDF اتسجل كمان.';
+      };
       $('dlcard').onclick=function(){
         var a=document.createElement('a');a.href=url;a.download='injedni-card-'+rid+'.png';document.body.appendChild(a);a.click();a.remove();
         fetch(BASE+'/id/savelog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({c:tok,who:who,rid:rid,kind:'image'})}).catch(function(){});
