@@ -11960,6 +11960,257 @@ D.addEventListener('hashchange',function(){setTimeout(boot,400)});
 window.__lqSrsState=function(){return {pool:POOL?POOL.length:0,due:dueN(),queue:Q.length,i:I,right:RIGHT,uid:UID()}};
 })()}catch(e){if(window.console)console.warn('learn-q22',e)}
 </script>
+<style id="learn-q24-css">
+#v-lesson.lqx-hide .lv-step,#v-lesson.lqx-hide .lv-pills,#v-lesson.lqx-hide .lv-nav{display:none!important}
+#lqExamCard{border:1px solid var(--line);background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px;margin:0 0 16px}
+#lqExamCard .lq-e-h{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:500;margin:0 0 6px}
+#lqExamCard p{font-size:13px;color:var(--ink2);line-height:1.7;margin:0 0 12px}
+#lqExamCard .lq-e-b{background:var(--green);color:#fff;border:0;border-radius:999px;padding:10px 20px;font-size:14px;font-family:inherit;cursor:pointer}
+#lqExamCard .lq-e-b[disabled]{opacity:.55;cursor:default}
+#lqExamCard .lq-e-n{font-size:12.5px;color:var(--ink2);margin-inline-start:10px}
+#lqExamOv{position:fixed;inset:0;background:rgba(8,14,20,.62);z-index:9999;display:flex;align-items:stretch;justify-content:center;padding:0}
+#lqExamOv .lq-x-d{background:var(--paper);color:var(--ink);width:100%;max-width:860px;display:flex;flex-direction:column;min-height:100%}
+#lqExamOv .lq-x-top{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:2}
+#lqExamOv .lq-x-t{font-size:15px;font-weight:500}
+#lqExamOv .lq-x-time{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--green3);color:var(--green);border-radius:999px;padding:4px 12px}
+#lqExamOv .lq-x-time.warn{background:#f7e3e0;color:var(--red)}
+#lqExamOv .lq-x-x{background:transparent;border:1px solid var(--line);color:var(--ink2);border-radius:999px;width:32px;height:32px;font-size:17px;line-height:1;cursor:pointer;font-family:inherit}
+#lqExamOv .lq-x-body{flex:1;padding:18px;overflow:auto}
+#lqExamOv .lq-x-pos{font-size:12.5px;color:var(--ink2);margin:0 0 8px}
+#lqExamOv .lq-x-q{font-size:17px;line-height:1.7;margin:0 0 14px;font-weight:500}
+#lqExamOv .lq-x-o{display:block;width:100%;text-align:start;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:0 0 9px;font:inherit;font-size:14.5px;line-height:1.6;color:var(--ink);cursor:pointer}
+#lqExamOv .lq-x-o.sel{border-color:var(--green);background:var(--green3);font-weight:500}
+#lqExamOv .lq-x-bar{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--paper)}
+#lqExamOv .lq-x-p{display:flex;gap:6px;flex-wrap:wrap;max-width:60%}
+#lqExamOv .lq-x-p i{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);font-size:11px;display:flex;align-items:center;justify-content:center;font-style:normal;color:var(--ink2);cursor:pointer}
+#lqExamOv .lq-x-p i.on{background:var(--green3);border-color:var(--green);color:var(--green)}
+#lqExamOv .lq-x-p i.cur{outline:2px solid var(--green)}
+#lqExamOv .lq-x-nav{display:flex;gap:8px}
+#lqExamOv .lq-x-nav button{border:1px solid var(--line);background:var(--cream);color:var(--ink);border-radius:999px;padding:9px 16px;font-size:13.5px;font-family:inherit;cursor:pointer}
+#lqExamOv .lq-x-nav button.pri{background:var(--green);border-color:var(--green);color:#fff}
+#lqExamOv .lq-x-nav button[disabled]{opacity:.5;cursor:default}
+#lqExamOv .lq-x-res{font-size:14px;line-height:1.8}
+#lqExamOv .lq-x-res b{font-size:15px}
+#lqExamOv .lq-x-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+#lqExamOv .lq-x-row span{min-width:88px;font-size:13px;color:var(--ink2)}
+#lqExamOv .lq-x-meter{flex:1;height:9px;border-radius:999px;background:var(--cream);border:1px solid var(--line);overflow:hidden}
+#lqExamOv .lq-x-meter u{display:block;height:100%;background:var(--green);text-decoration:none}
+#lqExamOv .lq-x-row em{font-style:normal;font-size:13px;font-weight:600;min-width:46px;text-align:end;font-variant-numeric:tabular-nums}
+#lqExamOv .lq-x-ok{color:var(--green);font-weight:600}
+#lqExamOv .lq-x-no{color:var(--red);font-weight:600}
+#lqExamOv .lq-x-lnk{display:inline-block;margin-top:12px;margin-inline-end:8px;background:var(--green);color:#fff;border-radius:999px;padding:10px 20px;font-size:13.5px;text-decoration:none}
+#lqExamOv .lq-x-note{font-size:12.5px;color:var(--ink2);margin-top:10px}
+</style>
+<script id="learn-q24-js">
+try{(function(){'use strict';var D=document;
+if(window.__lqExam)return;window.__lqExam=1;
+var CID='netintro',LID='l13',W='https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
+var HIDE_STEPS=true; /* hides l13's old in-page quiz (no answer keys) while the exam card is shown; flip to false to keep both */
+var A=null,T=null,IV=null,BUSY=0,LAST=null;
+function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
+ l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
+function T2(a,e){return LANG()==='ar'?a:e}
+function AP(){try{return firebase.app('learn')}catch(e){}try{return firebase.apps&&firebase.apps[0]}catch(e){}return null}
+function USER(){if(window.__lqExamMock)return {uid:'test-mock',getIdToken:function(){return Promise.resolve('mock')}};try{var a=AP();return a?firebase.auth(a).currentUser:null}catch(e){return null}}
+function el(t,c,x){var e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function setTxt(node,txt){if(!node)return;node.textContent='';var b=D.createElement('bdi');b.setAttribute('dir','auto');b.textContent=txt==null?'':String(txt);node.appendChild(b)}
+function open(){var h='';try{h=location.hash||''}catch(e){}return h.indexOf('#learn-'+CID+'-'+LID)>-1}
+function api(path,body,cb){
+  if(window.__lqExamMock){window.__lqExamMock(path,body,cb);return}
+  var u=USER();if(!u){cb({ok:false,why:'auth'});return}
+  u.getIdToken().then(function(t){
+    return fetch(W+path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t},body:JSON.stringify(body)});
+  }).then(function(r){return r.json()}).then(function(j){cb(j)}).catch(function(){cb({ok:false,why:'net'})});
+}
+function fmt(ms){if(ms<0)ms=0;var s=Math.floor(ms/1000),m=Math.floor(s/60);s=s%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+function card(){
+  var host=D.getElementById('v-lesson');
+  if(!host||!open()){var c0=D.getElementById('lqExamCard');if(c0&&c0.parentNode)c0.parentNode.removeChild(c0);if(host)host.classList.remove('lqx-hide');return}
+  host.classList.add('lqx-hide');
+  var c=D.getElementById('lqExamCard');
+  if(!c){
+    c=el('div');c.id='lqExamCard';
+    c.innerHTML='<div class="lq-e-h"><b></b></div><p></p><button type="button" class="lq-e-b"></button><span class="lq-e-n"></span>';
+    c.querySelector('.lq-e-b').addEventListener('click',start);
+    if(host.firstChild)host.insertBefore(c,host.firstChild);else host.appendChild(c);
+  }
+  var signed=!!USER();
+  setTxt(c.querySelector('.lq-e-h b'),T2('الامتحان النهائي','Final exam'));
+  setTxt(c.querySelector('p'),signed?T2('امتحان من '+ '15' +' سؤال، والنتيجة النهائية 80% امتحان + 20% معمل يقظ. الوقت بيبدأ أول ما تضغط.',
+      'A 15-question exam. Your final mark is 80% exam + 20% Yaqez lab. The clock starts when you press start.')
+    :T2('سجّل دخولك الأول عشان تقدر تبدأ الامتحان.','Sign in first to start the exam.'));
+  var b=c.querySelector('.lq-e-b');
+  setTxt(b,LAST?T2('اعرض نتيجتك','Show your result'):T2('ابدأ الامتحان النهائي','Start the final exam'));
+  b.disabled=!signed;
+  var n=c.querySelector('.lq-e-n');setTxt(n,signed?'':'');
+  if(HIDE_STEPS){
+    var steps=host.querySelectorAll('[data-lv-step],.lv-step,.lv-steps');
+    for(var i=0;i<steps.length;i++)steps[i].style.display='none';
+  }
+}
+function start(){
+  if(BUSY)return;
+  if(LAST){result(LAST);return}
+  BUSY=1;var c=D.getElementById('lqExamCard');if(c){var b=c.querySelector('.lq-e-b');b.disabled=true;setTxt(b,T2('جاري التحضير…','Preparing…'))}
+  api('/exam/start',{course:CID},function(j){
+    BUSY=0;
+    if(!j||j.ok===false){fail(j&&j.why?j.why:'net');return}
+    A={attempt:j.attempt,exp:j.exp,n:j.n||(j.qs?j.qs.length:0),pass:j.pass,qs:j.qs||[],ans:[],i:0};
+    A.ans=new Array(A.qs.length).fill(-1);
+    overlay();render();tick();IV=setInterval(tick,1000);
+  });
+}
+function fail(why){
+  var c=D.getElementById('lqExamCard');if(c){var b=c.querySelector('.lq-e-b');b.disabled=false;
+    setTxt(b,T2('ابدأ الامتحان النهائي','Start the final exam'));
+    var n=c.querySelector('.lq-e-n');
+    var msg;
+    if(why==='auth')msg=T2('محتاج تسجيل دخول.','Sign in needed.');
+    else if(/limit|attempt|exhaust|max|used/i.test(String(why)))msg=T2('وصلت للحد الأقصى: محاولتين بس للامتحان.','You have used both attempts. The exam allows 2.');
+    else if(why==='net')msg=T2('مش عارف أوصل للسيرفر، جرّب تاني.','Could not reach the server, try again.');
+    else msg=T2('مش عارف أبدأ الامتحان دلوقتي.','Could not start the exam now.')+(why?' ('+why+')':'');
+    setTxt(n,msg);}
+}
+function overlay(){
+  var o=D.getElementById('lqExamOv');if(o)return o;
+  o=el('div');o.id='lqExamOv';
+  var d=el('div','lq-x-d');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','lqExamQ');
+  var top=el('div','lq-x-top');
+  top.appendChild(el('div','lq-x-t',T2('الامتحان النهائي · مقدمة في الشبكات','Final exam · Introduction to Networking')));
+  var tm=el('div','lq-x-time','');tm.id='lqExamTime';top.appendChild(tm);
+  var x=el('button','lq-x-x','\u00d7');x.type='button';x.setAttribute('aria-label',T2('إغلاق','Close'));x.addEventListener('click',quit);top.appendChild(x);
+  d.appendChild(top);
+  var body=el('div','lq-x-body');
+  var pos=el('div','lq-x-pos','');pos.id='lqExamPos';body.appendChild(pos);
+  var q=el('div','lq-x-q','');q.id='lqExamQ';body.appendChild(q);
+  var ops=el('div','');ops.id='lqExamOps';body.appendChild(ops);
+  d.appendChild(body);
+  var bar=el('div','lq-x-bar');
+  var p=el('div','lq-x-p','');p.id='lqExamDots';bar.appendChild(p);
+  var nav=el('div','lq-x-nav');
+  var prev=el('button',null,T2('السابق','Back'));prev.type='button';prev.id='lqExamPrev';prev.addEventListener('click',function(){go(A.i-1)});
+  var next=el('button','pri',T2('التالي','Next'));next.type='button';next.id='lqExamNext';next.addEventListener('click',function(){go(A.i+1)});
+  nav.appendChild(prev);nav.appendChild(next);bar.appendChild(nav);
+  d.appendChild(bar);
+  o.appendChild(d);D.body.appendChild(o);
+  try{o.__ovf=D.body.style.overflow;D.body.style.overflow='hidden'}catch(e){}
+  D.addEventListener('keydown',keys,true);
+  return o;
+}
+function quit(){
+  if(A&&!confirm(T2('تسيبه وتخرج؟ إجاباتك مش هتتحفظ.','Leave the exam? Your answers will not be saved.')))return;
+  stop();
+}
+function stop(){
+  if(IV){clearInterval(IV);IV=null}
+  var o=D.getElementById('lqExamOv');if(o){try{D.body.style.overflow=o.__ovf||''}catch(e){}if(o.parentNode)o.parentNode.removeChild(o)}
+  D.removeEventListener('keydown',keys,true);
+}
+function keys(e){
+  if(!D.getElementById('lqExamOv'))return;
+  var m=/^([1-9])$/.exec(e.key||'');
+  if(!m){var ar='١٢٣٤٥٦٧٨٩'.indexOf(e.key||'');if(ar>=0)m=[null,String(ar+1)]}
+  if(m){var b=D.querySelectorAll('#lqExamOps .lq-x-o');var i=+m[1]-1;if(b[i]){e.preventDefault();b[i].click()}return}
+  if(e.key==='ArrowLeft')go(A.i-1);
+  if(e.key==='ArrowRight')go(A.i+1);
+}
+function go(i){
+  if(!A)return;
+  if(i<0)return;
+  if(i>=A.qs.length){submitAsk();return}
+  A.i=i;render();
+}
+function render(){
+  if(!A)return;
+  var it=A.qs[A.i]||{};
+  setTxt(D.getElementById('lqExamPos'),T2('سؤال '+(A.i+1)+' من '+A.qs.length,(A.i+1)+' of '+A.qs.length));
+  setTxt(D.getElementById('lqExamQ'),(it.q&&(LANG()==='ar'?(it.q.ar||it.q.en):(it.q.en||it.q.ar)))||'');
+  var ops=D.getElementById('lqExamOps');ops.textContent='';
+  (it.o||[]).forEach(function(op,k){
+    var b=el('button','lq-x-o','');b.type='button';
+    setTxt(b,(LANG()==='ar'?(op.ar||op.en):(op.en||op.ar))||'');
+    if(A.ans[A.i]===k)b.className='lq-x-o sel';
+    b.addEventListener('click',function(){A.ans[A.i]=k;render()});
+    ops.appendChild(b);
+  });
+  var dots=D.getElementById('lqExamDots');dots.textContent='';
+  A.qs.forEach(function(_,k){
+    var i=el('i',(A.ans[k]>=0?'on':'')+(k===A.i?' cur':''),String(k+1));
+    i.addEventListener('click',function(){go(k)});
+    dots.appendChild(i);
+  });
+  D.getElementById('lqExamPrev').disabled=A.i===0;
+  setTxt(D.getElementById('lqExamNext'),A.i===A.qs.length-1?T2('سلّم','Submit'):T2('التالي','Next'));
+  D.getElementById('lqExamNext').className='pri';
+}
+function submitAsk(){
+  var un=A.ans.filter(function(x){return x<0}).length;
+  if(!confirm(un?T2('فيه '+un+' سؤال من غير إجابة. تسلّم؟','You left '+un+' unanswered. Submit anyway?'):T2('تسلّم الامتحان؟','Submit the exam?')))return;
+  submit();
+}
+function submit(){
+  if(BUSY)return;BUSY=1;stop();
+  var box=el('div');box.id='lqExamWait';
+  box.style.cssText='position:fixed;inset:0;background:rgba(8,14,20,.62);z-index:9999;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-family:inherit';
+  box.textContent=T2('جاري التصحيح…','Marking…');
+  D.body.appendChild(box);
+  api('/exam/submit',{attempt:A.attempt,answers:A.ans},function(j){
+    BUSY=0;if(box.parentNode)box.parentNode.removeChild(box);
+    if(!j||j.ok===false){A=null;fail(j&&j.why?j.why:'net');return}
+    LAST=j;result(j);
+  });
+}
+function meter(label,val){
+  var row=el('div','lq-x-row');
+  row.appendChild(el('span',null,label));
+  var m=el('div','lq-x-meter');var u=el('u');u.style.width=Math.max(0,Math.min(100,Math.round(val||0)))+'%';m.appendChild(u);row.appendChild(m);
+  row.appendChild(el('em',null,Math.round(val||0)+'%'));
+  return row;
+}
+function result(j){
+  var o=D.getElementById('lqExamOv');
+  if(!o){o=overlay()}
+  var d=o.querySelector('.lq-x-d');
+  d.textContent='';
+  var top=el('div','lq-x-top');
+  top.appendChild(el('div','lq-x-t',T2('نتيجة الامتحان النهائي','Final exam result')));
+  var x=el('button','lq-x-x','\u00d7');x.type='button';x.setAttribute('aria-label',T2('إغلاق','Close'));x.addEventListener('click',function(){stop();A=null});top.appendChild(x);
+  d.appendChild(top);
+  var body=el('div','lq-x-body lq-x-res');
+  var passed=(j.pass===true)||((j.total||0)>=((A&&A.pass)||60));
+  var head=el('p','',null);
+  setTxt(head,(passed?T2('مبروك، نجحت.','You passed.'):T2('لسه محتاج درجة أعلى.','Not passed yet.')));
+  head.className=passed?'lq-x-ok':'lq-x-no';
+  body.appendChild(head);
+  body.appendChild(meter(T2('الامتحان','Exam'),j.exam));
+  body.appendChild(meter(T2('معمل يقظ','Yaqez lab'),j.lab));
+  body.appendChild(meter(T2('الإجمالي','Total'),j.total));
+  var n=el('div','lq-x-note','');
+  setTxt(n,T2('الإجمالي = 80% امتحان + 20% معمل يقظ. لو المعمل لسه مش متقيّم، درجته بتتحسب لما تخلّصه على يقظ.',
+              'Total = 80% exam + 20% Yaqez lab. If the lab is not graded yet, its mark is counted once you finish it on Yaqez.'));
+  body.appendChild(n);
+  var a=el('a','lq-x-lnk',T2('افتح معامل يقظ','Open the Yaqez labs'));a.href='/yaqez/#labs';body.appendChild(a);
+  if(passed){
+    var cb=el('button','lq-x-lnk',T2('اطلب الشهادة','Request the certificate'));cb.type='button';
+    cb.setAttribute('data-reqcert',CID);cb.style.border='0';cb.style.fontFamily='inherit';cb.style.cursor='pointer';
+    body.appendChild(cb);
+  }
+  d.appendChild(body);
+  D.addEventListener('keydown',keys,true);
+}
+function tick(){
+  if(!A||!A.exp){return}
+  var left=A.exp*1000-Date.now();var t=D.getElementById('lqExamTime');
+  if(t){setTxt(t,fmt(left));t.className='lq-x-time'+(left<60000?' warn':'')}
+  if(left<=0){if(IV){clearInterval(IV);IV=null}submit()}
+}
+function boot(){card()}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
+var n=0,iv=setInterval(function(){boot();if(++n>300)clearInterval(iv)},1200);
+D.addEventListener('hashchange',function(){setTimeout(boot,400)});
+window.__lqExamState=function(){return {open:open(),user:!!USER(),last:LAST,attempt:A?A.attempt:null,i:A?A.i:null,n:A?A.qs.length:null}};
+})()}catch(e){if(window.console)console.warn('learn-q24',e)}
+</script>
 </body>
 </html>
 <!-- ============================================================
