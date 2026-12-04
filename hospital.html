@@ -101,6 +101,7 @@ img{-webkit-user-drag:none}
     <div class="card" id="rescard">
       <p class="h" id="restitle">تم الاستلام</p>
       <div id="resbody"></div>
+      <p class="small" id="claimwhen" style="margin-top:8px"></p>
     </div>
     <div class="card hide" id="cardwrap" style="padding:10px"><img id="cardimg" alt="بطاقة البيانات" style="width:100%;border-radius:12px;display:block"></div>
     <button class="btn hide" id="dlcard">حمّل البطاقة كصورة</button>
@@ -2513,6 +2514,7 @@ var qrcode = function() {
         });
         $('resbody').innerHTML=html||'<p class="p">مفيش حقول في الكود ده.</p>';
         $('restitle').textContent='تم استلام '+keys.length+' حقل';
+        (function(){var cw=$('claimwhen');if(cw){var d=new Date();var p2=function(n){return (n<10?'0':'')+n};cw.textContent='الاستلام اتسجل · '+p2(d.getHours())+':'+p2(d.getMinutes())+' · '+p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()}})();
         var cr=$('copyrid');
         if(cr&&o.j.record&&o.j.record.id){
           cr.classList.remove('hide');
