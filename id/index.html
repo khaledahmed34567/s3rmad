@@ -2779,15 +2779,16 @@ function glFeat(ink,x0,x1,y0,y1){
   return f;
 }
 function glBuildTemplates(){
-  var fonts=['"IBM Plex Sans Arabic"','Tahoma','Arial','"Noto Naskh Arabic"','"Noto Sans Arabic"','sans-serif','serif'],weights=['400','700'],chars='٠١٢٣٤٥٦٧٨٩/',T=[];
+  var fonts=['"IBM Plex Sans Arabic"','Tahoma','Arial','"Noto Naskh Arabic"','"Noto Sans Arabic"','sans-serif','serif'],weights=['400','700'],AR='٠١٢٣٤٥٦٧٨٩',chars=AR+'/'+'0123456789',T=[];
+  function lab(i){return i<10?AR.charAt(i):(i===10?'/':AR.charAt(i-11))}
   fonts.forEach(function(fn){weights.forEach(function(w){
-    var cv=document.createElement('canvas');cv.width=1400;cv.height=160;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1400,160);x.fillStyle='#000';x.font=w+' 90px '+fn;x.textBaseline='alphabetic';
-    var xs=[];for(var i=0;i<chars.length;i++){var px=20+i*110;x.fillText(chars.charAt(i),px,120);xs.push(px)}
+    var cv=document.createElement('canvas');cv.width=2000;cv.height=160;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,2000,160);x.fillStyle='#000';x.font=w+' 90px '+fn;x.textBaseline='alphabetic';
+    var xs=[],i;for(i=0;i<chars.length;i++){var px=20+i*90;x.fillText(chars.charAt(i),px,120);xs.push(px)}
     var ink=glInk(cv),y0=159,y1=0,boxes=[];
-    for(i=0;i<chars.length;i++){var bx0=9999,bx1=0,by0=159,by1=0;for(var yy=0;yy<160;yy++)for(var xx=xs[i]-10;xx<xs[i]+100;xx++){if(ink.a[yy*1400+xx]){if(xx<bx0)bx0=xx;if(xx>bx1)bx1=xx;if(yy<by0)by0=yy;if(yy>by1)by1=yy}}
+    for(i=0;i<chars.length;i++){var bx0=9999,bx1=0,by0=159,by1=0;for(var yy=0;yy<160;yy++)for(var xx=xs[i]-6;xx<xs[i]+80;xx++){if(xx>=0&&xx<2000&&ink.a[yy*2000+xx]){if(xx<bx0)bx0=xx;if(xx>bx1)bx1=xx;if(yy<by0)by0=yy;if(yy>by1)by1=yy}}
       boxes.push([bx0,bx1+1,by0,by1+1]);if(i<10){if(by0<y0)y0=by0;if(by1+1>y1)y1=by1+1}}
-    for(i=0;i<chars.length;i++){var b=boxes[i];if(b[0]>=b[1])continue;
-      var yy0=i<10?y0:y0,yy1=i<10?y1:y1;T.push({c:chars.charAt(i),f:glFeat(ink,b[0],b[1],yy0,yy1)})}
+    for(i=0;i<chars.length;i++){var bb=boxes[i];if(bb[0]>=bb[1])continue;
+      T.push({c:lab(i),f:glFeat(ink,bb[0],bb[1],y0,y1)})}
   })});
   return T;
 }
