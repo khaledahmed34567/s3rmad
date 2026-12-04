@@ -1,0 +1,33 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>التحقق من كتيب · Verify a booklet</title>
+<style>
+:root{--bg:#faf7f2;--ink:#14171f;--red:#c8472b;--mut:#5b6475;--line:#e2ddd3;--ok:#1f7a4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",system-ui,sans-serif;line-height:1.7}
+main{max-width:620px;margin:0 auto;padding:28px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center}
+.top a{color:var(--ink);text-decoration:none;font-weight:700}button.lang{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:20px;padding:6px 16px;cursor:pointer;font:inherit}
+h1{font-size:1.7rem;margin:24px 0 6px}.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+input[type=text]{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;direction:ltr;text-align:left}
+button.go{margin-top:10px;background:var(--ink);color:#fff;border:0;border-radius:10px;padding:10px 20px;font:inherit;cursor:pointer}
+.res{margin-top:14px;padding:14px;border-radius:10px;display:none}.res.ok{display:block;background:#e9f5ee;border:1px solid #b9dcc8;color:#14532d}
+.res.no{display:block;background:#fbeceb;border:1px solid #efc3be;color:#7a2417}
+.m{color:var(--mut);font-size:.9rem}.mono{font-family:monospace;direction:ltr;display:inline-block;word-break:break-all}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mut);cursor:pointer}
+</style></head><body><main>
+<div class="top"><a href="/booklets/">سرمد · Sarmad</a><button class="lang" id="lg">English</button></div>
+<h1 id="t"></h1><div class="m" id="s"></div>
+<div class="box"><label id="l1"></label><input type="text" id="id" placeholder="SBK-TAMM-AR" autocomplete="off"><button class="go" id="b1"></button><div class="res" id="r1"></div></div>
+<div class="box"><label id="l2"></label><div class="m" id="s2"></div><label class="drop" style="display:block;margin-top:10px" id="d"><input type="file" id="f" accept="application/pdf,.pdf" hidden><span id="dt"></span></label><div class="res" id="r2"></div></div>
+</main><script>
+var T={ar:{t:'التحقق من كتيب',s:'تأكد أن الكتيب أصلي من سرمد.',l1:'رقم الكتيب',b1:'تحقق',l2:'أو افحص ملف PDF',s2:'يُحسب بصمة الملف على جهازك فقط، ولا يُرفع الملف.',dt:'اختر ملف PDF',lg:'English',ok:'الكتيب أصلي',no:'لا يوجد كتيب بهذا الرقم.',name:'العنوان',lang:'اللغة',date:'التاريخ',fok:'الملف مطابق تمامًا للنسخة المنشورة.',fno:'الملف لا يطابق أي كتيب منشور. قد يكون معدّلًا أو قديمًا.',ar:'العربية',en:'English',sha:'بصمة SHA-256'},
+en:{t:'Verify a booklet',s:'Confirm a booklet is an original from Sarmad.',l1:'Booklet ID',b1:'Verify',l2:'Or check a PDF file',s2:'The file fingerprint is computed on your device only. The file is not uploaded.',dt:'Choose a PDF file',lg:'العربية',ok:'This booklet is original',no:'No booklet with this ID.',name:'Title',lang:'Language',date:'Date',fok:'The file matches the published version exactly.',fno:'The file does not match any published booklet. It may be edited or an older version.',ar:'Arabic',en:'English',sha:'SHA-256 fingerprint'}};
+var L=localStorage.getItem('bk_lang')||'ar',M=[];
+function all(){var a=[];M.forEach(function(b){['ar','en'].forEach(function(l){a.push({b:b,l:l,f:b.files[l]})})});return a}
+function show(el,ok,html){el.className='res '+(ok?'ok':'no');el.innerHTML=html}
+function r(){var x=T[L];document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';['t','s','l1','b1','l2','s2','dt'].forEach(function(k){document.getElementById(k).textContent=x[k]});document.getElementById('lg').textContent=x.lg}
+function card(e){var x=T[L];var t=document.createElement('span');t.textContent=e.b[L];return '<b>'+x.ok+'</b><br>'+x.name+': <b>'+t.innerHTML+'</b><br>'+x.lang+': '+x[e.l]+'<br>'+x.date+': '+e.f.date+'<br>'+x.sha+': <span class="mono">'+e.f.sha256.slice(0,16)+'…</span>'}
+function chk(){var v=document.getElementById('id').value.trim().toUpperCase(),el=document.getElementById('r1');var e=all().filter(function(a){return a.f.id===v})[0];if(e)show(el,1,card(e));else show(el,0,T[L].no)}
+document.getElementById('b1').onclick=chk;document.getElementById('id').onkeydown=function(e){if(e.key==='Enter')chk()};
+document.getElementById('lg').onclick=function(){L=L==='ar'?'en':'ar';localStorage.setItem('bk_lang',L);r()};
+document.getElementById('f').onchange=function(ev){var f=ev.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){crypto.subtle.digest('SHA-256',rd.result).then(function(h){var hex=Array.from(new Uint8Array(h)).map(function(b){return b.toString(16).padStart(2,'0')}).join('');var e=all().filter(function(a){return a.f.sha256===hex})[0],el=document.getElementById('r2');if(e)show(el,1,card(e)+'<br>'+T[L].fok);else show(el,0,T[L].fno+'<br><span class="mono">'+hex.slice(0,16)+'…</span>')})};rd.readAsArrayBuffer(f)};
+fetch('../manifest.json').then(function(r){return r.json()}).then(function(j){M=j.booklets;var q=new URLSearchParams(location.search).get('id');r();if(q){document.getElementById('id').value=q;chk()}});
+r();
+</script></body></html>
