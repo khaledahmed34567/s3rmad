@@ -1,0 +1,36 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>كتيبات سرمد · Sarmad booklets</title>
+<style>
+:root{--bg:#faf7f2;--ink:#14171f;--red:#c8472b;--mut:#5b6475;--line:#e2ddd3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",system-ui,sans-serif;line-height:1.7}
+header{max-width:1000px;margin:0 auto;padding:28px 20px 8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a.l{color:var(--ink);text-decoration:none;font-weight:700}
+button.lang{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:20px;padding:6px 16px;cursor:pointer;font:inherit}
+main{max-width:1000px;margin:0 auto;padding:0 20px 60px}h1{font-size:2rem;margin:18px 0 4px}p.s{color:var(--mut);margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.c .im{display:flex;gap:10px;justify-content:center}.c img{width:46%;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.18);display:block}
+.c h2{font-size:1.1rem;margin:12px 0 8px}.row{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.row b{min-width:62px;font-size:.85rem;color:var(--mut)}
+.row a{font-size:.85rem;text-decoration:none;border:1px solid var(--ink);color:var(--ink);padding:3px 12px;border-radius:16px}
+.row a.p{background:var(--ink);color:#fff}.row a:hover{border-color:var(--red)}
+footer{max-width:1000px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:.88rem}
+footer a{color:var(--red)}
+</style></head><body>
+<header><a class="l" href="/">سرمد · Sarmad</a><button class="lang" id="lg">English</button></header>
+<main><h1 id="t"></h1><p class="s" id="s"></p><div class="grid" id="g"></div></main>
+<footer><span id="f"></span> <a href="verify/" id="v"></a></footer>
+<script>
+var T={ar:{t:'كتيبات سرمد',s:'اقرأ الكتيب مباشرة أو حمّله. كل لغة في ملف منفصل.',read:'اقرأ',dl:'تحميل',ar:'العربية',en:'English',f:'كل كتيب عليه رمز QR للتحقق منه.',v:'تحقق من كتيب',lg:'English'},
+en:{t:'Sarmad booklets',s:'Read a booklet online or download it. Each language is a separate file.',read:'Read',dl:'Download',ar:'Arabic',en:'English',f:'Every booklet carries a QR code to verify it.',v:'Verify a booklet',lg:'العربية'}};
+var L=localStorage.getItem('bk_lang')||'ar';
+var M=[];
+function r(){var x=T[L];document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
+document.getElementById('t').textContent=x.t;document.getElementById('s').textContent=x.s;document.getElementById('f').textContent=x.f;document.getElementById('v').textContent=x.v;document.getElementById('lg').textContent=x.lg;
+var g=document.getElementById('g');g.innerHTML='';M.forEach(function(b){var c=document.createElement('div');c.className='c';
+var ids=[b.files.ar.id,b.files.en.id];
+c.innerHTML='<div class="im"><img alt="" src="covers/'+ids[0]+'.jpg"><img alt="" src="covers/'+ids[1]+'.jpg"></div><h2></h2>'+
+['ar','en'].map(function(l){var f=b.files[l];return '<div class="row"><b>'+x[l]+'</b><a class="p" href="files/'+f.id+'.pdf" target="_blank" rel="noopener">'+x.read+'</a><a href="files/'+f.id+'.pdf" download>'+x.dl+'</a><a href="verify/?id='+f.id+'">✓</a></div>'}).join('');
+c.querySelector('h2').textContent=b[L];g.appendChild(c)})}
+document.getElementById('lg').onclick=function(){L=L==='ar'?'en':'ar';localStorage.setItem('bk_lang',L);r()};
+fetch('manifest.json').then(function(r){return r.json()}).then(function(j){M=j.booklets;r()}).catch(function(){document.getElementById('s').textContent='...'});
+</script></body></html>
