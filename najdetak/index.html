@@ -141,6 +141,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:24px 0}
   <button class="btn hide" id="dlpng" type="button">حمّل البطاقة كصورة</button>
   <button class="btn ghost hide" id="dlpdf" type="button" style="margin-top:8px">حمّل البطاقة PDF</button>
   <button class="btn line hide" id="backhome" type="button" style="margin-top:8px">رجوع للرئيسية</button>
+  <p class="small hide" id="dlmsg" style="margin-top:8px"></p>
   <div class="err hide" id="openerr" role="alert"></div>
 </section>
 
@@ -310,8 +311,20 @@ function renderOpen(j,c){
   var png=cv.toDataURL('image/png'),jp=cv.toDataURL('image/jpeg',0.92);
   $('cardimg').src=png;$('cardwrap').classList.remove('hide');
   $('dlpng').classList.remove('hide');$('dlpdf').classList.remove('hide');$('backhome').classList.remove('hide');
-  $('dlpng').onclick=function(){dl(png,'najdetak-'+rid+'.png')};
-  $('dlpdf').onclick=function(){dl(pdfFromJpeg(jp,cv.width,cv.height),'najdetak-'+rid+'.pdf')};
+  var host=(window.AnqHost&&typeof window.AnqHost==='object')?window.AnqHost:null;
+  $('dlpng').onclick=function(){
+    var name='najdetak-'+rid+'.png';
+    if(saveVia(host,'png',png,name)){dlMsg('اتحفظت الصورة في مجلد التنزيلات.');return}
+    dl(png,name);dlMsg('لو مفيش ملف اتفتح، اضغط مطولًا على الصورة واحفظها.');
+  };
+  $('dlpdf').onclick=function(){
+    var name='najdetak-'+rid+'.pdf';
+    var bytes=pdfBytes(jp,cv.width,cv.height);
+    var asData='data:application/pdf;base64,'+bytesToB64(bytes);
+    if(saveVia(host,'pdf',asData,name)){dlMsg('اتحفظ ملف PDF في مجلد التنزيلات.');return}
+    dl(URL.createObjectURL(new Blob([bytes],{type:'application/pdf'})),name);
+    dlMsg('لو مفيش ملف اتحفظ، جرّب تفتح البوابة من المتصفح.');
+  };
   refresh();
 }
 function nowStr(){var d=new Date(),p=function(n){return (n<10?'0':'')+n};return p(d.getHours())+':'+p(d.getMinutes())+' · '+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()}
@@ -352,7 +365,21 @@ function makeCard(j,rid){
   x.fillText(nowStr(),W-60,H-32);
   return cv;
 }
-function pdfFromJpeg(jp,w,h){
+function saveVia(host,kind,dataUrl,name){
+  try{
+    if(!host)return false;
+    var r = kind==='pdf' ? host.savePdf(dataUrl.split(',')[1], name) : host.saveImage(dataUrl, name);
+    if(typeof r==='string' && r.indexOf('ok:')===0) return true;
+  }catch(e){}
+  return false;
+}
+function dlMsg(m){var e=$('dlmsg');if(!e)return;e.textContent=m;e.classList.remove('hide')}
+function bytesToB64(u8){
+  var out='',CH=0x8000;
+  for(var i=0;i<u8.length;i+=CH){out+=String.fromCharCode.apply(null,u8.subarray(i,i+CH))}
+  return btoa(out);
+}
+function pdfBytes(jp,w,h){
   var b64=jp.split(',')[1],bin=atob(b64),n=bin.length,u8=new Uint8Array(n);
   for(var i=0;i<n;i++)u8[i]=bin.charCodeAt(i);
   var pw=595,ph=Math.round(595*h/w);
@@ -370,7 +397,10 @@ function pdfFromJpeg(jp,w,h){
   var xr=len;put('xref\n0 6\n0000000000 65535 f \n');
   for(var m=1;m<=5;m++)put(('0000000000'+offs[m]).slice(-10)+' 00000 n \n');
   put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
-  return URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));
+  var total=0,off=0;parts.forEach(function(b){total+=b.length});
+  var out=new Uint8Array(total);
+  parts.forEach(function(b){out.set(b,off);off+=b.length});
+  return out;
 }
 function renderRecs(){
   var box=$('rlist');if(!box)return;
