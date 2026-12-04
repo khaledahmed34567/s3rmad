@@ -241,6 +241,7 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:26px 16px 8px
   <div class="h1">سجل المرضى</div>
   <p class="p">كل استلام اتسجل باسم المنشأة. مفيش منشأة تانية بتشوف السجل ده.</p>
   <input class="inp" id="rq" placeholder="دوّر بالاسم أو رقم السجل" style="margin:10px 0">
+  <p class="small" id="rcount" style="margin:0 0 8px"></p>
   <div id="rlist"></div>
 </section>
 
@@ -288,12 +289,16 @@ function api(path,opt){
     .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}}).catch(function(){return {s:r.status,j:{}}})})
     .catch(function(){return {s:0,j:{}}});
 }
+function nd(x){return String(x||'').replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[\u06F0-\u06F9]/g,function(d){return d.charCodeAt(0)-1776})}
+function nar(x){return String(x||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase()}
 function err(id,m){var e=$(id);if(!e)return;if(m){e.textContent=m;e.classList.remove('hide')}else{e.classList.add('hide');e.textContent=''}}
 function boot(){
   try{var t=localStorage.getItem('naj_tok');var hh=localStorage.getItem('naj_h');if(t){S.tok=t;S.h=hh?JSON.parse(hh):null}}catch(e){}
   if(S.tok){refresh();show(S.h&&S.h.name?'home':'profile')}else{show('signin')}
 }
 function save(){try{localStorage.setItem('naj_tok',S.tok||'');localStorage.setItem('naj_h',JSON.stringify(S.h||null))}catch(e){}}
+var coolT=null;
+function startCool(){var b=$('sendcode'),n=30;b.disabled=true;clearInterval(coolT);b.textContent='ابعت تاني بعد '+n+' ث';coolT=setInterval(function(){n--;if(n<=0){clearInterval(coolT);b.disabled=false;b.textContent='ابعت الكود تاني'}else b.textContent='ابعت تاني بعد '+n+' ث'},1000)}
 $('sendcode').onclick=function(){
   var m=($('email').value||'').trim();
   err('signerr',null);
@@ -308,10 +313,11 @@ $('sendcode').onclick=function(){
     $('otpbox').classList.remove('hide');
     $('otpnote').textContent='الكود وصلك على '+m+' — صالح ١٠ دقايق.';
     $('otp').focus();
+    startCool();
   });
 };
 $('verify').onclick=function(){
-  var m=($('email').value||'').trim(),c=($('otp').value||'').replace(/\D/g,'');
+  var m=($('email').value||'').trim(),c=nd($('otp').value).replace(/\D/g,'');
   err('signerr',null);
   if(c.length<4){err('signerr','اكتب الكود اللي وصلك');return}
   this.disabled=true;this.textContent='بندخل…';
@@ -388,7 +394,7 @@ $('saveprof').onclick=function(){
 document.querySelectorAll('#tabs button').forEach(function(b){
   b.onclick=function(){var v=b.getAttribute('data-v');if(v==='profile')fillProfile();show(v)};
 });
-$('gopen').onclick=function(){openCode($('qcode').value)};
+$('gopen').onclick=function(){openCode(nd($('qcode').value).trim())};
 function openCode(v){
   var c=String(v||'').trim().replace(/\s+/g,'');
   err('openerr',null);
@@ -526,9 +532,10 @@ function renderRecs(){
   var q=($('rq')&&$('rq').value||'').trim();
   var list=(S.recs||[]).filter(function(r){
     if(!q)return true;
-    return ((r.name||'')+' '+(r.rid||'')+' '+(r.who||'')).indexOf(q)>=0;
+    return nar((r.name||'')+' '+(r.rid||'')+' '+(r.who||'')).indexOf(nar(q))>=0;
   });
-  if(!list.length){box.innerHTML='<div class="card"><p class="p">مفيش ملفات لسه.</p></div>';return}
+  var cnt=$('rcount');if(cnt)cnt.textContent=q?('النتايج: '+list.length+' من '+(S.recs||[]).length):((S.recs||[]).length?('إجمالي: '+(S.recs||[]).length):'');
+  if(!list.length){box.innerHTML='<div class="card"><p class="p">'+(q?'مفيش نتيجة للبحث ده.':'مفيش ملفات لسه.')+'</p></div>';return}
   list.slice(0,50).forEach(function(r){
     var c=el('div','card');
     var h=el('div','kv');h.appendChild(el('span','k',r.when||''));h.appendChild(el('span','v',r.name||'بدون اسم'));
@@ -558,5 +565,15 @@ $('backhome').onclick=function(){show('home')};
 })();
 boot();
 
+(function(){
+  function onEnter(id,btn){var e=$(id);if(!e)return;e.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();var b=$(btn);if(b&&!b.disabled)b.click()}})}
+  onEnter('email','sendcode');onEnter('otp','verify');onEnter('qcode','gopen');
+  ['otp','qcode'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',function(){var v=nd(e.value);if(v!==e.value)e.value=v})});
+  var bar=document.createElement('div');bar.id='offbar';bar.setAttribute('role','status');
+  bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#1c1414;color:#fff;text-align:center;padding:8px 12px;font-size:14px;font-weight:700;display:none';
+  bar.textContent='مفيش اتصال بالنت. الصفحة هتشتغل تاني لما يرجع.';document.body.appendChild(bar);
+  function upd(){bar.style.display=navigator.onLine===false?'block':'none'}
+  window.addEventListener('online',upd);window.addEventListener('offline',upd);upd();
+})();
 </script>
 </body></html>
