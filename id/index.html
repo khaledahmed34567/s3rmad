@@ -152,6 +152,7 @@ img{-webkit-user-drag:none}
 <section id=s_review class=hide>
   <div class=card soft><div class=h id=revhead>راجع البيانات</div><p class=p>كل حقل تقدر تعدّله. مفيش حاجة بتتحفظ قبل ما تدوس حفظ.</p></div>
   <div class=card id=photocard><div class=h>الصورة اللي صورتها</div><p class=small id=shotcap style="margin:0 0 6px">وش البطاقة</p><img id=shot alt="صورة المستند اللي صورتها" style="width:100%;border-radius:12px;display:block;cursor:zoom-in"><button class="btn ghost" id="retake" style="margin-top:8px">صوّر تاني</button>
+    <button class="btn ghost" id="clrshot" style="margin-top:8px">امسح الصور وابدأ من جديد</button>
     <p class=small style="margin-top:8px">دوس على الصورة تكبّرها. الصورة على موبايلك بس — مش بتترفع ولا بتتحفظ بعد ما تقفل الشاشة.</p></div>
   <div class=card id=mrzbox style="display:none"><div class=h>سطرين الـMRZ</div><p class=p>الصق السطرين اللي تحت الصورة في الجواز (44 حرف لكل سطر). البيانات بتتقرا منهم على طول.</p>
     <textarea id=mrzin class=inp style="min-height:92px;font-family:ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;font-size:13px" placeholder="P&lt;EGY...&#10;A123456784EGY..."></textarea>
@@ -180,6 +181,7 @@ img{-webkit-user-drag:none}
 <section id=s_saved class=hide>
   <div class=card soft><div class=h>اتحفظت</div><p class=p>البيانات محفوظة على موبايلك. لو شاركتها مع مستشفى، الكود بيبقى صالح مرة واحدة بس.</p></div>
   <div class=card><div class=h>ملخص</div><div id=savedlist></div><p class="small" id="savedwhen" style="margin-top:8px"></p><p class=small id=savedcapf style="margin:10px 0 4px;display:none">وش البطاقة</p><img id=savedimg class=hide alt="" style="width:100%;border-radius:12px;display:block;margin-top:2px;cursor:zoom-in;max-height:320px;object-fit:contain"><p class=small id=savedcapb style="margin:10px 0 4px;display:none">ظهر البطاقة</p><img id=savedimgb class=hide alt="" style="width:100%;border-radius:12px;display:block;margin-top:2px;cursor:zoom-in;max-height:320px;object-fit:contain"></div>
+  <button class="btn" id="goshare" style="margin:10px 0">شارك مع مستشفى</button>
   <div class=card><div class=h>صورتك مع البيانات</div>
     <p class=p>لو حبيت، المستشفى تشوف صورتك مع البيانات. الصورة مش بتتشارك غير لما تختارها في كل كود، وبتتشال من السيرفر لما تمسحها.</p>
     <input id=facefile type=file accept="image/*" capture="user" class=hide>
@@ -2626,13 +2628,13 @@ function mrzApply(){
 }
 
 var ASSET_REMOTE='https://www.sarmad.qd.je/id/assets/';
-var ABASE=(function(){
-  try{
-    var h=(location.hostname||'').toLowerCase();
-    if(location.protocol==='capacitor:'||h==='localhost')return ASSET_REMOTE;
-  }catch(e){}
-  return 'assets/';
-})();
+var NATIVE=(function(){try{
+  if(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform())return true;
+  if(location.protocol==='capacitor:')return true;
+  return (location.hostname||'').toLowerCase()==='localhost';
+}catch(e){return false}})();
+var ABASE='assets/';
+var ASSET_REMOTE_USED=false;
 function assetTry(paths,cb){ // paths: array of base+file, first that loads wins
   var i=0;
   (function next(){
@@ -2640,7 +2642,7 @@ function assetTry(paths,cb){ // paths: array of base+file, first that loads wins
     var url=paths[i++];
     var sc=document.createElement('script');
     sc.src=url;
-    sc.onload=function(){cb(null)};
+    sc.onload=function(){if(url.indexOf(ASSET_REMOTE)===0)ASSET_REMOTE_USED=true;cb(null)};
     sc.onerror=function(){next()};
     document.head.appendChild(sc);
   })();
@@ -2773,7 +2775,7 @@ function ocrRun(){
     ocrLoadLib(function(err){
       if(err){OCR.busy=false;if($('ocrgo'))$('ocrgo').disabled=false;ocrStatus(err+' — اكتب البيانات بإيدك عادي.');return}
       ocrStatus('بنحمّل محرك القراءة أول مرة (~١٢ ميجا)…');
-      Tesseract.createWorker('ara+eng',1,{workerPath:ABASE+'tesseract/worker.min.js',corePath:ABASE+'tesseract/core',langPath:ABASE+'tesseract/lang',logger:function(m){
+      Tesseract.createWorker('ara+eng',1,{workerPath:ABASE+'tesseract/worker.min.js',corePath:ABASE+'tesseract/core',langPath:ABASE+'tesseract/lang',gzip:!(NATIVE&&!ASSET_REMOTE_USED),logger:function(m){
         if(!m)return;
         if(m.status==='loading language traineddata'&&m.progress)ocrStatus('بنزّل محرك القراءة… '+Math.round(m.progress*100)+'%');
         else if(m.status==='recognizing text'&&m.progress)ocrStatus('بنقرا الصورة… '+Math.round(m.progress*100)+'%');
@@ -3091,6 +3093,7 @@ $('cap').onclick=function(){
   $('file').click();
 };
 var shotUrl=null,SCAN={front:null,back:null};
+(function(){try{var t=localStorage.getItem('anq_lasttype');if(t&&TYPES&&TYPES[t])curKey=t}catch(e){}})();
 function shrink(f,cb){
   var fr=new FileReader();
   fr.onload=function(){
@@ -3118,6 +3121,7 @@ function shotState(){
   if(cn)cn.textContent=(curKey==='id')?'ظهر البطاقة مطلوب قبل الحفظ — بيقرا العنوان وتقدر تراجعه.':'الظهر اختياري للنوع ده.';
 }
 function goReview(){
+  try{localStorage.setItem('anq_lasttype',curKey)}catch(e){}
   if(curKey==='id'&&!SCAN.back){toast('ظهر البطاقة مطلوب — صوّره عشان تكمّل');openScanner('back');return}
   ID.fields=ID.fields||{};
   ID.type=curKey;save();
@@ -3132,6 +3136,13 @@ function goReview(){
 }
 var retake=false;
 if($('retake'))$('retake').onclick=function(){retake=true;$('file').click()};
+if($('clrshot'))$('clrshot').onclick=function(){
+  SCAN.front=null;SCAN.back=null;
+  var sb=$('shotback');if(sb)sb.classList.add('hide');
+  $('photocard').classList.add('hide');shotState();
+  toast('اتمسحت — صوّر الوش من جديد');
+  show('type');
+};
 $('file').onchange=function(){
   var f=this.files&&this.files[0];if(!f)return;
   shrink(f,function(d){
@@ -3288,6 +3299,7 @@ $('scnuse').onclick=function(){
 };
 $('cap').onclick=function(){openScanner('front')};
 $('capback').onclick=function(){openScanner('back')};
+$('goshare').onclick=function(){show('share');renderShare()};
 $('save').onclick=function(){
   var f0=ID.fields||{},er0=[];
   if(!String(f0.name||'').trim())er0.push('الاسم بالكامل مطلوب');
