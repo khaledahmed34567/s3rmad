@@ -12006,7 +12006,7 @@ try{(function(){'use strict';var D=document;
 if(window.__lqExam)return;window.__lqExam=1;
 var CID='netintro',LID='l13',W='https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
 var HIDE_STEPS=true; /* hides l13's old in-page quiz (no answer keys) while the exam card is shown; flip to false to keep both */
-var A=null,T=null,IV=null,BUSY=0,LAST=null;
+var A=null,T=null,IV=null,BUSY=0,LAST=null,MSGD=null;
 function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
  l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
 function T2(a,e){return LANG()==='ar'?a:e}
@@ -12042,7 +12042,7 @@ function card(){
   var b=c.querySelector('.lq-e-b');
   setTxt(b,LAST?T2('اعرض نتيجتك','Show your result'):T2('ابدأ الامتحان النهائي','Start the final exam'));
   b.disabled=!signed;
-  var n=c.querySelector('.lq-e-n');setTxt(n,signed?'':'');
+  var n=c.querySelector('.lq-e-n');setTxt(n,MSGD?msgFor(MSGD):'');
   if(HIDE_STEPS){
     var steps=host.querySelectorAll('[data-lv-step],.lv-step,.lv-steps');
     for(var i=0;i<steps.length;i++)steps[i].style.display='none';
@@ -12051,25 +12051,29 @@ function card(){
 function start(){
   if(BUSY)return;
   if(LAST){result(LAST);return}
-  BUSY=1;var c=D.getElementById('lqExamCard');if(c){var b=c.querySelector('.lq-e-b');b.disabled=true;setTxt(b,T2('جاري التحضير…','Preparing…'))}
+  BUSY=1;MSGD=null;var c=D.getElementById('lqExamCard');if(c){var b=c.querySelector('.lq-e-b');b.disabled=true;setTxt(b,T2('جاري التحضير…','Preparing…'))}
   api('/exam/start',{course:CID},function(j){
     BUSY=0;
-    if(!j||j.ok===false){fail(j&&j.why?j.why:'net');return}
+    if(!j||j.ok===false){fail(j||{why:'net'});return}
     A={attempt:j.attempt,exp:j.exp,n:j.n||(j.qs?j.qs.length:0),pass:j.pass,qs:j.qs||[],ans:[],i:0};
     A.ans=new Array(A.qs.length).fill(-1);
     overlay();render();tick();IV=setInterval(tick,1000);
   });
 }
-function fail(why){
-  var c=D.getElementById('lqExamCard');if(c){var b=c.querySelector('.lq-e-b');b.disabled=false;
-    setTxt(b,T2('ابدأ الامتحان النهائي','Start the final exam'));
-    var n=c.querySelector('.lq-e-n');
-    var msg;
-    if(why==='auth')msg=T2('محتاج تسجيل دخول.','Sign in needed.');
-    else if(/limit|attempt|exhaust|max|used/i.test(String(why)))msg=T2('وصلت للحد الأقصى: محاولتين بس للامتحان.','You have used both attempts. The exam allows 2.');
-    else if(why==='net')msg=T2('مش عارف أوصل للسيرفر، جرّب تاني.','Could not reach the server, try again.');
-    else msg=T2('مش عارف أبدأ الامتحان دلوقتي.','Could not start the exam now.')+(why?' ('+why+')':'');
-    setTxt(n,msg);}
+function msgFor(d){
+  if(!d)return '';
+  if(d.why==='auth')return T2('محتاج تسجيل دخول.','Sign in needed.');
+  if(d.why==='rounds'||/limit|attempt|exhaust|max|used|round/i.test(String(d.why)))
+    return T2('وصلت للحد الأقصى: استخدمت '+d.used+' من '+d.lim+' محاولات للامتحان.','You have used '+d.used+' of '+d.lim+' attempts. The exam allows '+d.lim+'.');
+  if(d.why==='net')return T2('مش عارف أوصل للسيرفر، جرّب تاني.','Could not reach the server, try again.');
+  return T2('مش عارف أبدأ الامتحان دلوقتي.','Could not start the exam now.')+(d.why?' ('+d.why+')':'');
+}
+function fail(j){
+  var why=(j&&j.why)||'net';
+  MSGD={why:why,used:(j&&j.used)||0,lim:(j&&j.limit)||2};
+  var c=D.getElementById('lqExamCard');
+  if(c){var b=c.querySelector('.lq-e-b');b.disabled=false;setTxt(b,T2('ابدأ الامتحان النهائي','Start the final exam'));
+    setTxt(c.querySelector('.lq-e-n'),msgFor(MSGD));}
 }
 function overlay(){
   var o=D.getElementById('lqExamOv');if(o)return o;
@@ -12156,7 +12160,7 @@ function submit(){
   D.body.appendChild(box);
   api('/exam/submit',{attempt:A.attempt,answers:A.ans},function(j){
     BUSY=0;if(box.parentNode)box.parentNode.removeChild(box);
-    if(!j||j.ok===false){A=null;fail(j&&j.why?j.why:'net');return}
+    if(!j||j.ok===false){A=null;fail(j||{why:'net'});return}
     LAST=j;result(j);
   });
 }
