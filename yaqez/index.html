@@ -4414,7 +4414,7 @@ var bar=E('div');bar.style.cssText='height:18px;border-radius:99px;background:#e
 var grid=E('div');grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';S4.area.appendChild(grid);
 var ACT=[['iso',S('اعزل الجهاز عن الشبكة','Isolate the machine'),10],['rev',S('الغي الجلسات','Revoke sessions'),14],['pw',S('غيّر كلمة السر','Change the password'),12],['fw',S('راجع الجدار الناري','Check the firewall'),8],['bk',S('افحص النسخة الاحتياطية','Verify the backup'),6],['rep',S('بلّغ الفريق','Report to the team'),5]];
 var ORDER=['iso','rev','pw','fw','bk','rep'];
-ACT.forEach(function(a){var b=btn(a[1],'lbIr-'+a[0]);b.style.cssText='padding:12px;border-radius:14px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer';
+ACT.forEach(function(a){var b=btn(a[1],'lbIr-'+a[0]);b.style.cssText='padding:12px;border-radius:14px;border:2px solid var(--line);background:#fff;color:#1a1a1a;font:inherit;font-weight:700;cursor:pointer';
 b.onclick=function(){if(!st.run||st.done[a[0]])return;
 var idx=ORDER.indexOf(a[0]),ok=st.order.length===idx;
 st.done[a[0]]=true;st.order.push(a[0]);
@@ -4755,8 +4755,9 @@ function openLab(t){
   var box=document.getElementById('labsBox');if(!box)return;
   box.textContent='';
   try{t.f()}catch(e){box.appendChild(E('p',S('المعمل ما فتحش، جرّب تاني.','The lab did not open. Try again.'),'note'))}
-  var bk=box.querySelector('.t2Back');
-  if(bk)bk.onclick=function(){render();window.scrollTo(0,0)};
+  var bk=box.querySelector('#tBack')||box.querySelector('.t2Back');
+  if(bk){bk.textContent=S('رجوع للمعامل','Back to labs');bk.onclick=function(){render(true);window.scrollTo(0,0)}};
+  if(window.__sweep)window.__sweep(box);
   window.scrollTo(0,0);
 }
 function card(t,i){
@@ -4775,16 +4776,19 @@ function card(t,i){
 function render(force){
   var box=document.getElementById('labsBox');if(!box)return;
   if(!force&&box.querySelector('.t2Back'))return;
-  box.textContent='';
   var list=IDS.map(function(id){return tools().filter(function(t){return t.id===id})[0]}).filter(Boolean);
+  if(!list.length){setTimeout(function(){render(true)},300);return}
+  box.textContent='';
   var grid=document.createElement('div');grid.id='labsGrid';
-  grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px';
+  grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%';
   list.forEach(function(t,i){grid.appendChild(card(t,i))});
   box.appendChild(grid);
 }
 var tb=document.querySelector('.tabs button[data-p="labs"]');
-if(tb)tb.addEventListener('click',function(){render()});
-addEventListener('hashchange',function(){if(/#labs$/.test(location.hash))render()});
+if(tb)tb.addEventListener('click',function(){render(true)});
+addEventListener('hashchange',function(){if(/#labs$/.test(location.hash))render(true)});
+document.addEventListener('click',function(e){var t=e.target;while(t&&t!==document){if(t.matches&&t.matches('.tabs button[data-p="labs"]')){render(true);return}t=t.parentNode}},true);
+setInterval(function(){var pn=document.getElementById('p-labs');if(pn&&pn.classList.contains('on')){var g=document.getElementById('labsGrid');if(!g||!g.children.length)render(true)}},1200);
 window.__labsTab=function(){render(true)};
 setTimeout(function(){try{render()}catch(e){}},0);
 addEventListener('load',function(){try{render()}catch(e){}});
@@ -4804,6 +4808,197 @@ function go(){var h=(location.hash||'').replace('#','');var m=h.match(/^(g|lab)=
     setTimeout(function(){var c=document.querySelector('#gamesGrid [data-tool="'+id+'"]');if(c)c.click()},500)}
   else{var lb=document.querySelector('.tabs button[data-p="labs"]');if(lb)lb.click();setTimeout(function(){openLab(id)},400)}}
 addEventListener('hashchange',go);setTimeout(go,800);
+})();
+
+
+/* Two more kinds for batch B: tap targets, and repeat-the-sequence. */
+(function(){
+var G=window.__GE;
+G.tapGame=function(cfg){
+  var sh=G.shell(cfg);var st={run:false,score:0,lives:3,timer:0,spawnT:0};
+  var grid=document.createElement('div');grid.style.cssText='position:absolute;inset:14px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px';sh.area.appendChild(grid);
+  var cells=[];for(var i=0;i<9;i++){var c=document.createElement('button');c.type='button';c.dataset.cell=i;
+    c.style.cssText='border-radius:16px;border:2px solid var(--line);background:#fdfbf6;font:inherit;font-weight:800;font-size:13px;color:#6b6555;cursor:pointer';
+    (function(c){c.onclick=function(){hit(c)}})(c);grid.appendChild(c);cells.push(c)}
+  function hud(){sh.setHud([G.S('النقط: ','Score: ')+st.score,G.S('قلوب: ','Lives: ')+st.lives,G.S('مستوى: ','Level: ')+sh.level])}
+  function clear(cell){cell.dataset.on='';cell.textContent='';cell.style.background='#fdfbf6';cell.style.borderColor='var(--line)'}
+  function spawn(){var c=cfg.levels[sh.level-1];var free=cells.filter(function(x){return !x.dataset.on});
+    if(!free.length)return;var cell=free[Math.floor(Math.random()*free.length)];
+    var good=Math.random()<c.good;var w=cfg.goodWords[Math.floor(Math.random()*cfg.goodWords.length)],b=cfg.badWords[Math.floor(Math.random()*cfg.badWords.length)];
+    cell.dataset.on=good?'g':'b';cell.textContent=good?w:b;
+    cell.style.background=good?'#e2efe6':'#fbe9e6';cell.style.borderColor=good?'#2f7d4f':'#c8442b';
+    setTimeout(function(){if(cell.dataset.on)clear(cell)},c.life)}
+  function hit(cell){if(!st.run)return;var v=cell.dataset.on;if(!v)return;clear(cell);
+    if(v==='g'){st.score+=10}else{st.lives--;st.score=Math.max(0,st.score-4)}
+    hud();var c=cfg.levels[sh.level-1];if(st.score>=c.goal){st.run=false;end(true);return}if(st.lives<=0){st.run=false;end(false)}}
+  function loop(){if(!st.run)return;st.spawnT++;var c=cfg.levels[sh.level-1];
+    if(st.spawnT%c.every===0)spawn();
+    st.timer=setTimeout(loop,100)}
+  function end(won){clearTimeout(st.timer);cells.forEach(clear);
+    if(won)sh.finish(st.score,G.starFor(0.5+0.5*Math.min(1,st.lives/3)),function(a){start(a==='next'?sh.level+1:sh.level)});
+    else sh.finish(st.score,0,function(){start(sh.level)})}
+  function start(lv){clearTimeout(st.timer);sh.level=Math.max(1,Math.min(5,lv));st.run=false;st.score=0;st.lives=3;st.spawnT=0;
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    sh.drawStrip(sh.level,start);hud();st.run=true;loop()}
+  sh.start=start;window['__g_'+cfg.id]={st:st,start:start,end:end,spawn:spawn,cells:cells,shell:sh};
+  hud();sh.drawStrip(1,start);sh.b.appendChild(backBtn());start(1)
+};
+G.seqGame=function(cfg){
+  var sh=G.shell(cfg);var st={run:false,score:0,lives:3,seq:[],input:[],showing:false,round:0};
+  var pad=document.createElement('div');pad.style.cssText='position:absolute;inset:14px;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:12px';sh.area.appendChild(pad);
+  var btns=[];cfg.symbols.forEach(function(sym,i){var b=document.createElement('button');b.type='button';b.dataset.sym=i;b.textContent=sym;
+    b.style.cssText='border-radius:18px;border:2px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:24px;cursor:pointer;opacity:.75';
+    (function(b,i){b.onclick=function(){press(i)}})(b,i);pad.appendChild(b);btns.push(b)});
+  function hud(){sh.setHud([G.S('النقط: ','Score: ')+st.score,G.S('قلوب: ','Lives: ')+st.lives,G.S('جولات: ','Rounds: ')+st.round,G.S('مستوى: ','Level: ')+sh.level])}
+  function flash(i,ms){var b=btns[i];b.style.background='#c8442b';b.style.color='#fff';b.style.opacity='1';
+    setTimeout(function(){b.style.background='#fff';b.style.color='#1a1a1a';b.style.opacity='.75'},ms)}
+  function nextRound(){if(!st.run)return;st.round++;var c=cfg.levels[sh.level-1];
+    st.seq.push(Math.floor(Math.random()*btns.length));st.input=[];st.showing=true;
+    var i=0;(function show(){if(i>=st.seq.length){st.showing=false;return}flash(st.seq[i],c.flash);i++;setTimeout(show,c.flash+180)})()}
+  function press(i){if(!st.run||st.showing)return;flash(i,140);st.input.push(i);
+    var k=st.input.length-1;
+    if(st.input[k]!==st.seq[k]){st.lives--;hud();if(st.lives<=0){st.run=false;end(false);return}st.seq=[];st.round=Math.max(0,st.round-1);setTimeout(nextRound,600);return}
+    if(st.input.length===st.seq.length){st.score+=10+st.seq.length*2;hud();
+      var c=cfg.levels[sh.level-1];if(st.score>=c.goal){st.run=false;end(true);return}setTimeout(nextRound,450)}}
+  function end(won){if(won)sh.finish(st.score,G.starFor(0.5+0.5*Math.min(1,st.lives/3)),function(a){start(a==='next'?sh.level+1:sh.level)});
+    else sh.finish(st.score,0,function(){start(sh.level)})}
+  function start(lv){sh.level=Math.max(1,Math.min(5,lv));st.run=false;st.score=0;st.lives=3;st.seq=[];st.input=[];st.round=0;st.showing=false;
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    sh.drawStrip(sh.level,start);hud();st.run=true;setTimeout(nextRound,400)}
+  sh.start=start;window['__g_'+cfg.id]={st:st,start:start,end:end,press:press,shell:sh};
+  hud();sh.drawStrip(1,start);sh.b.appendChild(backBtn());start(1)
+};
+})();
+window.__sweep=function(root){root=root||document;setTimeout(function(){
+  Array.prototype.forEach.call(root.querySelectorAll('button'),function(b){
+    var st=getComputedStyle(b),m=(st.backgroundColor||'').match(/[\d.]+/g);
+    if(!m||m.length<3)return;var a=m[3]?parseFloat(m[3]):1;if(a<0.4)return;
+    var lum=0.299*parseFloat(m[0])+0.587*parseFloat(m[1])+0.114*parseFloat(m[2]);
+    b.style.color=lum>140?'#1a1a1a':'#fff';
+  });},250);};
+
+
+
+/* Batch B: fifteen more games on the shared engine. */
+(function(){
+var G=window.__GE;function S(a,b){return G.S(a,b)}
+function reg(cfg,fn){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G[fn](cfg)}})}
+var K1={id:'ktap',n:['اضرب الفيروس','Whack the virus'],d:['الفيروسات بتطلع في الخانات. دوس عليها قبل ما تختفي.','Viruses pop up in the cells. Tap them before they vanish.'],
+ goodWords:[S('فيروس','virus'),S('ثغرة','exploit')],badWords:[S('تحديث','update'),S('درع','shield')],
+ levels:[{every:14,life:1200,good:0.6,goal:60},{every:12,life:1100,good:0.6,goal:80},{every:10,life:1000,good:0.6,goal:100},{every:9,life:900,good:0.6,goal:120},{every:7,life:800,good:0.6,goal:140}]};
+var K2={id:'kseq',n:['افتكر الترتيب','Remember the order'],d:['شوف الترتيب وكرّره بنفس الشكل.','Watch the order, then repeat it.'],
+ symbols:['قفل','مفتاح','درع','سر'],levels:[{flash:520,goal:40},{flash:470,goal:60},{flash:420,goal:80},{flash:370,goal:100},{flash:320,goal:120}]};
+var K3={id:'kwall',n:['سدّ الثغرات','Plug the holes'],d:['ثقوب في الحيطة. سدّها بسرعة قبل ما حد يدخل.','Holes in the wall. Plug them fast before someone gets in.'],
+ goodWords:[S('سدّ','plug'),S('قفل','lock')],badWords:[S('ثغرة','hole'),S('باب مفتوح','open door')],
+ levels:[{every:14,life:1200,good:0.6,goal:60},{every:12,life:1100,good:0.6,goal:80},{every:10,life:1000,good:0.6,goal:100},{every:9,life:900,good:0.6,goal:120},{every:7,life:800,good:0.6,goal:140}]};
+var K4={id:'kbook',n:['كتاب الأسرار','The secret book'],d:['شوف ترتيب الأسرار وكرّره.','Watch the secrets order and repeat it.'],
+ symbols:['سر','قفل','نجمة','مفتاح'],levels:[{flash:540,goal:40},{flash:490,goal:60},{flash:440,goal:80},{flash:390,goal:100},{flash:340,goal:120}]};
+var K5={id:'kbell',n:['جرس الباب','Doorbell'],d:['دوس على الجرس الآمن وسيب الغريب.','Tap the safe bell, leave the stranger.'],
+ goodWords:[S('جرس البيت','home bell'),S('صاحبك','friend')],badWords:[S('غريب','stranger'),S('حد مجهول','unknown')],
+ levels:[{every:15,life:1300,good:0.6,goal:60},{every:13,life:1200,good:0.6,goal:80},{every:11,life:1050,good:0.6,goal:100},{every:9,life:950,good:0.6,goal:120},{every:8,life:850,good:0.6,goal:140}]};
+var K6={id:'kmaze2',n:['متاهة المدرسة','The school maze'],d:['وصّل العيل للفصل، وابعد عن الغرباء.','Get the kid to class, avoid the strangers.']};
+var K7={id:'kseq2',n:['حكاية الأمان','The safety story'],d:['رتّب خطوات الأمان بنفس الترتيب.','Repeat the safety steps in order.'],
+ symbols:['١','٢','٣','٤'],levels:[{flash:520,goal:40},{flash:470,goal:60},{flash:420,goal:80},{flash:370,goal:100},{flash:320,goal:120}]};
+var A1={id:'alog',n:['فرز السجلات','Sort the logs'],d:['سجلات داخلة. حطها في طبيعي أو مشبوه.','Logs are coming in. File them normal or suspicious.'],
+ bins:[S('مشبوه','Suspicious'),S('طبيعي','Normal')],
+ items:[['دخول من بلد تانية',0],['دخول من جهازك',1],['محاولات كتير فاشلة',0],['تحديث تلقائي',1],['مستخدم جديد أدمن',0],['نسخة احتياطية ناجحة',1],['صلاحية زادت',0],['تسجيل خروج عادي',1]],
+ levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90}]};
+var A2={id:'agrant',n:['صلاحيات التطبيقات','App permissions'],d:['تطبيقات بتطلب صلاحيات. اقبل اللي ليها لازمة بس.','Apps ask for permissions. Grant only what they need.'],
+ bins:[S('اقبل','Grant'),S('ارفض','Refuse')],
+ items:[['كاميرا لتطبيق صور',1],['موقع لتطبيق طقس',1],['ميكروفون لتطبيق فلوس',0],['جهات اتصال للعبة',0],['إشعارات للمحادثة',1],['رسائل لتطبيق دفتر',0],['بلوتوث للسماعة',1],['صلاحية أدمن لتطبيق مجهول',0]],
+ levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90}]};
+var A3={id:'apass2',n:['خزنة كلمات السر','The password vault'],d:['ابنِ خزنة قوية: مدير كلمات، مفتاح رئيسي، نسخة احتياطية.','Build a strong vault: manager, master key, backup.'],
+ blocks:[['مدير كلمات','+mgr',8],['مفتاح رئيسي','+master',9],['نسخة مشفرة','+enc',8],['تنبيه تسريب','+leak',7],['جهازين','+two',6]],
+ levels:[{need:30,time:28},{need:50,time:25},{need:70,time:22},{need:90,time:20},{need:110,time:18}]};
+var A4={id:'areact',n:['استجابة سريعة','Fast response'],d:['تنبيهات بتطلع. دوس على الحقيقي وسيب الضجة.','Alerts pop up. Tap the real ones, leave the noise.'],
+ goodWords:[S('تسلل','breach'),S('دخول غريب','odd login')],badWords:[S('اعلان','ad'),S('خبر','news')],
+ levels:[{every:12,life:1100,good:0.55,goal:60},{every:10,life:1000,good:0.5,goal:80},{every:9,life:900,good:0.5,goal:100},{every:8,life:800,good:0.45,goal:120},{every:6,life:700,good:0.45,goal:140}]};
+var A5={id:'aseq',n:['تسلسل الحادثة','Incident sequence'],d:['كرّر ترتيب خطوات الاحتواء.','Repeat the containment order.'],
+ symbols:['عزل','إلغاء','تغيير','إبلاغ'],levels:[{flash:520,goal:40},{flash:470,goal:60},{flash:420,goal:80},{flash:370,goal:100},{flash:320,goal:120}]};
+var A6={id:'amaze',n:['شبكة الشركة','The company network'],d:['وصل من المدخل للسيرفر، وابعد عن المنافذ المفتوحة.','Get from the entrance to the server, avoid the open ports.']};
+var A7={id:'atap',n:['اصطد الثغرة','Catch the exploit'],d:['ثغرات بتظهر في السجلات. دوس عليها قبل ما تختفي.','Exploits appear in the logs. Tap them before they vanish.'],
+ goodWords:[S('ثغرة','exploit'),S('تسلل','intrusion')],badWords:[S('نسخة احتياطية','backup'),S('تحديث','update')],
+ levels:[{every:13,life:1100,good:0.55,goal:60},{every:11,life:1000,good:0.5,goal:80},{every:9,life:900,good:0.5,goal:100},{every:8,life:800,good:0.45,goal:120},{every:6,life:700,good:0.45,goal:140}]};
+var A8={id:'aupd2',n:['موعد التحديث','Patch window'],d:['حدّث قبل ما الثغرة تتفتح. اقبض التحديثات وسيب الهجوم.','Patch before the hole opens. Catch updates, dodge the attack.'],
+ goodWords:[S('تصحيح','patch'),S('نسخة جديدة','new build')],badWords:[S('هجوم','attack'),S('ملف مجهول','unknown file')],
+ levels:[{speed:2.8,every:52,goal:90,good:0.55},{speed:3.4,every:44,goal:110,good:0.5},{speed:4.0,every:38,goal:130,good:0.45},{speed:4.6,every:32,goal:150,good:0.4},{speed:5.2,every:26,goal:170,good:0.35}]};
+reg(K1,'tapGame');reg(K2,'seqGame');reg(K3,'tapGame');reg(K4,'seqGame');reg(K5,'tapGame');reg(K6,'mazeGame');reg(K7,'seqGame');
+reg(A1,'sortGame');reg(A2,'sortGame');reg(A3,'buildGame');reg(A4,'tapGame');reg(A5,'seqGame');reg(A6,'mazeGame');reg(A7,'tapGame');reg(A8,'catchGame');
+window.__BATCHB=['ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2'];
+})();
+
+
+/* مساعد يقظ: on-device guide. No network, no keys, no secrets. */
+(function(){
+var KB=[
+ {k:['تصيد','فيشينج','phish','رابط غريب','ايميل مشبوه','رسالة مشبوهة'],t:['التصيّد','Phishing'],a:['شوف المرسل قبل أي حاجة: الدومين صح ولا فيه حرف زايد؟ لو الرسالة بتستعجلك أو بتطلب كلمة سر، متدوسش على الرابط. افتح الموقع بنفسك من المتصفح.','Check the sender first: is the domain exact or does it carry an extra letter? If the message rushes you or asks for a password, do not click. Open the site yourself in the browser.'],go:'aphish'},
+ {k:['كلمة سر','باسورد','password','كلمات السر'],t:['كلمات السر','Passwords'],a:['كلمة السر القوية: طويلة (١٢ حرف على الأقل)، ومختلفة لكل حساب، وبتتخزن في مدير كلمات. لو حساب واحد اتكشف، غيّره وابعت تنبيه.','A strong password is long (12+ characters), unique per account, and kept in a password manager. If one account leaks, change it and watch for alerts.'],go:'apass2'},
+ {k:['مصادقة','2fa','مفتاح تاني','تحقق بخطوتين'],t:['التحقق بخطوتين','Two-factor'],a:['فعّل التحقق بخطوتين على الإيميل والبنك الأول. الأفضل تطبيق مصادقة أو مفتاح، والرسائل أقل أمانًا. احفظ رموز الاسترجاع برّه التليفون.','Turn on two-factor for email and banking first. Prefer an authenticator app or a key over SMS. Keep recovery codes off the phone.'],go:'a2fa'},
+ {k:['نسخة','نسخ احتياطي','backup','استرجاع'],t:['النسخ الاحتياطي','Backups'],a:['خطة ٣-٢-١: ٣ نسخ، على وسيطين مختلفين، ونسخة بعيدة عن المكان. واختبر الاسترجاع فعلًا مش بس النسخ.','3-2-1: three copies, two kinds of media, one off-site. Test a restore, not just the backup.'],go:'aback'},
+ {k:['خصوصية','privacy','صلاحيات','permissions','تطبيق'],t:['الخصوصية والصلاحيات','Privacy'],a:['راجع صلاحيات كل تطبيق: الكاميرا والميكروفون والموقع لما تكون محتاجة بس. وامنع الوصول لجهات الاتصال من التطبيقات اللي مش محتاجة.','Review each app: camera, microphone and location only when needed. Block contacts access for apps that do not need it.'],go:'agrant'},
+ {k:['شبكة','واي فاي','wifi','راوتر','router'],t:['الشبكة المنزلية','Home network'],a:['كلمة سر واي فاي قوية، WPS مقفول، وشبكة ضيوف منفصلة. وحدّث الراوتر.','Strong Wi-Fi password, WPS off, separate guest network, and keep the router updated.'],go:'labnet',lab:1},
+ {k:['اطفال','أطفال','kids','ابني','بنتي'],t:['أمان الأطفال','Kids safety'],a:['اتفقوا على قاعدة: مفيش معلومات شخصية ولا صور من غير إذن، وأي حد غريب بيطلب حاجة يقولوا لحد كبير على طول.','Agree a rule: no personal details or photos without permission, and tell a grown-up straight away if a stranger asks for anything.'],go:'kdoor'},
+ {k:['فيروس','malware','برنامج خبيث','تحديث','update'],t:['التحديثات والفيروسات','Updates'],a:['حدّث النظام والتطبيقات أول ما ينزل التحديث، ومتشغّلش ملفات من مصادر مش رسمية.','Update the system and apps as soon as patches land, and never run files from unofficial sources.'],go:'aupd2'},
+ {k:['حادثة','اختراق','breach','اتخترق','تسلل'],t:['لو حصل اختراق','If you are breached'],a:['اعزل الجهاز عن الشبكة، الغي الجلسات، غيّر كلمة السر من جهاز تاني، راجع الجدار الناري، وبعدين استرجع من نسخة سليمة.','Isolate the machine, revoke sessions, change the password from another device, check the firewall, then restore from a clean backup.'],go:'labir',lab:1},
+ {k:['احتيال','نصب','scam','فلوس','جوايز'],t:['النصب','Scams'],a:['مفيش جايزة بتيجي من غير ما تدفع. أي حد بيطلب تحويل أو كود، وقّف وكلّم الشركة من رقمها الرسمي.','No prize arrives without a catch. Anyone asking for a transfer or a code: stop and call the company on its official number.'],go:'aphish'},
+ {k:['جدار','firewall','منفذ','port'],t:['الجدار الناري','Firewall'],a:['اقفل أي منفذ مش محتاجه، وافتح للإدارة على شبكة داخلية بس.','Close every port you do not need, and keep admin access on the internal network only.'],go:'labfw',lab:1},
+ {k:['مدير كلمات','vault'],t:['مدير كلمات السر','Password manager'],a:['مفتاح رئيسي طويل وجملة تفتكرها، وتحقق بخطوتين على الخزنة، ونسخة مشفرة احتياطية.','A long master passphrase you remember, two-factor on the vault, and an encrypted backup.'],go:'apass2'}
+];
+function L(){try{return localStorage.getItem('yaqez_lang')||'ar'}catch(e){return 'ar'}}
+function S(a,b){return L()==='ar'?a:b}
+function looksSecret(q){return /(password|pass|كلمة\s*السر|كلمة\s*سر|رمز|otp|pin|card|كارت)\s*[:=]?\s*\S{4,}/i.test(q)||/[A-Za-z0-9!@#$%^&*_\-]{12,}/.test(q)}
+function find(q){var n=(q||'').toLowerCase(),best=null,bs=0;
+  KB.forEach(function(e){var s=0;e.k.forEach(function(k){if(n.indexOf(String(k).toLowerCase())>=0)s+=String(k).length});if(s>bs){bs=s;best=e}});
+  return bs>0?best:null}
+function build(){
+  if(document.getElementById('asstBtn'))return;
+  var b=document.createElement('button');b.type='button';b.id='asstBtn';b.textContent=S('مساعد يقظ','Yaqez helper');
+  b.style.cssText='position:fixed;bottom:18px;left:18px;z-index:9000;padding:12px 18px;border-radius:99px;border:none;background:#1a1a1a;color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.18)';
+  b.onclick=function(){toggle()};document.body.appendChild(b);
+  var p=document.createElement('div');p.id='asstPanel';
+  p.style.cssText='position:fixed;bottom:76px;left:18px;z-index:9001;width:min(360px,92vw);max-height:70vh;overflow:auto;background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.16);display:none;text-align:start';
+  p.appendChild(E('h4',S('مساعد يقظ','Yaqez helper')));
+  var note=E('p',S('ده دليل على الجهاز، مش نموذج محادثة. بيرد من قاعدة معرفة ثابتة ومش بيبعت أي حاجة على الإنترنت.','This is an on-device guide, not a chat model. It answers from a fixed knowledge base and sends nothing over the internet.'),'note');
+  note.style.cssText='font-size:12px;color:#6b6555;margin:2px 0 10px';p.appendChild(note);
+  var chips=document.createElement('div');chips.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px';
+  KB.slice(0,6).forEach(function(e,i){var c=document.createElement('button');c.type='button';c.textContent=e.t[L()==='ar'?0:1];c.dataset.topic=String(i);
+    c.style.cssText='padding:6px 10px;border-radius:99px;border:1px solid var(--line);background:#f7f3ea;color:#1a1a1a;font:inherit;font-size:12px;font-weight:700;cursor:pointer';
+    c.onclick=function(){ask(e.t[0])};chips.appendChild(c)});
+  p.appendChild(chips);
+  var inp=document.createElement('input');inp.id='asstIn';inp.type='text';inp.placeholder=S('اكتب سؤالك…','Type your question…');
+  inp.style.cssText='width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font:inherit;font-size:14px;margin-bottom:8px;color:#1a1a1a';p.appendChild(inp);
+  var go=document.createElement('button');go.type='button';go.id='asstGo';go.textContent=S('اسأل','Ask');
+  go.style.cssText='padding:10px 16px;border-radius:12px;border:none;background:#c8442b;color:#fff;font:inherit;font-weight:800;cursor:pointer';p.appendChild(go);
+  var out=document.createElement('div');out.id='asstOut';out.style.cssText='margin-top:12px;font-size:14px;line-height:1.7;color:#1a1a1a';p.appendChild(out);
+  document.body.appendChild(p);
+  go.onclick=function(){ask(inp.value)};
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')ask(inp.value)});
+}
+function toggle(){var p=document.getElementById('asstPanel');if(!p)return;p.style.display=p.style.display==='block'?'none':'block'}
+function ask(q){
+  var out=document.getElementById('asstOut');if(!out)return;
+  q=(q||'').trim();out.textContent='';
+  if(!q){out.appendChild(E('p',S('اكتب سؤالك الأول.','Type your question first.')));return}
+  if(looksSecret(q)){
+    var w=E('p',S('مش هتكتب كلمة سر أو كود هنا. المساعد مش بياخد أسرار ومش بيبعتها لأي مكان. غيّر الكلمة من إعدادات الحساب لو حسّيت إنها اتكشفت.','I will not take a password or a code here. The helper never receives secrets and sends nothing anywhere. Change it in your account settings if you think it leaked.'));
+    w.style.cssText='background:#fbe9e6;border:1px solid #c8442b;border-radius:12px;padding:10px;color:#1a1a1a';out.appendChild(w);return}
+  var e=find(q);
+  if(!e){var p=E('p',S('مش لاقي إجابة جاهزة للسؤال ده. جرّب: التصيّد، كلمات السر، التحقق بخطوتين، النسخ الاحتياطي، الشبكة المنزلية، أمان الأطفال.','No ready answer for that. Try: phishing, passwords, two-factor, backups, home network, kids safety.'));p.style.color='#1a1a1a';out.appendChild(p);return}
+  out.appendChild(E('h5',e.t[L()==='ar'?0:1]));
+  out.appendChild(E('p',e.a[L()==='ar'?0:1]));
+  if(e.go){var g=document.createElement('button');g.type='button';g.id='asstGo2';g.textContent=S('افتح التمرين','Open the practice');
+    g.style.cssText='margin-top:6px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:#f7edd2;color:#1a1a1a;font:inherit;font-weight:800;cursor:pointer';
+    g.onclick=function(){location.hash=(e.lab?'#lab=':'#g=')+e.go};out.appendChild(g)}
+  var hint=document.createElement('button');hint.type='button';hint.id='asstHint';hint.textContent=S('تلميح زيادة','One more hint');
+  hint.style.cssText='margin:8px 0 0 6px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#1a1a1a;font:inherit;font-weight:700;cursor:pointer';
+  var n=0;hint.onclick=function(){n++;var tips=[S('ابدأ بأصغر خطوة تقدر تعملها دلوقتي.','Start with the smallest step you can take now.'),S('لو مش متأكد، اسأل حد كبير أو فريق الدعم من قنواتهم الرسمية.','If unsure, ask a grown-up or the support team on their official channels.'),S('راجع الإعدادات بنفسك بدل ما تدوس على لينك.','Check the settings yourself instead of clicking a link.')];
+    var tp=E('p',tips[Math.min(n-1,tips.length-1)]);tp.style.color='#1a1a1a';out.appendChild(tp)};
+  out.appendChild(hint);
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',build);addEventListener('load',build)}else build();
+window.__asst=function(){build();toggle()};
+window.__asstAsk=ask;
+setInterval(function(){if(!document.getElementById('asstBtn'))build()},900);
 })();
 
 // ---- tools tab categories (data tools vs checklists), with filter chips
@@ -5952,8 +6147,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
@@ -5972,7 +6167,8 @@ c.onclick=function(){var T=window.__t2.TOOLS;var g=T.filter(function(x){return x
  var gb=document.getElementById('gamesBox');if(gb)gb.textContent='';
  g.f();
  var bk=document.getElementById('tBack');
- if(bk)bk.onclick=function(){render('all')};
+ if(bk){bk.textContent=S('رجوع للألعاب','Back to games');bk.onclick=function(){render('all')}};
+ if(window.__sweep)window.__sweep(gb);
  window.scrollTo(0,0)};
 return c}
 function chip(id,label,on){var b=document.createElement('button');b.type='button';b.id='gTab-'+id;b.textContent=label;
