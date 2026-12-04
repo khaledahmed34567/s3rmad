@@ -11962,3 +11962,54 @@ window.__lqSrsState=function(){return {pool:POOL?POOL.length:0,due:dueN(),queue:
 </script>
 </body>
 </html>
+<!-- ============================================================
+  Sarmad Learning -> Yaqez private labs button (append-only block)
+  Put this at the end of the /learn page body, after the app script.
+  No existing markup is changed. Uses the page's own Firebase session.
+  Flow: POST {WORKER}/netcode with the user's idToken ->
+        {ok, code: "NL-xxxxxxxxxx", expires} -> open /yaqez/#netlab=CODE
+  ============================================================ -->
+<style>
+#srm-netlab-btn{position:fixed;inset-inline-end:16px;bottom:18px;z-index:9999;display:flex;align-items:center;gap:8px;
+  background:#0f4c81;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:700;
+  box-shadow:0 10px 24px #0f4c8140;cursor:pointer;font-family:Alexandria,system-ui,sans-serif}
+#srm-netlab-btn:active{transform:scale(.98)}
+#srm-netlab-btn[disabled]{opacity:.6;cursor:progress}
+#srm-netlab-msg{position:fixed;inset-inline-end:16px;bottom:74px;z-index:9999;background:#0b1220;color:#e8eefc;
+  border:1px solid #ffffff22;border-radius:12px;padding:10px 14px;font-size:14px;display:none;max-width:280px;
+  font-family:Alexandria,system-ui,sans-serif;line-height:1.6}
+</style>
+<button id="srm-netlab-btn" type="button">المعامل الخاصة · Private labs</button>
+<div id="srm-netlab-msg"></div>
+<script>
+(function () {
+  var WORKER = 'https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
+  var YAQEZ = 'https://www.sarmad.qd.je/yaqez/#netlab=';
+  var btn = document.getElementById('srm-netlab-btn');
+  var msg = document.getElementById('srm-netlab-msg');
+  function say(t, ms) {
+    msg.textContent = t; msg.style.display = 'block';
+    if (ms) setTimeout(function () { msg.style.display = 'none'; }, ms);
+  }
+  function token() {
+    try {
+      var a = window.firebase && firebase.auth && firebase.auth().currentUser;
+      if (a) return a.getIdToken();
+    } catch (e) {}
+    if (window.SRM_ID_TOKEN) return Promise.resolve(window.SRM_ID_TOKEN);
+    return Promise.reject(new Error('no session'));
+  }
+  btn.addEventListener('click', function () {
+    btn.disabled = true; say('بنولّد كود للمعامل...');
+    token().then(function (t) {
+      return fetch(WORKER + '/netcode', { method: 'POST', headers: { authorization: 'Bearer ' + t } }).then(function (r) { return r.json(); });
+    }).then(function (j) {
+      if (!j || !j.ok || !j.code) throw new Error((j && j.error) || 'failed');
+      say('تم. افتح المعامل بالكود ' + j.code, 4000);
+      window.open(YAQEZ + encodeURIComponent(j.code), '_blank');
+    }).catch(function (e) {
+      say(e && e.message === 'no session' ? 'سجّل الدخول أولًا ثم جرّب تاني.' : 'تعذر توليد الكود. جرّب تاني بعد لحظات.', 5000);
+    }).then(function () { btn.disabled = false; });
+  });
+})();
+</script>
