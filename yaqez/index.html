@@ -1966,22 +1966,27 @@ try{await document.fonts.load("700 40px RqAJ");await document.fonts.load("400 30
 const id=newId();const ok=await registerCert(id,name,score,total);
 const [lg,sar,lea,sig]=await Promise.all([ld(LOGOURI),ld(SARURI),ld(LEAURI),ld(SIGURI)]);
 const c=$('#cv'),x=c.getContext('2d');c.style.display='block';
-x.fillStyle='#f7f3ea';x.fillRect(0,0,1200,850);x.strokeStyle='#c8442b';x.lineWidth=6;x.strokeRect(40,40,1120,770);x.lineWidth=2;x.strokeRect(58,58,1084,734);
-x.textAlign='center';x.direction='rtl';x.fillStyle='#1a1a1a';
-if(lg)x.drawImage(lg,450,78,300,Math.round(300*lg.naturalHeight/lg.naturalWidth));
-x.font="700 52px RqAJ, TsAzer, sans-serif";x.fillText('شهادة يقظ',600,270);
-x.font="400 28px TsAzer, sans-serif";x.fillText('تشهد سرمد بأن',600,322);
-x.font="700 66px RqAJ, TsAzer, sans-serif";x.fillStyle='#c8442b';x.fillText(name,600,420);
-x.fillStyle='#1a1a1a';x.font="400 30px TsAzer, sans-serif";x.fillText('أتمّ تدريب الأمن الرقمي وكشف الاحتيال على بوابة يقظ',600,490);
-x.fillText('بدرجة '+score+' من '+total,600,538);
-x.fillStyle='#6b6258';x.font="400 24px TsAzer, sans-serif";x.direction='ltr';x.fillText(new Date().toISOString().slice(0,10)+'  |  '+id,600,582);
-if(sar)x.drawImage(sar,100,650,190,Math.round(190*sar.naturalHeight/sar.naturalWidth));
-if(lea)x.drawImage(lea,100,700,120,Math.round(120*lea.naturalHeight/lea.naturalWidth));
-if(ok){const qc=qrCanvas('https://www.sarmad.qd.je/yaqez/#v='+id,150);x.drawImage(qc,525,616,150,150);x.fillStyle='#6b6258';x.font="400 18px TsAzer, sans-serif";x.direction='rtl';x.fillText('امسح للتحقق',600,780)}
-if(sig)x.drawImage(sig,820,632,250,Math.round(250*sig.naturalHeight/sig.naturalWidth));
-x.strokeStyle='#1a1a1a';x.lineWidth=1.5;x.beginPath();x.moveTo(800,745);x.lineTo(1090,745);x.stroke();
-x.fillStyle='#1a1a1a';x.font="400 22px TsAzer, sans-serif";x.direction='rtl';x.fillText('خالد أحمد، الرئيس التنفيذي، سرمد',945,775);
-const a=document.createElement('a');a.download='yaqez-certificate.png';a.href=c.toDataURL('image/png');a.click();award('cert');if(!ok){$('#certn').textContent=t('cfail')}};
+x.fillStyle='#f7f3ea';x.fillRect(0,0,1200,850);x.strokeStyle='#c8442b';x.lineWidth=6;x.strokeRect(36,36,1128,778);x.lineWidth=2;x.strokeRect(54,54,1092,742);
+const fit=(im,cx,top,maxw,maxh)=>{if(!im)return 0;const r=Math.min(maxw/im.naturalWidth,maxh/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;x.drawImage(im,cx-w/2,top,w,h);return h};
+x.textAlign='center';x.direction='rtl';
+fit(sar,190,84,190,56);fit(lea,1010,84,190,56);fit(lg,600,74,300,92);
+x.strokeStyle='#1a1a1a';x.globalAlpha=.25;x.lineWidth=1.5;x.beginPath();x.moveTo(110,184);x.lineTo(1090,184);x.stroke();x.globalAlpha=1;
+x.fillStyle='#c8442b';x.font="700 30px RqAJ, TsAzer, sans-serif";x.fillText('شهادة إتمام',600,228);
+x.fillStyle='#1a1a1a';x.font="700 56px RqAJ, TsAzer, sans-serif";x.fillText('تدريب الأمن الرقمي',600,292);
+x.fillStyle='#6b6258';x.font="400 28px TsAzer, sans-serif";x.fillText('تشهد سرمد بأن',600,352);
+let fs=72;x.font="700 "+fs+"px RqAJ, TsAzer, sans-serif";while(x.measureText(name).width>900&&fs>36){fs-=4;x.font="700 "+fs+"px RqAJ, TsAzer, sans-serif"}
+x.fillStyle='#c8442b';x.fillText(name,600,440);
+x.strokeStyle='#c8442b';x.lineWidth=2;x.beginPath();x.moveTo(330,462);x.lineTo(870,462);x.stroke();
+x.fillStyle='#1a1a1a';x.font="400 30px TsAzer, sans-serif";x.fillText('أتمّ تدريب كشف الاحتيال على بوابة يقظ بدرجة '+score+' من '+total,600,516);
+x.direction='ltr';x.fillStyle='#6b6258';x.font="400 24px TsAzer, sans-serif";x.fillText(new Date().toISOString().slice(0,10),600,640);
+x.fillStyle='#1a1a1a';x.font="700 26px monospace";x.fillText(id,600,676);
+x.direction='rtl';
+if(ok){x.fillStyle='#fff';x.fillRect(100,556,200,200);const qc=qrCanvas('https://www.sarmad.qd.je/yaqez/#v='+id,200);x.drawImage(qc,100,556,200,200);x.fillStyle='#6b6258';x.font="400 20px TsAzer, sans-serif";x.fillText('امسح للتحقق من الشهادة',200,780)}
+const sh=fit(sig,950,590,260,100);
+x.strokeStyle='#1a1a1a';x.lineWidth=1.5;x.beginPath();x.moveTo(810,700);x.lineTo(1090,700);x.stroke();
+x.fillStyle='#1a1a1a';x.font="700 26px RqAJ, TsAzer, sans-serif";x.fillText('خالد أحمد',950,736);
+x.fillStyle='#6b6258';x.font="400 21px TsAzer, sans-serif";x.fillText('الرئيس التنفيذي، سرمد',950,768);
+if(!ok){$('#certn').textContent=t('cfail')}};
 async function verify(id){id=(id||'').trim().toUpperCase();const o=$('#vres');if(!/^YQZ-[A-Z2-9]{10}$/.test(id)){o.innerHTML='<div class="res bad"><div class="verdict">'+t('vbad')+'</div></div>';return}
 try{const r=await fetch(FSU+'/'+id+'?key='+FB.k);if(r.status==404){o.innerHTML='<div class="res bad"><div class="verdict">'+t('vbad')+'</div></div>';return}if(!r.ok)throw 0;const d=(await r.json()).fields||{};const g=k=>d[k]?(d[k].stringValue||d[k].integerValue||''):'';
 o.innerHTML='<div class="res safe"><div class="verdict">'+t('vok')+'</div><p>'+t('vname')+': '+esc(g('name'))+'<br>'+t('vscore')+': '+esc(g('score'))+' / '+esc(g('total'))+'<br>'+t('vdate')+': '+esc(g('at'))+'<br><span class="ltr">'+esc(id)+'</span></p><p class="note">'+t('vnote')+'</p></div>'}catch(e){o.innerHTML='<p class="note">'+t('verr')+'</p>'}}
