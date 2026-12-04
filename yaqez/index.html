@@ -5468,6 +5468,75 @@ window.__BATCHF=D.map(function(c){return c.id});
 })();
 
 
+/* Order-the-steps mechanic: tap the shuffled steps in the right order. */
+(function(){
+var G=window.__GE;
+function S(a,b){return G.S(a,b)}
+function tint(sh,cfg){try{if(cfg.palette&&cfg.palette.length>=2)sh.area.style.background='linear-gradient(180deg,'+cfg.palette[0]+','+cfg.palette[1]+')'}catch(e){}}
+
+G.orderGame=function(cfg){
+  var sh=G.shell(cfg);tint(sh,cfg);
+  var st={run:false,score:0,lives:3,picked:0,order:[],lock:false};
+  var list=document.createElement('div');list.style.cssText='position:absolute;inset:14px;display:flex;flex-direction:column;gap:10px;justify-content:center';sh.area.appendChild(list);
+  function hud(){sh.setHud([S('النقط: ','Score: ')+st.score,S('قلوب: ','Lives: ')+st.lives,S('خطوة: ','Step: ')+st.picked,S('مستوى: ','Level: ')+sh.level])}
+  function build(){list.textContent='';var c=cfg.levels[sh.level-1];var steps=cfg.steps.slice(0,c.n);
+    st.order=steps.slice();st.picked=0;st.lock=false;
+    for(var i=st.order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=st.order[i];st.order[i]=st.order[j];st.order[j]=t}
+    st.order.forEach(function(txt){var b=document.createElement('button');b.type='button';b.dataset.step=txt;b.textContent=txt;
+      b.style.cssText='border-radius:14px;border:2px solid var(--line);background:#fdfbf6;font:inherit;font-weight:700;font-size:14px;color:#3b3629;cursor:pointer;padding:12px;text-align:start;line-height:1.4';
+      b.onclick=function(){pick(b)};list.appendChild(b)})}
+  function pick(b){if(!st.run||st.lock)return;
+    var c=cfg.levels[sh.level-1];var want=cfg.steps[st.picked];
+    if(b.dataset.step===want){
+      b.style.background='#e2efe6';b.style.borderColor='#2f7d4f';b.disabled=true;b.style.opacity='.85';
+      var ad=G.hit(st,true,10);st.score+=ad;st.picked++;G.pop(sh.area,'+'+ad,'#2f7d4f');hud();
+      if(st.picked>=c.n){st.run=false;end(true)}
+    }else{
+      G.hit(st,false,0);st.lives--;b.style.background='#fbe9e6';b.style.borderColor='#c8442b';
+      G.pop(sh.area,'-1','#c8442b');hud();
+      st.lock=true;setTimeout(function(){b.style.background='#fdfbf6';b.style.borderColor='var(--line)';st.lock=false},350);
+      if(st.lives<=0){st.run=false;end(false)}}
+  }
+  function end(won){st.run=false;
+    if(won)sh.finish(st.score,G.starFor(0.5+0.5*Math.min(1,st.lives/3)),function(a){start(a==='next'?sh.level+1:sh.level)});
+    else sh.finish(st.score,0,function(){start(sh.level)})}
+  function start(lv){sh.level=Math.max(1,Math.min(5,lv));st.run=false;st.score=0;st.lives=3;st.picked=0;st.lock=false;
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    sh.drawStrip(sh.level,start);build();hud();st.run=true}
+  sh.start=start;window['__g_'+cfg.id]={st:st,start:start,end:end,pick:pick,list:list,shell:sh};
+  hud();sh.drawStrip(1,start);sh.b.appendChild(backBtn());start(1)
+};
+})();
+
+/* Batch G: eight order-the-steps games. */
+(function(){
+var G=window.__GE;function S(a,b){return G.S(a,b)}
+function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.orderGame(cfg)}})}
+function ORD(id,n,d,steps,pal){return {id:id,n:n,d:d,steps:steps,palette:pal,
+ levels:[{n:3},{n:4},{n:5},{n:6},{n:6}]}}
+var D=[
+ ORD('korder',['بالترتيب الصح','In the right order'],['دوس على الخطوات بالترتيب الصح.','Tap the steps in the right order.'],
+   [S('اقرا الرسالة','read the message'),S('فكر قبل ما تدوس','think before tapping'),S('دوس على اللينك الصح','tap the safe link'),S('بلّغ لو حاجة غريبة','report anything odd'),S('امسح الرسالة','delete it'),S('قفل الشاشة','lock the screen')],['#f7edd2','#f2e6c8']),
+ ORD('korder2',['رسالة غريبة','An odd message'],['رسالة غريبة وصلتك. رتّب تصرفاتك.','An odd message arrived. Put your actions in order.'],
+   [S('متفتحش اللينك','do not open the link'),S('بص على المُرسل','check the sender'),S('اسأل حد كبير','ask a grown-up'),S('بلّغ عنها','report it'),S('امسحها','delete it'),S('اقفل الإشعارات','mute alerts')],['#e2efe6','#d8ece0']),
+ ORD('korder3',['كلمة سر جديدة','A new password'],['إزاي تعمل كلمة سر قوية بالترتيب.','How to make a strong password, in order.'],
+   [S('فكر في جملة طويلة','think of a long phrase'),S('زوّد أرقام ورموز','add numbers and symbols'),S('جربها في مكان واحد','use it in one place'),S('شغّل التحقق بخطوتين','turn on 2FA'),S('متشاركهاش مع حد','never share it'),S('غيّرها لو اتسربت','change it if leaked')],['#e2eaf4','#d6e2f0']),
+ ORD('korder4',['نسخة احتياطية','Backup time'],['إزاي تعمل نسخة احتياطية بالترتيب.','How to take a backup, in order.'],
+   [S('اختار اللي تحفظه','pick what to save'),S('اختار مكان تاني','pick another place'),S('شغّل النسخة','run the backup'),S('جرّب الاسترجاع','test the restore'),S('قفل النسخة','lock the backup'),S('حدّد موعد أسبوعي','set a weekly time')],['#eee2f5','#e6d8ee']),
+ ORD('aorder',['خطوات الحادث','Incident steps'],['حادث أمني حصل. رتّب الاستجابة.','A security incident happened. Order the response.'],
+   [S('اعزل الجهاز','isolate the host'),S('وثّق الأدلة','preserve evidence'),S('حدّد النطاق','scope the impact'),S('احتوى الحساب','contain the account'),S('أصلح السبب','fix the root cause'),S('اكتب تقرير','write the report')],['#e6f2e8','#d8ecdc']),
+ ORD('aorder2',['نشر تحديث','Ship an update'],['تحديث للسيرفر. رتّب النشر.','A server update. Order the release.'],
+   [S('خد نسخة احتياطية','take a backup'),S('جرّب في بيئة اختبار','test in staging'),S('راجع الصلاحيات','review permissions'),S('انشر بالتدريج','roll out gradually'),S('راقب السجلات','watch the logs'),S('خطة رجوع جاهزة','have a rollback plan')],['#e2eaf4','#d6e2f0']),
+ ORD('aorder3',['تصيّد في البريد','Phishing in mail'],['إيميل تصيّد وصل الفريق. رتّب التصرف.','A phishing mail reached the team. Order the handling.'],
+   [S('متضغطش على اللينك','do not click'),S('افحص الترويسة','inspect the headers'),S('بلّغ فريق الأمن','report to security'),S('دوّر على اللي فتحه','find who opened it'),S('غيّر كلمات السر','rotate passwords'),S('نبّه الفريق','warn the team')],['#f7e2da','#f2d8ce']),
+ ORD('aorder4',['تسريب مفتاح','Key leak'],['مفتاح API اتسرب. رتّب الخطوات.','An API key leaked. Order the steps.'],
+   [S('ألغي المفتاح','revoke the key'),S('اعمل مفتاح جديد','issue a new key'),S('حدّث الأنظمة','update the systems'),S('راجع سجل الاستخدام','check the usage log'),S('حدّد الأثر','assess the impact'),S('قيّد الصلاحيات','restrict scope')],['#eaf0f6','#dfe8f2'])
+];
+D.forEach(reg);
+window.__BATCHG=D.map(function(c){return c.id});
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -6614,8 +6683,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
