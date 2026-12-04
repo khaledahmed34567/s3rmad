@@ -3590,10 +3590,363 @@ window.__t2.TOOLS.push(
 })();
 
 
+(function(){
+function L2(){return typeof L!=='undefined'?L:'ar'}
+function tbox(){const b=box();b.textContent='';return b}
+function note(t){return E('p',t,'note')}
+function mono(text){const d=E('div',text,null,'direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:12.5px;white-space:pre-wrap;line-height:1.6;max-height:320px;overflow:auto;background:var(--bg2);padding:10px;border-radius:var(--r)');return d}
+function field(id,ph){const i=E('input');i.id=id;i.type='text';i.placeholder=ph||'';i.className='ltr';i.dir='ltr';i.autocomplete='off';
+i.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';return i}
+function area(id,rows){const t=E('textarea');t.id=id;t.rows=rows||6;t.className='ltr';t.dir='ltr';
+t.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';return t}
+function cardBox(){const c=E('div',null,'card');c.style.marginTop='12px';return c}
+
+// ---- 270: share link builder
+function shareTool(){const b=tbox();
+b.appendChild(E('h3',S3('روابط مشاركة جاهزة','Share link builder')));
+b.appendChild(note(S3('اكتب رسالتك، وهنعملك روابط واتساب ورسالة وإيميل وخريطة جاهزة للنشر.','Write your message and get ready-made WhatsApp, SMS, email and map links.')));
+const msg=area('tShMsg',4);msg.placeholder=S3('نص الرسالة','Message text');b.appendChild(msg);
+const url=field('tShUrl','https://www.sarmad.qd.je/yaqez/');b.appendChild(url);
+const go=E('button',S3('اعمل الروابط','Build links'),'btn');go.type='button';go.id='tShGo';b.appendChild(go);
+const out=E('div');out.id='tShOut';b.appendChild(out);
+go.onclick=()=>{out.textContent='';const m=msg.value||'',u=url.value.trim();
+const txt=u?(m?m+'\n'+u:u):m;
+const enc=encodeURIComponent(txt);
+const rows=[
+['WhatsApp','https://wa.me/?text='+enc],
+['SMS','sms:?&body='+enc],
+['Email','mailto:?subject='+encodeURIComponent(S3('رسالة من يقظ','From Yaqez'))+'&body='+enc]];
+if(/^https?:\/\//i.test(u))rows.push([S3('خريطة','Map'),'https://www.google.com/maps?q='+encodeURIComponent(u)]);
+const c=cardBox();
+rows.forEach(r=>{const line=E('div');line.style.cssText='margin:10px 0';
+line.appendChild(E('p',r[0],'note'));
+const f=field('tShL'+r[0].replace(/\W/g,''),'');f.value=r[1];f.readOnly=true;f.style.fontSize='12px';line.appendChild(f);
+const rw=E('div',null,'row');rw.appendChild(cpb(r[1]));
+const op=E('button',S3('افتح الرابط','Open link'));op.type='button';op.className='btn';op.onclick=()=>window.open(r[1],'_blank');rw.appendChild(op);
+line.appendChild(rw);c.appendChild(line)});
+out.appendChild(c)};
+b.appendChild(backBtn())}
+
+// ---- 271: JWT decoder
+function jwtTool(){const b=tbox();
+b.appendChild(E('h3',S3('فك توكن JWT','JWT decoder')));
+b.appendChild(note(S3('الصق التوكن وهنطلعلك الهيدر والحمولة وتاريخ الانتهاء. مش بنتحقق من التوقيع.','Paste a token to see its header, payload and expiry. The signature is not verified.')));
+const ta=area('tJwtIn',5);ta.placeholder='eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig';b.appendChild(ta);
+const go=E('button',S3('فك','Decode'),'btn');go.type='button';go.id='tJwtGo';b.appendChild(go);
+const out=E('div');out.id='tJwtOut';b.appendChild(out);
+function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);
+try{return decodeURIComponent([...bin].map(c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join(''))}catch(e){return bin}}
+go.onclick=()=>{out.textContent='';const t=ta.value.trim();const parts=t.split('.');
+if(parts.length<2){out.appendChild(note(S3('التوكن لازم يكون 3 أجزاء مفصولة بنقطة.','A token needs three dot-separated parts.')));return}
+const c=cardBox();
+const h=document.createElement('details');h.open=true;const hs=document.createElement('summary');hs.textContent=S3('الهيدر','Header');h.appendChild(hs);
+let hj;try{hj=JSON.parse(b64u(parts[0]))}catch(e){hj=null}
+h.appendChild(mono(hj?JSON.stringify(hj,null,2):S3('مش قادر أقرا الهيدر.','Could not read the header.')));c.appendChild(h);
+const p=document.createElement('details');p.open=true;const ps=document.createElement('summary');ps.textContent=S3('الحمولة','Payload');p.appendChild(ps);
+let pj;try{pj=JSON.parse(b64u(parts[1]))}catch(e){pj=null}
+p.appendChild(mono(pj?JSON.stringify(pj,null,2):S3('مش قادر أقرا الحمولة.','Could not read the payload.')));c.appendChild(p);
+if(pj&&(pj.exp||pj.iat)){const now=Math.floor(Date.now()/1000);
+[['iat',S3('الإصدار','Issued')],['exp',S3('الانتهاء','Expires')]].forEach(k=>{if(!pj[k[0]])return;
+const d=new Date(pj[k[0]]*1000);const line=E('p',k[1]+': ', 'note');const bd=document.createElement('bdi');bd.dir='ltr';
+bd.textContent=d.toISOString()+' ('+d.toLocaleString(L2()==='ar'?'ar-EG':'en-GB')+')';line.appendChild(bd);c.appendChild(line)});
+if(pj.exp){c.appendChild(note(pj.exp*1000<Date.now()?S3('التوكن منتهي.','This token is expired.'):S3('التوكن لسه صالح.','This token is still valid.')))}}
+out.appendChild(c)};
+b.appendChild(backBtn())}
+
+// ---- 272: regex tester
+function regexTool(){const b=tbox();
+b.appendChild(E('h3',S3('اختبار تعبير نمطي','Regex tester')));
+b.appendChild(note(S3('جرّب النمط على نص وشوف المطابقات ومواضعها.','Try a pattern on your text and see the matches and their positions.')));
+const pat=field('tRxPat','\\d{3}-\\d{4}');b.appendChild(pat);
+const rw=E('div',null,'row');
+[['g','g'],['i','i'],['m','m']].forEach(f=>{const cb=E('input');cb.type='checkbox';cb.id='tRxF'+f[0];cb.checked=f[0]==='g';
+const lb=E('label',f[0]);lb.htmlFor='tRxF'+f[0];lb.style.cssText='cursor:pointer';rw.appendChild(cb);rw.appendChild(lb)});
+b.appendChild(rw);
+const ta=area('tRxIn',5);ta.placeholder=S3('النص اللي هتجرّب عليه','Your test text');b.appendChild(ta);
+const go=E('button',S3('جرّب','Test'),'btn');go.type='button';go.id='tRxGo';b.appendChild(go);
+const out=E('div');out.id='tRxOut';b.appendChild(out);
+go.onclick=()=>{out.textContent='';const c=cardBox();
+let re;try{const fl=(document.getElementById('tRxFg').checked?'g':'')+(document.getElementById('tRxFi').checked?'i':'')+(document.getElementById('tRxFm').checked?'m':'');re=new RegExp(pat.value,fl)}
+catch(e){c.appendChild(note(S3('التعبير غلط: ','Bad pattern: ')+e.message));out.appendChild(c);return}
+const text=ta.value;const hits=[];let m;let guard=0;
+const global=/g/.test(re.flags);
+if(global){while((m=re.exec(text))&&guard++<500){hits.push({i:m.index,v:m[0]});if(m[0]==='')re.lastIndex++}}
+else{m=re.exec(text);if(m)hits.push({i:m.index,v:m[0]})}
+c.appendChild(note(S3('عدد المطابقات: ','Matches: ')+hits.length));
+if(hits.length){const list=mono(hits.map((x,n)=>(n+1)+'. ['+x.i+'] '+x.v).join('\n'));c.appendChild(list);
+const hl=E('div',null,null,'white-space:pre-wrap;line-height:1.8;background:var(--bg2);padding:10px;border-radius:var(--r);max-height:240px;overflow:auto');
+let pos=0;hits.forEach(x=>{if(x.i>pos)hl.appendChild(document.createTextNode(text.slice(pos,x.i)));
+const mk=E('mark',x.v);mk.style.cssText='background:#f3d7c8;color:var(--fg);border-radius:4px';hl.appendChild(mk);pos=x.i+x.v.length});
+if(pos<text.length)hl.appendChild(document.createTextNode(text.slice(pos)));c.appendChild(hl)}
+out.appendChild(c)};
+b.appendChild(backBtn())}
+
+// ---- 273: extract contacts and links
+function extractTool(){const b=tbox();
+b.appendChild(E('h3',S3('اسحب إيميلات وروابط وأرقام','Pull out emails, links and numbers')));
+b.appendChild(note(S3('الصق أي نص، وهنطلعلك الإيميلات والروابط والأرقام والـIPs اللي فيه.','Paste any text and get the emails, links, numbers and IPs inside it.')));
+const ta=area('tExIn',7);b.appendChild(ta);
+const go=E('button',S3('اسحب','Extract'),'btn');go.type='button';go.id='tExGo';b.appendChild(go);
+const out=E('div');out.id='tExOut';b.appendChild(out);
+go.onclick=()=>{out.textContent='';const t=ta.value;
+const g=(re)=>[...new Set(t.match(re)||[])];
+const emails=g(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g);
+const links=g(/https?:\/\/[^\s<>"')]+/g);
+const ips=g(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g);
+const phones=g(/(?:\+?\d[\d\s\-()]{7,}\d)/g).filter(p=>p.replace(/\D/g,'').length>=8);
+const c=cardBox();
+[[S3('إيميلات','Emails'),emails],[S3('روابط','Links'),links],[S3('أرقام','Phone numbers'),phones],['IP',ips]].forEach(r=>{
+const h=E('h4',r[0]+' ('+r[1].length+')',null,'margin:12px 0 4px');c.appendChild(h);
+if(!r[1].length){c.appendChild(note(S3('مفيش.','None.')));return}
+const list=mono(r[1].join('\n'));c.appendChild(list);
+const rw=E('div',null,'row');rw.appendChild(cpb(r[1].join('\n')));c.appendChild(rw)});
+out.appendChild(c)};
+b.appendChild(backBtn())}
+
+// ---- 274: URL parts
+function urlTool(){const b=tbox();
+b.appendChild(E('h3',S3('تفكيك رابط','URL parts')));
+b.appendChild(note(S3('هنفك الرابط لأجزائه: البروتوكول والمضيف والمسار والمعاملات.','Break a link into scheme, host, path and parameters.')));
+const u=field('tUpIn','https://example.com/path?x=1');b.appendChild(u);
+const go=E('button',S3('فكك','Split'),'btn');go.type='button';go.id='tUpGo';b.appendChild(go);
+const out=E('div');out.id='tUpOut';b.appendChild(out);
+go.onclick=()=>{out.textContent='';let x;try{x=new URL(u.value.trim())}catch(e){out.appendChild(note(S3('الرابط مش صحيح. اكتبه بالبروتوكول.','That is not a valid URL. Include the scheme.')));return}
+const c=cardBox();
+const rows=[['scheme',x.protocol.replace(':','')],['host',x.hostname],['port',x.port||'-'],['path',x.pathname],['hash',x.hash||'-'],['user',x.username||'-']];
+rows.forEach(r=>{const line=E('p',r[0]+': ','note');const bd=document.createElement('bdi');bd.dir='ltr';bd.textContent=r[1];line.appendChild(bd);c.appendChild(line)});
+const params=[...x.searchParams.entries()];
+c.appendChild(E('h4',S3('المعاملات','Parameters')+' ('+params.length+')',null,'margin:12px 0 4px'));
+if(params.length){const t=mono(params.map(p=>p[0]+' = '+p[1]).join('\n'));c.appendChild(t);const prw=E('div',null,'row');prw.appendChild(cpb(params.map(p=>p[0]+'='+p[1]).join('\n')));c.appendChild(prw)}
+else c.appendChild(note(S3('مفيش معاملات.','No parameters.')));
+const flags=[];
+if(x.username||x.password)flags.push(S3('فيه بيانات دخول جوه الرابط — علامة نصب.','It carries credentials inside the link, a phishing sign.'));
+if(/^xn--/i.test(x.hostname.replace(/^www\./,''))||x.hostname.indexOf('xn--')>=0)flags.push(S3('المضيف فيه حروف مش لاتينية مشفّرة.','The host contains punycode.'));
+if((x.hostname.match(/\./g)||[]).length>=4)flags.push(S3('عدد نقاط كبير في المضيف.','The host has an unusual number of dots.'));
+if(/^\d{1,3}(\.\d{1,3}){3}$/.test(x.hostname))flags.push(S3('المضيف عنوان IP مش اسم.','The host is an IP address, not a name.'));
+if(flags.length){const warn=cardBox();warn.style.borderColor='#c8442b';flags.forEach(f=>warn.appendChild(E('p',f,'note')));c.appendChild(warn)}
+out.appendChild(c)};
+b.appendChild(backBtn())}
+
+window.__t2.TOOLS.push(
+{id:'share',n:{ar:'روابط مشاركة',en:'Share links'},d:{ar:'اعمل رابط واتساب أو رسالة أو إيميل من نصك.',en:'Build a WhatsApp, SMS or email link from your text.'},f:shareTool},
+{id:'jwt',n:{ar:'فك توكن JWT',en:'JWT decoder'},d:{ar:'شوف الهيدر والحمولة وتاريخ الانتهاء.',en:'See the header, payload and expiry.'},f:jwtTool},
+{id:'regex',n:{ar:'اختبار تعبير نمطي',en:'Regex tester'},d:{ar:'جرّب نمط على نص وشوف المطابقات.',en:'Try a pattern on text and see the matches.'},f:regexTool},
+{id:'extract',n:{ar:'اسحب إيميلات وروابط',en:'Extract contacts'},d:{ar:'طلّع الإيميلات والروابط والأرقام من نص.',en:'Pull emails, links and numbers out of text.'},f:extractTool},
+{id:'urlparts',n:{ar:'تفكيك رابط',en:'URL parts'},d:{ar:'بروتوكول ومضيف ومسار ومعاملات.',en:'Scheme, host, path and parameters.'},f:urlTool}
+);
+})();
+
+(function(){
+function rnd(n){return Math.floor(Math.random()*n)}
+function pick(a){return a[rnd(a.length)]}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);const t=a[i];a[i]=a[j];a[j]=t}return a}
+function gBest(id){try{return +localStorage.getItem('yaqez_gbest_'+id)||0}catch(e){return 0}}
+function gSave(id,v){try{if(v>gBest(id)){localStorage.setItem('yaqez_gbest_'+id,String(v));return true}}catch(e){}return false}
+function hud(id){const d=E('div');d.id='gHud-'+id;d.style.cssText='display:flex;gap:16px;flex-wrap:wrap;margin:10px 0;font-size:14px;font-weight:700';return d}
+function hudSet(el,id,score,secs){if(!el)return;el.textContent='';
+el.appendChild(E('span',S3('النقط: ','Score: ')+score));
+el.appendChild(E('span',S3('الوقت: ','Time: ')+secs+'s'));
+el.appendChild(E('span',S3('أفضل نتيجة: ','Best: ')+gBest(id)))}
+function timer(el,id,getScore,setSecs){let secs=0;const iv=setInterval(()=>{if(!el.isConnected){clearInterval(iv);return}
+secs++;setSecs(secs);hudSet(el,id,getScore(),secs)},1000)}
+function card(){const c=E('div',null,'card');c.style.marginTop='12px';return c}
+function pre(text){return E('div',text,null,'direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;line-height:1.55;max-height:300px;overflow:auto;background:var(--bg2);padding:10px;border-radius:var(--r)')}
+function inp(id,ph){const i=E('input');i.id=id;i.type='text';i.placeholder=ph||'';i.className='ltr';i.dir='ltr';i.autocomplete='off';
+i.style.cssText='flex:1;min-width:150px;padding:9px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';return i}
+function btn(id,ar,en){const b=E('button',S3(ar,en),'btn');b.type='button';b.id=id;return b}
+function again(id,fn){const b=E('button',S3('جولة جديدة','New round'),'btn');b.type='button';b.id=id;b.onclick=fn;return b}
+function hx(n,w){return n.toString(16).padStart(w||2,'0')}
+
+// ---- 275: packet puzzle
+function pktGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('لغز باكيت','Packet puzzle')));
+b.appendChild(E('p',S3('ده دامب hex لباكيت TCP. اقرا الهيدر وطلع منفذ الوجهة والبروتوكول.','This is a hex dump of one TCP packet. Read the header and give the destination port and protocol.')),'note');
+const sc={v:0,s:0};const h=hud('pkt');b.appendChild(h);
+const stage=E('div');b.appendChild(stage);
+let dstPort=0,proto=6,solved=false;
+function newRound(){solved=false;stage.textContent='';
+const services=[80,443,22,53,3389,8080,25,3306];
+dstPort=pick(services);const srcPort=1024+rnd(60000);
+const ip1=[192,168,rnd(4),rnd(250)+2],ip2=[10,0,rnd(4),rnd(250)+2];
+const bytes=[];
+for(let i=0;i<6;i++)bytes.push(rnd(256));for(let i=0;i<6;i++)bytes.push(rnd(256));
+bytes.push(0x08,0x00);
+bytes.push(0x45,0x00,0x00,0x28,rnd(256),rnd(256),0x40,0x00,0x40,0x06,0x00,0x00);
+ip1.forEach(v=>bytes.push(v));ip2.forEach(v=>bytes.push(v));
+bytes.push((srcPort>>8)&255,srcPort&255,(dstPort>>8)&255,dstPort&255);
+[0x11,0x22,0x33,0x44,0x00,0x00,0x00,0x01].forEach(v=>bytes.push(v));
+bytes.push(0x50,0x02,0xff,0xff,0x00,0x00,0x00,0x00);
+const lines=[];
+for(let i=0;i<bytes.length;i+=16){
+const chunk=bytes.slice(i,i+16);
+lines.push(hx(i,4)+'  '+chunk.map(x=>hx(x)).join(' ').padEnd(47,' ')+'  '+chunk.map(x=>x>=32&&x<127?String.fromCharCode(x):'.').join(''))}
+const c=card();
+c.appendChild(E('p',S3('دامب الباكيت (offset + 16 بايت في السطر)','Packet dump (offset plus 16 bytes per line)'),'note'));
+c.appendChild(pre(lines.join('\n')));
+c.appendChild(E('p',S3('مساعدة: هيدر Ethernet طوله 14 بايت، وبعده IPv4 طوله 20 بايت، فهيدر TCP يبدأ عند البايت 34.','Hint: Ethernet is 14 bytes, IPv4 is 20, so the TCP header starts at byte 34.'),'note'));
+const rw=E('div',null,'row');rw.appendChild(E('span',S3('منفذ الوجهة: ','Destination port: ')));const pi=inp('gPktPort','80');rw.appendChild(pi);c.appendChild(rw);
+const rw2=E('div',null,'row');rw2.appendChild(E('span',S3('البروتوكول: ','Protocol: ')));
+const sel=E('select');sel.id='gPktProto';[['6','TCP'],['17','UDP'],['1','ICMP']].forEach(o=>{const op=E('option',o[1]);op.value=o[0];sel.appendChild(op)});
+sel.style.cssText='padding:8px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';rw2.appendChild(sel);c.appendChild(rw2);
+c.appendChild(btn('gPktGo','تحقق','Check'));
+const msg=E('p',null,'note');c.appendChild(msg);
+c.querySelector('#gPktGo').onclick=()=>{if(solved)return;
+const okPort=+pi.value.trim()===dstPort,okProto=sel.value==='6';
+if(okPort&&okProto){solved=true;const pts=120+Math.max(0,90-sc.s);sc.v+=pts;gSave('pkt',sc.v);
+msg.textContent=S3('صح. المنفذ ','Correct. Port ')+dstPort+' · +'+pts;hudSet(h,'pkt',sc.v,sc.s);c.appendChild(again('gPktNew',newRound))}
+else msg.textContent=S3('لسه. بص على البايتين 36 و37 في الهيدر.','Not yet. Look at bytes 36 and 37.')};
+stage.appendChild(c)}
+timer(h,'pkt',()=>sc.v,s=>sc.s=s);newRound();
+b.appendChild(backBtn())}
+
+// ---- 276: hash match
+function hashGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('طابق الهاش','Hash match')));
+b.appendChild(E('p',S3('ده SHA-256 لكلمة من القائمة. جرّب الكلمات لحد ما تلاقي اللي طلعت الهاش ده.','This is the SHA-256 of one word in the list. Try words until you find the match.')),'note');
+const sc={v:0,s:0};const h=hud('hashg');b.appendChild(h);
+const stage=E('div');b.appendChild(stage);
+const words=['sarmad','yaqez','password','letmein','qwerty','admin','welcome','monkey','dragon','football','iloveyou','sunshine'];
+let target='',solved=false;
+function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(buf=>[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join(''))}
+async function newRound(){solved=false;stage.textContent='';
+target=pick(words);const hash=await sha(target);
+const c=card();
+c.appendChild(E('p',S3('الهاش','The hash'),'note'));
+c.appendChild(pre(hash));
+c.appendChild(E('p',S3('القائمة','Wordlist'),'note'));
+const list=pre(words.join('\n'));c.appendChild(list);
+const rw=E('div',null,'row');const ai=inp('gHgAns',S3('الكلمة','The word'));rw.appendChild(ai);rw.appendChild(btn('gHgGo','تحقق','Check'));c.appendChild(rw);
+const msg=E('p',null,'note');c.appendChild(msg);
+const go=async()=>{if(solved)return;const v=ai.value.trim().toLowerCase();if(!v)return;
+const hv=await sha(v);
+if(hv===hash){solved=true;const pts=100+Math.max(0,60-sc.s);sc.v+=pts;gSave('hashg',sc.v);
+msg.textContent=S3('صح. ','Correct. ')+v+' · +'+pts;hudSet(h,'hashg',sc.v,sc.s);c.appendChild(again('gHgNew',newRound))}
+else msg.textContent=S3('لأ، الهاش مختلف. جرّب كلمة تانية من القائمة.','No, the hash differs. Try another word from the list.')};
+c.querySelector('#gHgGo').onclick=go;
+ai.onkeydown=e=>{if(e.key==='Enter')go()};
+stage.appendChild(c)}
+timer(h,'hashg',()=>sc.v,s=>sc.s=s);newRound();
+b.appendChild(backBtn())}
+
+// ---- 277: URL forensics
+function qrfGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('تحقيق في رابط','URL forensics')));
+b.appendChild(E('p',S3('رابط شكله شرعي ومش شرعي. اكتب المضيف الحقيقي اللي الطلب بيروح له.','A link that looks legit but is not. Type the real host the request goes to.')),'note');
+const sc={v:0,s:0};const h=hud('qrf');b.appendChild(h);
+const stage=E('div');b.appendChild(stage);
+let host='',solved=false;
+function newRound(){solved=false;stage.textContent='';
+const brand=pick(['paypal','microsoft','apple','vodafone','sarmad']);
+const t=pick(['sub','user','hyphen','tld']);
+let u='';
+if(t==='sub')u='https://'+brand+'.com.security-check-'+pick(['ru','xyz','top'])+'/login';
+else if(t==='user')u='https://'+brand+'.com@'+pick(['secure-login','account-verify'])+'.'+pick(['net','info'])+'/signin';
+else if(t==='hyphen')u='https://'+brand+'-'+pick(['secure','support','billing'])+'.'+pick(['com','net'])+'/login';
+else u='https://login.'+brand+'.com.'+pick(['verify-now','account-update'])+'.info/';
+host=new URL(u).hostname;
+const c=card();
+c.appendChild(E('p',S3('الرابط','The link'),'note'));
+const uu=pre(u);c.appendChild(uu);
+c.appendChild(E('p',S3('فكّر: مين المضيف الحقيقي؟ اللي قبل أول سلاش وبعد آخر @.','Think: which host is real? The part before the first slash, after any at sign.'),'note'));
+const rw=E('div',null,'row');const ai=inp('gQrfAns','example.com');rw.appendChild(ai);rw.appendChild(btn('gQrfGo','تحقق','Check'));c.appendChild(rw);
+const msg=E('p',null,'note');c.appendChild(msg);
+c.querySelector('#gQrfGo').onclick=()=>{if(solved)return;const v=ai.value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
+if(v===host){solved=true;const pts=120+Math.max(0,60-sc.s);sc.v+=pts;gSave('qrf',sc.v);
+msg.textContent=S3('صح. المضيف ','Correct. Host ')+host+' · +'+pts;hudSet(h,'qrf',sc.v,sc.s);c.appendChild(again('gQrfNew',newRound))}
+else msg.textContent=S3('لأ. ','No. ')+S3('بص على الجزء اللي قبل أول / وخد بالك من @.','Look at what comes before the first slash, and watch for an at sign.')};
+stage.appendChild(c)}
+timer(h,'qrf',()=>sc.v,s=>sc.s=s);newRound();
+b.appendChild(backBtn())}
+
+// ---- 278: port scan reading
+function psGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('اقرا نتيجة فحص منافذ','Read a port scan')));
+b.appendChild(E('p',S3('نتيجة فحص سيرفر. فيه منفذ واحد باب خلفي. اكتب رقمه.','A scan result. One open port is a backdoor. Give its number.')),'note');
+const sc={v:0,s:0};const h=hud('pscan');b.appendChild(h);
+const stage=E('div');b.appendChild(stage);
+let bad=0,solved=false;
+function newRound(){solved=false;stage.textContent='';
+const normal=[[22,'ssh','OpenSSH 8.9'],[80,'http','nginx 1.24'],[443,'https','nginx 1.24'],[3306,'mysql','MySQL 8.0'],[53,'domain','dnsmasq']];
+const sneaky=[[4444,'unknown','metasploit handler'],[1337,'unknown','backdoor shell'],[31337,'unknown','elite backdoor'],[6667,'irc','unrealircd']];
+bad=pick(sneaky);
+const rows=shuffle(normal.concat([bad]));
+const out=[];
+out.push('Starting Nmap 7.94 ( https://nmap.org )');
+out.push('Nmap scan report for srv-01.internal (10.0.'+rnd(4)+'.'+rnd(250)+')');
+out.push('PORT     STATE SERVICE   VERSION');
+rows.sort((a,b)=>a[0]-b[0]).forEach(r=>{out.push(String(r[0]).padEnd(8,' ')+' open  '+r[1].padEnd(9,' ')+' '+r[2])});
+out.push('');
+out.push('Nmap done: 1 IP address (1 host up) scanned in '+(3+rnd(9))+'.'+rnd(99)+' seconds');
+const c=card();
+c.appendChild(pre(out.join('\n')));
+c.appendChild(E('p',S3('مساعدة: الباب الخلفي عادةً منفذ غريب أو خدمة مش معروفة.','Hint: a backdoor is usually an odd port or an unknown service.'),'note'));
+const rw=E('div',null,'row');const ai=inp('gPsAns','4444');rw.appendChild(ai);rw.appendChild(btn('gPsGo','تحقق','Check'));c.appendChild(rw);
+const msg=E('p',null,'note');c.appendChild(msg);
+c.querySelector('#gPsGo').onclick=()=>{if(solved)return;
+if(+ai.value.trim()===bad[0]){solved=true;const pts=100+Math.max(0,60-sc.s);sc.v+=pts;gSave('pscan',sc.v);
+msg.textContent=S3('صح. المنفذ ','Correct. Port ')+bad[0]+' ('+bad[2]+') · +'+pts;hudSet(h,'pscan',sc.v,sc.s);c.appendChild(again('gPsNew',newRound))}
+else msg.textContent=S3('لأ. دوّر على خدمة مش معروفة.','No. Look for an unknown service.')};
+stage.appendChild(c)}
+timer(h,'pscan',()=>sc.v,s=>sc.s=s);newRound();
+b.appendChild(backBtn())}
+
+// ---- 279: social engineering chat
+function seGame(){
+const b=box();b.textContent='';
+b.appendChild(E('h3',S3('اقرا المحادثة','Read the chat')));
+b.appendChild(E('p',S3('محادثة من رقم غريب بيدّعي إنه مديرك. دوس على السطر اللي بيفضح النصب.','A chat from an unknown number claiming to be your boss. Click the line that gives the scam away.')),'note');
+const sc={v:0,s:0};const h=hud('sechat');b.appendChild(h);
+const stage=E('div');b.appendChild(stage);
+let tellIdx=0,solved=false;
+function newRound(){solved=false;stage.textContent='';
+const lines=[
+['them',S3('مساء الخير، أنا م. أحمد مدير الحسابات. عندي اجتماع دلوقتي ومحتاجك في حاجة بسيطة.','Good evening, this is Mr Ahmed from accounts. I am in a meeting and need a small favour.')],
+['you',S3('أهلاً. مين معايا؟','Hello. Who is this?')],
+['them',S3('ده رقمي الشخصي، مش رقم الشغل. متقلقش.','This is my personal number, not the work one. Do not worry.')],
+['them',S3('محتاج تشتري 5 كروت شحن 500 وتصورهم وتبعتهالي حالاً، وهحولك المبلغ بكرة.','I need you to buy five 500 top-up cards, photograph them and send them now. I will transfer the money tomorrow.')],
+['you',S3('ممكن نتكلم في التليفون؟','Can we talk on the phone?')],
+['them',S3('مش قادر أتكلم، أنا جوه الاجتماع. ابعتها كتابة وخلص.','I cannot talk, I am inside the meeting. Send them in writing and be done.')],
+['them',S3('ولو اتأخرت هتأثر على الشغل. مستعجل.','And if you are late it will affect the work. Hurry.')]
+];
+const tell=3;
+const order=lines.map((l,i)=>({l:l,i:i}));
+const c=card();
+c.appendChild(E('p',S3('محادثة واتساب','WhatsApp chat'),'note'));
+order.forEach(o=>{
+const isThem=o.l[0]==='them';
+const bubble=E('div');bubble.style.cssText='margin:8px 0;padding:10px 12px;border-radius:12px;max-width:85%;cursor:pointer;border:1px solid var(--line);background:'+(isThem?'var(--bg2)':'#e8e0cd')+';'+(isThem?'margin-inline-end:auto':'margin-inline-start:auto');
+bubble.textContent=(isThem?S3('رقم غريب','Unknown'):S3('انت','You'))+': '+o.l[1];
+bubble.id='gSeLine'+o.i;
+bubble.onclick=()=>{if(solved)return;
+if(o.i===tell){solved=true;const pts=120+Math.max(0,60-sc.s);sc.v+=pts;gSave('sechat',sc.v);
+bubble.style.borderColor='#c8442b';bubble.style.borderWidth='2px';
+msg.textContent=S3('صح. طلب كروت شحن أو تحويل من رقم شخصي مع استعجال وسرية هو النصب الكلاسيكي.','Correct. Gift-card or transfer requests from a personal number, with urgency and secrecy, are the classic scam.');
+hudSet(h,'sechat',sc.v,sc.s);c.appendChild(again('gSeNew',newRound))}
+else{bubble.style.opacity='0.55';msg.textContent=S3('مش ده السطر الحاسم. كمّل قراية.','Not the decisive line. Keep reading.')}};
+c.appendChild(bubble)});
+const msg=E('p',null,'note');c.appendChild(msg);
+stage.appendChild(c)}
+timer(h,'sechat',()=>sc.v,s=>sc.s=s);newRound();
+b.appendChild(backBtn())}
+
+window.__t2.TOOLS.push(
+{id:'pkt',n:{ar:'لغز باكيت',en:'Packet puzzle'},d:{ar:'اقرا دامب hex وطلع المنفذ والبروتوكول.',en:'Read a hex dump and give the port and protocol.'},f:pktGame},
+{id:'hashg',n:{ar:'طابق الهاش',en:'Hash match'},d:{ar:'هاش SHA-256 وقائمة كلمات صغيرة.',en:'A SHA-256 and a tiny wordlist.'},f:hashGame},
+{id:'qrf',n:{ar:'تحقيق في رابط',en:'URL forensics'},d:{ar:'اكتب المضيف الحقيقي ورا رابط مخادع.',en:'Name the real host behind a lookalike link.'},f:qrfGame},
+{id:'pscan',n:{ar:'اقرا فحص منافذ',en:'Read a port scan'},d:{ar:'لاقي الباب الخلفي في نتيجة الفحص.',en:'Find the backdoor port in a scan.'},f:psGame},
+{id:'sechat',n:{ar:'اقرا المحادثة',en:'Read the chat'},d:{ar:'دوس على السطر اللي بيفضح النصب.',en:'Click the line that gives the scam away.'},f:seGame}
+);
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
-const CAT_GAME=['cipher','ctf','fake','race','logh'];
+const CAT_GAME=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat'];
 const CATMAP={};CAT_DATA.forEach(k=>CATMAP[k]='data');CAT_ASK.forEach(k=>CATMAP[k]='ask');CAT_GAME.forEach(k=>CATMAP[k]='game');
 let curCat='data';try{const c0=localStorage.getItem('yaqez_toolcat');if(c0==='old'||c0==='game')curCat=c0}catch(e){}
 let catBusy=false;
