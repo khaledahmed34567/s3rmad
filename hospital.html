@@ -2355,7 +2355,7 @@ var qrcode = function() {
 </script>
 <script>
 (function(){
-  var API=(window.ANQ_API||'/anq'), HOST=window.ANQ_HOST||location.host, BASE=window.ANQ_BASE||('https://'+HOST+API);
+  var API=(window.ANQ_API||'https://sarmad-bot.khaledahmedelbrbary80.workers.dev/anq'), HOST=window.ANQ_HOST||location.host, BASE=window.ANQ_BASE||(API.indexOf('http')===0?API:('https://'+HOST+API));
   function $(i){return document.getElementById(i)}
   function show(i){['s1','s2','s3'].forEach(function(s){$(s).classList.toggle('hide',s!==i)})}
   var LBL={name:'الاسم بالكامل',nid:'الرقم القومي',dob:'تاريخ الميلاد',pob:'محل الميلاد',sex:'النوع',religion:'الديانة',marital:'الحالة الاجتماعية',job:'الوظيفة',issued:'تاريخ الإصدار',expires:'تاريخ الانتهاء',office:'جهة الإصدار',authority:'جهة الإصدار',addr:'العنوان بالتفصيل',dtype:'نوع المستند',country:'كود الدولة',pnum:'رقم الجواز',surname:'اللقب',given:'الأسماء',nat:'الجنسية',mrz:'سطر MRZ',lnum:'رقم الرخصة',classes:'الفئات',gov:'المحافظة',lic:'رقم الرخصة',blood:'فصيلة الدم',allergies:'الحساسية',chronic:'أمراض مزمنة',meds:'أدوية'};
@@ -2499,14 +2499,27 @@ var qrcode = function() {
         var xr=len;put('xref\n0 6\n0000000000 65535 f \n');
         for(var m=1;m<=5;m++){put(('0000000000'+offs[m]).slice(-10)+' 00000 n \n')}
         put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
-        var blob=new Blob(parts,{type:'application/pdf'}),a=document.createElement('a');
-        a.href=URL.createObjectURL(blob);a.download='injedni-card-'+rid+'.pdf';document.body.appendChild(a);a.click();a.remove();
-        setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+        var blob=new Blob(parts,{type:'application/pdf'}),nm='injedni-card-'+rid+'.pdf',savedPdf=false;
+        try{
+          if(window.AnqHost&&typeof window.AnqHost.savePdf==='function'){
+            var out='',CH=0x8000,u8=new Uint8Array(parts.reduce(function(t,b){return t+b.length},0)),off=0;
+            parts.forEach(function(b){u8.set(b,off);off+=b.length});
+            for(var q=0;q<u8.length;q+=CH){out+=String.fromCharCode.apply(null,u8.subarray(q,q+CH))}
+            var rp=window.AnqHost.savePdf(btoa(out),nm);
+            savedPdf=(typeof rp==='string'&&rp.indexOf('ok:')===0);
+          }
+        }catch(e){}
+        if(!savedPdf){var a=document.createElement('a');
+          a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();a.remove();
+          setTimeout(function(){URL.revokeObjectURL(a.href)},4000);}
         fetch(BASE+'/id/savelog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({c:tok,who:who,rid:rid,kind:'image'})}).catch(function(){});
         $('oknote').textContent='الكود اتقفل. الاستلام اتسجل في سجل المريض بالاسم والوقت، وحفظ البطاقة PDF اتسجل كمان.';
       };
       $('dlcard').onclick=function(){
-        var a=document.createElement('a');a.href=url;a.download='injedni-card-'+rid+'.png';document.body.appendChild(a);a.click();a.remove();
+        var nm='injedni-card-'+rid+'.png';
+        var saved=false;
+        try{if(window.AnqHost&&typeof window.AnqHost.saveImage==='function'){var rr=window.AnqHost.saveImage(url,nm);saved=(typeof rr==='string'&&rr.indexOf('ok:')===0)}}catch(e){}
+        if(!saved){var a=document.createElement('a');a.href=url;a.download=nm;document.body.appendChild(a);a.click();a.remove();}
         fetch(BASE+'/id/savelog',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({c:tok,who:who,rid:rid,kind:'image'})}).catch(function(){});
         $('oknote').textContent='الكود اتقفل. الاستلام ده اتسجل في سجل المريض بالاسم والوقت، وحفظ البطاقة كصورة اتسجل كمان.';
       };
