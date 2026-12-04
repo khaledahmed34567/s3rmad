@@ -1,0 +1,11 @@
+{
+ "note": "Static fallback registry. Certificates are also read from the yaqezCerts record.",
+ "certificates": {
+  "YQZ-DEMOSAMPLE": {
+   "name": "Sample Holder",
+   "score": 9,
+   "total": 10,
+   "at": "2026-12-04"
+  }
+ }
+}
