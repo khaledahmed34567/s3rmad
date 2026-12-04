@@ -125,7 +125,8 @@ img{-webkit-user-drag:none}
 
 <section id=s_review class=hide>
   <div class=card soft><div class=h id=revhead>راجع البيانات</div><p class=p>كل حقل تقدر تعدّله. مفيش حاجة بتتحفظ قبل ما تدوس حفظ.</p></div>
-  <div class=card id=photocard><div class=h>الصورة اللي صورتها</div><img id=shot alt="" style="width:100%;border-radius:12px;display:block"><p class=small style="margin-top:8px">الصورة على موبايلك بس — مش بتترفع ولا بتتحفظ بعد ما تقفل الشاشة.</p></div>
+  <div class=card id=photocard><div class=h>الصورة اللي صورتها</div><img id=shot alt="صورة المستند اللي صورتها" style="width:100%;border-radius:12px;display:block;cursor:zoom-in"><button class="btn ghost" id="retake" style="margin-top:8px">صوّر تاني</button>
+    <p class=small style="margin-top:8px">دوس على الصورة تكبّرها. الصورة على موبايلك بس — مش بتترفع ولا بتتحفظ بعد ما تقفل الشاشة.</p></div>
   <div class=card id=mrzbox style="display:none"><div class=h>سطرين الـMRZ</div><p class=p>الصق السطرين اللي تحت الصورة في الجواز (44 حرف لكل سطر). البيانات بتتقرا منهم على طول.</p>
     <textarea id=mrzin class=inp style="min-height:92px;font-family:ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;font-size:13px" placeholder="P&lt;EGY...&#10;A123456784EGY..."></textarea>
     <button class="btn ghost" id=mrzgo style="margin-top:8px">اقرا الـMRZ</button>
@@ -151,7 +152,7 @@ img{-webkit-user-drag:none}
 
 <section id=s_saved class=hide>
   <div class=card soft><div class=h>اتحفظت</div><p class=p>البيانات محفوظة على موبايلك. لو شاركتها مع مستشفى، الكود بيبقى صالح مرة واحدة بس.</p></div>
-  <div class=card><div class=h>ملخص</div><div id=savedlist></div></div>
+  <div class=card><div class=h>ملخص</div><div id=savedlist></div><p class="small" id="savedwhen" style="margin-top:8px"></p></div>
   <div class=card><div class=h>صورتك مع البيانات</div>
     <p class=p>لو حبيت، المستشفى تشوف صورتك مع البيانات. الصورة مش بتتشارك غير لما تختارها في كل كود، وبتتشال من السيرفر لما تمسحها.</p>
     <input id=facefile type=file accept="image/*" capture="user" class=hide>
@@ -178,10 +179,13 @@ img{-webkit-user-drag:none}
     <div class=row><span class=k>الاستلام</span><span class=v>مرة واحدة بس</span></div>
     <div class=row><span class=k>بعدها</span><span class=v>الكود بيتقفل للأبد</span></div>
   </div>
+  <button class="btn ghost" id=prevbtn style="margin-bottom:8px">شوف اللي هيظهر للمستشفى</button>
   <button class=btn id=mkqr>اعرض الكود للمستشفى</button>
   <div id=qrarea class=hide style="margin-top:12px">
     <div class=qrbox id=qrbox></div>
     <div class=card style="margin-top:12px"><div class=h id=qrtimer>الكود صالح</div><p class=p id=qrlink style="direction:ltr;word-break:break-all"></p>
+      <button class="btn ghost" id=qrbig style="margin-top:8px">كبّر الكود</button>
+      <button class="btn ghost hide" id=qrnew style="margin-top:8px">اعمل كود جديد</button>
       <button class="btn ghost" id=cpylink style="margin-top:8px">انسخ اللينك</button>
       <p class="small" style="margin-top:6px">اللينك ده بس هو اللي ينفع تنسخه — باقي البيانات مقفولة.</p>
     </div>
@@ -191,6 +195,8 @@ img{-webkit-user-drag:none}
 <section id=s_log class=hide>
   <div class=card soft><div class=h>مين شاف بياناتك</div><p class=p>كل مرة حد يفتح الكود بتاعك بتتسجل هنا: الاسم اللي كتبه، والوقت، وإيه اللي اتشاف.</p></div>
   <div class=card id=loglist></div>
+  <p class="small" id="logwhen" style="margin-top:4px"></p>
+  <button class="btn ghost" id="logref" style="margin-top:6px">حدّث السجل</button>
   <div class=warn><span>⚠</span><span>الاسم اللي المستشفى بتكتبه بنفسها، مش متحقق منه من إنجدني.</span></div>
   <button class="btn ghost" id=revokebtn>اقفل المشاركة خالص</button>
 </section>
@@ -2794,6 +2800,19 @@ function faceVerify(){
     });
   });
 }
+function zoomPic(src){
+  if(!src)return;
+  var o=document.createElement('div');
+  o.setAttribute('role','dialog');o.setAttribute('aria-label','الصورة بحجم كبير');
+  o.style.cssText='position:fixed;inset:0;background:rgba(20,10,10,.94);z-index:9998;display:flex;align-items:center;justify-content:center;padding:12px';
+  var im=document.createElement('img');im.src=src;im.alt='صورة المستند بحجم كبير';
+  im.style.cssText='max-width:100%;max-height:100%;border-radius:10px';
+  var x=document.createElement('div');x.textContent='اقفل ✕';
+  x.style.cssText='position:absolute;top:14px;left:14px;color:#fff;font:600 15px system-ui;background:rgba(255,255,255,.16);padding:8px 14px;border-radius:999px';
+  o.appendChild(im);o.appendChild(x);
+  o.onclick=function(){o.remove()};
+  document.body.appendChild(o);
+}
 function renderReview(){
   var box=$('revform');box.innerHTML='';
   $('revhead').textContent=cur.label+' · '+cur.fields.length+' حقل';
@@ -2831,6 +2850,10 @@ function renderReview(){
     var today=new Date();var iso=today.getFullYear()+'-'+pad2(today.getMonth()+1)+'-'+pad2(today.getDate());
     if(ex&&/^\d{4}-\d{2}-\d{2}$/.test(ex)&&ex<iso){
       warnBox.className='warn';warnBox.innerHTML='<span>⚠</span><span>تاريخ الانتهاء في البيانات فات ('+ex+'). لو المستند متجدد، حدّث التاريخ قبل ما تشاركه.</span>';
+    }else if(ex&&/^\d{4}-\d{2}-\d{2}$/.test(ex)){
+      var dl=Math.round((new Date(ex+'T00:00:00')-new Date(iso+'T00:00:00'))/86400000);
+      if(dl<=90){warnBox.className='warn';warnBox.innerHTML='<span>⏳</span><span>البطاقة هتنتهي بعد '+dl+' يوم (\u200E'+ex+'\u200E). لو هتتجدد، حدّث التاريخ بعد التجديد.</span>'}
+      else{warnBox.className='hide';warnBox.innerHTML=''}
     }else{warnBox.className='hide';warnBox.innerHTML=''}
   }
   var mz=$('mrzbox');if(mz){mz.style.display=(curKey==='passport'?'block':'none')}
@@ -2838,6 +2861,10 @@ function renderReview(){
 }
 function renderSaved(){
   var box=$('savedlist');box.innerHTML='';
+  if($('savedwhen')&&ID.savedAt){
+    var d=new Date(ID.savedAt);
+    $('savedwhen').textContent='آخر تحديث للبيانات '+pad2(d.getHours())+':'+pad2(d.getMinutes())+' · '+pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear();
+  }
   var n=0;
   cur.fields.forEach(function(f){
     var v=(ID.fields||{})[f[0]];if(!v)return;n++;
@@ -2910,17 +2937,30 @@ function renderLog(items){
 function mkQr(text){
   try{var q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}
 }
+function zoomQr(){
+  var src=$('qrbox').innerHTML;if(!src)return;
+  var o=document.createElement('div');o.setAttribute('role','dialog');o.setAttribute('aria-label','الكود بحجم كبير');
+  o.style.cssText='position:fixed;inset:0;background:#fff;z-index:9998;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px';
+  var b=document.createElement('div');b.style.cssText='width:min(88vw,88vh);background:#fff';b.innerHTML=src;
+  var sv=b.querySelector('svg');if(sv){sv.style.width='100%';sv.style.height='auto';sv.style.display='block'}
+  var t=document.createElement('div');t.textContent='اقفل ✕';
+  t.style.cssText='margin-top:18px;font:600 15px system-ui;color:#b00000;background:#fdecec;padding:8px 16px;border-radius:999px';
+  o.appendChild(b);o.appendChild(t);
+  o.onclick=function(){o.remove()};
+  document.body.appendChild(o);
+}
 function startQr(link,exp){
   $('qrbox').innerHTML=mkQr(link);
   $('qrlink').textContent=link;
   $('qrarea').classList.remove('hide');
+  if($('qrnew'))$('qrnew').classList.add('hide');
   shareExp=exp||(Date.now()+600000);
   clearInterval(qrTimer);
   qrTimer=setInterval(function(){
     var left=Math.max(0,shareExp-Date.now());
     var m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
-    $('qrtimer').textContent=left>0?('الكود صالح · '+m+':'+(s<10?'0':'')+s):'الكود انتهى. اعمل كود جديد.';
-    if(left<=0)clearInterval(qrTimer);
+    $('qrtimer').textContent=left>0?('الكود صالح · '+m+':'+(s<10?'0':'')+s):'الكود انتهى.';
+    if(left<=0){clearInterval(qrTimer);if($('qrnew'))$('qrnew').classList.remove('hide')}
   },1000);
 }
 var otpUntil=0,otpEmail='';
@@ -2992,20 +3032,22 @@ function shotState(){
 function goReview(){
   ID.fields=ID.fields||{};
   ID.type=curKey;save();
-  if(SCAN.front){$('shot').src=SCAN.front;$('photocard').classList.remove('hide')}else{$('photocard').classList.add('hide')}
+  if(SCAN.front){$('shot').src=SCAN.front;$('shot').onclick=function(){zoomPic(SCAN.front)};$('photocard').classList.remove('hide')}else{$('photocard').classList.add('hide')}
   var bk=$('shotback');
   if(SCAN.back){if(!bk){bk=el('img');bk.id='shotback';bk.style.cssText='width:100%;border-radius:12px;display:block;margin-top:10px';$('photocard').appendChild(bk)}
-    bk.src=SCAN.back;bk.classList.remove('hide')}
+    bk.src=SCAN.back;bk.style.cursor='zoom-in';bk.onclick=function(){zoomPic(SCAN.back)};bk.classList.remove('hide')}
   else if(bk){bk.classList.add('hide')}
   renderReview();show('review');
   toast('تقدر تقرا الصورة تلقائيًا أو تكتب بإيدك');
 }
+var retake=false;
+if($('retake'))$('retake').onclick=function(){retake=true;$('file').click()};
 $('file').onchange=function(){
   var f=this.files&&this.files[0];if(!f)return;
   shrink(f,function(d){
     if(d){SCAN.front=d;toast('وش المستند اتصوّر')}
     shotState();
-    if(SCAN.back)goReview();
+    if(SCAN.back||retake){retake=false;goReview()}
   });
 };
 $('capback').onclick=function(){$('fileback').click()};
@@ -3069,6 +3111,41 @@ if($('wipeyes'))$('wipeyes').onclick=function(){
   $('wipeconfirm').className='hide';$('wipeyes').classList.add('hide');
   show('type');toast('اتمسحت بيانات الموبايل');
 };
+if($('qrnew'))$('qrnew').onclick=function(){$('mkqr').click()};
+if($('prevbtn'))$('prevbtn').onclick=function(){
+  var keys=Object.keys(share).filter(function(k){return share[k]&&k.indexOf('__')!==0});
+  var o=document.createElement('div');
+  o.setAttribute('role','dialog');o.setAttribute('aria-label','معاينة اللي هيشوفه المستشفى');
+  o.style.cssText='position:fixed;inset:0;background:rgba(20,10,10,.92);z-index:9998;display:flex;align-items:center;justify-content:center;padding:14px';
+  var c2=document.createElement('div');
+  c2.style.cssText='background:#fff;border-radius:16px;padding:16px;max-width:520px;width:100%;max-height:86vh;overflow:auto';
+  var h=document.createElement('div');h.textContent='ده اللي هيشوفه المستشفى';h.style.cssText='font-weight:700;font-size:16px;margin-bottom:4px';
+  c2.appendChild(h);
+  var sub=document.createElement('div');sub.textContent='الاسم والوقت بيتسجلوا في سجلك.';sub.style.cssText='font-size:12px;color:#8a7f7f;margin-bottom:10px';
+  c2.appendChild(sub);
+  if(!keys.length&&!share.__photo&&!share.__img){
+    var e0=document.createElement('div');e0.textContent='مفيش حاجة مختارة لسه.';e0.style.cssText='font-size:14px;color:#b00';
+    c2.appendChild(e0);
+  }
+  keys.forEach(function(k){
+    var f=cur.fields.filter(function(x){return x[0]===k})[0];
+    var r=document.createElement('div');r.style.cssText='display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #f1eaea;font-size:14px';
+    var a=document.createElement('span');a.textContent=f?f[1]:k;a.style.color='#8a7f7f';
+    var b=document.createElement('span');b.textContent=(ID.fields||{})[k]||'';b.style.fontWeight='600';
+    if(k==='nid'||k==='dob'||k==='issued'||k==='expires'){b.setAttribute('dir','ltr');b.style.unicodeBidi='isolate'}
+    r.appendChild(a);r.appendChild(b);c2.appendChild(r);
+  });
+  function note(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='font-size:13px;color:#8a7f7f;padding-top:8px';c2.appendChild(d)}
+  if(share.__photo)note('+ صورتك');
+  if(share.__img)note('+ يقدر يحفظ اللي شافه كصورة');
+  var x=document.createElement('div');x.textContent='اقفل';
+  x.style.cssText='margin-top:14px;text-align:center;font-weight:700;color:#b00000;background:#fdecec;padding:10px;border-radius:999px';
+  c2.appendChild(x);
+  o.appendChild(c2);
+  o.onclick=function(){o.remove()};
+  document.body.appendChild(o);
+};
+if($('qrbig'))$('qrbig').onclick=function(){zoomQr()};
 $('mkqr').onclick=function(){
   var picked={};Object.keys(share).forEach(function(k){if(share[k])picked[k]=ID.fields[k]});
   var withPhoto=!!(share.__photo&&ID.photo);
@@ -3111,8 +3188,13 @@ $('back').onclick=function(){
 };
 function loadLog(){
   show('log');
-  api('/id/log').then(function(j){renderLog(j.items)},function(){renderLog([]);toast('السجل مش متاح دلوقتي')});
+  var w=$('logwhen');if(w)w.textContent='بنجيب السجل…';
+  api('/id/log').then(function(j){
+    renderLog(j.items);
+    var d=new Date();if(w)w.textContent='آخر تحديث '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+  },function(){renderLog([]);if(w)w.textContent='';toast('السجل مش متاح دلوقتي')});
 }
+if($('logref'))$('logref').onclick=function(){loadLog()};
 // boot
 (function(){
   if(ID.type&&TYPES[ID.type]){curKey=ID.type;cur=TYPES[curKey]}
