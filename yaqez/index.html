@@ -54,9 +54,31 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 .lg,.lgi{background:transparent;border-radius:10px}.hero{position:relative}.hero .lgi{height:110px;width:110px;border-radius:22px;float:inline-end;margin-inline-start:14px}button{color:var(--fg)}.btn{color:var(--accent-ink)}.cp,.opt,#histClr{font:inherit;cursor:pointer;border:1px solid var(--muted);background:var(--bg2);color:var(--fg);border-radius:var(--r);padding:8px 14px}.opt{border-color:var(--line)}.res.safe .meter i{background:var(--ok)}.res.warn .meter i{background:var(--warn)}.res.bad .meter i{background:var(--bad)}footer{text-align:center}::selection{background:#c8442b;color:#f7f3ea;text-shadow:none}::-moz-selection{background:#c8442b;color:#f7f3ea}.btn::selection,.btn *::selection{background:#1a1a1a;color:#f7f3ea}img,canvas{-webkit-user-drag:none;user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}img{pointer-events:none}body{-webkit-user-select:none;user-select:none}input,textarea,.res,.res *,#vres,#vres *,#pwOut,#pw{-webkit-user-select:text;user-select:text}button,input,select,textarea{font:inherit;color:var(--fg)}button:not(.btn):not(.tabs button):not(.tools button){cursor:pointer;border:1px solid var(--muted);background:var(--bg2);border-radius:var(--r);padding:8px 14px}button:not(.btn):hover{border-color:var(--accent)}.btn{font:inherit;font-weight:600}input[type=range]{accent-color:#c8442b;height:28px}input[type=checkbox],input[type=radio],progress{accent-color:#c8442b}select{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}input[type=text],input[type=password],input:not([type]),textarea{background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}.btn:disabled{cursor:not-allowed}html[lang=en] .sa-ar,html[lang=ar] .sa-en{display:none}html[lang=en] .hv-ar,html[lang=ar] .hv-en{display:none}input[type=email]{width:100%;font:inherit;padding:12px;border:1px solid var(--line2,var(--line));border-radius:var(--r);background:var(--bg);color:var(--fg)}
 body.gated .hero,body.gated .tabs,body.gated .panel{display:none}
 body.gated #p-acct{display:block;max-width:440px;margin:30px auto;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:24px}
-body.gated.pubver #p-acct{display:none}body.gated.pubver #p-ver{display:block}body.gated .tabs{display:flex}body.gated .tabs button:not([data-p=ver]){display:none}
+body.gated.pubver #p-acct{display:none}body.gated.pubver #p-ver,.gated.pubver #p-netlab{display:block}body.gated .tabs{display:flex}body.gated .tabs button:not([data-p=ver]){display:none}
 #aCode{letter-spacing:.35em;text-align:center;font-size:1.4rem}
-#gateBanner{display:none}body.gated.pubver #gateBanner{display:block}mark{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inherit;border-radius:4px;padding:0 2px}.tools button{min-width:40px}</style>
+#gateBanner{display:none}body.gated.pubver #gateBanner{display:block}mark{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inherit;border-radius:4px;padding:0 2px}.tools button{min-width:40px}
+/* netlab light theme */
+#netlab-root.nl{--bg:#f7f3ea;--card:#ffffff;--fg:#1a1a1a;--a:#c8442b;background:#f7f3ea;color:#1a1a1a;font-family:inherit}
+#netlab-root h2,#netlab-root .q{font-family:'RqAJ',inherit}
+#netlab-root .sub{color:#6b6258}
+#netlab-root .card{background:#fff;border:1px solid #e3dccb}
+#netlab-root .mono{background:#efe8d8;border:1px solid #e3dccb;color:#1a1a1a;font-family:'TsAzer',monospace}
+#netlab-root input{background:#fff;border:1px solid #e3dccb;color:#1a1a1a;font-family:'TsAzer',inherit}
+#netlab-root .opt{background:#f7f3ea;border:1px solid #e3dccb;color:#1a1a1a;font-family:'TsAzer',inherit}
+#netlab-root .opt.ok{background:#e6f2e8;border-color:#2e6b3a}
+#netlab-root .opt.bad{background:#fbe9e6;border-color:#c8442b}
+#netlab-root .hop{background:#f7f3ea;border:1px solid #e3dccb;color:#1a1a1a}
+#netlab-root .tab{border:1px solid #e3dccb;color:#1a1a1a;background:#fff;font-family:'TsAzer',inherit}
+#netlab-root .tab.on{background:#c8442b;color:#fff;border-color:transparent}
+#netlab-root .go{background:#c8442b;color:#fff}
+#netlab-root .ghost{border:1px solid #e3dccb;color:#1a1a1a;background:#fff}
+#netlab-root .slot{border:1px dashed #c9bfa8}
+#netlab-root .ok{color:#2e6b3a}#netlab-root .bad{color:#c8442b}
+#netlab-root .tabs{display:flex}
+#netlab-root .tab{display:inline-block}
+.gated.pubver.nlview #p-ver{display:none}
+body.gated.nlview .tabs{display:none}
+</style>
 </head>
 <body>
 <header>
@@ -183,6 +205,7 @@ body.gated.pubver #p-acct{display:none}body.gated.pubver #p-ver{display:block}bo
   <div class="row"><button class="btn" id="vgo" data-i="check">افحص</button></div>
   <div id="vres"></div>
 </section>
+<section class="panel" id="p-netlab"><div id="netlab-root"></div></section>
 <section class="panel" id="p-tools">
   <h2 data-i="tt1">أدوات الأمان</h2>
   <div id="toolsBox"></div>
@@ -2339,13 +2362,13 @@ async function aSendCodeAgain(){const em=aEmail;aMsg('');try{const j=await aPost
 $('#aBack').onclick=()=>{aEmail='';clearInterval(aTimer);aMsg(null);aPaint()};$('#aOut').onclick=aOut;
 $('#acctBtn').onclick=()=>{location.hash='#acct'};
 $('#aEm').addEventListener('keydown',e=>{if(e.key=='Enter')aSendCode()});$('#aCode').addEventListener('keydown',e=>{if(e.key=='Enter')aVerify()});
-function gateApply(){const pub=/^#(v=|ver)/.test(location.hash);document.body.classList.toggle('gated',!SES);document.body.classList.toggle('pubver',!SES&&pub);if(!SES&&!pub){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id=='p-acct'))}$('#acctBtn').style.display=SES?'':'none';$('#gateGo').textContent=L=='ar'?'دخول إلى يقظ':'Sign in to Yaqez'}
+function gateApply(){const pub=/^#(v=|ver|netlab)/.test(location.hash);document.body.classList.toggle('gated',!SES);document.body.classList.toggle('pubver',!SES&&pub);if(!SES&&!pub){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id=='p-acct'))}$('#acctBtn').style.display=SES?'':'none';$('#gateGo').textContent=L=='ar'?'دخول إلى يقظ':'Sign in to Yaqez'}
 $('#gateGo').onclick=()=>{location.hash='#acct';gateApply()};document.querySelector('.tabs [data-p=ver]').addEventListener('click',()=>{setTimeout(()=>{if(!SES){if(location.hash!=='#ver')location.hash='#ver';gateApply()}},0)});
 addEventListener('hashchange',gateApply);$('#lang').addEventListener('click',()=>setTimeout(gateApply,0));
 aPaint();gateApply();$('#lang').addEventListener('click',()=>setTimeout(aPaint,0));if(SES)syncPull();
 function setCertPh(){$('#cname').placeholder=L=='ar'?'اسمك بالعربي (للشهادة العربية)':'Your name in Arabic (for the Arabic certificate)';$('#cnameEn').placeholder=L=='ar'?'اسمك بالإنجليزي (للشهادة الإنجليزية)':'Your name in English (for the English certificate)'}
 setCertPh();$('#lang').addEventListener('click',()=>setTimeout(setCertPh,0));
-function hashTab(){let h=location.hash.replace('#','');if(h=='howto')h='how';if(['link','msg','send','quiz','pw','tips','prog','ver','how','acct','tools'].includes(h)){const b=document.querySelector('.tabs button[data-p="'+h+'"]');if(b)b.click();else{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id=='p-'+h))}}}
+function hashTab(){let h=location.hash.replace('#','');if(h=='howto')h='how';if(h.indexOf('netlab')===0)h='netlab';if(['link','msg','send','quiz','pw','tips','prog','ver','how','acct','tools','netlab'].includes(h)){const b=document.querySelector('.tabs button[data-p="'+h+'"]');if(b)b.click();else{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id=='p-'+h))}}}
 addEventListener('hashchange',hashTab);hashTab();
 (function(){
 const TK='yaqez_tools';
@@ -2543,7 +2566,7 @@ plan.forEach((p,i)=>v.appendChild(E('p',(i+1)+'. '+p,'note')));
 const rw=E('div',null,'row');
 const txt='Yaqez | '+(L=='ar'?'تدقيق الأمان':'Security audit')+' | '+yes+'/'+total+'\n'+plan.map((p,i)=>(i+1)+'. '+p).join('\n');
 rw.appendChild(cpb(txt));
-const pb=E('button',tx('print'));pb.id='tAuditPrint';pb.type='button';pb.onclick=()=>window.print();rw.appendChild(pb);
+const pb=E('button',L=='ar'?'حفظ PNG / PDF':'Save PNG / PDF');pb.id='tAuditPrint';pb.type='button';pb.onclick=()=>window.__expDialog(txt);rw.appendChild(pb);
 v.appendChild(rw);out.appendChild(v)};
 const out=E('div');out.id='tAuditOut';b.appendChild(out);
 draw();b.appendChild(backBtn())}
@@ -2699,7 +2722,7 @@ rw.appendChild(cb);rw.appendChild(lb);cd.appendChild(rw);body.appendChild(cd);if
 const rw2=E('div',null,'row');
 const txt='Yaqez | '+s.n[L]+'\n'+s.steps.map((x,i)=>(done[sid+':'+i]?'[x] ':'[ ] ')+(i+1)+'. '+x.L[L]).join('\n');
 rw2.appendChild(cpb(txt));
-const pb=E('button',tx('print'));pb.type='button';pb.onclick=()=>window.print();rw2.appendChild(pb);
+const pb=E('button',L=='ar'?'حفظ PNG / PDF':'Save PNG / PDF');pb.type='button';pb.onclick=()=>window.__expDialog(txt);rw2.appendChild(pb);
 body.appendChild(rw2);
 body.dataset.dn=dn;body.dataset.n=s.steps.length};
 drawTabs();drawBody();b.appendChild(backBtn())}}
@@ -2807,6 +2830,282 @@ const openTool=()=>{const m=location.hash.match(/^#tools-([a-z]+)$/);if(!m)retur
 window.addEventListener('hashchange',openTool);
 menu();setTimeout(openTool,300);
 window.__t2={menu,TOOLS,open:(id)=>{const g=TOOLS.find(x=>x.id===id);if(g)g.f()},tget};
+(function(){
+
+// ---- feature 236: branded PNG/PDF export engine (replaces every print flow)
+const S3=(a,e)=>L=='ar'?a:e;
+function b64ToU8(b64){const s=atob(b64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function u8ToB64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function dl(url,name){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function expCanvas(title,lines){return new Promise(res=>{const W=1080,pad=64;const cv=document.createElement('canvas');
+const isAr=s=>/[\u0600-\u06FF]/.test(s);
+const cx0=cv.getContext('2d');cx0.font='30px TsAzer, sans-serif';
+const wrapped=[];lines.forEach(ln=>{const s=String(ln);if(!s.trim()){wrapped.push('');return}
+let cur='';s.split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(cx0.measureText(t).width>W-2*pad&&cur){wrapped.push(cur);cur=w}else cur=t});wrapped.push(cur)});
+const lineH=48,headH=200,footH=100;const H=headH+wrapped.length*lineH+footH+pad;
+cv.width=W;cv.height=H;const cx=cv.getContext('2d');
+cx.fillStyle='#f7f3ea';cx.fillRect(0,0,W,H);
+cx.fillStyle='#c8442b';cx.fillRect(0,0,W,14);
+const drawText=()=>{
+cx.fillStyle='#1a1a1a';cx.font='46px RqAJ, TsAzer, sans-serif';cx.textBaseline='alphabetic';
+const ar=isAr(title);cx.direction=ar?'rtl':'ltr';cx.textAlign=ar?'right':'left';
+cx.fillText(title,ar?W-pad:pad,120);
+cx.font='30px TsAzer, sans-serif';cx.fillStyle='#1a1a1a';
+wrapped.forEach((ln,i)=>{const y=headH+pad-40+i*lineH;if(!ln)return;const a=isAr(ln);cx.direction=a?'rtl':'ltr';cx.textAlign=a?'right':'left';cx.fillText(ln,a?W-pad:pad,y)});
+cx.strokeStyle='#e3dccb';cx.beginPath();cx.moveTo(pad,H-70);cx.lineTo(W-pad,H-70);cx.stroke();
+cx.fillStyle='#6b6258';cx.font='24px TsAzer, sans-serif';cx.direction='ltr';cx.textAlign='center';
+cx.fillText('Yaqez · sarmad.qd.je/yaqez',W/2,H-32);
+res(cv)};
+const img=new Image();
+img.onload=()=>{const s=64;const ar=isAr(title);cx.drawImage(img,ar?W-pad-s:pad,64,s,s);drawText()};
+img.onerror=()=>drawText();
+const src=(document.querySelector('img.lg')||{}).src||'';
+if(src)img.src=src;else drawText();
+setTimeout(()=>{if(!cv.height){} },0)})}
+function expPdf(cv){const pageH=Math.floor(cv.width*297/210);const n=Math.ceil(cv.height/pageH);const pages=[];
+for(let i=0;i<n;i++){const pc=document.createElement('canvas');pc.width=cv.width;pc.height=Math.min(pageH,cv.height-i*pageH);
+const px=pc.getContext('2d');px.fillStyle='#f7f3ea';px.fillRect(0,0,pc.width,pc.height);
+px.drawImage(cv,0,i*pageH,cv.width,pc.height,0,0,cv.width,pc.height);
+const du=pc.toDataURL('image/jpeg',0.92).split(',')[1];pages.push({w:pc.width,h:pc.height,jpeg:b64ToU8(du)})}
+const enc=new TextEncoder();const parts=[];let pos=0;
+const add=s=>{const b=typeof s==='string'?enc.encode(s):s;parts.push(b);pos+=b.length};
+const offs={};add('%PDF-1.4\n');
+const obj=(nm,s)=>{offs[nm]=pos;add(nm+' 0 obj\n'+s+'\nendobj\n')};
+const kids=pages.map((p,i)=>(3+3*i)+' 0 R').join(' ');
+obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+obj(2,'<< /Type /Pages /Kids ['+kids+'] /Count '+pages.length+' >>');
+pages.forEach((p,i)=>{const pg=3+3*i,ct=4+3*i,im=5+3*i;
+const pw=595,ph=Math.round(595*p.h/p.w);
+obj(pg,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Im '+im+' 0 R >> >> /Contents '+ct+' 0 R >>');
+const stream='q\n'+pw+' 0 0 '+ph+' 0 0 cm\n/Im Do\nQ\n';
+obj(ct,'<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
+offs[im]=pos;add(im+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+p.w+' /Height '+p.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.jpeg.length+' >>\nstream\n');
+add(p.jpeg);add('\nendstream\nendobj\n')});
+const xref=pos;const total=2+3*pages.length;
+add('xref\n0 '+(total+1)+'\n0000000000 65535 f \n');
+for(let i=1;i<=total;i++)add(String(offs[i]).padStart(10,'0')+' 00000 n \n');
+add('trailer\n<< /Size '+(total+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+return new Blob(parts,{type:'application/pdf'})}
+window.__expDialog=function(txt,title){title=title||('Yaqez '+(L=='ar'?'تقرير':'report'));
+const old=document.getElementById('expOv');if(old)old.remove();
+const ov=document.createElement('div');ov.id='expOv';ov.style.cssText='position:fixed;inset:0;background:#1a1a1a88;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+const card=document.createElement('div');card.style.cssText='background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:420px;width:100%';
+card.innerHTML='<h3 style="margin:0 0 6px">'+title+'</h3>';
+const msg=document.createElement('p');msg.className='note';msg.id='expMsg';msg.textContent=L=='ar'?'الملف بيتجهز على جهازك.':'The file is built on your device.';card.appendChild(msg);
+const rw=document.createElement('div');rw.className='row';
+const bPng=document.createElement('button');bPng.className='btn';bPng.id='expPng';bPng.textContent=L=='ar'?'حفظ PNG':'Save PNG';
+const bPdf=document.createElement('button');bPdf.className='btn';bPdf.id='expPdf';bPdf.textContent=L=='ar'?'حفظ PDF':'Save PDF';
+const bX=document.createElement('button');bX.id='expCancel';bX.textContent=L=='ar'?'إلغاء':'Cancel';
+rw.appendChild(bPng);rw.appendChild(bPdf);rw.appendChild(bX);card.appendChild(rw);ov.appendChild(card);document.body.appendChild(ov);
+bX.onclick=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)ov.remove()};
+let p=null;const build=()=>p||(p=expCanvas(title,txt.split('\n')));
+bPng.onclick=async()=>{msg.textContent='...';const cv=await build();dl(cv.toDataURL('image/png'),'yaqez-report.png');msg.textContent=L=='ar'?'اتنزّل.':'Downloaded.'};
+bPdf.onclick=async()=>{msg.textContent='...';const cv=await build();const bl=expPdf(cv);const u=URL.createObjectURL(bl);dl(u,'yaqez-report.pdf');setTimeout(()=>URL.revokeObjectURL(u),4000);msg.textContent=L=='ar'?'اتنزّل.':'Downloaded.'}}
+
+// ---- feature 230: export all local data as a JSON file
+function dumpTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('تصدير كل بياناتك','Export all your data')));
+b.appendChild(E('p',S3('كل تقدمك وإعداداتك في المعمل والأدوات في ملف JSON واحد ينزل على جهازك. بيانات الدخول مش ضمن الملف.','All your lab and tool progress and settings in one JSON file saved to your device. Sign-in data is not included.'),'note'));
+const rw=E('div',null,'row');const go=E('button',S3('نزّل الملف','Download the file'),'btn');go.id='tDumpGo';go.type='button';rw.appendChild(go);b.appendChild(rw);
+const out=E('p',null,'note');out.id='tDumpOut';b.appendChild(out);
+go.onclick=()=>{const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf('yaqez_')===0&&k!=='yaqez_ses'){try{data[k]=JSON.parse(localStorage.getItem(k))}catch(e){data[k]=localStorage.getItem(k)}}}
+const payload={app:'yaqez',v:1,at:new Date().toISOString(),data};
+const bl=new Blob([JSON.stringify(payload,null,1)],{type:'application/json'});const u=URL.createObjectURL(bl);dl(u,'yaqez-data.json');setTimeout(()=>URL.revokeObjectURL(u),4000);
+out.textContent=S3('اتنزّل. فيه ','Downloaded. It holds ')+Object.keys(data).length+S3(' مفتاح.',' keys.')};
+b.appendChild(backBtn())}
+
+// ---- feature 231: import/restore from the JSON file
+function loadTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('استرجاع بياناتك من ملف','Restore your data from a file')));
+b.appendChild(E('p',S3('اختار ملف yaqez-data.json اللي نزّلته قبل كده. البيانات الحالية هتتبدل.','Pick the yaqez-data.json file you downloaded before. Current data will be replaced.'),'note'));
+const fi=E('input');fi.id='tLoadFile';fi.type='file';fi.accept='application/json,.json';b.appendChild(fi);
+const out=E('p',null,'note');out.id='tLoadOut';b.appendChild(out);
+fi.onchange=async()=>{const f=fi.files[0];if(!f)return;
+try{const j=JSON.parse(await f.text());
+if(!j||j.app!=='yaqez'||!j.data||typeof j.data!=='object'){out.textContent=S3('الملف ده مش نسخة يقظ صالحة، ومفيش حاجة اتغيّرت.','This is not a valid Yaqez backup. Nothing changed.');return}
+const keys=Object.keys(j.data).filter(k=>/^yaqez_[a-z0-9_]+$/.test(k)&&k!=='yaqez_ses');
+keys.forEach(k=>localStorage.setItem(k,typeof j.data[k]==='string'?j.data[k]:JSON.stringify(j.data[k])));
+out.textContent=S3('اترجعت ','Restored ')+keys.length+S3(' مفتاح. افتح المعمل والأدوات هتلاقي كل حاجة زي ما كانت.',' keys. Open the lab and tools and everything will be as it was.');
+try{window.__t2.menu()}catch(e){}}catch(e){out.textContent=S3('مش قادر يقرا الملف.','Could not read the file.')}};
+b.appendChild(backBtn())}
+
+// ---- crypto helpers (features 232, 233)
+async function kdfKey(pass,salt){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:120000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encStr(pass,text){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+const k=await kdfKey(pass,salt);const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(text));
+return 'YQZ1.'+u8ToB64(salt)+'.'+u8ToB64(iv)+'.'+u8ToB64(new Uint8Array(ct))}
+async function decStr(pass,s){const p=String(s).trim().split('.');if(p.length!==4||p[0]!=='YQZ1')throw 0;
+const k=await kdfKey(pass,b64ToU8(p[1]));const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToU8(p[2])},k,b64ToU8(p[3]));
+return new TextDecoder().decode(pt)}
+
+// ---- feature 232: encrypted notes vault
+const VK='yaqez_vault';let VP=null,VC=[];
+function vaultSave(){return encStr(VP,JSON.stringify(VC)).then(s=>{try{localStorage.setItem(VK,s)}catch(e){}})}
+function vaultTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('خزنة الملاحظات المشفرة','Encrypted notes vault')));
+const has=!!localStorage.getItem(VK);
+const wrap=E('div');wrap.id='tVault';b.appendChild(wrap);
+const drawLock=()=>{wrap.textContent='';
+wrap.appendChild(E('p',has?S3('اكتب كلمة سر الخزنة علشان تفتحها. لو نسيتها مفيش استرجاع — التشفير حقيقي.','Type the vault passphrase to open it. If you forget it there is no recovery, the encryption is real.'):S3('اعمل كلمة سر قوية للخزنة. مش بتتحفظ ولا بتتبعت في أي مكان.','Create a strong vault passphrase. It is never stored or sent anywhere.'),'note'));
+const inp=E('input');inp.id='tVaultPw';inp.type='password';inp.autocomplete='off';inp.className='ltr';inp.dir='ltr';inp.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';wrap.appendChild(inp);
+const rw=E('div',null,'row');const go=E('button',has?S3('افتح الخزنة','Open the vault'):S3('اعمل الخزنة','Create the vault'),'btn');go.id='tVaultGo';go.type='button';rw.appendChild(go);wrap.appendChild(rw);
+const msg=E('p',null,'note');msg.id='tVaultMsg';wrap.appendChild(msg);
+go.onclick=async()=>{const pw=inp.value;if(!pw||pw.length<6){msg.textContent=S3('كلمة السر 6 حروف على الأقل.','At least 6 characters.');return}
+msg.textContent='...';
+if(has){try{VC=JSON.parse(await decStr(pw,localStorage.getItem(VK)));VP=pw;drawOpen()}catch(e){msg.textContent=S3('كلمة السر غلط أو البيانات اتلخبطت.','Wrong passphrase or corrupted data.')}}
+else{VP=pw;VC=[];await vaultSave();drawOpen()}}};
+const drawOpen=()=>{wrap.textContent='';
+const bar=E('div',null,'row');const lock=E('button',S3('اقفل الخزنة','Lock the vault'));lock.id='tVaultLock';lock.type='button';lock.onclick=()=>{VP=null;VC=[];vaultTool()};bar.appendChild(lock);wrap.appendChild(bar);
+const list=E('div');list.id='tVaultList';wrap.appendChild(list);
+VC.forEach((n,i)=>{const cd=E('div',null,'card');cd.appendChild(E('p',n.t,null,'margin:0 0 4px;font-weight:700'));cd.appendChild(E('p',n.b,'note'));
+const del=E('button',S3('امسح','Delete'));del.type='button';del.dataset.i=i;del.onclick=async()=>{VC.splice(i,1);await vaultSave();drawOpen()};cd.appendChild(del);list.appendChild(cd)});
+if(!VC.length)list.appendChild(E('p',S3('الخزنة فاضية. ضيف أول ملاحظة.','The vault is empty. Add your first note.'),'note'));
+const ti=E('input');ti.id='tVaultTitle';ti.type='text';ti.placeholder=S3('عنوان','Title');ti.autocomplete='off';ti.style.cssText='width:100%;box-sizing:border-box;margin-top:8px;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';wrap.appendChild(ti);
+const ta=E('textarea');ta.id='tVaultBody';ta.rows=3;ta.placeholder=S3('الملاحظة...','The note...');ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';wrap.appendChild(ta);
+const rw2=E('div',null,'row');const add=E('button',S3('ضيف وشفّر','Add and encrypt'),'btn');add.id='tVaultAdd';add.type='button';rw2.appendChild(add);wrap.appendChild(rw2);
+add.onclick=async()=>{const t=ti.value.trim(),b2=ta.value.trim();if(!t&&!b2)return;VC.push({t:t||S3('ملاحظة','Note'),b:b2});await vaultSave();drawOpen()}};
+if(VP)drawOpen();else drawLock();
+b.appendChild(backBtn())}
+
+// ---- feature 233: local text encrypt/decrypt
+function cryptTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('شفّر نص وفك تشفيره','Encrypt and decrypt text')));
+b.appendChild(E('p',S3('شفّر أي نص بكلمة سر وابعت النص المشفر في أي مكان. اللي معاه كلمة السر بس هو اللي يقدر يقراه. كل حاجة على جهازك.','Encrypt any text with a passphrase and send the ciphertext anywhere. Only whoever has the passphrase can read it. Everything stays on your device.'),'note'));
+const ta=E('textarea');ta.id='tCryptIn';ta.rows=4;ta.placeholder=S3('النص أو النص المشفر...','Text or ciphertext...');ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(ta);
+const pw=E('input');pw.id='tCryptPw';pw.type='password';pw.placeholder=S3('كلمة السر','Passphrase');pw.autocomplete='off';pw.className='ltr';pw.dir='ltr';pw.style.cssText='width:100%;box-sizing:border-box;margin:8px 0;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(pw);
+const rw=E('div',null,'row');
+const be=E('button',S3('شفّر','Encrypt'),'btn');be.id='tCryptEnc';be.type='button';
+const bd=E('button',S3('فك التشفير','Decrypt'));bd.id='tCryptDec';bd.type='button';
+rw.appendChild(be);rw.appendChild(bd);b.appendChild(rw);
+const out=E('p',null,'verdict');out.id='tCryptOut';out.style.cssText='word-break:break-all;direction:ltr;text-align:left';b.appendChild(out);
+const msg=E('p',null,'note');msg.id='tCryptMsg';b.appendChild(msg);
+be.onclick=async()=>{if(!ta.value||!pw.value){msg.textContent=S3('اكتب النص وكلمة السر.','Enter the text and the passphrase.');return}
+msg.textContent='...';try{const s=await encStr(pw.value,ta.value);out.textContent=s;msg.textContent='';
+const rw2=E('div',null,'row');rw2.appendChild(cpb(s));msg.appendChild(rw2)}catch(e){msg.textContent=S3('حصل خطأ.','Something went wrong.')}};
+bd.onclick=async()=>{if(!ta.value||!pw.value){msg.textContent=S3('الصق النص المشفر واكتب كلمة السر.','Paste the ciphertext and enter the passphrase.');return}
+msg.textContent='...';try{const s=await decStr(pw.value,ta.value);out.textContent=s;out.style.direction=isRTL(s)?'rtl':'ltr';out.style.textAlign=isRTL(s)?'right':'left';msg.textContent=''}catch(e){out.textContent='';msg.textContent=S3('فك التشفير فشل: كلمة السر غلط أو النص اتغيّر.','Decryption failed: wrong passphrase or altered ciphertext.')}};
+b.appendChild(backBtn())}
+function isRTL(s){return /[\u0600-\u06FF]/.test(s)}
+
+// ---- feature 234: file metadata cleaner (strip EXIF, download clean copy)
+function stripTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('منضّف بيانات الصور المخفية','Photo metadata cleaner')));
+b.appendChild(E('p',S3('يمسح بيانات EXIF (المكان والجهاز والوقت) من صورة JPEG ويديك نسخة نظيفة تنزلها. الصورة بتتعالج على جهازك بس.','Removes EXIF data (location, device, time) from a JPEG and gives you a clean copy to download. The photo is processed on your device only.'),'note'));
+const fi=E('input');fi.id='tStripFile';fi.type='file';fi.accept='image/jpeg,image/jpg';b.appendChild(fi);
+const out=E('div');out.id='tStripOut';b.appendChild(out);
+fi.onchange=async()=>{const f=fi.files[0];if(!f)return;out.textContent='';
+try{
+const buf=await f.arrayBuffer();
+let r={};try{r=exifParse(buf)||{}}catch(e){r={err:'parse'}}
+const had=!!(r&&(r.make||r.model||r.lat||r.lng||r.date));
+const url=URL.createObjectURL(new Blob([buf]));
+const img=new Image();
+img.onload=()=>{const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+const cx=cv.getContext('2d');cx.drawImage(img,0,0);
+cv.toBlob(bl=>{URL.revokeObjectURL(url);
+const v=E('div');verdict(v,0);
+v.appendChild(E('div',had?S3('البيانات المخفية اتمسحت.','The hidden data was removed.'):S3('الصورة أصلًا مفيهاش بيانات مخفية، بس عملناها نسخة نظيفة برضه.','The photo had no hidden data, but we made a clean copy anyway.'),'verdict'));
+if(had){if(r.make||r.model)v.appendChild(E('p',S3('كان فيها: جهاز ','It held: device ')+((r.make||'')+' '+(r.model||'')).trim(),'note'));
+if(r.lat)v.appendChild(E('p',S3('كان فيها إحداثيات GPS — اتمسحت.','It held GPS coordinates — now removed.'),'note'))}
+const rw=E('div',null,'row');const db=E('button',S3('نزّل النسخة النظيفة','Download the clean copy'),'btn');db.id='tStripDl';db.type='button';
+db.onclick=()=>{const u2=URL.createObjectURL(bl);dl(u2,'clean-'+f.name);setTimeout(()=>URL.revokeObjectURL(u2),4000)};
+rw.appendChild(db);v.appendChild(rw);out.appendChild(v)},'image/jpeg',0.95)};
+img.onerror=()=>{out.appendChild(E('p',S3('مش قادر يقرا الصورة.','Could not read the image.'),'note'))};
+img.src=url;
+}catch(e){out.appendChild(E('p',S3('حصل خطأ أثناء المعالجة. جرّب صورة JPEG تانية.','Something went wrong while processing. Try another JPEG.'),'note'))}};
+b.appendChild(backBtn())}
+
+// ---- feature 235: QR safety generator
+function qrTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('مولّد QR الآمن','Safe QR generator')));
+b.appendChild(E('p',S3('اعمل QR للينك بتاعك أو لشبكة الواي فاي بدل ما تستخدم مواقع غريبة. التوليد على جهازك.','Make a QR for your own link or Wi-Fi instead of using strange websites. Generated on your device.'),'note'));
+const mode=E('select');mode.id='tQrMode';[S3('لينك أو نص','Link or text'),S3('واي فاي','Wi-Fi')].forEach((m,i)=>{const o=E('option',m);o.value=i;mode.appendChild(o)});mode.style.cssText='width:100%;box-sizing:border-box;margin-bottom:8px;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(mode);
+const inp=E('input');inp.id='tQrIn';inp.type='text';inp.placeholder='https://...';inp.autocomplete='off';inp.className='ltr';inp.dir='ltr';inp.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(inp);
+const wf=E('div',null,null,'display:none;margin-top:8px');
+const ss=E('input');ss.id='tQrSsid';ss.type='text';ss.placeholder='SSID';ss.autocomplete='off';ss.className='ltr';ss.dir='ltr';ss.style.cssText='width:100%;box-sizing:border-box;margin-bottom:8px;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';wf.appendChild(ss);
+const ps=E('input');ps.id='tQrPass';ps.type='text';ps.placeholder=S3('كلمة سر الشبكة','Network password');ps.autocomplete='off';ps.className='ltr';ps.dir='ltr';ps.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';wf.appendChild(ps);
+b.appendChild(wf);
+mode.onchange=()=>{const w=mode.value==='1';wf.style.display=w?'':'none';inp.style.display=w?'none':''};
+const rw=E('div',null,'row');const go=E('button',S3('ولّد','Generate'),'btn');go.id='tQrGo';go.type='button';rw.appendChild(go);b.appendChild(rw);
+const out=E('div');out.id='tQrOut';b.appendChild(out);
+const escW=s=>String(s).replace(/([\\;,:"])/g,'\\$1');
+go.onclick=()=>{let data;
+if(mode.value==='1'){if(!ss.value.trim())return;data='WIFI:T:WPA;S:'+escW(ss.value.trim())+';P:'+escW(ps.value)+';;'}
+else{if(!inp.value.trim())return;data=inp.value.trim()}
+out.textContent='';
+try{const q=qrcode(0,'M');q.addData(data);q.make();const du=q.createDataURL(6,4);
+const im=E('img');im.id='tQrImg';im.alt='QR';im.style.cssText='width:230px;image-rendering:pixelated;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px';out.appendChild(im);
+let png=du;let qdone=false;
+const toPng=()=>{if(qdone)return;qdone=true;try{const sc=4;const cv=document.createElement('canvas');cv.width=im.naturalWidth*sc;cv.height=im.naturalHeight*sc;const cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;cx.drawImage(im,0,0,cv.width,cv.height);png=cv.toDataURL('image/png');im.src=png}catch(e){}};
+im.onload=toPng;im.src=du;
+const rw2=E('div',null,'row');const db=E('button',S3('نزّل PNG','Download PNG'),'btn');db.id='tQrDl';db.type='button';db.onclick=()=>dl(png,'yaqez-qr.png');rw2.appendChild(db);out.appendChild(rw2);
+out.appendChild(E('p',S3('نصيحة: امسح أي QR في الشارع بعينك الأول — اللينك اللي بيطلع اتأكد منه قبل ما تفتحه.','Tip: before opening what a street QR shows, read the link and check it.'),'note'))}catch(e){out.appendChild(E('p',S3('النص طويل أو فيه مشكلة. جرّب نص أقصر.','The text is too long or invalid. Try a shorter one.'),'note'))}};
+b.appendChild(backBtn())}
+
+// ---- feature 237: portal-wide search
+function searchTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('ابحث في البوابة','Search the portal')));
+b.appendChild(E('p',S3('ابحث بالعربي أو الإنجليزي في كل الأدوات والصفحات.','Search in Arabic or English across every tool and page.'),'note'));
+const inp=E('input');inp.id='tSearchIn';inp.type='search';inp.placeholder=S3('اكتب كلمة...','Type a word...');inp.autocomplete='off';inp.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(inp);
+const out=E('div');out.id='tSearchOut';b.appendChild(out);
+const pages=[{p:'link',t:S3('فاحص الروابط','Link checker')},{p:'msg',t:S3('فاحص الرسائل','Message checker')},{p:'send',t:S3('فاحص المرسل','Sender checker')},{p:'quiz',t:S3('تدريب النصب','Scam training')},{p:'pw',t:S3('كلمة السر','Password')},{p:'tips',t:S3('قائمة الأمان','Safety checklist')},{p:'prog',t:S3('تقدمي','Progress')},{p:'how',t:S3('كيفية الاستخدام','How to use')},{p:'adv',t:S3('الاختبار المتقدم','Advanced assessment')},{p:'lab',t:S3('معمل التدريب','Training lab')},{p:'ver',t:S3('تحقق من شهادة','Verify a certificate')}];
+const draw=()=>{const q2=inp.value.trim().toLowerCase();out.textContent='';if(q2.length<2)return;let n=0;
+window.__t2.TOOLS.forEach(g=>{const hay=(g.n.ar+' '+g.n.en+' '+g.d.ar+' '+g.d.en).toLowerCase();
+if(hay.includes(q2)){n++;const bt=E('button',g.n[L],'opt');bt.type='button';bt.dataset.t=g.id;bt.style.cssText='display:block;width:100%;text-align:start;margin:6px 0';bt.onclick=()=>g.f();out.appendChild(bt)}});
+pages.forEach(pg=>{if(pg.t.toLowerCase().includes(q2)){n++;const bt=E('button',pg.t,'opt');bt.type='button';bt.style.cssText='display:block;width:100%;text-align:start;margin:6px 0';
+bt.onclick=()=>{const tb=document.querySelector('.tabs button[data-p="'+pg.p+'"]');if(tb)tb.click()};out.appendChild(bt)}});
+if(!n)out.appendChild(E('p',S3('مفيش نتايج.','No results.'),'note'))};
+inp.oninput=draw;b.appendChild(backBtn())}
+
+// ---- feature 238: accessibility pack
+const A11YK='yaqez_a11y';
+function a11yGet(){try{return JSON.parse(localStorage.getItem(A11YK)||'{}')}catch(e){return{}}}
+function a11yApply(){const a=a11yGet();let st=document.getElementById('a11yCss');
+if(!st){st=document.createElement('style');st.id='a11yCss';document.head.appendChild(st)}
+let css='';
+if(a.rm)css+='*{animation:none!important;transition:none!important;scroll-behavior:auto!important}';
+if(a.big)css+='button,input,select,textarea,label{min-height:48px;font-size:1.12em!important}.tabs button{padding:12px 18px}';
+if(a.hc)css+=':root{--bg:#ffffff!important;--bg2:#f4f4f4!important;--fg:#000000!important;--muted:#333333!important;--line:#777777!important;--accent:#8f1d0a!important}';
+st.textContent=css;document.body.classList.toggle('a11y-big',!!a.big)}
+function a11yTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('سهولة الوصول','Accessibility')));
+b.appendChild(E('p',S3('خيارات بتتطبق فورًا وبتتحفظ على جهازك.','Options that apply at once and are saved on your device.'),'note'));
+const opts=[['rm',S3('تقليل الحركة (إيقاف الأنيميشن)','Reduce motion (stop animations)')],['big',S3('أزرار ونصوص أكبر','Bigger buttons and text')],['hc',S3('تباين أعلى (وضع فاتح)','Higher contrast (light mode)')]];
+const a=a11yGet();
+opts.forEach(o=>{const rw=E('div',null,'row');const cb=E('input');cb.type='checkbox';cb.checked=!!a[o[0]];cb.id='tA11y-'+o[0];
+cb.onchange=()=>{a[o[0]]=cb.checked;try{localStorage.setItem(A11YK,JSON.stringify(a))}catch(e){}a11yApply()};
+const lb=E('label',o[1]);lb.htmlFor=cb.id;lb.style.cssText='flex:1;cursor:pointer';rw.appendChild(cb);rw.appendChild(lb);b.appendChild(rw)});
+b.appendChild(E('p',S3('لو عندك ملاحظة وصول معينة، ابعتها لنا من صفحة حسابي.','If you have a specific accessibility need, send it from the account page.'),'note'));
+b.appendChild(backBtn())}
+
+// ---- feature 239: offline copy download
+function offTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('نسخة أوفلاين من البوابة','Offline copy of the portal')));
+b.appendChild(E('p',S3('نزّل البوابة كلها كملف واحد يشتغل من غير نت. المحتوى والأدوات اللي على جهازك هتشتغل، لكن تسجيل الدخول والتحقق من الشهادات محتاجين نت لحظة الاستخدام.','Download the whole portal as one file that works without internet. On-device content and tools work; sign-in and certificate checks need a connection at the moment of use.'),'note'));
+const rw=E('div',null,'row');const go=E('button',S3('نزّل النسخة','Download the copy'),'btn');go.id='tOffGo';go.type='button';rw.appendChild(go);b.appendChild(rw);
+const out=E('p',null,'note');out.id='tOffOut';b.appendChild(out);
+go.onclick=()=>{const html='<!doctype html>\n'+document.documentElement.outerHTML;
+const bl=new Blob([html],{type:'text/html;charset=utf-8'});const u=URL.createObjectURL(bl);dl(u,'yaqez-offline.html');setTimeout(()=>URL.revokeObjectURL(u),4000);
+out.textContent=S3('اتنزّلت. افتحها من الملفات في أي وقت.','Downloaded. Open it from your files anytime.')};
+b.appendChild(backBtn())}
+
+// ---- register and boot (pack 4)
+window.__t2.TOOLS.push(
+{id:'dump',n:{ar:'تصدير كل بياناتك',en:'Export all your data'},d:{ar:'ملف JSON واحد فيه كل تقدمك وإعداداتك.',en:'One JSON file with all your progress and settings.'},f:dumpTool},
+{id:'load',n:{ar:'استرجاع بياناتك',en:'Restore your data'},d:{ar:'رجّع نسختك من ملف التصدير.',en:'Restore your backup from the export file.'},f:loadTool},
+{id:'vault',n:{ar:'خزنة الملاحظات المشفرة',en:'Encrypted notes vault'},d:{ar:'ملاحظات مشفرة بكلمة سر، مفيش استرجاع بدونها.',en:'Passphrase-encrypted notes. No recovery without it.'},f:vaultTool},
+{id:'crypt',n:{ar:'شفّر نص وفك تشفيره',en:'Encrypt and decrypt text'},d:{ar:'شفّر رسالة وابعتها بأمان في أي مكان.',en:'Encrypt a message and send it safely anywhere.'},f:cryptTool},
+{id:'strip',n:{ar:'منضّف بيانات الصور',en:'Photo metadata cleaner'},d:{ar:'امسح المكان والجهاز من صورك قبل النشر.',en:'Remove location and device data before posting.'},f:stripTool},
+{id:'qr',n:{ar:'مولّد QR الآمن',en:'Safe QR generator'},d:{ar:'اعمل QR للينك أو الواي فاي على جهازك.',en:'Make a QR for a link or Wi-Fi on your device.'},f:qrTool},
+{id:'search',n:{ar:'ابحث في البوابة',en:'Search the portal'},d:{ar:'لاقي أي أداة أو صفحة بسرعة.',en:'Find any tool or page fast.'},f:searchTool},
+{id:'a11y',n:{ar:'سهولة الوصول',en:'Accessibility'},d:{ar:'حركة أقل، أزرار أكبر، تباين أعلى.',en:'Less motion, bigger buttons, higher contrast.'},f:a11yTool},
+{id:'off',n:{ar:'نسخة أوفلاين',en:'Offline copy'},d:{ar:'نزّل البوابة كملف واحد يشتغل من غير نت.',en:'Download the portal as one file that works offline.'},f:offTool}
+);
+window.__t2.menu();
+a11yApply();
+
+})();
 })();
 (function(){
 if(!window.__t2)return;
@@ -2951,7 +3250,7 @@ out.textContent='';const txt=make(vals,S3);const v=E('div');verdict(v,0);
 v.appendChild(E('div',S3('خطتك جاهزة','Your plan is ready'),'verdict'));
 const pre=E('pre',txt,null,'white-space:pre-wrap;font:inherit;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px;word-break:break-word');pre.id='tBText';v.appendChild(pre);
 const rw3=E('div',null,'row');const c=cpb(txt);c.id='tBCopy';rw3.appendChild(c);
-const pb=E('button',t3('print'));pb.type='button';pb.onclick=()=>window.print();rw3.appendChild(pb);v.appendChild(rw3);out.appendChild(v)};
+const pb=E('button',L=='ar'?'حفظ PNG / PDF':'Save PNG / PDF');pb.type='button';pb.onclick=()=>window.__expDialog(txt);rw3.appendChild(pb);v.appendChild(rw3);out.appendChild(v)};
 b.appendChild(backBtn())}}
 
 // ---- tool 213: backup plan builder (3-2-1)
@@ -3026,7 +3325,7 @@ const txt=S3('اتفاق الأمان الرقمي للعيلة','Family digital
 out.textContent='';const v=E('div');verdict(v,0);v.appendChild(E('div',S3('الاتفاق جاهز','The agreement is ready'),'verdict'));
 v.appendChild(E('pre',txt,null,'white-space:pre-wrap;font:inherit;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:12px'));
 const rw3=E('div',null,'row');const c=cpb(txt);c.id='tFamCopy';rw3.appendChild(c);
-const pb=E('button',t3('print'));pb.type='button';pb.onclick=()=>window.print();rw3.appendChild(pb);v.appendChild(rw3);out.appendChild(v)};
+const pb=E('button',L=='ar'?'حفظ PNG / PDF':'Save PNG / PDF');pb.type='button';pb.onclick=()=>window.__expDialog(txt);rw3.appendChild(pb);v.appendChild(rw3);out.appendChild(v)};
 b.appendChild(backBtn())}
 
 // ---- compact scenario-plan renderer clone (tools 216, 219)
@@ -3045,7 +3344,7 @@ rw.appendChild(cb);rw.appendChild(lb);cd.appendChild(rw);body.appendChild(cd)});
 const rw2=E('div',null,'row');
 const txt='Yaqez | '+s.n[L]+'\n'+s.steps.map((x,i)=>(done[sid+':'+i]?'[x] ':'[ ] ')+(i+1)+'. '+x.L[L]).join('\n');
 rw2.appendChild(cpb(txt));
-const pb=E('button',t3('print'));pb.type='button';pb.onclick=()=>window.print();rw2.appendChild(pb);
+const pb=E('button',L=='ar'?'حفظ PNG / PDF':'Save PNG / PDF');pb.type='button';pb.onclick=()=>window.__expDialog(txt);rw2.appendChild(pb);
 body.appendChild(rw2)};
 drawTabs();drawBody();b.appendChild(backBtn())}}
 
@@ -3401,6 +3700,182 @@ window.__t2.menu();
 
 
 })();
+</script>
+<script>
+/* netlab renderer: included verbatim, unmodified */
+/* Yaqez private labs renderer (netintro). No dependencies.
+   Gate: #netlab=CODE -> POST {WORKER}/netlab/verify {code} -> {ok,exp,lab?}
+   Payload: window.NETLAB_PAYLOAD or window.NETLAB_PAYLOAD_URL (JSON, same shape as netlab-payload.json). */
+(function () {
+  var WORKER = 'https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
+  var LANG = (navigator.language || 'ar').slice(0, 2) === 'en' ? 'en' : 'ar';
+  var P = null, ST = {};
+  var CSS = '.nl{--c:var(--card,#141c2f);--f:var(--fg,#e8eefc);--a:var(--accent,#34c3ff);color:var(--f);background:var(--bg,#0b1220);padding:16px;max-width:860px;margin:0 auto;line-height:1.7;font-family:system-ui,sans-serif}' +
+    '.nl h2{font-size:22px;margin:0 0 4px}.nl .sub{color:#93a4c4;font-size:14px;margin:0 0 14px}' +
+    '.nl .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.nl .tab{padding:8px 14px;border-radius:99px;border:1px solid #ffffff26;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}' +
+    '.nl .tab.on{background:var(--a);color:#04121f;font-weight:700;border-color:transparent}' +
+    '.nl .card{background:var(--c);border:1px solid #ffffff14;border-radius:16px;padding:16px;margin-bottom:12px}' +
+    '.nl .q{font-weight:700;margin-bottom:8px}.nl .mono{font-family:ui-monospace,monospace;direction:ltr;text-align:left;white-space:pre-wrap;background:#00000055;border-radius:10px;padding:10px;font-size:13px;overflow:auto}' +
+    '.nl .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.nl input{background:#00000033;border:1px solid #ffffff33;color:inherit;border-radius:10px;padding:9px 12px;font:inherit;width:130px;direction:ltr}' +
+    '.nl .go{background:var(--a);color:#04121f;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}.nl .ghost{background:none;border:1px solid #ffffff33;color:inherit;border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer}' +
+    '.nl .opt{display:block;width:100%;text-align:start;background:#00000022;border:1px solid #ffffff22;color:inherit;border-radius:12px;padding:10px 12px;margin:6px 0;font:inherit;cursor:pointer}' +
+    '.nl .opt.ok{border-color:#38d39f;background:#38d39f22}.nl .opt.bad{border-color:#ff6b6b;background:#ff6b6b22}' +
+    '.nl .hop{display:inline-block;background:#00000033;border:1px solid #ffffff22;border-radius:12px;padding:9px 14px;margin:6px;font:inherit;color:inherit;cursor:pointer}' +
+    '.nl .slot{min-height:50px;border:1px dashed #ffffff33;border-radius:12px;padding:6px;margin:8px 0}' +
+    '.nl .ok{color:#38d39f}.nl .bad{color:#ff6b6b}.nl .fb{font-size:14px;margin-top:8px}.nl .lock{text-align:center;padding:36px 12px}';
+  function T(o) { return o ? (o[LANG] || o.ar || o.en || '') : ''; }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  function root() {
+    var r = document.getElementById('netlab-root');
+    if (!r) { r = document.createElement('div'); r.id = 'netlab-root'; document.body.appendChild(r); }
+    r.className = 'nl'; return r;
+  }
+  function inject() {
+    if (document.getElementById('nl-css')) return;
+    var s = document.createElement('style'); s.id = 'nl-css'; s.textContent = CSS; document.head.appendChild(s);
+  }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function lock(msg, sub) {
+    root().innerHTML = '<div class="lock"><h2>' + esc(msg) + '</h2><p class="sub">' + esc(sub || '') + '</p></div>';
+  }
+  function mount(payload) {
+    P = payload; inject(); var r = root();
+    var h = '<h2>' + esc(T(P.t)) + '</h2><p class="sub">' + esc(T(P.d)) + '</p><div class="tabs">';
+    P.labs.forEach(function (l, i) { h += '<button class="tab' + (i ? '' : ' on') + '" data-lab="' + esc(l.id) + '">' + esc(T(l.t)) + '</button>'; });
+    h += '</div><div id="nl-body"></div>';
+    r.innerHTML = h;
+    r.onclick = function (e) {
+      var t = e.target;
+      if (t.dataset && t.dataset.lab) {
+        [].forEach.call(r.querySelectorAll('.tab'), function (x) { x.classList.remove('on'); });
+        t.classList.add('on');
+        draw(t.dataset.lab); return;
+      }
+      var act = t.dataset && t.dataset.act;
+      if (act) handle(act, t);
+    };
+    draw(P.labs[0].id);
+  }
+  function lab(id) { for (var i = 0; i < P.labs.length; i++) if (P.labs[i].id === id) return P.labs[i]; return null; }
+  function body() { return document.getElementById('nl-body'); }
+  function draw(id) {
+    var L = lab(id); ST = { id: id, i: 0, n: 0, items: null, picked: [] };
+    if (L.type === 'subnet' || L.type === 'ports') ST.items = shuffle(L.items).slice(0, L.rounds || 10);
+    else ST.items = L.items;
+    body().innerHTML = '<p class="sub">' + esc(T(L.d)) + '</p><div id="nl-q"></div>';
+    step();
+  }
+  function step() {
+    var L = lab(ST.id), box = document.getElementById('nl-q');
+    if (!box) return;
+    if (ST.i >= ST.items.length) {
+      box.innerHTML = '<div class="card"><b>' + (LANG === 'ar' ? 'النتيجة' : 'Score') + ': ' + ST.n + ' / ' + ST.items.length + '</b><br><button class="ghost" data-act="again">' + (LANG === 'ar' ? 'أعد المحاولة' : 'Try again') + '</button></div>';
+      return;
+    }
+    var it = ST.items[ST.i];
+    if (ST.id === 'subnet') subnetQ(it, box);
+    else if (ST.id === 'path') pathQ(it, box);
+    else if (ST.id === 'ports') portsQ(it, box);
+    else traceQ(it, box);
+  }
+  function nextBtn() { return '<button class="ghost" data-act="next">' + (LANG === 'ar' ? 'التالي' : 'Next') + '</button>'; }
+  function subnetQ(it, box) {
+    box.innerHTML = '<div class="card"><div class="q">' + (LANG === 'ar' ? 'سؤال ' : 'Question ') + (ST.i + 1) + ' / ' + ST.items.length + '</div>' +
+      '<div class="mono">' + esc(it.ip) + ' /' + it.prefix + '</div>' +
+      '<div class="row"><span>' + (LANG === 'ar' ? 'رقم الشبكة' : 'Network') + '</span><input id="a1" placeholder="0.0.0.0"></div>' +
+      '<div class="row"><span>' + (LANG === 'ar' ? 'عنوان البث' : 'Broadcast') + '</span><input id="a2" placeholder="0.0.0.0"></div>' +
+      '<div class="row"><span>' + (LANG === 'ar' ? 'عدد الأجهزة' : 'Usable hosts') + '</span><input id="a3" placeholder="0"></div>' +
+      '<button class="go" data-act="check-sub">' + (LANG === 'ar' ? 'تحقق' : 'Check') + '</button><div class="fb" id="fb"></div></div>';
+  }
+  function pathQ(it, box) {
+    var h = '<div class="card"><div class="q">' + (LANG === 'ar' ? 'مهمة ' : 'Task ') + (ST.i + 1) + ' / ' + ST.items.length + ': ' + esc(T(it.t)) + '</div>' +
+      '<div class="sub">' + (LANG === 'ar' ? 'اضغط المحطات بالترتيب' : 'Tap the hops in order') + '</div><div class="slot" id="slot"></div><div id="pool">';
+    shuffle(it.hops).forEach(function (h2) { h += '<button class="hop" data-act="hop" data-id="' + esc(h2.id) + '">' + esc(T(h2.n)) + '</button>'; });
+    box.innerHTML = h + '</div><div class="fb" id="fb"></div></div>';
+  }
+  function portsQ(it, box) {
+    var opts = [it.s], pool = lab('ports').items;
+    while (opts.length < 4) { var c = pool[Math.floor(Math.random() * pool.length)].s; if (opts.indexOf(c) < 0) opts.push(c); }
+    var h = '<div class="card"><div class="q">' + (LANG === 'ar' ? 'البطاقة ' : 'Card ') + (ST.i + 1) + ' / ' + ST.items.length + '</div><div class="mono">port ' + it.port + '</div>';
+    shuffle(opts).forEach(function (s) { h += '<button class="opt" data-act="pick-port" data-s="' + esc(s) + '">' + esc(s) + '</button>'; });
+    box.innerHTML = h + '<div class="fb" id="fb"></div></div>';
+  }
+  function traceQ(it, box) {
+    var h = '<div class="card"><div class="q">' + (LANG === 'ar' ? 'الحالة ' : 'Case ') + (ST.i + 1) + ' / ' + ST.items.length + '</div>' +
+      '<div class="mono">' + esc(it.out) + '</div><div><b>' + esc(T(it.q)) + '</b></div>';
+    it.o.forEach(function (o, k) { h += '<button class="opt" data-act="pick-tr" data-k="' + k + '">' + esc(T(o)) + '</button>'; });
+    box.innerHTML = h + '<div class="fb" id="fb"></div></div>';
+  }
+  function handle(act, t) {
+    var it = ST.items[ST.i], fb = document.getElementById('fb');
+    if (act === 'next') { ST.i++; step(); return; }
+    if (act === 'again') { draw(ST.id); return; }
+    if (act === 'check-sub') {
+      var ok = document.getElementById('a1').value.trim() === it.network && document.getElementById('a2').value.trim() === it.broadcast && document.getElementById('a3').value.trim() === String(it.hosts);
+      if (ok) ST.n++;
+      fb.className = 'fb ' + (ok ? 'ok' : 'bad');
+      fb.innerHTML = (ok ? '✔ ' + (LANG === 'ar' ? 'أول جهاز ' + it.first + ' وآخر جهاز ' + it.last : 'First host ' + it.first + ', last host ' + it.last)
+        : '✘ ' + (LANG === 'ar' ? 'الصحيح: الشبكة ' + it.network + '، البث ' + it.broadcast + '، الأجهزة ' + it.hosts : 'Correct: ' + it.network + ', ' + it.broadcast + ', ' + it.hosts)) + ' ' + nextBtn();
+      t.disabled = true; return;
+    }
+    if (act === 'hop') {
+      t.disabled = true; ST.picked.push(t.dataset.id);
+      var slot = document.getElementById('slot'); slot.appendChild(t);
+      if (ST.picked.length === it.hops.length) {
+        var ok2 = ST.picked.every(function (v, k) { return v === it.answer[k]; });
+        if (ok2) ST.n++;
+        fb.className = 'fb ' + (ok2 ? 'ok' : 'bad');
+        fb.innerHTML = (ok2 ? '✔ ' : '✘ ') + esc(T(it.x)) + ' ' + nextBtn();
+      }
+      return;
+    }
+    if (act === 'pick-port') {
+      var ok3 = t.dataset.s === it.s;
+      if (ok3) ST.n++;
+      [].forEach.call(document.querySelectorAll('#nl-q .opt'), function (x) { x.disabled = true; if (x.dataset.s === it.s) x.className = 'opt ok'; });
+      if (!ok3) t.className = 'opt bad';
+      fb.className = 'fb ' + (ok3 ? 'ok' : 'bad');
+      fb.innerHTML = (ok3 ? '✔ ' : '✘ ') + 'port ' + it.port + ' = ' + esc(it.s) + ' ' + nextBtn();
+      return;
+    }
+    if (act === 'pick-tr') {
+      var k2 = +t.dataset.k, ok4 = k2 === it.a;
+      if (ok4) ST.n++;
+      [].forEach.call(document.querySelectorAll('#nl-q .opt'), function (x, idx) { x.disabled = true; if (idx === it.a) x.className = 'opt ok'; });
+      if (!ok4) t.className = 'opt bad';
+      fb.className = 'fb ' + (ok4 ? 'ok' : 'bad');
+      fb.innerHTML = (ok4 ? '✔ ' : '✘ ') + esc(T(it.x)) + ' ' + nextBtn();
+    }
+  }
+  function gate() {
+    inject();
+    var m = location.hash.match(/netlab=([A-Za-z0-9\-]+)/), code = m && m[1];
+    if (!code) { lock(LANG === 'ar' ? 'افتح المعامل من داخل سرمد ليرننج' : 'Open the labs from inside Sarmad Learning', LANG === 'ar' ? 'تحتاج كودًا من صفحة المحاضرة.' : 'You need a code from the lecture page.'); return; }
+    lock(LANG === 'ar' ? 'جارٍ التحقق...' : 'Checking...');
+    fetch(WORKER + '/netlab/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) { lock(LANG === 'ar' ? 'الكود غير صالح' : 'Invalid code', LANG === 'ar' ? 'اطلب كودًا جديدًا من المحاضرة.' : 'Get a fresh code from the lecture.'); return; }
+        mount(j.lab && j.lab.labs ? j.lab : P);
+        if (j.exp) {
+          var exp = String(j.exp).length < 13 ? j.exp * 1000 : j.exp, ms = exp - Date.now();
+          if (ms > 0) setTimeout(function () { lock(LANG === 'ar' ? 'انتهت صلاحية الكود' : 'Code expired', LANG === 'ar' ? 'افتح المحاضرة لكود جديد.' : 'Open the lecture for a new code.'); }, ms);
+        }
+      })
+      .catch(function () { lock(LANG === 'ar' ? 'تعذر التحقق' : 'Could not verify', LANG === 'ar' ? 'تحقق من الاتصال.' : 'Check your connection.'); });
+  }
+  function boot() {
+    if (window.NETLAB_PAYLOAD) { P = window.NETLAB_PAYLOAD; gate(); return; }
+    if (window.NETLAB_PAYLOAD_URL) { fetch(window.NETLAB_PAYLOAD_URL).then(function (r) { return r.json(); }).then(function (j) { P = j; gate(); }); return; }
+    gate();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+<script>
+(function(){function nlview(){document.body.classList.toggle('nlview',/netlab=/.test(location.hash))}
+function nlglue(){nlview();if(!/netlab=/.test(location.hash))return;var r=document.getElementById('netlab-root');if(r&&!r.children.length){location.reload()}}
+addEventListener('hashchange',nlglue);nlview();})();
 </script>
 </body>
 </html>
