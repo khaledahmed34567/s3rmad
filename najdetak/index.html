@@ -490,6 +490,7 @@ function doCheck(){
   $('chk_go').disabled=true;box.className='small';box.textContent='لحظة…';
   api('/naj/check?rid='+encodeURIComponent(rid)+'&code='+encodeURIComponent(code)).then(function(o){
     $('chk_go').disabled=false;var j=o.j||{};
+    if(o.s===429||j.error==='slow'){box.className='err';box.textContent='محاولات كتير. استنى دقيقة وجرّب تاني.';return}
     if(o.s===404||o.s===0||j.ok===false&&!('match' in j)){box.className='err';box.textContent=o.s===0?'مفيش اتصال. جرّب تاني.':'التحقق مش متاح دلوقتي.';return}
     if(j.match){box.className='ok';box.textContent='✔ الملف أصلي. المنشأة: '+(j.facility||'—')+' · وقت الاستلام: '+(j.at||'—')}
     else{box.className='err';box.textContent='✖ مفيش ملف بالرقم والكود ده. الملف ممكن يكون معدّل أو مش من نجدتك.'}
