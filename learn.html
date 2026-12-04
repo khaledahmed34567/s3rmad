@@ -9422,5 +9422,61 @@ setTimeout(function(){paint(false)},4000);
 })();
 </script>
 <!--rq-pwr-end-->
+<script id="hx-back">
+/* Back-button support: tab switches and dialogs become history entries, so Back returns to the previous tab or closes the dialog instead of leaving the site. */
+(function(){
+  if(window.__hxBack) return; window.__hxBack=1;
+  var own=0, suppress=false, quiet=false;
+  function dlgs(){
+    return [].filter.call(document.querySelectorAll('[role="dialog"]'), function(d){
+      var s=getComputedStyle(d);
+      return s.display!=='none' && s.visibility!=='hidden' && (d.offsetWidth||d.offsetHeight);
+    });
+  }
+  function closeDlg(d){
+    var b=d.querySelector('[aria-label="close"],[data-pl="close"],[data-close],.x,.cnm-x,button');
+    if(b){ b.click(); return; }
+    try{ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true})); }catch(e){}
+  }
+  function push(tok){ history.pushState({hx:tok},''); own++; }
+  function drop(){
+    if(own>0){ own--; if(history.state && history.state.hx){ suppress=true; history.back(); } }
+  }
+  function tabFromHash(){ return (location.hash||'').replace(/^#/,'') || 'home'; }
+  function navTo(v){
+    var b=document.querySelector('#lnav button[data-v="'+v+'"]');
+    if(b){ quiet=true; try{ b.click(); } finally { quiet=false; } }
+  }
+  document.addEventListener('click', function(e){
+    if(quiet || !e.target.closest) return;
+    var b=e.target.closest('#lnav button[data-v], .tile[data-go]');
+    if(!b) return;
+    var oldUrl=location.href;
+    setTimeout(function(){
+      if(quiet) return;
+      var newUrl=location.href;
+      if(newUrl===oldUrl) return;
+      history.replaceState(history.state,'',oldUrl);
+      push('tab');
+    },0);
+  }, true);
+  addEventListener('popstate', function(){
+    if(suppress){ suppress=false; return; }
+    if(own>0) own--;
+    var d=dlgs()[0];
+    if(d){ closeDlg(d); return; }
+    navTo(tabFromHash());
+  });
+  var tmr=0, curDlg=false;
+  function sync(){
+    var d=dlgs()[0];
+    if(d && !curDlg){ curDlg=true; push('dlg'); }
+    else if(!d && curDlg){ curDlg=false; drop(); }
+  }
+  new MutationObserver(function(){ clearTimeout(tmr); tmr=setTimeout(sync,40); })
+    .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
+  setTimeout(sync,600);
+})();
+</script>
 </body>
 </html>
