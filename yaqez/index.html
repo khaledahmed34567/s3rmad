@@ -3105,6 +3105,299 @@ window.__t2.TOOLS.push(
 window.__t2.menu();
 a11yApply();
 
+(function(){
+
+// ---- feature 240: screenshot redactor (draw boxes over an image, export PNG)
+function redactTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('حجب أجزاء من صورة قبل نشرها','Blur out parts of a screenshot before posting')));
+b.appendChild(E('p',S3('حمّل صورة، اسحب بإصبعك أو بالماوس على الجزء اللي عايز تحجبه، ونزّلها. كل حاجة على جهازك.','Load an image, drag over whatever you want hidden, then download it. Everything stays on your device.'),'note'));
+const fi=E('input');fi.id='tRedFile';fi.type='file';fi.accept='image/*';b.appendChild(fi);
+const wrap=E('div');wrap.id='tRedWrap';b.appendChild(wrap);
+fi.onchange=()=>{const f=fi.files[0];if(!f)return;wrap.textContent='';
+const img=new Image();const cv=document.createElement('canvas');
+img.onload=()=>{const maxW=900;const sc=Math.min(1,maxW/img.naturalWidth);
+cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);
+const cx=cv.getContext('2d');cx.drawImage(img,0,0,cv.width,cv.height);
+cv.id='tRedCv';cv.style.cssText='max-width:100%;touch-action:none;border:1px solid var(--line);border-radius:12px;cursor:crosshair';
+let sx=0,sy=0,drawing=false;const boxes=[];
+const pos=e=>{const r=cv.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)*(cv.width/r.width),y:(p.clientY-r.top)*(cv.height/r.height)}};
+const paint=()=>{cx.drawImage(img,0,0,cv.width,cv.height);cx.fillStyle='#1a1a1a';boxes.forEach(o=>cx.fillRect(o.x,o.y,o.w,o.h))};
+const down=e=>{e.preventDefault();const p=pos(e);sx=p.x;sy=p.y;drawing=true};
+const move=e=>{if(!drawing)return;e.preventDefault();const p=pos(e);paint();cx.fillStyle='#c8442b99';cx.fillRect(Math.min(sx,p.x),Math.min(sy,p.y),Math.abs(p.x-sx),Math.abs(p.y-sy))};
+const up=e=>{if(!drawing)return;drawing=false;const p=e.changedTouches?{clientX:e.changedTouches[0].clientX,clientY:e.changedTouches[0].clientY}:e;const q=pos(p);
+const o={x:Math.min(sx,q.x),y:Math.min(sy,q.y),w:Math.abs(q.x-sx),h:Math.abs(q.y-sy)};if(o.w>3&&o.h>3)boxes.push(o);paint()};
+cv.addEventListener('mousedown',down);cv.addEventListener('mousemove',move);window.addEventListener('mouseup',up);
+cv.addEventListener('touchstart',down,{passive:false});cv.addEventListener('touchmove',move,{passive:false});cv.addEventListener('touchend',up);
+wrap.appendChild(cv);
+const rw=E('div',null,'row');
+const undo=E('button',S3('امسح آخر حجب','Undo last'));undo.id='tRedUndo';undo.type='button';undo.onclick=()=>{boxes.pop();paint()};
+const save=E('button',S3('نزّل الصورة','Download the image'),'btn');save.id='tRedSave';save.type='button';
+save.onclick=()=>dl(cv.toDataURL('image/png'),'yaqez-redacted.png');
+rw.appendChild(undo);rw.appendChild(save);wrap.appendChild(rw);
+wrap.appendChild(E('p',S3('اللون الأسود بيغطي بالكامل، مش بلور، فمفيش استرجاع للمحتوى بعد النشر.','Black boxes cover completely, not blur, so nothing can be recovered after posting.'),'note'))};
+img.onerror=()=>{wrap.appendChild(E('p',S3('مش قادر يقرا الصورة.','Could not read the image.'),'note'))};
+img.src=URL.createObjectURL(f)};
+b.appendChild(backBtn())}
+
+// ---- feature 241: number base converter
+function hashTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('محوّل الأنظمة العددية','Number base converter')));
+b.appendChild(E('p',S3('حوّل أي رقم بين العشري والست عشري والثنائي والثماني، وكمان النص لحروفه الرقمية.','Convert any number between decimal, hex, binary and octal, and turn text into its character codes.'),'note'));
+const inp=E('input');inp.id='tBaseIn';inp.type='text';inp.placeholder='255';inp.className='ltr';inp.dir='ltr';inp.autocomplete='off';inp.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(inp);
+const out=E('div');out.id='tBaseOut';b.appendChild(out);
+const run=()=>{const v=inp.value.trim();out.textContent='';if(!v)return;
+let n=NaN;
+if(/^0x[0-9a-f]+$/i.test(v))n=parseInt(v.slice(2),16);
+else if(/^0b[01]+$/i.test(v))n=parseInt(v.slice(2),2);
+else if(/^0o[0-7]+$/i.test(v))n=parseInt(v.slice(2),8);
+else if(/^[0-9]+$/.test(v))n=parseInt(v,10);
+else if(/^[0-9a-f]+$/i.test(v))n=parseInt(v,16);
+const card=E('div',null,'card');card.style.marginTop='10px';
+if(!isNaN(n)&&n>=0){[['DEC',n.toString(10)],['HEX',n.toString(16).toUpperCase()],['BIN',n.toString(2)],['OCT',n.toString(8)]].forEach(r=>{
+const line=E('div',null,null,'direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:15px;margin:4px 0');
+line.textContent=r[0]+'  '+r[1];line.id='tBase-'+r[0];card.appendChild(line)});
+const rw=E('div',null,'row');rw.appendChild(cpb(n.toString(10)));card.appendChild(rw)}
+else{card.appendChild(E('p',S3('مش رقم في أي نظام من الأربعة.','Not a number in any of the four bases.'),'note'))}
+const codes=[...v].map(c=>c.codePointAt(0)).join(' ');
+if(codes&&codes.split(' ').length>1)card.appendChild(E('p',S3('أكواد الحروف: ','Character codes: ')+codes,'note'));
+out.appendChild(card)};
+inp.oninput=run;
+b.appendChild(backBtn())}
+
+// ---- feature 242: password generator
+function genTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('مولّد كلمات سر قوية','Strong password generator')));
+b.appendChild(E('p',S3('بيتولد على جهازك بمولّد عشوائي حقيقي، ومش بيتحفظ ولا بيتبعت.','Generated on your device with a real random source. Nothing is stored or sent.'),'note'));
+const rw=E('div',null,'row');const len=E('input');len.id='tGenLen';len.type='range';len.min='10';len.max='48';len.value='20';len.style.cssText='flex:1';
+const lenT=E('span');lenT.id='tGenLenT';lenT.textContent='20';rw.appendChild(len);rw.appendChild(lenT);b.appendChild(rw);
+len.oninput=()=>{lenT.textContent=len.value};
+const opts=[['u',S3('حروف كبيرة','Uppercase')],['l',S3('حروف صغيرة','Lowercase')],['d',S3('أرقام','Digits')],['s',S3('رموز','Symbols')]];
+const st={u:1,l:1,d:1,s:1};
+opts.forEach(o=>{const r=E('div',null,'row');const cb=E('input');cb.type='checkbox';cb.checked=true;cb.id='tGen-'+o[0];
+cb.onchange=()=>{st[o[0]]=cb.checked?1:0};const lb=E('label',o[1]);lb.htmlFor=cb.id;lb.style.cssText='flex:1;cursor:pointer';r.appendChild(cb);r.appendChild(lb);b.appendChild(r)});
+const go=E('button',S3('ولّد','Generate'),'btn');go.id='tGenGo';go.type='button';b.appendChild(go);
+const out=E('div');out.id='tGenOut';b.appendChild(out);
+go.onclick=()=>{const sets=[];if(st.l)sets.push('abcdefghijkmnopqrstuvwxyz');if(st.u)sets.push('ABCDEFGHJKLMNPQRSTUVWXYZ');if(st.d)sets.push('23456789');if(st.s)sets.push('!@#$%^&*-_=+?');
+if(!sets.length){out.textContent='';out.appendChild(E('p',S3('اختار نوع واحد على الأقل.','Pick at least one character type.'),'note'));return}
+const n=+len.value;const all=sets.join('');const pick=arr=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return arr[a[0]%arr.length]};
+let pw=sets.map(s=>pick(s)).join('');
+while(pw.length<n)pw+=pick(all);
+pw=pw.split('').sort(()=>0.5-Math.random()).join('').slice(0,n);
+out.textContent='';const card=E('div',null,'card');card.style.marginTop='10px';
+const pre=E('div',pw,null,'word-break:break-all;direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:18px');pre.id='tGenPw';card.appendChild(pre);
+const rw2=E('div',null,'row');rw2.appendChild(cpb(pw));card.appendChild(rw2);
+const bits=Math.round(n*Math.log2(all.length));
+card.appendChild(E('p',S3('القوة التقديرية: ','Estimated strength: ')+bits+' bit','note'));
+out.appendChild(card)};
+b.appendChild(backBtn())}
+
+// ---- feature 243: CSV to JSON converter
+function hdrTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('تحويل CSV إلى JSON','CSV to JSON')));
+b.appendChild(E('p',S3('الصق بيانات CSV (بفاصلة أو فاصلة منقوطة) وهنحوّلها JSON منسق جاهز للنسخ.','Paste CSV data (comma or semicolon separated) and get formatted JSON ready to copy.'),'note'));
+const ta=E('textarea');ta.id='tCsvIn';ta.rows=6;ta.placeholder='name,email\nkhaled,a@b.com';ta.className='ltr';ta.dir='ltr';ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(ta);
+const go=E('button',S3('حوّل','Convert'),'btn');go.id='tCsvGo';go.type='button';b.appendChild(go);
+const out=E('div');out.id='tCsvOut';b.appendChild(out);
+const splitLine=(line,sep)=>{const out2=[];let cur='',q=false;
+for(let i=0;i<line.length;i++){const ch=line[i];
+if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++}else q=!q}
+else if(ch===sep&&!q){out2.push(cur);cur=''}else cur+=ch}
+out2.push(cur);return out2};
+go.onclick=()=>{const raw=ta.value.replace(/\r/g,'').trim();out.textContent='';if(!raw)return;
+const lines=raw.split('\n').filter(l=>l.trim());if(!lines.length)return;
+const sep=(lines[0].split(';').length>lines[0].split(',').length)?';':',';
+const head=splitLine(lines[0],sep).map(h=>h.trim());
+const rows=lines.slice(1).map(l=>{const cells=splitLine(l,sep);const o={};head.forEach((h,i)=>{o[h||('col'+(i+1))]=(cells[i]||'').trim()});return o});
+const pretty=JSON.stringify(rows,null,2);
+const pre=E('pre',pretty,null,'direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:12px;overflow:auto;max-height:320px;background:var(--bg2);padding:10px;border-radius:12px');pre.id='tCsvPre';out.appendChild(pre);
+const rw=E('div',null,'row');rw.appendChild(cpb(pretty));out.appendChild(rw);
+out.appendChild(E('p',S3('الصفوف: ','Rows: ')+rows.length+' · '+S3('الأعمدة: ','columns: ')+head.length,'note'))};
+b.appendChild(backBtn())}
+
+
+// ---- feature 244: image compressor
+function compTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('ضغط الصور قبل ما تبعتها','Compress photos before you send them')));
+b.appendChild(E('p',S3('اختار صورة وحدد الجودة، وشوف الحجم قبل وبعد. الضغط على جهازك.','Pick a photo and set the quality, then see the size before and after. Compression runs on your device.'),'note'));
+const fi=E('input');fi.id='tCompFile';fi.type='file';fi.accept='image/*';b.appendChild(fi);
+const rw=E('div',null,'row');const q=E('input');q.id='tCompQ';q.type='range';q.min='30';q.max='95';q.value='70';q.style.cssText='flex:1';
+const qt=E('span');qt.id='tCompQT';qt.textContent='70%';rw.appendChild(q);rw.appendChild(qt);b.appendChild(rw);
+const out=E('div');out.id='tCompOut';b.appendChild(out);
+let cur=null;
+const run=()=>{const f=fi.files[0];if(!f)return;out.textContent='';
+const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+const cx=cv.getContext('2d');cx.drawImage(img,0,0);
+cv.toBlob(bl=>{cur=bl;const before=Math.round(f.size/1024),after=Math.round(bl.size/1024);
+const v=E('div');verdict(v,0);
+v.appendChild(E('p',S3('قبل: ','Before: ')+before+' KB · '+S3('بعد: ','after: ')+after+' KB · '+S3('الفرق: ','saved: ')+(before?Math.max(0,Math.round(100-(after/before*100))):0)+'%','note'));
+const rw2=E('div',null,'row');const db=E('button',S3('نزّل النسخة المضغوطة','Download the compressed copy'),'btn');db.id='tCompDl';db.type='button';
+db.onclick=()=>{const u=URL.createObjectURL(cur);dl(u,'yaqez-compressed.jpg');setTimeout(()=>URL.revokeObjectURL(u),4000)};
+rw2.appendChild(db);v.appendChild(rw2);out.appendChild(v)},'image/jpeg',(+q.value)/100)};
+img.onerror=()=>out.appendChild(E('p',S3('مش قادر يقرا الصورة.','Could not read the image.'),'note'));
+img.src=URL.createObjectURL(f)};
+q.oninput=()=>{qt.textContent=q.value+'%';run()};
+fi.onchange=run;
+b.appendChild(backBtn())}
+
+// ---- feature 245: URL tracking-parameter cleaner
+function cleanUrlTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('تنضيف اللينكات من التتبع','Strip tracking from links')));
+b.appendChild(E('p',S3('الصق لينك أو أكتر، وهنشيل معاملات التتبع (utm وغيرها) ونعرض اللينك النضيف.','Paste one or more links and we remove the tracking parameters (utm and friends) and show the clean link.'),'note'));
+const ta=E('textarea');ta.id='tUrlIn';ta.rows=4;ta.placeholder='https://example.com/page?utm_source=x&id=3';ta.className='ltr';ta.dir='ltr';ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(ta);
+const go=E('button',S3('نضّف','Clean'),'btn');go.id='tUrlGo';go.type='button';b.appendChild(go);
+const out=E('div');out.id='tUrlOut';b.appendChild(out);
+const STRIP=['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','fbclid','gclid','dclid','msclkid','igshid','mc_cid','mc_eid','ref','ref_src','si','_ga','yclid','twclid'];
+go.onclick=()=>{const raw=ta.value.trim();out.textContent='';if(!raw)return;
+const urls=raw.split(/\s+/).filter(Boolean);const res=[];let removedTotal=0;
+urls.forEach(u=>{try{const x=new URL(u);const before=x.searchParams.size;let removed=0;
+STRIP.forEach(k=>{if(x.searchParams.has(k)){x.searchParams.delete(k);removed++}});
+removedTotal+=removed;res.push({clean:x.toString(),removed:removed})}catch(e){res.push({clean:u,removed:0,bad:1})}});
+const card=E('div',null,'card');card.style.marginTop='10px';
+res.forEach(r=>{const pre=E('div',r.clean,null,'word-break:break-all;direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:13px;margin-bottom:6px');card.appendChild(pre);
+card.appendChild(E('p',r.bad?S3('مش لينك صالح.','Not a valid link.'):(r.removed?S3('اتشال ','Removed ')+r.removed+S3(' معامل تتبع.',' tracking parameters.'):S3('مفيش معاملات تتبع واضحة.','No obvious tracking parameters.')),'note'))});
+const joined=res.map(r=>r.clean).join('\n');const rw=E('div',null,'row');rw.appendChild(cpb(joined));card.appendChild(rw);
+card.appendChild(E('p',S3('الإجمالي اللي اتشال: ','Removed in total: ')+removedTotal,'note'));
+out.appendChild(card)};
+b.appendChild(backBtn())}
+
+// ---- feature 246: base64 / URL encoder-decoder
+function codecTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('ترميز وفك ترميز','Encode and decode')));
+b.appendChild(E('p',S3('Base64 وترميز اللينكات، بالعربي والإنجليزي، على جهازك.','Base64 and URL encoding, Arabic and English, on your device.'),'note'));
+const ta=E('textarea');ta.id='tCodecIn';ta.rows=4;ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(ta);
+const rw=E('div',null,'row');
+const mk=(id,label,fn)=>{const x=E('button',label);x.id=id;x.type='button';x.onclick=fn;rw.appendChild(x)};
+const out=E('div');out.id='tCodecOut';b.appendChild(out);
+const show=s=>{out.textContent='';const pre=E('div',s,null,'word-break:break-all;direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:13px');pre.id='tCodecRes';out.appendChild(pre);const rw2=E('div',null,'row');rw2.appendChild(cpb(s));out.appendChild(rw2)};
+mk('tCodecB64','Base64',()=>{try{show(u8ToB64(new TextEncoder().encode(ta.value)))}catch(e){show('—')}});
+mk('tCodecB64d','Base64 ' + S3('فك','decode'),()=>{try{show(new TextDecoder().decode(b64ToU8(ta.value.trim())))}catch(e){show(S3('النص مش Base64 صالح.','Not valid Base64.'))}});
+mk('tCodecUrl','URL',()=>show(encodeURIComponent(ta.value)));
+mk('tCodecUrld','URL ' + S3('فك','decode'),()=>{try{show(decodeURIComponent(ta.value))}catch(e){show(S3('النص مش مترمّز صح.','Not valid URL encoding.'))}});
+b.appendChild(rw);
+b.appendChild(backBtn())}
+
+// ---- feature 247: JSON formatter with secret highlighting
+function jsonTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('تنسيق JSON وكشف الأسرار','Format JSON and spot secrets')));
+b.appendChild(E('p',S3('الصق JSON، هننسّقه ونبيّن أي مفتاح شكله باسورد أو توكن أو مفتاح API.','Paste JSON and we format it and flag any key that looks like a password, token or API key.'),'note'));
+const ta=E('textarea');ta.id='tJsonIn';ta.rows=5;ta.placeholder='{"user":"x","password":"..."}';ta.className='ltr';ta.dir='ltr';ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(ta);
+const go=E('button',S3('نسّق','Format'),'btn');go.id='tJsonGo';go.type='button';b.appendChild(go);
+const out=E('div');out.id='tJsonOut';b.appendChild(out);
+go.onclick=()=>{out.textContent='';let o;
+try{o=JSON.parse(ta.value)}catch(e){out.appendChild(E('p',S3('JSON غير صالح: ','Invalid JSON: ')+e.message,'note'));return}
+const pretty=JSON.stringify(o,null,2);
+const pre=E('pre',pretty,null,'direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:12px;overflow:auto;max-height:340px;background:var(--bg2);padding:10px;border-radius:12px');pre.id='tJsonPre';out.appendChild(pre);
+const sens=[];const walk=(v,path)=>{if(v&&typeof v==='object'){Object.keys(v).forEach(k=>{const p2=path?path+'.'+k:k;if(/pass|pwd|token|secret|api[-_]?key|auth|credential|session/i.test(k))sens.push(p2);walk(v[k],p2)})}};
+walk(o,'');
+const rw=E('div',null,'row');rw.appendChild(cpb(pretty));out.appendChild(rw);
+out.appendChild(E('p',sens.length?S3('مفاتيح حساسة اتلقت: ','Sensitive keys found: ')+sens.join(', '):S3('مفيش مفاتيح شكلها حساسة.','No keys that look sensitive.'),'note'))};
+b.appendChild(backBtn())}
+
+// ---- feature 248: look-alike domain generator
+function lookTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('توليد الدومينات المتشابهة','Look-alike domain variants')));
+b.appendChild(E('p',S3('اكتب الدومين بتاعك، وهنطلع النسخ اللي النصابين بيستخدموها، علشان تراقبها أو تبلّغ عنها.','Type your domain and we list the variants scammers register, so you can watch them or report them.'),'note'));
+const inp=E('input');inp.id='tLookIn';inp.type='text';inp.placeholder='example.com';inp.className='ltr';inp.dir='ltr';inp.autocomplete='off';inp.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(inp);
+const go=E('button',S3('ولّد','Generate'),'btn');go.id='tLookGo';go.type='button';b.appendChild(go);
+const out=E('div');out.id='tLookOut';b.appendChild(out);
+go.onclick=()=>{const raw=inp.value.trim().toLowerCase().replace(/^https?:\/\//,'').split('/')[0];out.textContent='';if(!raw||raw.indexOf('.')<0)return;
+const parts=raw.split('.');const name=parts[0],tld=parts.slice(1).join('.');
+const set=[];const add=s=>{if(s!==raw&&set.indexOf(s)<0)set.push(s)};
+['com','net','org','info','co','shop','site','online'].forEach(t=>add(name+'.'+t));
+add(name+'-'+tld);add(name+'s.'+tld);add('www-'+name+'.'+tld);add(name+'.'+tld+'.secure-login.com');
+const homo={'o':'0','l':'1','i':'1','a':'4','e':'3','s':'5'};
+let h=name;Object.keys(homo).forEach(k=>{h=h.split(k).join(homo[k])});add(h+'.'+tld);
+add(name.replace('rn','m')+'.'+tld);add(name.replace('m','rn')+'.'+tld);
+add(name+name+'.'+tld);
+const card=E('div',null,'card');card.style.marginTop='10px';
+card.appendChild(E('p',S3('عدد النسخ: ','Variants: ')+set.length,'note'));
+const pre=E('div',set.join('\n'),null,'direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:13px;white-space:pre-wrap');pre.id='tLookList';card.appendChild(pre);
+const rw=E('div',null,'row');rw.appendChild(cpb(set.join('\n')));card.appendChild(rw);
+out.appendChild(card)};
+b.appendChild(backBtn())}
+
+// ---- feature 249: text redactor (mask phones, emails, IDs)
+function maskTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('حجب البيانات الشخصية من نص','Mask personal data in text')));
+b.appendChild(E('p',S3('الصق نص عايز تنشره، وهنحوّل الإيميلات والأرقام وأرقام الهوية لنجوم.','Paste text you want to post and we turn emails, phone numbers and ID numbers into stars.'),'note'));
+const ta=E('textarea');ta.id='tMaskIn';ta.rows=5;ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(ta);
+const go=E('button',S3('احجب','Mask'),'btn');go.id='tMaskGo';go.type='button';b.appendChild(go);
+const out=E('div');out.id='tMaskOut';b.appendChild(out);
+go.onclick=()=>{let s=ta.value;if(!s.trim())return;out.textContent='';
+let n=0;const rep=(re,label)=>{s=s.replace(re,m=>{n++;return m.length>4?m.slice(0,2)+'*'.repeat(Math.min(8,m.length-2)):'*'.repeat(m.length)})};
+rep(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'email');
+rep(/\+?\d[\d\s-]{7,}\d/g,'phone');
+rep(/\b\d{14,16}\b/g,'id');
+const card=E('div',null,'card');card.style.marginTop='10px';
+const pre=E('div',s,null,'white-space:pre-wrap;line-height:1.8');pre.id='tMaskRes';card.appendChild(pre);
+const rw=E('div',null,'row');rw.appendChild(cpb(s));card.appendChild(rw);
+card.appendChild(E('p',S3('عدد العناصر المحجوبة: ','Items masked: ')+n,'note'));
+out.appendChild(card)};
+b.appendChild(backBtn())}
+
+// ---- register pack 5
+window.__t2.TOOLS.push(
+{id:'redact',n:{ar:'حجب أجزاء من صورة',en:'Blur out parts of a screenshot'},d:{ar:'اسحب على أي جزء حساس في الصورة قبل نشرها.',en:'Drag over anything sensitive in a screenshot before posting.'},f:redactTool},
+{id:'base',n:{ar:'محوّل الأنظمة العددية',en:'Number base converter'},d:{ar:'حوّل رقم بين العشري والست عشري والثنائي.',en:'Convert a number between decimal, hex and binary.'},f:hashTool},
+{id:'gen',n:{ar:'مولّد كلمات سر',en:'Password generator'},d:{ar:'كلمة سر قوية تتولد على جهازك.',en:'A strong password generated on your device.'},f:genTool},
+{id:'csvjson',n:{ar:'تحويل CSV إلى JSON',en:'CSV to JSON'},d:{ar:'الصق CSV وخد JSON منسق.',en:'Paste CSV and get formatted JSON.'},f:hdrTool},
+{id:'comp',n:{ar:'ضغط الصور',en:'Compress photos'},d:{ar:'قلل حجم الصورة قبل ما تبعتها.',en:'Shrink a photo before you send it.'},f:compTool},
+{id:'urlclean',n:{ar:'تنضيف اللينكات',en:'Strip tracking from links'},d:{ar:'شيل معاملات التتبع من اللينك قبل ما تشاركه.',en:'Remove tracking parameters before sharing a link.'},f:cleanUrlTool},
+{id:'codec',n:{ar:'ترميز وفك ترميز',en:'Encode and decode'},d:{ar:'Base64 وترميز اللينكات.',en:'Base64 and URL encoding.'},f:codecTool},
+{id:'jsonfmt',n:{ar:'تنسيق JSON',en:'Format JSON'},d:{ar:'نسّق JSON وبيّن المفاتيح الحساسة.',en:'Format JSON and flag sensitive keys.'},f:jsonTool},
+{id:'look',n:{ar:'دومينات متشابهة',en:'Look-alike domains'},d:{ar:'اعرف النسخ اللي النصابين ممكن يستخدموها.',en:'See the variants scammers might register.'},f:lookTool},
+{id:'mask',n:{ar:'حجب بيانات من نص',en:'Mask personal data'},d:{ar:'حوّل الإيميلات والأرقام لنجوم قبل النشر.',en:'Turn emails and numbers into stars before posting.'},f:maskTool}
+);
+window.__t2.menu();
+
+// ---- tools tab categories (data tools vs checklists), with filter chips
+const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
+const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
+const CATMAP={};CAT_DATA.forEach(k=>CATMAP[k]='data');CAT_ASK.forEach(k=>CATMAP[k]='ask');
+let curCat='data';try{const c0=localStorage.getItem('yaqez_toolcat');if(c0==='old')curCat='old'}catch(e){}
+let catBusy=false;
+function chipBtn(id,label,on){const c=E('button',label);c.type='button';c.id='tCat-'+id;
+c.style.cssText='padding:7px 13px;border-radius:99px;border:1px solid '+(on?'transparent':'var(--line)')+';background:'+(on?'var(--accent)':'var(--bg)')+';color:'+(on?'#fff':'var(--fg)')+';font:inherit;font-size:13px;cursor:pointer';return c}
+function catRender(){const tb=document.getElementById('toolsBox');if(!tb)return;catBusy=true;
+tb.textContent='';
+const bar=E('div');bar.id='tCatBar';bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px';
+[['data',S3('أدوات عملية','Practical tools')],['old',S3('قديمة','Old')]].forEach(c=>{
+const chip=chipBtn(c[0],c[1],curCat===c[0]);chip.onclick=()=>{curCat=c[0];try{localStorage.setItem('yaqez_toolcat',curCat)}catch(e){}catRender()};bar.appendChild(chip)});
+tb.appendChild(bar);
+const T=window.__t2.TOOLS;
+const addTool=(parent,t)=>{const bt=E('button',t.n[L],'opt');bt.type='button';bt.dataset.tool=t.id;
+bt.style.cssText='display:block;width:100%;text-align:start;margin:8px 0 2px';
+bt.onclick=()=>{const tb2=document.querySelector('.tabs button[data-p="tools"]');if(tb2)tb2.click();window.__t2.open(t.id)};
+parent.appendChild(bt);parent.appendChild(E('p',t.d[L],'note'))};
+if(curCat!=='old'){
+const sec=E('div');sec.className='card';sec.style.margin='10px 0 14px';
+sec.appendChild(E('h4',S3('أدوات بتعالج مدخلاتك','Tools that process your input'),null,'margin:0 0 4px'));
+sec.appendChild(E('p',S3('كل أداة بتاخد حاجة منك وتطلعلك نتيجة أو ملف.','Each one takes something from you and gives back a result or a file.'),'note'));
+T.filter(t=>(CATMAP[t.id]||'data')==='data').forEach(t=>addTool(sec,t));
+tb.appendChild(sec);
+const det=document.createElement('details');det.id='tOldWrap';det.style.cssText='margin:12px 0 4px';
+const sum=document.createElement('summary');sum.textContent=S3('قديمة (ألعاب وأسئلة)','Old (games and questions)');
+sum.style.cssText='cursor:pointer;font-weight:700;padding:6px 0';det.appendChild(sum);
+det.appendChild(E('p',S3('أدوات من نسخ قديمة بتسأل أسئلة وتطلع قائمة. مش بنضيف منها جديد.','Older tools that ask questions and give a list. No new ones are added.'),'note'));
+const oldWrap=E('div');oldWrap.id='tOldList';
+T.filter(t=>(CATMAP[t.id]||'data')==='ask').forEach(t=>addTool(oldWrap,t));
+det.appendChild(oldWrap);tb.appendChild(det);
+}else{
+const sec=E('div');sec.className='card';sec.style.margin='10px 0 14px';
+sec.appendChild(E('h4',S3('قديمة (ألعاب وأسئلة)','Old (games and questions)'),null,'margin:0 0 4px'));
+sec.appendChild(E('p',S3('أدوات من نسخ قديمة بتسأل أسئلة وتطلع قائمة.','Older tools that ask questions and give a list.'),'note'));
+T.filter(t=>(CATMAP[t.id]||'data')==='ask').forEach(t=>addTool(sec,t));
+tb.appendChild(sec)}
+catBusy=false}
+// keep the categorized view whenever the built-in menu renders (including after "back")
+const obs=new MutationObserver(()=>{if(catBusy)return;const tb=document.getElementById('toolsBox');if(!tb||tb.querySelector('#tCatBar'))return;
+const isMenu=[].slice.call(tb.querySelectorAll('button')).some(b=>b.textContent===tx('open'));
+if(!isMenu)return;
+setTimeout(()=>{if(catBusy)return;const tb2=document.getElementById('toolsBox');if(tb2&&!tb2.querySelector('#tCatBar')&&[].slice.call(tb2.querySelectorAll('button')).some(b=>b.textContent===tx('open')))catRender()},0)});
+obs.observe(document.body,{childList:true,subtree:true});
+catRender();
+
+})();
 })();
 })();
 (function(){
@@ -3709,6 +4002,7 @@ window.__t2.menu();
 (function () {
   var WORKER = 'https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
   var LANG = (navigator.language || 'ar').slice(0, 2) === 'en' ? 'en' : 'ar';
+  function langNow() { LANG = ((localStorage.getItem('yaqez_lang') || navigator.language || 'ar')).slice(0, 2) === 'en' ? 'en' : 'ar'; }
   var P = null, ST = {};
   var CSS = '.nl{--c:var(--card,#141c2f);--f:var(--fg,#e8eefc);--a:var(--accent,#34c3ff);color:var(--f);background:var(--bg,#0b1220);padding:16px;max-width:860px;margin:0 auto;line-height:1.7;font-family:system-ui,sans-serif}' +
     '.nl h2{font-size:22px;margin:0 0 4px}.nl .sub{color:#93a4c4;font-size:14px;margin:0 0 14px}' +
@@ -3736,9 +4030,11 @@ window.__t2.menu();
   }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function lock(msg, sub) {
+    langNow();
     root().innerHTML = '<div class="lock"><h2>' + esc(msg) + '</h2><p class="sub">' + esc(sub || '') + '</p></div>';
   }
   function mount(payload) {
+    langNow();
     P = payload; inject(); var r = root();
     var h = '<h2>' + esc(T(P.t)) + '</h2><p class="sub">' + esc(T(P.d)) + '</p><div class="tabs">';
     P.labs.forEach(function (l, i) { h += '<button class="tab' + (i ? '' : ' on') + '" data-lab="' + esc(l.id) + '">' + esc(T(l.t)) + '</button>'; });
@@ -3755,10 +4051,12 @@ window.__t2.menu();
       if (act) handle(act, t);
     };
     draw(P.labs[0].id);
+    window.__nlRerender = function () { if (P) mount(P); };
   }
   function lab(id) { for (var i = 0; i < P.labs.length; i++) if (P.labs[i].id === id) return P.labs[i]; return null; }
   function body() { return document.getElementById('nl-body'); }
   function draw(id) {
+    langNow();
     var L = lab(id); ST = { id: id, i: 0, n: 0, items: null, picked: [] };
     if (L.type === 'subnet' || L.type === 'ports') ST.items = shuffle(L.items).slice(0, L.rounds || 10);
     else ST.items = L.items;
@@ -3876,6 +4174,10 @@ window.__t2.menu();
 (function(){function nlview(){document.body.classList.toggle('nlview',/netlab=/.test(location.hash))}
 function nlglue(){nlview();if(!/netlab=/.test(location.hash))return;var r=document.getElementById('netlab-root');if(r&&!r.children.length){location.reload()}}
 addEventListener('hashchange',nlglue);nlview();})();
+</script>
+<script>
+(function(){function nlLangSync(){var r=document.getElementById('netlab-root');if(!r||!r.children.length||!window.__nlRerender)return;var on=r.querySelector('.tab.on');var id=on?on.getAttribute('data-lab'):'';window.__nlRerender();if(id){var t=r.querySelector('.tab[data-lab="'+id+'"]');if(t)t.click()}}
+var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',function(){setTimeout(nlLangSync,20)});})();
 </script>
 </body>
 </html>
