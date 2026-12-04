@@ -3040,10 +3040,10 @@ const drawBody=()=>{body.textContent='';const s=scn.find(x=>x.id===sid);
 s.steps.forEach((stx,i)=>{const k2=sid+':'+i;const cd=E('div',null,'card');const rw=E('div',null,'row');
 const cb=E('input');cb.type='checkbox';cb.checked=!!done[k2];cb.dataset.k=k2;cb.id='p2-'+sid+'-'+i;
 cb.onchange=()=>{done[k2]=cb.checked;tset(st)};
-const lb=E('label',(i+1)+'. '+stx[L]);lb.htmlFor=cb.id;lb.style.cssText='flex:1;cursor:pointer';
+const lb=E('label',(i+1)+'. '+stx.L[L]);lb.htmlFor=cb.id;lb.style.cssText='flex:1;cursor:pointer';
 rw.appendChild(cb);rw.appendChild(lb);cd.appendChild(rw);body.appendChild(cd)});
 const rw2=E('div',null,'row');
-const txt='Yaqez | '+s.n[L]+'\n'+s.steps.map((x,i)=>(done[sid+':'+i]?'[x] ':'[ ] ')+(i+1)+'. '+x[L]).join('\n');
+const txt='Yaqez | '+s.n[L]+'\n'+s.steps.map((x,i)=>(done[sid+':'+i]?'[x] ':'[ ] ')+(i+1)+'. '+x.L[L]).join('\n');
 rw2.appendChild(cpb(txt));
 const pb=E('button',t3('print'));pb.type='button';pb.onclick=()=>window.print();rw2.appendChild(pb);
 body.appendChild(rw2)};
@@ -3152,6 +3152,251 @@ window.__t2.TOOLS.push(
 window.__t2.menu();
 window.__t2.exifParse=exifParse;
 setTimeout(()=>{const m=location.hash.match(/^#tools-([a-z]+)$/);if(m){const g=window.__t2.TOOLS.find(x=>x.id===m[1]);if(g){const tb=document.querySelector('.tabs button[data-p="tools"]');if(tb)tb.click();g.f()}}},350);
+
+// ---- tool 220: bulk link checker (all links in a message)
+function flagUrl(u){const flags=[];let url;try{url=new URL(u)}catch(e){return{err:1}}
+const host=url.hostname;const p=host.split('.');
+const SLD2=['com.eg','org.eg','net.eg','edu.eg','gov.eg','co.uk','org.uk','com.sa','com.tr','co.jp','com.au','com.br','co.il','co.in','com.mx','com.cn'];
+const rd=p.length<=2?host:(SLD2.includes(p.slice(-2).join('.'))?p.slice(-3).join('.'):p.slice(-2).join('.'));
+const SHORT=['bit.ly','tinyurl.com','t.co','goo.gl','is.gd','cutt.ly','rebrand.ly','shorturl.at','rb.gy','tiny.cc','ow.ly','buff.ly'];
+const BADTLD=['xyz','top','win','click','link','loan','work','quest','rest','cfd','icu','cam','monster','beauty','hair','mom'];
+const SUSW=['login','verify','secure','update','billing','wallet','support','gift','free','account','confirm','password','signin','bank','otp','activate','suspend'];
+if(url.username||url.password)flags.push(S3('حيلة @','@ trick'));
+if(/[^\x00-\x7F]/.test(host)||host.includes('xn--'))flags.push(S3('حروف متنكرة','lookalike letters'));
+if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host))flags.push(S3('عنوان IP','IP address'));
+if(SHORT.includes(rd))flags.push(S3('مختصر روابط','shortener'));
+if(BADTLD.includes(host.split('.').pop()))flags.push(S3('امتداد مريب','risky ending'));
+const all=u.toLowerCase();const hits=SUSW.filter(w=>all.includes(w));if(hits.length>=2)flags.push(S3('كلمات ضغط','pressure words'));
+if(url.protocol==='http:')flags.push(S3('بدون HTTPS','no HTTPS'));
+return{rd,flags,score:flags.length}}
+function bulkTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('افحص كل اللينكات في رسالة','Check every link in a message')));
+b.appendChild(E('p',S3('الصق الرسالة كلها وهنطلّع منها كل اللينكات ونفحص كل واحد لوحده، من غير ما يتفتح أي لينك.','Paste the whole message and we pull out every link and check each one separately, without opening anything.'),'note'));
+const ta=E('textarea');ta.id='tBulkIn';ta.rows=6;ta.className='ltr';ta.dir='ltr';ta.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(ta);
+const rw=E('div',null,'row');const go=E('button',t3('run'),'btn');go.id='tBulkGo';go.type='button';rw.appendChild(go);b.appendChild(rw);
+const out=E('div');out.id='tBulkOut';b.appendChild(out);
+go.onclick=()=>{const txt=ta.value;if(!txt.trim())return;
+const m=txt.match(/(https?:\/\/[^\s<>"')\]]+|www\.[^\s<>"')\]]+)/g)||[];const uniq=[...new Set(m)];
+out.textContent='';
+if(!uniq.length){out.appendChild(E('p',S3('مفيش لينكات في الرسالة دي.','No links found in this message.'),'note'));return}
+const lines=[];
+uniq.forEach((u0,i)=>{let u=u0;if(!/^https?:\/\//i.test(u))u='https://'+u;
+const r=flagUrl(u);const v=E('div');verdict(v,r.err?0:r.score*15);
+if(r.err){v.appendChild(E('div',(i+1)+'. '+S3('لينك مش مفهوم','unreadable link'),'verdict'))}
+else{v.appendChild(E('div',(i+1)+'. '+(r.score>=4?S3('خطر عالي','High risk'):r.score>=2?S3('مشبوه','Suspicious'):S3('شكله سليم','Looks fine')),'verdict'));
+v.appendChild(E('p',u0,null,'word-break:break-all;direction:ltr;text-align:left;margin:4px 0'));
+v.appendChild(E('p',S3('الدومين المسجّل: ','Registered domain: ')+r.rd,'note'));
+if(r.flags.length)v.appendChild(E('p',S3('علامات: ','Signs: ')+r.flags.join(' · '),'note'));
+lines.push(u0+' | '+(r.score>=4?'HIGH RISK':r.score>=2?'SUSPICIOUS':'looks fine')+' | '+r.rd+(r.flags.length?' | '+r.flags.join(', '):''))}
+out.appendChild(v)});
+const rw2=E('div',null,'row');rw2.appendChild(cpb('Yaqez | '+S3('فحص اللينكات','Link check')+'\n'+lines.join('\n')));out.appendChild(rw2)};
+b.appendChild(backBtn())}
+
+// ---- tool 221: suspicious call verifier (vishing)
+const CALLASK=[
+[S3('كود وصلك في رسالة (OTP)','A code that arrived by SMS (OTP)'),3],
+[S3('كلمة سر أو PIN','A password or PIN'),3],
+[S3('رقم الكارت والـ CVV','The card number and CVV'),3],
+[S3('تحويل فلوس أو إيداع','A money transfer or deposit'),3],
+[S3('تنزيل تطبيق أو برنامج','Installing an app or program'),3],
+[S3('بيانات شخصية (رقم قومي ونحوه)','Personal data (national ID and the like)'),2],
+[S3('مجرد تأكيد اسمك ورقمك','Only confirming your name and number'),1]
+];
+const CALLWHO=[S3('البنك أو المحفظة','The bank or wallet'),S3('شركة المحمول','The mobile carrier'),S3('جهة حكومية أو شرطة','A government body or police'),S3('شركة شحن','A courier company'),S3('جايزة أو مسابقة','A prize or competition'),S3('حد بيعرف حد من أصحابي','Someone claiming to know a friend of mine')];
+function callTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('مكالمة مشبوهة: صدّق ولا اقفل؟','Suspicious call: trust or hang up?')));
+b.appendChild(E('p',S3('حد بيكلمك وطلب منك حاجة؟ علّم اللي طلبه ومين بيقول إنه هو، وهتعرف الحكم فورًا.','Someone called and asked you for something? Tick what they asked for and who they claim to be, and get the verdict at once.'),'note'));
+b.appendChild(E('p',S3('المتصل بيقول إنه من:','The caller claims to be from:'),null,'margin:6px 0;font-weight:700'));
+const who=E('select');who.id='tCallWho';CALLWHO.forEach((w,i)=>{const o=E('option',w);o.value=i;who.appendChild(o)});who.style.cssText='width:100%;box-sizing:border-box;margin-bottom:8px;padding:10px;font:inherit;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)';b.appendChild(who);
+b.appendChild(E('p',S3('طلب منك:','They asked for:'),null,'margin:6px 0;font-weight:700'));
+const list=E('div');list.id='tCallList';b.appendChild(list);
+CALLASK.forEach((a,i)=>{const rw=E('div',null,'row');const cb=E('input');cb.type='checkbox';cb.id='tCall-'+i;cb.onchange=draw;
+const lb=E('label',a[0]);lb.htmlFor=cb.id;lb.style.cssText='flex:1;cursor:pointer';rw.appendChild(cb);rw.appendChild(lb);list.appendChild(rw)});
+const out=E('div');out.id='tCallOut';b.appendChild(out);
+function draw(){let sc=0;const asked=[];CALLASK.forEach((a,i)=>{if(document.getElementById('tCall-'+i).checked){sc+=a[1];asked.push(a[0])}});
+out.textContent='';if(!asked.length)return;
+const v=E('div');verdict(v,sc>=3?100:sc>=2?45:20);
+if(sc>=3){v.appendChild(E('div',S3('نصب. اقفل فورًا.','A scam. Hang up now.'),'verdict'));
+v.appendChild(E('p',S3('مفيش جهة حقيقية بتطلب كود أو كلمة سر أو فلوس في التليفون. الرقم اللي بيكلمك ممكن يكون متزوّر (Spoofing).','No real organisation asks for a code, password or money over the phone. The calling number can be spoofed.'),'note'))}
+else if(sc>=2){v.appendChild(E('div',S3('غالبًا نصب. متكملش المكالمة.','Most likely a scam. Do not stay on the call.'),'verdict'))}
+else{v.appendChild(E('div',S3('خد حذرك. متديلوش أي حاجة زيادة.','Be careful. Give nothing more.'),'verdict'))}
+v.appendChild(E('p',S3('الصح: اقفل واتصل انت بالرقم الرسمي (على الكارت أو الموقع الرسمي) واسأل لو فعلًا في حاجة مطلوبة منك.','The right move: hang up and call the official number yourself (on the card or the official site) and ask if anything is really needed.'),'note'));
+v.appendChild(E('p',S3('لو حوّلت فلوس أو بعت كود: نفّذ خطة "حسابي اتسرق" من الأدوات فورًا.','If you already sent money or a code: run the "account hacked" plan from the tools now.'),'note'));
+out.appendChild(v)}
+b.appendChild(backBtn())}
+
+// ---- tool 222: family safe word against voice cloning
+const wordTool=builderTool(
+{ar:'الكلمة السرية للعيلة ضد تقليد الأصوات',en:'Family safe word against voice cloning'},
+{ar:'الذكاء الاصطناعي بيقلد صوت أي حد من 3 ثواني تسجيل. اتفقوا على كلمة سرية مش متوقعة تتقال بس في الطوارئ الحقيقية.',en:'AI can clone a voice from a 3-second recording. Agree on an unpredictable safe word that is only used in real emergencies.'},
+[{n:{ar:'الكلمة السرية اللي اتفقتم عليها',en:'The safe word you agreed on'},type:'text'},
+{n:{ar:'مين في العيلة بيستخدمها (الأسماء)',en:'Who uses it in the family (names)'},type:'text'},
+{n:{ar:'طريقة تانية للتأكد لو الكلمة اتنسيت',en:'A second check if the word is forgotten'},type:'choice',opts:[{ar:'سؤال شخصي متفق عليه',en:'An agreed personal question'},{ar:'الاتصال بفرد تاني من العيلة',en:'Calling another family member'}]}],
+(vals,S3)=>{const w=vals[0]||S3('(الكلمة)','(the word)');const names=vals[1]||S3('(الأسماء)','(names)');
+const alt=vals[2]===0?S3('سؤال شخصي متفق عليه','an agreed personal question'):S3('الاتصال بفرد تاني من العيلة','calling another family member');
+return [S3('اتفاق الكلمة السرية للعيلة','FAMILY SAFE WORD AGREEMENT'),
+S3('أفراد العيلة: ','Family members: ')+names,
+S3('الكلمة السرية: ','Safe word: ')+w,
+'',
+S3('القواعد:','The rules:'),
+S3('1) أي مكالمة فيها طلب فلوس أو كود أو حاجة عاجلة من حد صوته مطابق لفرد من العيلة: اسأل عن الكلمة السرية فورًا.','1) Any call asking for money, a code or anything urgent from someone sounding like family: ask for the safe word at once.'),
+S3('2) الكلمة مش بتتكتب في رسايل ومبتتقالش غير في المكالمات المشبوهة.','2) The word is never written in messages and only spoken in suspicious calls.'),
+S3('3) لو المتصل معرفش الكلمة: اقفل واتصل بالشخص على رقمه المعروف.','3) If the caller does not know the word: hang up and call the person on their known number.'),
+S3('4) لو الكلمة اتنسيت: '+alt+'.','4) If the word is forgotten: '+alt+'.'),
+S3('5) نغيّر الكلمة كل شوية أو لو حسينا إنها اتعرفت.','5) Change the word every so often, or if it may have leaked.')].join('\n')});
+
+// ---- tool 223: email account checkup
+const MAILG=[
+{id:'gm',n:{ar:'جيميل',en:'Gmail'},items:[
+{t:{ar:'راجع الأجهزة اللي داخلة على حسابك',en:'Review devices signed in to your account'},w:{ar:'myaccount.google.com > الأمان > أجهزتك. اطرد أي جهاز غريب.','en':'myaccount.google.com > Security > Your devices. Remove anything strange.'}},
+{t:{ar:'اتأكد إن مفيش إعادة توجيه (Forwarding) مش بتاعتك',en:'Make sure there is no forwarding you did not set'},w:{ar:'الإعدادات > إعادة التوجيه والبريد POP/IMAP.','en':'Settings > Forwarding and POP/IMAP.'}},
+{t:{ar:'راجع الفلاتر (Filters)',en:'Review the filters'},w:{ar:'النصابين بيعملوا فلتر يخفي تنبيهات البنك.','en':'Attackers add filters that hide bank alerts.'}},
+{t:{ar:'راجع التطبيقات الموصولة بالحساب',en:'Review third-party apps with access'},w:{ar:'myaccount.google.com > الأمان > تطبيقات الطرف التالت.','en':'myaccount.google.com > Security > Third-party apps.'}},
+{t:{ar:'حدّث إيميل ورقم الاسترجاع',en:'Update the recovery email and phone'},w:{ar:'','en':''}},
+{t:{ar:'فعّل التحقق بخطوتين أو مفتاح المرور',en:'Turn on two-step or a passkey'},w:{ar:'من أدلة التحقق بخطوتين في الأدوات.','en':'See the two-step guides in the tools.'}}]},
+{id:'ol',n:{ar:'أوتلوك / Hotmail',en:'Outlook / Hotmail'},items:[
+{t:{ar:'راجع نشاط تسجيل الدخول',en:'Review sign-in activity'},w:{ar:'account.microsoft.com > الأمان > نشاط تسجيل الدخول.','en':'account.microsoft.com > Security > Sign-in activity.'}},
+{t:{ar:'اتأكد من قواعد البريد (Rules) وإعادة التوجيه',en:'Check mail rules and forwarding'},w:{ar:'الإعدادات > البريد > القواعد، وإعادة التوجيه.','en':'Settings > Mail > Rules, and Forwarding.'}},
+{t:{ar:'راجع التطبيقات اللي ليها صلاحية',en:'Review apps with permission'},w:{ar:'','en':''}},
+{t:{ar:'حدّث طرق الاسترجاع',en:'Update recovery methods'},w:{ar:'','en':''}},
+{t:{ar:'فعّل التحقق بخطوتين',en:'Turn on two-step verification'},w:{ar:'','en':''}}]}
+];
+const mailTool=checkTool2('mailchk',{ar:'فحص حساب الإيميل',en:'Email account checkup'},{ar:'الإيميل هو مفتاح كل حساباتك. راجع النقط دي فيه كل شوية.',en:'Your email is the key to every account. Review these points regularly.'},MAILG);
+
+// ---- tool 224: first phone for your kid
+const KIDP=[
+{id:'bf',n:{ar:'قبل التسليم',en:'Before handover'},steps:[
+{L:{ar:'اعمل حساب طفل مربوط بحسابك (Family Link لأندرويد أو المشاركة العائلية لآيفون)',en:'Create a child account linked to yours (Family Link on Android, Family Sharing on iPhone)'}},
+{L:{ar:'فعّل الموافقة على أي تنزيل تطبيق',en:'Turn on approval for every app download'}},
+{L:{ar:'متحفظش كارت بنكي على الجهاز',en:'Do not save a bank card on the device'}},
+{L:{ar:'فعّل مشاركة الموقع مع العيلة',en:'Turn on location sharing with the family'}},
+{L:{ar:'حدد أوقات استخدام وقفل ليلي',en:'Set usage times and a night lock'}},
+{L:{ar:'اطبع اتفاق الأمان للعيلة من الأدوات وامضوا عليه مع بعض',en:'Print the family agreement from the tools and sign it together'}}]},
+{id:'st',n:{ar:'يوم التسليم',en:'Handover day'},steps:[
+{L:{ar:'اشرحله إن ممنوع يشارك صوره أو مدرسته أو عنوانه',en:'Explain that photos, school and address are never shared'}},
+{L:{ar:'اتفقوا إن أي رسالة مضايقة أو خضّة يقولها فورًا من غير عقاب',en:'Agree that any upsetting or scary message gets reported at once, no punishment'}},
+{L:{ar:'علّمه يقفل المكالمات من أرقام مش معروفة',en:'Teach them to end calls from unknown numbers'}},
+{L:{ar:'فعّل الكلمة السرية للعيلة من الأدوات',en:'Set up the family safe word from the tools'}}]},
+{id:'wk',n:{ar:'كل أسبوع',en:'Every week'},steps:[
+{L:{ar:'راجعوا التطبيقات الجديدة مع بعض',en:'Review new apps together'}},
+{L:{ar:'اسأله عن أغرب حاجة شافها الأسبوع ده',en:'Ask about the strangest thing they saw this week'}},
+{L:{ar:'راجع تقرير وقت الاستخدام',en:'Review the screen-time report'}}]}
+];
+const kidTool=planTool2('kid',{ar:'أول موبايل لابنك: الإعداد الآمن',en:'Your kid first phone: the safe setup'},{ar:'خطوات عملية قبل ويوم وبعد تسليم أول موبايل.',en:'Practical steps before, on and after handing over a first phone.'},KIDP);
+
+// ---- tool 225: travel security
+const TRIP=[
+{id:'bf',n:{ar:'قبل السفر',en:'Before travel'},steps:[
+{L:{ar:'حدّث أجهزتك قبل ما تمشي',en:'Update your devices before leaving'}},
+{L:{ar:'فعّل قفل الشاشة والتشفير على كل جهاز',en:'Turn on lock screen and encryption on every device'}},
+{L:{ar:'فعّل "العثور على جهازي"',en:'Turn on Find My Device'}},
+{L:{ar:'اعمل نسخة احتياطية حديثة',en:'Take a fresh backup'}},
+{L:{ar:'فعّل إشعارات العمليات على الكارت والمحفظة',en:'Turn on transaction alerts on the card and wallet'}},
+{L:{ar:'صوّر الأوراق المهمة واحتفظ بنسخة مشفرة',en:'Photograph important documents and keep an encrypted copy'}}]},
+{id:'dr',n:{ar:'أثناء السفر',en:'During travel'},steps:[
+{L:{ar:'واي فاي المطار والفندق: ممنوع بنوك، والمهم من بيانات الموبايل',en:'Airport and hotel Wi-Fi: no banking; important things go over mobile data'}},
+{L:{ar:'متستخدمش شواحن الـ USB العامة مباشرة، استخدم شاحنك في البريزة',en:'Avoid public USB ports; use your own charger in the wall socket'}},
+{L:{ar:'متسيبش الأجهزة من غير عينك، حتى في الفندق',en:'Never leave devices out of sight, even in the hotel'}},
+{L:{ar:'عطّل الواي فاي والبلوتوث لما مش محتاجهم',en:'Turn off Wi-Fi and Bluetooth when not needed'}},
+{L:{ar:'متنزلش صور السفر لحظيًا، انزلها بعد ما ترجع',en:'Do not post trip photos live; post after you return'}}]},
+{id:'af',n:{ar:'بعد الرجوع',en:'After returning'},steps:[
+{L:{ar:'راجع كشف الكارت والمحفظة',en:'Review card and wallet statements'}},
+{L:{ar:'غيّر باسورد أي حساب دخلت عليه من شبكة عامة',en:'Change the password of any account used on a public network'}},
+{L:{ar:'راجع الجلسات المفتوحة في حساباتك',en:'Review open sessions in your accounts'}}]}
+];
+const tripTool=planTool2('trip',{ar:'أمان السفر الرقمي',en:'Digital travel safety'},{ar:'قبل وأثناء وبعد السفر: خطوات بسيطة بتمنع كوارث.',en:'Before, during and after travel: simple steps that prevent disasters.'},TRIP);
+
+// ---- tool 226: smart home audit
+const IOTD=[
+{id:'cam',n:{ar:'كاميرات مراقبة',en:'Security cameras'},fix:{ar:'غيّر الباسورد الافتراضي فورًا، فعّل التحديثات، وقفّل المشاهدة عن بعد لو مش محتاجها. الكاميرات الافتراضية من أكتر الحاجات المخترقة في البيوت.',en:'Change the default password at once, turn on updates, and close remote viewing if not needed. Default-password cameras are among the most breached home devices.'}},
+{id:'ast',n:{ar:'مساعد صوتي (أليكسا وجوجل)',en:'Voice assistant (Alexa, Google)'},fix:{ar:'راجع سجل التسجيلات وامسحه دوريًا، وفعّل تأكيد صوتي للمشتريات، وحطه بعيد عن الشباك علشان مياخدش أوامر من بره.',en:'Review and clear the recording history regularly, require voice confirmation for purchases, and keep it away from windows so it hears no commands from outside.'}},
+{id:'tv',n:{ar:'تلفزيون ذكي',en:'Smart TV'},fix:{ar:'اقفل ACR (التعرف التلقائي على المحتوى) من الإعدادات، وراجع صلاحيات المايك، وحدّث السوفتوير.',en:'Turn off ACR (automatic content recognition) in settings, review microphone permissions, and update the software.'}},
+{id:'db',n:{ar:'جرس أو قفل ذكي',en:'Smart doorbell or lock'},fix:{ar:'فعّل التحقق بخطوتين على حسابه، وغيّر أي كود افتراضي، وراجع مين عنده صلاحية الفتح.',en:'Turn on two-step on its account, change any default code, and review who can unlock.'}},
+{id:'bb',n:{ar:'بيبي مونيتور',en:'Baby monitor'},fix:{ar:'اختار واحد بباسورد قوي مش افتراضي، وقفّل الوصول من بره البيت لو مش محتاجه، وحدّث الفيرموير.',en:'Pick one with a strong non-default password, close outside-home access if unneeded, and update firmware.'}},
+{id:'lam',n:{ar:'إضاءة وأجهزة ذكية تانية',en:'Smart lights and other devices'},fix:{ar:'حط الأجهزة الذكية على شبكة الضيوف منفصلة عن موبايلات ولابتوبات العيلة.',en:'Put smart devices on the guest network, separate from the family phones and laptops.'}}
+];
+function iotTool(){const b=box();b.textContent='';
+b.appendChild(E('h3',S3('تدقيق البيت الذكي','Smart home audit')));
+b.appendChild(E('p',S3('علّم الأجهزة اللي عندك، وهتشوف خطورة كل واحد وإزاي تأمّنه.','Tick the devices you own and see the risk of each and how to secure it.'),'note'));
+const list=E('div');list.id='tIotList';b.appendChild(list);
+IOTD.forEach((d,i)=>{const rw=E('div',null,'row');const cb=E('input');cb.type='checkbox';cb.id='tIot-'+d.id;cb.onchange=draw;
+const lb=E('label',d.n[L]);lb.htmlFor=cb.id;lb.style.cssText='flex:1;cursor:pointer';rw.appendChild(cb);rw.appendChild(lb);list.appendChild(rw)});
+const out=E('div');out.id='tIotOut';b.appendChild(out);
+function draw(){out.textContent='';const sel=IOTD.filter(d=>document.getElementById('tIot-'+d.id).checked);
+if(!sel.length){out.appendChild(E('p',S3('علّم جهاز واحد على الأقل.','Tick at least one device.'),'note'));return}
+sel.forEach(d=>{const cd=E('div',null,'card');cd.appendChild(E('h3',d.n[L]));cd.appendChild(E('p',d.fix[L],'note'));out.appendChild(cd)});
+const v=E('div');verdict(v,0);v.appendChild(E('div',S3('قاعدة عامة: كل جهاز ذكي باسورد افتراضي هو باب مفتوح. غيّر الباسوردات الافتراضية الأول.','General rule: every smart device on a default password is an open door. Change the default passwords first.'),'verdict'));
+const rw2=E('div',null,'row');rw2.appendChild(cpb('Yaqez | '+S3('تدقيق البيت الذكي','Smart home audit')+'\n'+sel.map(d=>d.n[L]+': '+d.fix[L]).join('\n')));v.appendChild(rw2);
+out.appendChild(v)}
+b.appendChild(backBtn())}
+
+// ---- tool 227: charity donation verifier
+const CHRT=[
+{id:'org',n:{ar:'جمعية أو مؤسسة',en:'A charity organisation'},steps:[
+{L:{ar:'اطلب رقم التسجيل الرسمي ودور عليه في قاعدة الجهة المسجلة (وزارة التضامن)',en:'Ask for the official registration number and look it up with the registering body (Ministry of Social Solidarity)'}},
+{L:{ar:'التحويل لازم يكون لحساب بنكي باسم الجمعية نفسها، مش شخص',en:'The transfer must go to a bank account in the organisation name, never a person'}},
+{L:{ar:'خد إيصال رسمي بأي مبلغ',en:'Take an official receipt for any amount'}},
+{L:{ar:'دور على الجمعية في جوجل وشوف لو في شكاوى',en:'Search the organisation on Google and look for complaints'}},
+{L:{ar:'الضغط والعجلة ("النهارده بس") علامة مريبة',en:'Pressure and urgency ("today only") are a red flag'}}]},
+{id:'soc',n:{ar:'حالة على السوشيال ميديا',en:'A case on social media'},steps:[
+{L:{ar:'متحولش لمحفظة شخصية لحد مش تعرفه',en:'Never transfer to a personal wallet of someone you do not know'}},
+{L:{ar:'اطلب إثبات موثق (تقارير طبية بمستشفى معروف) وتأكد منها بنفسك',en:'Ask for documented proof (medical reports from a known hospital) and verify it yourself'}},
+{L:{ar:'الأفضل: تبرع من خلال جمعية مسجلة بتكفل الحالة',en:'Better: donate through a registered charity that covers the case'}},
+{L:{ar:'خد بالك: صور الحالات بتتسرق وتتعاد',en:'Beware: case photos get stolen and reused'}}]},
+{id:'zk',n:{ar:'زكاة أو صدقة أونلاين',en:'Zakat or donation online'},steps:[
+{L:{ar:'تأكد إن الموقع هو الموقع الرسمي بالظبط، مش شبيه بيه',en:'Make sure the site is the exact official one, not a lookalike'}},
+{L:{ar:'ادفع بكارت افتراضي أو محفظة محدودة الرصيد لو تقدر',en:'Pay with a virtual card or a limited-balance wallet if you can'}},
+{L:{ar:'خزّن إيصال الدفع',en:'Keep the payment receipt'}},
+{L:{ar:'لينكات التبرع اللي بتوصل في رسايل: افتح الموقع بنفسك بدل اللينك',en:'Donation links in messages: open the site yourself instead of the link'}}]}
+];
+const charityTool=planTool2('charity',{ar:'تأكد قبل ما تتبرع',en:'Verify before you donate'},{ar:'النصب بيستغل الكرم. خطوات التأكد لكل نوع تبرع.',en:'Fraud exploits generosity. Verification steps for each kind of donation.'},CHRT);
+
+// ---- tool 228: old account cleanup
+const OLD=[
+{id:'find',n:{ar:'تلاقي حساباتك القديمة',en:'Find your old accounts'},steps:[
+{L:{ar:'ابحث في إيميلك عن: welcome، confirm your account، تفعيل الحساب',en:'Search your email for: welcome, confirm your account'}},
+{L:{ar:'راجع مدير كلمات السر في المتصفح: كل موقع محفوظ هو حساب',en:'Review the browser password manager: every saved site is an account'}},
+{L:{ar:'راجع التطبيقات الموصولة بفيسبوك وجوجل',en:'Review apps connected to Facebook and Google'}},
+{L:{ar:'اكتب قائمة بكل حساب مش بتستخدمه',en:'List every account you no longer use'}}]},
+{id:'del',n:{ar:'امسحها صح',en:'Delete them properly'},steps:[
+{L:{ar:'سجّل دخول وامسح بياناتك الأول (صور، كروت، عنوان)',en:'Sign in and remove your data first (photos, cards, address)'}},
+{L:{ar:'دور على "حذف الحساب" في الإعدادات، مش مجرد تسجيل خروج',en:'Find "delete account" in settings, not just sign-out'}},
+{L:{ar:'موقع justdelete.me فيه روابط الحذف المباشرة لمعظم المواقع',en:'justdelete.me lists direct deletion links for most sites'}},
+{L:{ar:'لو مش قادر تمسح: غيّر البيانات لمعلومات غير حقيقية وامسح الباسورد المحفوظ',en:'If deletion is impossible: replace your data with fake info and remove the saved password'}}]},
+{id:'keep',n:{ar:'اللي هتسيبه',en:'What you keep'},steps:[
+{L:{ar:'لكل حساب هيسيبه: باسورد فريد وتحقق بخطوتين',en:'For every account you keep: a unique password and two-step'}},
+{L:{ar:'شيل أي كارت بنكي محفوظ في مواقع مش بتستخدمها كتير',en:'Remove saved bank cards from rarely used sites'}}]}
+];
+const oldTool=planTool2('oldacct',{ar:'تنضيف الحسابات القديمة',en:'Old account cleanup'},{ar:'كل حساب منسي هو تسريب مستني يحصل. لاقيه وامسحه.',en:'Every forgotten account is a leak waiting to happen. Find it and close it.'},OLD);
+
+// ---- tool 229: browser extension audit
+const EXTG=[
+{id:'ch',n:{ar:'كروم / إيدج',en:'Chrome / Edge'},items:[
+{t:{ar:'افتح صفحة الإضافات',en:'Open the extensions page'},w:{ar:'اكتب في العنوان: chrome://extensions','en':'Type in the address bar: chrome://extensions'}},
+{t:{ar:'امسح أي إضافة مش بتستخدمها أو مش فاكرها',en:'Remove any extension you do not use or remember'},w:{ar:'الإضافات بتتباع وبتتحول لخبيثة من غير ما تحس.','en':'Extensions get sold and turn malicious without notice.'}},
+{t:{ar:'راجع صلاحيات كل إضافة باقية',en:'Review each remaining extension permissions'},w:{ar:'إضافة بتقرا "كل بياناتك على كل المواقع" لازم يكون ليها سبب قوي.','en':'An extension reading "all your data on all sites" needs a very good reason.'}},
+{t:{ar:'اتأكد إن الإضافة من المطور الرسمي',en:'Make sure the extension is from the official developer'},w:{ar:'في نسخ مقلدة بأسماء قريبة.','en':'There are lookalike copies with near-identical names.'}}]},
+{id:'ff',n:{ar:'فايرفوكس',en:'Firefox'},items:[
+{t:{ar:'افتح about:addons',en:'Open about:addons'},w:{ar:'','en':''}},
+{t:{ar:'امسح اللي مش بتستخدمه',en:'Remove what you do not use'},w:{ar:'','en':''}},
+{t:{ar:'راجع الصلاحيات من قائمة كل إضافة',en:'Review permissions from each extension page'},w:{ar:'','en':''}}]}
+];
+const extTool=checkTool2('extchk',{ar:'تدقيق إضافات المتصفح',en:'Browser extension audit'},{ar:'الإضافات بتشوف كل حاجة في المتصفح. راجعها كل شوية.',en:'Extensions see everything in the browser. Review them regularly.'},EXTG);
+
+// ---- register and boot (pack 3)
+window.__t2.TOOLS.push(
+{id:'bulk',n:{ar:'افحص كل اللينكات في رسالة',en:'Check every link in a message'},d:{ar:'طلّع وافحص كل لينك في الرسالة لوحده.',en:'Pull out and check each link in a message separately.'},f:bulkTool},
+{id:'call',n:{ar:'مكالمة مشبوهة: صدّق ولا اقفل؟',en:'Suspicious call: trust or hang up?'},d:{ar:'حكم فوري على اللي المتصل طلبه منك.',en:'An instant verdict on what the caller asked for.'},f:callTool},
+{id:'word',n:{ar:'الكلمة السرية للعيلة',en:'Family safe word'},d:{ar:'اتفاق مطبوع ضد تقليد الأصوات بالذكاء الاصطناعي.',en:'A printable agreement against AI voice cloning.'},f:wordTool},
+{id:'mailchk',n:{ar:'فحص حساب الإيميل',en:'Email account checkup'},d:{ar:'الجلسات والفلاتر وإعادة التوجيه في جيميل وأوتلوك.',en:'Sessions, filters and forwarding in Gmail and Outlook.'},f:mailTool},
+{id:'kid',n:{ar:'أول موبايل لابنك',en:'Your kid first phone'},d:{ar:'الإعداد الآمن قبل ويوم وبعد التسليم.',en:'The safe setup before, on and after handover.'},f:kidTool},
+{id:'trip',n:{ar:'أمان السفر الرقمي',en:'Digital travel safety'},d:{ar:'قبل وأثناء وبعد السفر.',en:'Before, during and after travel.'},f:tripTool},
+{id:'iot',n:{ar:'تدقيق البيت الذكي',en:'Smart home audit'},d:{ar:'خطورة كل جهاز ذكي عندك وإزاي تأمّنه.',en:'The risk of each smart device you own and how to secure it.'},f:iotTool},
+{id:'charity',n:{ar:'تأكد قبل ما تتبرع',en:'Verify before you donate'},d:{ar:'خطوات التحقق للجمعيات والحالات والزكاة أونلاين.',en:'Verification steps for charities, social-media cases and online zakat.'},f:charityTool},
+{id:'oldacct',n:{ar:'تنضيف الحسابات القديمة',en:'Old account cleanup'},d:{ar:'لاقي حساباتك المنسية وامسحها صح.',en:'Find your forgotten accounts and close them properly.'},f:oldTool},
+{id:'extchk',n:{ar:'تدقيق إضافات المتصفح',en:'Browser extension audit'},d:{ar:'الإضافات بتشوف كل حاجة، راجعها.',en:'Extensions see everything; review them.'},f:extTool}
+);
+window.__t2.menu();
 })();
 
 
