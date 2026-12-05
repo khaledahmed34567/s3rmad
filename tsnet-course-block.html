@@ -1,0 +1,113 @@
+<style id="tsx-course-css">
+/* tsx-course: the TabShark networking course, first section on the home route (appended block). */
+#tsx-course{position:relative;overflow:hidden;border-bottom:1px solid var(--line);
+  background:radial-gradient(1100px 480px at 88% -10%,var(--accent-soft) 0%,transparent 62%),var(--bg)}
+#tsx-course .tsx-wrap{max-width:1180px;margin:0 auto;padding:64px 22px 56px;display:grid;grid-template-columns:1.02fr .98fr;gap:44px;align-items:center}
+#tsx-course .tsx-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.78rem;font-weight:700;letter-spacing:.04em;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+#tsx-course .tsx-eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:block}
+#tsx-course .tsx-h1{font-size:clamp(2.1rem,4.4vw,3.5rem);line-height:1.12;margin:18px 0 0;font-weight:800;letter-spacing:-.01em;color:var(--fg)}
+#tsx-course .tsx-h1 em{font-style:normal;color:var(--accent)}
+#tsx-course .tsx-en{display:block;margin-top:10px;font-size:.86rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+#tsx-course .tsx-lead{font-size:1.05rem;line-height:1.9;color:var(--muted);margin:18px 0 0;max-width:38ch}
+#tsx-course .tsx-facts{list-style:none;display:flex;flex-wrap:wrap;gap:0;margin:26px 0 0;padding:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#tsx-course .tsx-facts li{flex:1 1 0;min-width:104px;padding:14px 12px 14px 0;border-inline-end:1px solid var(--line)}
+#tsx-course .tsx-facts li:last-child{border-inline-end:0}
+#tsx-course .tsx-facts b{display:block;font-size:1.3rem;color:var(--fg);line-height:1.2}
+#tsx-course .tsx-facts span{display:block;font-size:.76rem;color:var(--muted);margin-top:4px}
+#tsx-course .tsx-price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:22px 0 0}
+#tsx-course .tsx-price .n{font-size:1.5rem;font-weight:800;color:var(--fg)}
+#tsx-course .tsx-price .u{font-size:.9rem;color:var(--muted)}
+#tsx-course .tsx-price .note{font-size:.82rem;color:var(--muted)}
+#tsx-course .tsx-price .free{background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:5px 10px;font-size:.8rem;font-weight:700}
+#tsx-course .tsx-cta{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0 0}
+#tsx-course .tsx-btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:12px;font-weight:700;text-decoration:none;
+  background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);transition:transform .15s ease,box-shadow .15s ease}
+#tsx-course .tsx-btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+#tsx-course .tsx-btn.ghost{background:transparent;color:var(--fg);border-color:var(--line2)}
+#tsx-course .tsx-logos{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:30px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+#tsx-course .tsx-logos .lb{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+#tsx-course .tsx-logos img{height:26px;width:auto;opacity:.92}
+#tsx-course .tsx-visual{position:relative}
+#tsx-course .tsx-shot{border-radius:18px;overflow:hidden;border:1px solid var(--line2);box-shadow:var(--shadow);background:var(--card)}
+#tsx-course .tsx-shot img{display:block;width:100%;height:auto}
+#tsx-course .tsx-cap{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-size:.76rem;color:var(--muted);
+  font-family:ui-monospace,Menlo,monospace;border-top:1px solid var(--line);background:var(--card)}
+#tsx-course .tsx-badge{position:absolute;inset-inline-start:-10px;top:-14px;background:var(--fg);color:var(--bg);font-size:.72rem;font-weight:700;
+  padding:7px 12px;border-radius:8px;letter-spacing:.04em}
+@media(max-width:900px){#tsx-course .tsx-wrap{grid-template-columns:1fr;padding:44px 18px 40px;gap:30px}#tsx-course .tsx-visual{order:-1}}
+</style>
+<script id="tsx-course-js">
+/* tsx-course: puts the TabShark networking course as the first section of the home route.
+   Static block: no store read, so it renders the same with Firestore down. */
+(function(){
+  var PRICE = [
+    { until: Date.parse('2027-01-25T00:00:00+02:00'), kind: 'free' },
+    { until: Date.parse('2027-02-01T00:00:00+02:00'), kind: 'intro' },
+    { until: Infinity, kind: 'full' }
+  ];
+  function priceHtml(){
+    var now = Date.now(), k = 'full';
+    for (var i = 0; i < PRICE.length; i++){ if (now < PRICE[i].until){ k = PRICE[i].kind; break; } }
+    if (k === 'free') return '<span class="free">مجاني دلوقتي</span><span class="n">مفيش دفع</span><span class="note">الكورس مجاني بالكامل لحد ٢٤ يناير ٢٠٢٧</span>';
+    if (k === 'intro') return '<span class="n">٣٠٠ جنيه</span><span class="u">مصري</span><span class="note">سعر الافتتاح، من ٢٥ لـ ٣١ يناير ٢٠٢٧</span>';
+    return '<span class="n">٥٠٠ جنيه</span><span class="u">مصري</span><span class="note">من ١ فبراير ٢٠٢٧، دفعة واحدة للكورس كله</span>';
+  }
+  function html(){
+    return '<div class="tsx-wrap">'
+      + '<div class="tsx-copy">'
+      +   '<span class="tsx-eyebrow"><i></i>كورس جديد · TabShark × سرمد ليرننج</span>'
+      +   '<h2 class="tsx-h1">الشبكات من <em>داخل الحزم</em></h2>'
+      +   '<span class="tsx-en">Networking, packet by packet</span>'
+      +   '<p class="tsx-lead">تفتح حزمة حقيقية، تقرا كل بايت فيها، وتطلّع تقرير يفهمه اللي مش تقني. سبع محاضرات، معمل تفاعلي في كل محاضرة، وشهادة موثّقة بكود تحقق.</p>'
+      +   '<ul class="tsx-facts">'
+      +     '<li><b>٧</b><span>محاضرات</span></li>'
+      +     '<li><b>معمل</b><span>في كل محاضرة</span></li>'
+      +     '<li><b>٨٠٪</b><span>لاجتياز المعمل</span></li>'
+      +     '<li><b>شهادة</b><span>بكود تحقق</span></li>'
+      +   '</ul>'
+      +   '<div class="tsx-price">' + priceHtml() + '</div>'
+      +   '<div class="tsx-cta"><a class="tsx-btn" href="/learn#course-tsnet">ابدأ الكورس</a>'
+      +     '<a class="tsx-btn ghost" href="/learn#course-tsnet">شوف المحاضرات</a></div>'
+      +   '<div class="tsx-logos"><span class="lb">Powered by</span>'
+      +     '<img src="/assets/mail/tabshark-logo-264.png" alt="TabShark">'
+      +     '<img src="/assets/mail/yaqez-logo-264.png" alt="Yaqez">'
+      +     '<img src="/assets/mail/sarmad-logo-264.png" alt="Sarmad">'
+      +     '<img src="/assets/mail/learning-logo-264.png" alt="Sarmad Learning">'
+      +   '</div>'
+      + '</div>'
+      + '<div class="tsx-visual"><span class="tsx-badge">TabShark · live capture</span>'
+      +   '<div class="tsx-shot"><img src="/assets/tsnet-cover.png" alt="TabShark يعرض قائمة الحزم و Hex للالتقاط" loading="lazy">'
+      +     '<div class="tsx-cap"><span>packet list · hex · protocol tree</span><span>office.pcap</span></div>'
+      +   '</div>'
+      + '</div>'
+      + '</div>';
+  }
+  function onHome(){
+    var rt = (location.hash || '').replace('#', '');
+    return !rt || rt === 'home' || rt === 'top';
+  }
+  function mount(){
+    try{
+      if (!onHome()) return;
+      var m = document.getElementById('main');
+      if (!m || !m.firstElementChild) return;
+      if (document.getElementById('tsx-course')) return;
+      var sec = document.createElement('section');
+      sec.id = 'tsx-course';
+      sec.setAttribute('dir', 'rtl');
+      sec.innerHTML = html();
+      m.insertBefore(sec, m.firstElementChild);
+    }catch(e){ if (window.console) console.warn('tsx', e); }
+  }
+  var tries = 0;
+  var iv = setInterval(function(){ tries++; mount(); if (tries > 120 || document.getElementById('tsx-course')) clearInterval(iv); }, 500);
+  try{
+    var m = document.getElementById('main');
+    if (m) new MutationObserver(function(){ mount(); }).observe(m, { childList: true });
+    window.addEventListener('hashchange', function(){ setTimeout(mount, 300); });
+  }catch(e){}
+  document.addEventListener('DOMContentLoaded', mount);
+  mount();
+})();
+</script>

@@ -103,6 +103,14 @@
       {
         "source": "/learn/**",
         "destination": "/learn.html"
+      },
+      {
+        "source": "/tsnet",
+        "destination": "/tsnet.html"
+      },
+      {
+        "source": "/verify",
+        "destination": "/tsnet-verify.html"
       }
     ]
   }

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>تحقق من شهادة · سرمد ليرننج</title>
+<style>
+@font-face{font-family:'RqAJ';font-style:normal;font-weight:400;font-display:swap;src:url(/booklets/fonts/RqAJ-400.ttf) format('truetype')}
+@font-face{font-family:'RqAJ';font-style:normal;font-weight:600 800;font-display:swap;src:url(/booklets/fonts/RqAJ-600_800.ttf) format('truetype')}
+:root{--bg:#f7f3ea;--card:#fffdf8;--fg:#1a1a1a;--muted:#6b655a;--line:#e3dccb;--line2:#c9bfa8;--accent:#c8442b;--accent-soft:#f6e4dd;--accent-ink:#fff;--shadow:0 1px 2px rgba(26,26,26,.06),0 14px 40px -16px rgba(26,26,26,.22)}
+@media (prefers-color-scheme:dark){:root{--bg:#141210;--card:#1c1916;--fg:#f2ece0;--muted:#a79f90;--line:#2c2823;--line2:#41392f;--accent:#ee6a4d;--accent-soft:#2e1d18;--accent-ink:#1a0d09}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font-family:'RqAJ','Segoe UI',Tahoma,system-ui,sans-serif;line-height:1.75;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+.wrap{width:100%;max-width:640px;margin:0 auto;padding:28px 20px 40px;flex:1;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}
+.brand img{height:28px;width:auto}
+.brand .mono{font-family:ui-monospace,Menlo,monospace;font-size:.76rem;color:var(--muted);letter-spacing:.08em}
+h1{font-size:1.5rem;margin:0 0 6px;font-weight:800}
+.sub{color:var(--muted);margin:0 0 22px;font-size:.95rem}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 220px;padding:14px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--fg);font:inherit;font-family:ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{padding:14px 22px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;cursor:pointer}
+.card{margin-top:26px;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:24px;box-shadow:var(--shadow);display:none}
+.card.on{display:block}
+.card .ok{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:700;color:#1c7a4a;background:#e6f4ec;border:1px solid #bfe3cd;border-radius:999px;padding:5px 12px}
+html[data-t=dark] .card .ok{background:#12301f;border-color:#1f5235;color:#7fd6a3}
+.card h2{margin:16px 0 2px;font-size:1.25rem}
+.card .row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.card .row:last-of-type{border-bottom:0}
+.card .row span:first-child{color:var(--muted)}
+.card .row b{font-weight:700}
+.card .lg{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-top:14px;margin-top:8px;border-top:1px solid var(--line)}
+.card .lg img{height:20px;width:auto;opacity:.9}
+.msg{margin-top:22px;font-size:1rem;display:none}
+.msg.on{display:block}
+.msg.bad{color:var(--accent);font-weight:700}
+.msg.wait{color:var(--muted)}
+.ftr{border-top:1px solid var(--line);padding:16px 20px;color:var(--muted);font-size:.8rem;text-align:center}
+.ftr a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><a href="/"><img src="/sarmad-logo.png" alt="Sarmad"></a><span class="mono">sarmad.qd.je/verify</span></div>
+  <h1>تحقق من شهادة</h1>
+  <p class="sub">اكتب الكود اللي على الشهادة، وهنقولك باسم مين وإمتى صدرت.</p>
+  <form id="f" autocomplete="off">
+    <input id="c" name="c" placeholder="SMT-TSN-0000-0000" aria-label="كود الشهادة" maxlength="24">
+    <button type="submit">تحقق</button>
+  </form>
+  <p class="msg" id="msg" role="status"></p>
+  <div class="card" id="card">
+    <span class="ok">✓ شهادة صحيحة</span>
+    <h2 id="nm">—</h2>
+    <div class="row"><span>الكورس</span><b id="co">—</b></div>
+    <div class="row"><span>تاريخ الإصدار</span><b id="dt">—</b></div>
+    <div class="row"><span>الكود</span><b id="cd" style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em">—</b></div>
+    <div class="lg"><img src="/assets/mail/tabshark-logo-264.png" alt="TabShark"><img src="/assets/mail/yaqez-logo-264.png" alt="Yaqez"><img src="/assets/mail/sarmad-logo-264.png" alt="Sarmad"><img src="/assets/mail/learning-logo-264.png" alt="Sarmad Learning"></div>
+  </div>
+</div>
+<div class="ftr">سرمد ليرننج · <a href="/">sarmad.qd.je</a></div>
+<script>
+/* Records live in /assets/tsnet-certs.json:
+   {"certs":{"SMT-TSN-XXXX-XXXX":{"name":"...","course":"...","date":"2027-02-01"}}}
+   Add one entry per issued certificate. Nothing else needs changing. */
+(function(){
+  var SRC = '/assets/tsnet-certs.json';
+  var f = document.getElementById('f'), inp = document.getElementById('c'),
+      msg = document.getElementById('msg'), card = document.getElementById('card');
+  var DB = null, loading = null;
+  function norm(v){ return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function show(t, cls){ msg.className = 'msg on ' + (cls || ''); msg.textContent = t; }
+  function hide(){ msg.className = 'msg'; msg.textContent = ''; card.className = 'card'; }
+  function load(){
+    if (loading) return loading;
+    loading = fetch(SRC, { cache: 'no-store' }).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ DB = (j && j.certs) || {}; return DB; })
+      .catch(function(){ DB = null; return null; });
+    return loading;
+  }
+  function fmt(d){
+    try{
+      var p = String(d).split('-');
+      var m = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+      return Number(p[2]) + ' ' + (m[Number(p[1]) - 1] || '') + ' ' + p[0];
+    }catch(e){ return String(d); }
+  }
+  function look(code){
+    hide();
+    if (!code){ return; }
+    show('بنتحقق…', 'wait');
+    load().then(function(db){
+      if (db === null){ show('تعذّر التحقق الآن. جرّب تاني بعد شوية.', 'wait'); return; }
+      var key = Object.keys(db).filter(function(k){ return norm(k) === code; })[0];
+      var rec = key ? db[key] : null;
+      if (!rec){ show('كود غير صحيح', 'bad'); return; }
+      hide();
+      document.getElementById('nm').textContent = rec.name || '—';
+      document.getElementById('co').textContent = rec.course || '—';
+      document.getElementById('dt').textContent = rec.date ? fmt(rec.date) : '—';
+      document.getElementById('cd').textContent = key;
+      card.className = 'card on';
+    });
+  }
+  f.addEventListener('submit', function(e){ e.preventDefault(); look(norm(inp.value)); });
+  var q = new URLSearchParams(location.search).get('c');
+  if (q){ inp.value = String(q).toUpperCase(); look(norm(q)); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الشبكات من داخل الحزم · كورس TabShark من سرمد ليرننج</title>
+<meta name="description" content="كورس الشبكات من داخل الحزم: سبع محاضرات، معمل تفاعلي في كل محاضرة على TabShark، تصحيح تلقائي بحد ٨٠٪، وشهادة موثّقة بكود تحقق.">
+<style>
+@font-face{font-family:'RqAJ';font-style:normal;font-weight:400;font-display:swap;src:url(/booklets/fonts/RqAJ-400.ttf) format('truetype')}
+@font-face{font-family:'RqAJ';font-style:normal;font-weight:600 800;font-display:swap;src:url(/booklets/fonts/RqAJ-600_800.ttf) format('truetype')}
+:root{--bg:#f7f3ea;--bg2:#efe8d8;--card:#fffdf8;--fg:#1a1a1a;--muted:#6b655a;--line:#e3dccb;--line2:#c9bfa8;--accent:#c8442b;--accent-soft:#f6e4dd;--accent-ink:#fff;--shadow:0 1px 2px rgba(26,26,26,.06),0 14px 40px -16px rgba(26,26,26,.22)}
+@media (prefers-color-scheme:dark){:root{--bg:#141210;--bg2:#1c1916;--card:#1c1916;--fg:#f2ece0;--muted:#a79f90;--line:#2c2823;--line2:#41392f;--accent:#ee6a4d;--accent-soft:#2e1d18;--accent-ink:#1a0d09}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'RqAJ','Segoe UI',Tahoma,system-ui,sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+.hdr{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:66px}
+.hdr img{height:30px;width:auto;display:block}
+.hdr nav{display:flex;gap:18px;align-items:center;font-size:.92rem}
+.hdr nav a{text-decoration:none;color:var(--muted)}
+.hdr nav a:hover{color:var(--fg)}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.78rem;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.hero{padding:56px 0 34px;background:radial-gradient(1100px 460px at 85% -10%,var(--accent-soft),transparent 62%)}
+.hero .grid{display:grid;grid-template-columns:1.04fr .96fr;gap:44px;align-items:center}
+h1{font-size:clamp(2rem,4.2vw,3.3rem);line-height:1.14;margin:16px 0 0;font-weight:800;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--accent)}
+.en{display:block;margin-top:10px;font-size:.84rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.lead{font-size:1.04rem;color:var(--muted);margin:16px 0 0;max-width:40ch}
+.facts{list-style:none;display:flex;flex-wrap:wrap;margin:24px 0 0;padding:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.facts li{flex:1 1 0;min-width:104px;padding:14px 0 14px 12px;border-inline-end:1px solid var(--line)}
+.facts li:last-child{border-inline-end:0}
+.facts b{display:block;font-size:1.24rem;line-height:1.2}
+.facts span{display:block;font-size:.76rem;color:var(--muted);margin-top:4px}
+.price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:22px 0 0}
+.price .n{font-size:1.4rem;font-weight:800}
+.price .u,.price .note{font-size:.85rem;color:var(--muted)}
+.price .free{background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:5px 10px;font-size:.8rem;font-weight:700}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 0}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:12px;font-weight:700;text-decoration:none;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line2)}
+.logos{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.logos .lb{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.logos img{height:24px;width:auto;opacity:.92}
+.shot{border-radius:16px;overflow:hidden;border:1px solid var(--line2);box-shadow:var(--shadow);background:var(--card)}
+.shot img{display:block;width:100%;height:auto}
+.cap{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;font-size:.74rem;color:var(--muted);font-family:ui-monospace,Menlo,monospace;border-top:1px solid var(--line)}
+section{padding:54px 0}
+section.alt{background:var(--bg2)}
+h2{font-size:clamp(1.5rem,2.6vw,2.05rem);line-height:1.25;margin:10px 0 0;font-weight:800}
+.sub{color:var(--muted);margin:10px 0 0;max-width:60ch}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:30px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card b{display:block;font-size:1rem;margin-bottom:6px}
+.card p{margin:0;font-size:.9rem;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step .n{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:var(--accent)}
+.lec{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:20px 0;border-bottom:1px solid var(--line)}
+.lec:last-child{border-bottom:0}
+.lec .no{font-family:ui-monospace,Menlo,monospace;font-size:1.4rem;color:var(--accent);opacity:.85}
+.lec h3{margin:0 0 6px;font-size:1.08rem}
+.lec p{margin:0;color:var(--muted);font-size:.94rem}
+.lec .lab{margin-top:8px;font-size:.84rem;color:var(--fg);background:var(--accent-soft);border:1px solid var(--line);border-radius:9px;padding:7px 11px;display:inline-block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0 0}
+.cert{background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:26px;box-shadow:var(--shadow)}
+.cert .lg{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.cert .lg img{height:22px;width:auto}
+.cert h3{margin:16px 0 4px;font-size:1.1rem}
+.cert .who{font-size:1.5rem;font-weight:800;margin:10px 0 2px}
+.cert .sig{font-family:'RqAJ',cursive;font-size:1.2rem;color:var(--muted);margin-top:18px;border-top:1px dashed var(--line2);padding-top:12px}
+.cert .code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-size:.86rem;color:var(--muted);margin-top:8px}
+.note{font-size:.84rem;color:var(--muted);margin-top:12px}
+.ftr{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-size:.88rem}
+.ftr .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+.certshot{position:relative;margin:26px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line2);box-shadow:var(--shadow);background:var(--card)}
+.certshot img{display:block;width:100%;height:auto}
+.sbadge{position:absolute;inset-inline-start:14px;top:14px;background:var(--fg);color:var(--bg);font-size:.76rem;font-weight:700;padding:6px 12px;border-radius:8px}
+.dl{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 0}
+.dlb{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.dlb:hover{border-color:var(--line2);box-shadow:var(--shadow)}
+.dlb b{display:block;font-size:.95rem}
+.dlb span{display:block;font-size:.78rem;color:var(--muted);margin-top:3px}
+@media(max-width:900px){.dl{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.dl{grid-template-columns:1fr}}
+@media(max-width:900px){.hero .grid,.two{grid-template-columns:1fr}.cards,.steps{grid-template-columns:1fr 1fr}.hero{padding-top:34px}}
+@media(max-width:560px){.cards,.steps{grid-template-columns:1fr}.hdr nav{display:none}}
+</style>
+</head>
+<body>
+<header class="hdr"><div class="wrap">
+  <a href="/"><img src="/sarmad-logo.png" alt="Sarmad"></a>
+  <nav><a href="/">الرئيسية</a><a href="/learn">الكورسات</a><a href="#units">المنهج</a><a href="#price">السعر</a><a class="btn" style="padding:9px 16px;font-size:.85rem" href="/learn#course-tsnet">ابدأ الكورس</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap grid">
+  <div>
+    <span class="eyebrow"><i></i>كورس جديد · TabShark × سرمد ليرننج</span>
+    <h1>الشبكات من <em>داخل الحزم</em></h1>
+    <span class="en">Networking, packet by packet</span>
+    <p class="lead">سبع محاضرات تفتح فيها حزم حقيقية في TabShark: تقرا كل بايت، تفك المحادثة، وتطلّع تقرير يفهمه اللي مش تقني. معمل تفاعلي بعد كل محاضرة، وتصحيح بحد ٨٠٪.</p>
+    <ul class="facts">
+      <li><b>٧</b><span>محاضرات</span></li>
+      <li><b>معمل</b><span>في كل محاضرة</span></li>
+      <li><b>٨٠٪</b><span>لاجتياز المعمل</span></li>
+      <li><b>شهادة</b><span>بكود تحقق</span></li>
+    </ul>
+    <div class="price" id="priceLine">
+      <span class="free">مجاني دلوقتي</span><span class="n">مفيش دفع</span><span class="note">الكورس مجاني بالكامل لحد ٢٤ يناير ٢٠٢٧</span>
+    </div>
+    <div class="cta"><a class="btn" href="/learn#course-tsnet">ابدأ الكورس</a><a class="btn ghost" href="#units">شوف المنهج</a></div>
+    <div class="logos"><span class="lb">Powered by</span>
+      <img src="/assets/mail/tabshark-logo-264.png" alt="TabShark">
+      <img src="/assets/mail/yaqez-logo-264.png" alt="Yaqez">
+      <img src="/assets/mail/sarmad-logo-264.png" alt="Sarmad">
+      <img src="/assets/mail/learning-logo-264.png" alt="Sarmad Learning">
+    </div>
+  </div>
+  <div class="shot"><img src="/assets/tsnet-cover.png" alt="TabShark: قائمة الحزم و Hex وشجرة البروتوكول"><div class="cap"><span>TabShark · packet list · hex</span><span>office.pcap</span></div></div>
+</div></div>
+
+<section><div class="wrap">
+  <span class="eyebrow">بعد الكورس</span>
+  <h2>هتخرج وأنت قادر على أربع حاجات</h2>
+  <div class="cards">
+    <div class="card"><b>تفتح التقاط وتقراه</b><p>تفتح ملف pcap، تشوف الحزم بالترتيب، وتفهم مين بيكلم مين وعلى أي بروتوكول.</p></div>
+    <div class="card"><b>توصل للحزمة اللي بتدور عليها</b><p>فلاتر وبحث وعلامات ووقت: من آلاف الحزم للي يهمك في ثواني.</p></div>
+    <div class="card"><b>تفك المحادثة</b><p>تتابع TCP stream، تفرّق بين HTTP و HTTPS، وتشرح اللي حصل بلغتك.</p></div>
+    <div class="card"><b>تطلّع تقرير</b><p>تقرير منظم فيه الدليل والحزمة المرجعية، يفهمه اللي مش تقني.</p></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <span class="eyebrow">إزاي الكورس شغال</span>
+  <h2>محاضرة، معمل، تصحيح</h2>
+  <div class="steps">
+    <div class="step"><div class="n">01</div><b>المحاضرة</b><p>شرح قصير وأهداف واضحة، وملفات الالتقاط جاهزة للتحميل في نفس الصفحة.</p></div>
+    <div class="step"><div class="n">02</div><b>المعمل في TabShark</b><p>تفتح المعمل بكود، وتنفّذ المطلوب على الالتقاط نفسه في TabShark.</p></div>
+    <div class="step"><div class="n">03</div><b>التصحيح في يقظ</b><p>تسليم واحد، وتصحيح تلقائي. أقل من ٨٠٪ ما بتعديش، والمحاضرة ما بتكملش.</p></div>
+  </div>
+</div></section>
+
+<section id="units"><div class="wrap">
+  <span class="eyebrow">المنهج</span>
+  <h2>الوحدة الأولى: أول خطوات في TabShark</h2>
+  <p class="sub">سبع محاضرات بالترتيب. كل محاضرة تفتح اللي بعدها، وكل واحدة فيها معملها.</p>
+  <div style="margin-top:22px">
+    <div class="lec"><div class="no">01</div><div><h3>تعرّف على TabShark وأول التقاط لك</h3><p>الواجهة، فتح التقاط، أول ملف pcap، والفرق بين اللي بتشوفه واللي بيحصل فعلاً على السلك.</p><span class="lab">معمل: تفتح التقاط وتلاقي أول حزمة</span></div></div>
+    <div class="lec"><div class="no">02</div><div><h3>حزمة واحدة من السلك إلى الأعلى</h3><p>تشريح حزمة واحدة: Ethernet ثم IP ثم TCP، وكل طبقة بتضيف إيه.</p><span class="lab">معمل: تفك حزمة طبقة طبقة</span></div></div>
+    <div class="lec"><div class="no">03</div><div><h3>اسأل الالتقاط: الفلاتر والبحث والعلامات والوقت</h3><p>فلاتر العرض، البحث، العلامات، والوقت النسبي: توصل للحزمة اللي بتدور عليها وسط آلاف.</p><span class="lab">معمل: تفلتر وتوصل للحزمة الصح</span></div></div>
+    <div class="lec"><div class="no">04</div><div><h3>من الحزم إلى المحادثات</h3><p>تتابع TCP stream، تشوف الطلب والرد كاملين، وتفهم إزاي الاتصال بيتفتح وبيتقفل.</p><span class="lab">معمل: تتبع محادثة من أولها لآخرها</span></div></div>
+    <div class="lec"><div class="no">05</div><div><h3>من النتائج إلى التقرير</h3><p>تحويل اللي لقيته لتقرير: الدليل، الحزمة المرجعية، والخلاصة اللي تفهمها الإدارة.</p><span class="lab">معمل: تكتب تقرير من الالتقاط</span></div></div>
+    <div class="lec"><div class="no">06</div><div><h3>من الحزم إلى القصة: تحليل sample.pcap</h3><p>تحليل كامل لالتقاط جاهز من أوله لآخره: مين عمل إيه، وإيه اللي يستاهل تنبيه.</p><span class="lab">معمل: تحلل sample.pcap وتطلّع القصة</span></div></div>
+    <div class="lec"><div class="no">07</div><div><h3>الإطار: لمن هذا؟</h3><p>إزاي تستخدم اللي اتعلمته في شغلك: مراجعة إعدادات، تحقيق في مشكلة، أو شرح لعميل.</p><span class="lab">معمل: تطبّق على سيناريو شغل حقيقي</span></div></div>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <span class="eyebrow">شكل المعمل</span>
+  <h2>نفس اللي هتشتغل عليه</h2>
+  <p class="sub">الصور من TabShark نفسه على ملفات الكورس، مش رسومات توضيحية.</p>
+  <div class="two">
+    <div class="shot"><img src="/assets/tsnet-c-packetlist.png" alt="قائمة الحزم في TabShark"><div class="cap"><span>packet list</span><span>ARP · DNS · TCP · HTTP</span></div></div>
+    <div class="shot"><img src="/assets/tsnet-c-hex.png" alt="Hex and ASCII في TabShark"><div class="cap"><span>hex and ascii</span><span>frame bytes</span></div></div>
+  </div>
+  <div class="shot" style="margin-top:18px"><img src="/assets/tsnet-c-toolbar.png" alt="شريط أدوات TabShark"><div class="cap"><span>toolbar · display filter · protocol chips</span><span>TabShark</span></div></div>
+</div></section>
+
+<section id="cert"><div class="wrap">
+  <span class="eyebrow">الشهادة</span>
+  <h2>شهادة موثّقة، مش صورة</h2>
+  <p class="sub">كل شهادة ليها كود تحقق، وأي حد يقدر يتأكد منها من الموقع. اللي تحت نموذج للشكل اللي بتوصلك، مش شهادة صادرة لحد.</p>
+  <div class="certshot">
+    <img src="/assets/tsnet-cert-ar.png" alt="نموذج شهادة إتمام بالعربي">
+    <span class="sbadge">نموذج للشهادة</span>
+  </div>
+  <div class="dl">
+    <a class="dlb" href="/assets/tsnet-cert-ar.png" download="certificate-ar.png"><b>عربي · PNG</b><span>صورة للعرض والمشاركة</span></a>
+    <a class="dlb" href="/assets/tsnet-cert-ar.pdf" download="certificate-ar.pdf"><b>عربي · PDF</b><span>للطباعة A4 أفقي</span></a>
+    <a class="dlb" href="/assets/tsnet-cert-en.png" download="certificate-en.png"><b>English · PNG</b><span>image for sharing</span></a>
+    <a class="dlb" href="/assets/tsnet-cert-en.pdf" download="certificate-en.pdf"><b>English · PDF</b><span>A4 landscape, print ready</span></a>
+  </div>
+  <div class="two" style="margin-top:26px">
+    <div>
+      <p>الكود على الشهادة بيوديك لصفحة التحقق: تكتبه، تطلعلك الشهادة باسم صاحبها وتاريخ الإصدار. كود غلط ما بيطلّعش أي بيانات.</p>
+      <div class="cta"><a class="btn ghost" href="/verify?c=SMT-TSN-0000-0000">جرّب صفحة التحقق</a></div>
+      <p class="note">الاسم والتاريخ في النموذج مش بيانات حد. الشهادة الحقيقية بتتصدر لكل طالب باسمه بعد اجتياز المعامل.</p>
+    </div>
+    <div class="shot"><img src="/assets/tsnet-cert-en.png" alt="Sample certificate in English"><div class="cap"><span>sample · A4 landscape · 300 dpi</span><span>English</span></div></div>
+  </div>
+</div></section>
+
+<section class="alt" id="price"><div class="wrap">
+  <span class="eyebrow">السعر</span>
+  <h2>واحد للكورس كله</h2>
+  <div class="price" id="priceLine2"><span class="free">مجاني دلوقتي</span><span class="n">مفيش دفع</span><span class="note">الكورس مجاني بالكامل لحد ٢٤ يناير ٢٠٢٧</span></div>
+  <div class="cards" style="grid-template-columns:repeat(3,1fr)">
+    <div class="card"><b>٧ محاضرات</b><p>شرح وأهداف وملفات التقاط جاهزة.</p></div>
+    <div class="card"><b>٧ معامل</b><p>معمل في كل محاضرة على TabShark، وتصحيح تلقائي.</p></div>
+    <div class="card"><b>شهادة</b><p>شهادة إتمام بكود تحقق بعد اجتياز المعامل.</p></div>
+  </div>
+  <div class="cta"><a class="btn" href="/learn#course-tsnet">ابدأ الكورس</a><a class="btn ghost" href="/learn">كل الكورسات</a></div>
+</div></section>
+
+<footer class="ftr"><div class="wrap">
+  <span>سرمد ليرننج · TabShark</span>
+  <span class="mono">sarmad.qd.je</span>
+</div></footer>
+
+<script>
+(function(){
+  var P=[{u:Date.parse('2027-01-25T00:00:00+02:00'),k:'free'},{u:Date.parse('2027-02-01T00:00:00+02:00'),k:'intro'},{u:Infinity,k:'full'}];
+  function h(){var n=Date.now(),k='full';for(var i=0;i<P.length;i++){if(n<P[i].u){k=P[i].k;break}}
+    if(k==='free')return '<span class="free">مجاني دلوقتي</span><span class="n">مفيش دفع</span><span class="note">الكورس مجاني بالكامل لحد ٢٤ يناير ٢٠٢٧</span>';
+    if(k==='intro')return '<span class="n">٣٠٠ جنيه</span><span class="u">مصري</span><span class="note">سعر الافتتاح، من ٢٥ لـ ٣١ يناير ٢٠٢٧</span>';
+    return '<span class="n">٥٠٠ جنيه</span><span class="u">مصري</span><span class="note">من ١ فبراير ٢٠٢٧، دفعة واحدة للكورس كله</span>';}
+  try{var a=document.getElementById('priceLine'),b=document.getElementById('priceLine2');if(a)a.innerHTML=h();if(b)b.innerHTML=h();}catch(e){}
+})();
+</script>
+</body>
+</html>
