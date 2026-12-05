@@ -6784,6 +6784,61 @@ window.__BATCHQ=D.map(function(c){return c.id});
 })();
 
 
+/* Batch R: more cards on the new mechanics, each with its own scenario. */
+(function(){
+var G=window.__GE;function S(a,b){return G.S(a,b)}
+function sort(id,n,d,pal,bins,pool,levels){return {id:id,n:n,d:d,palette:pal,bins:bins,pool:pool,tries:2,levels:levels,f:function(){G.sortGame(this)}}}
+function word(id,n,d,pal,pool,dirs,rev,tries){return {id:id,n:n,d:d,palette:pal,pool:pool,dirs:dirs,rev:rev,tries:tries,
+ levels:[{size:6,words:3},{size:7,words:3},{size:7,words:4},{size:8,words:4},{size:8,words:5}],f:function(){G.wordGame(this)}}}
+function path(id,n,d,pal,levels){return {id:id,n:n,d:d,palette:pal,levels:levels,f:function(){G.pathGame(this)}}}
+var BAG=0,HOME=1;
+var KIDBAG=[
+ {t:'كتاب الرياضيات',b:BAG},{t:'المقلمة',b:BAG},{t:'لانش بوكس',b:BAG},{t:'زجاجة مياه',b:BAG},{t:'كشكول الرسم',b:BAG},
+ {t:'المخدة',b:HOME},{t:'السرير',b:HOME},{t:'الريموت',b:HOME},{t:'لعبة كبيرة',b:HOME},{t:'البطانية',b:HOME}
+];
+var OFF=0,CHECK=1,NOPE=2;
+var GROWNORD=[
+ {t:'تجديد الاشتراك من المتجر الرسمي',b:OFF},{t:'فاتورة من موقع الشركة نفسه',b:OFF},{t:'تحديث التطبيق من الإعدادات',b:OFF},
+ {t:'لينك دفع وصلك في رسالة',b:CHECK},{t:'عرض سعر من رقم مش متسجل',b:CHECK},{t:'طلب من صفحة إعلان على السوشيال',b:CHECK},
+ {t:'جايزة مجانية مقابل بياناتك',b:NOPE},{t:'خصم 90% لو بعت كود التحقق',b:NOPE},{t:'عرض بيطلب رقم الكارت في الشات',b:NOPE}
+];
+var KP2=[
+ {start:'a',nodes:{
+  a:{t:'واحد في جروب المدرسة بينشر كلام وحش عنك قدام الكل.',opts:[{t:'أقول لماما أو بابا وأحفظ الصور',to:'b'},{t:'أرد عليه بكلام وحش',to:'x1',bad:1}]},
+  b:{t:'ماما شافت الكلام. بتقولك: تحب نعمل إيه؟',opts:[{t:'نبلّغ عنه في التطبيق ونعمله بلوك',to:'c'},{t:'نسيبها تتحل لوحدها',to:'x2',bad:1}]},
+  x1:{t:'الرد بكلام وحش بيكبّر المشكلة، واللي بيسخر بيفرح لما يشوفك متضايق.',end:1},
+  x2:{t:'السكوت مش حل. اللي بيسخر بيكمل لو حس إن محدش هيعمله حاجة.',end:1},
+  c:{t:'اتعمل بلوك واتبلّغ عنه. وآخر حاجة: حد تاني بيضايقك في الشات؟',opts:[{t:'أيوه، وفي حد كبير عارف',to:'z'},{t:'أيوه وساكت',to:'x3',bad:1}]},
+  x3:{t:'طول ما إنت ساكت، اللي بيضايقك بيكمل. قول لحد كبير تثق فيه.',end:1},
+  z:{t:'تمام. الكلام مش بيوقّف اللي بيسخر، إنما البلوك والإبلاغ والكلام مع حد كبير بيوقّفوه.',end:1,ok:1}}}
+];
+var D=[
+ sort('ksort2',['شنطة المدرسة','Pack the bag'],
+  ['كل حاجة ليها مكانها: في الشنطة ولا في البيت؟','Every item has its place: in the school bag, or at home?'],
+  ['#f7edd2','#f2e6c8'],[S('في الشنطة','In the bag'),S('في البيت','At home')],KIDBAG,
+  [{n:4},{n:5},{n:6},{n:7},{n:8}]),
+ sort('asort2',['قبل ما تطلب','Before you order'],
+  ['اسحب كل طلب لمكانه: اطلبه من التطبيق الرسمي، ولا اتأكد الأول، ولا متطلبوش؟','Drag each request to its place: order it in the official app, check first, or skip it?'],
+  ['#e6f2e8','#d8ecdc'],[S('من التطبيق الرسمي','Official app'),S('اتأكد الأول','Check first'),S('متطلبوش','Skip it')],GROWNORD,
+  [{n:3},{n:4},{n:5},{n:5},{n:6}]),
+ word('kword2',['كلمات المدرسة','School words'],
+  ['اسحب على الحروف في خط واحد لتطلع كلمة من المدرسة.','Drag a straight line of letters to uncover a school word.'],
+  ['#f7edd2','#f2e6c8'],['مدرسة','كتاب','قلم','سبورة','فصل','واجب','صاحب','مدرس','شنطة','ملعب','جرس','حصة'],'easy',false,6),
+ word('aword2',['كلمات الجهاز','Device words'],
+  ['كلمات عن الجهاز والحساب متخبية في الشبكة، وجنبها كلمات مقلوبة. اسحب عليها في خط واحد.','Words about your device and account are hidden in the grid, some written backwards. Drag a straight line to find them.'],
+  ['#e6f2e8','#d8ecdc'],['جهاز','تطبيق','تحديث','شاشة','ملف','شبكة','حساب','نسخة','بصمة','قفل','رمز','منفذ','اتصال'],'all',true,4),
+ path('kpath2',['حد بيسخر منك','Someone is picking on you'],
+  ['السخرية في الشات ليها طريق صح. اختار وكمّل.','Being picked on in a chat has a right way through. Choose and carry on.'],
+  ['#f7edd2','#f2e6c8'],KP2)
+];
+D.forEach(function(cfg){
+  var f=cfg.f;delete cfg.f;
+  window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){f.call(cfg)}});
+});
+window.__BATCHR=D.map(function(c){return c.id});
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -7930,8 +7985,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
