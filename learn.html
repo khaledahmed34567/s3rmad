@@ -14736,6 +14736,43 @@ body.dark .lv-prose a.xlnk,body.dark .lv-callout a.xlnk{color:#7FA8FF}
 })();
 </script>
 
+<style id="learn-q51-css">
+/* q51: badge anchoring. Some card rules leave the host static, so the pill anchors to an
+   ancestor and lands off the card. These selectors outrank the card rules and the script
+   also sets the position inline, which cannot be outranked. */
+#catList .item.xsup-host, #pathList .pathcard.xsup-host, .item.hascov.xsup-host, .item.xsup-host, .pathcard.xsup-host{position:relative!important}
+#catList .item.xsup-host>img.cov~*, #catList .item.xsup-host{padding-top:0}
+#catList .item.xsup-host:not(.hascov){padding-top:34px!important}
+#pathList .pathcard.xsup-host{padding-top:46px!important}
+.xsup{position:absolute!important;left:8px!important;top:8px!important;z-index:5!important}
+
+</style>
+<script id="learn-q51-js">
+(function () {
+  function fix() {
+    var list = document.querySelectorAll('.xsup');
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i];
+      var h = b.parentElement;
+      if (h) {
+        if (window.getComputedStyle(h).position === 'static') h.style.position = 'relative';
+        if (h.classList.contains('item') && !h.classList.contains('hascov') && !h.style.paddingTop) h.style.paddingTop = '34px';
+        if (h.classList.contains('pathcard') && !h.style.paddingTop) h.style.paddingTop = '46px';
+      }
+      b.style.position = 'absolute';
+      b.style.left = '8px';
+      b.style.top = '8px';
+      b.style.zIndex = '5';
+    }
+  }
+  fix();
+  try { new MutationObserver(fix).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  window.addEventListener('load', fix);
+  setTimeout(fix, 600);
+  setTimeout(fix, 2000);
+})();
+
+</script>
 </body>
 </html>
 <!-- ============================================================
