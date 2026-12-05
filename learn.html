@@ -13263,6 +13263,91 @@ function run(){try{card()}catch(e){}}
 run();var n=0,iv=setInterval(function(){run();if(++n>300)clearInterval(iv)},1500);
 window.__lqDayState=function(){return get()};
 })()}catch(e){if(window.console)console.warn('learn-q33',e)}
+</script><style id="learn-q34-css">
+.item,.pathcard,.lv-les,.lv-pill,.lv-opt,.lv-btn,.chip,.cp .cp-play{transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease,transform .16s ease,color .16s ease}
+@media (hover:hover){
+.item:hover,.pathcard:hover{border-color:var(--green);box-shadow:0 10px 24px -14px rgba(20,60,90,.35)}
+.lv-les:hover{background:var(--green3)}
+.lv-pill:hover{border-color:var(--green);transform:translateY(-1px)}
+.lv-opt:hover{border-color:var(--green)}
+.lv-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 14px -8px rgba(20,60,90,.4)}
+}
+.item:active,.pathcard:active{transform:scale(.99)}
+.lv-les:active{transform:scale(.99)}
+.lv-pill:active{transform:scale(.92)}
+.lv-opt:active{transform:scale(.99)}
+.item .ic{transition:transform .2s ease}
+.item:hover .ic{transform:scale(1.06)}
+.item:focus-within,.lv-les:focus-visible,.lv-pill:focus-visible,.lv-opt:focus-visible,.lv-btn:focus-visible,.item a:focus-visible,.item .btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.lv-les{border-radius:10px}
+.lv-pill.on{transform:scale(1.06)}
+.lv-pill.ok{box-shadow:0 0 0 2px var(--green3)}
+.lv-opt.good,.lv-opt.bad{animation:lqPop .22s ease}
+@keyframes lqPop{0%{transform:scale(.98)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
+#v-lesson .lv-step{animation:lqIn .22s ease}
+@keyframes lqIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (max-width:480px){.item{padding:12px}.item .tt b{font-size:14px}.lv-les{padding-block:9px}}
+@media (prefers-reduced-motion:reduce){.item,.pathcard,.lv-les,.lv-pill,.lv-opt,.lv-btn,.item .ic{transition:none!important;animation:none!important;transform:none!important}.lv-opt.good,.lv-opt.bad,#v-lesson .lv-step{animation:none!important}}
+#lqSndBtn{position:fixed;inset-inline-end:14px;bottom:78px;z-index:60;display:none;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 12px;font:inherit;font-size:12.5px;cursor:pointer;box-shadow:0 6px 16px -8px rgba(20,60,90,.4)}
+#lqSndBtn.show{display:inline-flex}
+#lqSndBtn[aria-pressed="false"]{color:var(--ink2)}
+#lqSndBtn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+</style><script id="learn-q34-js">
+try{(function(){'use strict';var D=document;
+if(window.__lqSnd)return;window.__lqSnd=1;
+var K='lqSnd',AC=null,GESTURE=0;
+function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
+ l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
+function T2(a,e){return LANG()==='ar'?a:e}
+function on(){try{return localStorage.getItem(K)!=='0'}catch(e){return true}}
+function setOn(v){try{localStorage.setItem(K,v?'1':'0')}catch(e){}paint()}
+function ctx(){
+ if(!GESTURE)return null;
+ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+ if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}
+ return AC}
+function tone(f,t0,dur,vol,type){
+ var a=ctx();if(!a)return;
+ try{var o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t0;
+  o.type=type||'sine';o.frequency.setValueAtTime(f,n);
+  g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(vol,n+0.012);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);
+  o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+dur+0.03)}catch(e){}}
+function play(kind){
+ if(!on()||!GESTURE)return;
+ if(kind==='tap')tone(520,0,0.06,0.04);
+ else if(kind==='good'){tone(660,0,0.12,0.06);tone(880,0.09,0.16,0.06)}
+ else if(kind==='bad'){tone(220,0,0.16,0.05,'triangle')}
+ else if(kind==='nav')tone(440,0,0.07,0.035)}
+function inLesson(){var v=D.getElementById('v-lesson');return !!(v&&!v.classList.contains('hidden'))}
+function paint(){
+ var b=D.getElementById('lqSndBtn');
+ if(!b){b=D.createElement('button');b.id='lqSndBtn';b.type='button';
+  b.addEventListener('click',function(){GESTURE=1;var v=!on();setOn(v);if(v)play('tap')});
+  D.body.appendChild(b)}
+ var v=on();b.setAttribute('aria-pressed',v?'true':'false');
+ b.textContent='';var i=D.createElement('span');i.setAttribute('aria-hidden','true');i.textContent=v?'\u266a':'\u00d7';
+ var t=D.createElement('span');t.textContent=v?T2('الصوت شغال','Sound on'):T2('الصوت مقفول','Sound off');
+ b.appendChild(i);b.appendChild(t);
+ b.setAttribute('aria-label',T2('تبديل أصوات الدرس','Toggle lesson sounds'));
+ if(inLesson())b.classList.add('show');else b.classList.remove('show')}
+function gesture(){GESTURE=1}
+['pointerdown','keydown','touchstart'].forEach(function(ev){D.addEventListener(ev,function(e){if(e.isTrusted)gesture()},true)});
+D.addEventListener('click',function(e){
+ if(!e.isTrusted||!inLesson())return;var t=e.target;if(!t||!t.closest||!t.closest('#v-lesson'))return;
+ if(t.closest('#lqSndBtn'))return;
+ if(t.closest('.lv-opt'))return;
+ if(t.closest('.lv-btn,.lv-pill,.lv-les'))play('nav')},true);
+try{new MutationObserver(function(ms){
+ for(var i=0;i<ms.length;i++){var m=ms[i];
+  if(m.type==='attributes'&&m.attributeName==='class'){var t=m.target;if(!t.classList||!t.classList.contains('lv-opt'))continue;
+   var was=m.oldValue||'';
+   if(t.classList.contains('good')&&was.indexOf('good')<0){play('good');return}
+   if(t.classList.contains('bad')&&was.indexOf('bad')<0){play('bad');return}}}
+ paint()
+}).observe(D.getElementById('app')||D.body,{attributes:true,attributeOldValue:true,attributeFilter:['class'],subtree:true})}catch(e){}
+paint();setInterval(paint,1500);
+window.__lqSndState=function(){return {on:on(),gesture:GESTURE,ctx:!!AC}};
+})()}catch(e){if(window.console)console.warn('learn-q34',e)}
 </script></body>
 </html>
 <!-- ============================================================
