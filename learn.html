@@ -14560,12 +14560,21 @@ html[data-theme="dark"] .xlab-note{color:#9CA3AF}
   }
 
   function msg(box, text, warn){ var m = box.querySelector(".xlab-msg"); if (!m) return; m.hidden = false; m.textContent = text; m.className = "xlab-msg" + (warn ? " warn" : ""); }
+  function retryBtn(box){
+    if (box.querySelector('[data-xl="retry"]')) return;
+    var m = box.querySelector(".xlab-msg"); if (!m) return;
+    var rb = document.createElement("button");
+    rb.type = "button"; rb.className = "lv-btn pri"; rb.setAttribute("data-xl", "retry"); rb.style.marginTop = "10px";
+    rb.textContent = tt2("جرّب تاني", "Try again");
+    m.after(rb);
+  }
 
   async function open(btn){
     var box = btn.closest(".xlab"); if (!box) return;
     var labId = btn.getAttribute("data-lab") || "";
     var out = box.querySelector(".xlab-out"), m = box.querySelector(".xlab-msg");
     if (m) { m.hidden = true; }
+    var rb0 = box.querySelector('[data-xl="retry"]'); if (rb0) rb0.remove();
     var old = btn.textContent; btn.disabled = true; btn.textContent = tt2("جارٍ التحقق…", "Checking…");
     try {
       var app = (typeof firebase !== "undefined" && firebase.app) ? firebase.app("learn") : null;
@@ -14599,10 +14608,14 @@ html[data-theme="dark"] .xlab-note{color:#9CA3AF}
         }
       } else if (err === "restricted"){
         msg(box, tt2("حسابك مقيّد حاليًا، لا يمكن فتح المعمل.", "Your account is restricted right now, so the lab cannot open."), true);
+      } else if (err === "store_unavailable"){
+        msg(box, tt2("جرّب تاني بعد شوية.", "Try again shortly."), true);
+        retryBtn(box);
       } else if (err === "no_lab"){
-        msg(box, tt2("هذا المعمل غير متاح الآن.", "This lab is not available right now."), true);
+        msg(box, tt2("المعمل مش موجود.", "This lab does not exist."), true);
       } else {
         msg(box, tt2("تعذّر فتح المعمل الآن. جرّب تاني بعد شوية.", "Could not open the lab now. Try again shortly."), true);
+        retryBtn(box);
       }
     } catch (e) {
       btn.textContent = old; btn.disabled = false;
@@ -14630,6 +14643,7 @@ html[data-theme="dark"] .xlab-note{color:#9CA3AF}
     if (!b) return;
     var act = b.getAttribute("data-xl");
     if (act === "open"){ e.preventDefault(); open(b); }
+    else if (act === "retry"){ e.preventDefault(); var bx = b.closest(".xlab"), ob = bx && bx.querySelector('.xlab-btn[data-xl="open"]'); if (ob) open(ob); }
     else if (act === "cp"){ e.preventDefault(); copy(b); }
   }, true);
 
@@ -14885,6 +14899,52 @@ body.dark .lv-prose a.xlnk,body.dark .lv-callout a.xlnk{color:#7FA8FF}
   }, true);
   window.LABGATE = { refresh: refresh, score: score };
   setTimeout(recheck, 1200);
+})();
+</script>
+<script id="learn-q52-js">
+/* q52: one click on the lab box's enroll button also opens the lab.
+   The page's enroll handler writes users/<uid>/enroll/<courseId> and re-renders the lesson;
+   after that we click the fresh «افتح المعمل» once so the learner is not left on a second button. */
+(function(){
+  var busy = {};
+  function findOpen(labId, not){
+    var list = document.querySelectorAll('.xlab-btn[data-xl="open"]'), i, b;
+    for (i = 0; i < list.length; i++){
+      b = list[i];
+      if (b.getAttribute('data-lab') !== labId) continue;
+      if (not && b === not) continue;
+      if (b.disabled) continue;
+      return b;
+    }
+    return null;
+  }
+  function watch(labId, old){
+    var n = 0;
+    var iv = setInterval(function(){
+      n++;
+      var b = findOpen(labId, old);
+      if (b){
+        clearInterval(iv);
+        if (!busy[labId]){
+          busy[labId] = 1;
+          try { b.click(); } catch (e) {}
+          setTimeout(function(){ busy[labId] = 0; }, 4000);
+        }
+        return;
+      }
+      if (n > 20) clearInterval(iv);
+    }, 400);
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var en = t.closest('[data-lv="enroll"]');
+    if (!en || !en.closest('.xlab')) return;
+    var open = en.closest('.xlab').querySelector('.xlab-btn[data-xl="open"]');
+    var labId = open ? (open.getAttribute('data-lab') || '') : '';
+    if (!labId) return;
+    setTimeout(function(){ watch(labId, open); }, 500);
+  }, true);
 })();
 </script>
 </body>
