@@ -13185,6 +13185,45 @@ run();var n=0,iv=setInterval(function(){run();if(++n>300)clearInterval(iv)},1500
 D.addEventListener('hashchange',function(){setTimeout(run,400)});
 window.__lqWeakState=function(){return weak()};
 })()}catch(e){if(window.console)console.warn('learn-q31',e)}
+</script><style id="learn-q32-css">
+#lqPracMiss{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;text-align:start}
+#lqPracMiss b{font-size:13.5px}
+#lqPracMiss ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+#lqPracMiss li{font-size:13px;line-height:1.5}
+#lqPracMiss li a{color:var(--ink);text-decoration:underline}
+</style><script id="learn-q32-js">
+try{(function(){'use strict';var D=document;
+if(window.__lqMiss)return;window.__lqMiss=1;
+var M=[],SEEN={};
+function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
+ l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
+function T2(a,e){return LANG()==='ar'?a:e}
+function tx(id){var e=D.getElementById(id);return e?String(e.textContent||'').replace(/\s+/g,' ').trim():''}
+function poll(){
+ var ov=D.getElementById('lqPracOv');if(!ov){M=[];SEEN={};return}
+ var pos=tx('lqPracPos');
+ if(/^(\D*)1(\D)/.test(pos+' ')&&pos&&!SEEN.__started){SEEN={__started:1};M=[]}
+ if(pos&&!/^(\D*)1(\D)/.test(pos+' '))SEEN.__started=0;
+ var f=D.getElementById('lqPracF');
+ if(f&&/\bbad\b/.test(f.className)){
+  var a=f.querySelector('a');
+  if(a&&pos){var k=pos+'|'+a.getAttribute('href');
+   if(!SEEN[k]){SEEN[k]=1;
+    var lt=tx('lqPracCr');
+    var h=a.getAttribute('href');
+    if(!M.some(function(m){return m.h===h}))M.push({h:h,t:lt})}}}
+ var d=ov.querySelector('.lq-d');
+ if(d&&!D.getElementById('lqPracQ')&&!D.getElementById('lqPracMiss')&&M.length){
+  var box=D.createElement('div');box.id='lqPracMiss';
+  var b=D.createElement('b');b.textContent=T2('دروس تراجعها','Lessons to review');box.appendChild(b);
+  var ul=D.createElement('ul');
+  M.forEach(function(m){var li=D.createElement('li');var a=D.createElement('a');a.href=m.h;a.target='_blank';a.rel='noopener';
+   var bd=D.createElement('bdi');bd.setAttribute('dir','auto');bd.textContent=m.t||m.h;a.appendChild(bd);li.appendChild(a);ul.appendChild(li)});
+  box.appendChild(ul);d.appendChild(box)}
+}
+setInterval(function(){try{poll()}catch(e){}},250);
+window.__lqMissState=function(){return M.slice()};
+})()}catch(e){if(window.console)console.warn('learn-q32',e)}
 </script></body>
 </html>
 <!-- ============================================================
