@@ -8892,6 +8892,162 @@ var C_K={id:'kcontain',n:['الحق الفيروس','Stop the virus'],d:['الف
 });
 })();
 
+/* Course drills: the TabShark capture drills, answered inside Yaqez. */
+(function(){
+var G=window.__GE;if(!G)return;
+function S(a,b){return G.S(a,b)}
+function E(tag,txt,cls,css){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(css)e.style.cssText=css;return e}
+
+function norm(t){
+  t=String(t==null?'':t).trim().toLowerCase();
+  if(t.indexOf(':')>=0||t.indexOf('-')>=0){
+    var m=t.replace(/[^0-9a-f]/g,'');
+    if(m.length===12)return m;
+  }
+  return t.replace(/[^0-9a-z.]/g,'');
+}
+
+G.drillsGame=function(cfg){
+  var sh=G.shell(cfg);
+  sh.area.style.height='auto';sh.area.style.minHeight='400px';
+  var st={run:false,score:0,lives:3,level:1,tries:0,revealed:false};
+
+  var wrap=E('div',null,null,'position:relative;display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px;box-sizing:border-box;width:100%;max-width:460px;margin:0 auto');
+  sh.area.appendChild(wrap);
+
+  var meta=E('p',null,'note','margin:0;text-align:center;font-size:11.5px');
+  var title=E('h4',null,null,'margin:0;text-align:center;font-size:15px;font-weight:800;line-height:1.4');
+  var qBox=E('div',null,null,'background:rgba(255,255,255,0.78);border:1.5px solid rgba(26,26,26,0.16);border-radius:16px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.75;text-align:right');
+  var hintBtn=E('button',null,'btn','align-self:center;min-width:120px;font-size:12px');
+  var hint=E('p',null,'note','margin:0;text-align:center;font-size:12px;display:none');
+  var input=E('input',null,null,'font:inherit;font-size:16px;font-weight:800;text-align:center;padding:10px 12px;border-radius:12px;border:1.5px solid rgba(26,26,26,0.22);background:#fff;color:#1a1a1a;width:100%;box-sizing:border-box');
+  input.type='text';
+  input.setAttribute('data-drill-input','1');
+  input.setAttribute('autocomplete','off');
+  var checkBtn=E('button',null,'btn','align-self:center;min-width:160px');
+  checkBtn.setAttribute('data-drill-check','1');
+  var msg=E('p',null,'note','margin:0;text-align:center;min-height:18px;font-size:12px;line-height:1.4');
+
+  wrap.appendChild(meta);wrap.appendChild(title);wrap.appendChild(qBox);wrap.appendChild(hintBtn);wrap.appendChild(hint);wrap.appendChild(input);wrap.appendChild(checkBtn);wrap.appendChild(msg);
+
+  function hud(){sh.setHud([S('النقط: ','Score: ')+st.score,S('قلوب: ','Lives: ')+st.lives,S('تدريب: ','Drill: ')+sh.level])}
+  function lvl(){return cfg.levels[sh.level-1]}
+
+  function render(){
+    var L=lvl();
+    meta.textContent=S('الالتقاط: ','Capture: ')+cfg.capture.name+' · '+cfg.capture.packets+S(' حزمة',' packets')+' · '+cfg.capture.duration+'s';
+    title.textContent=S(L.title[0],L.title[1]);
+    qBox.textContent=S(L.q[0],L.q[1]);
+    hint.textContent=L.hint?S(L.hint[0],L.hint[1]):'';
+    hint.style.display='none';
+    st.revealed=false;
+    hintBtn.textContent=S('تلميح','Hint');
+    hintBtn.style.opacity='1';
+    hintBtn.style.display=L.hint?'':'none';
+    input.value='';
+    input.setAttribute('inputmode',L.kind==='text'?'text':'numeric');
+    input.setAttribute('dir','ltr');
+    input.placeholder=L.kind==='text'?S('اكتب القيمة','Type the value'):S('اكتب الرقم','Type the number');
+    checkBtn.textContent=S('تحقق','Check');
+    msg.textContent='';
+    hud();
+  }
+
+  hintBtn.onclick=function(){
+    if(st.revealed||!st.run)return;
+    st.revealed=true;
+    hint.style.display='block';
+    hintBtn.textContent=S('التلميح ظاهر','Hint shown');
+    hintBtn.style.opacity='0.6';
+  };
+
+  function check(){
+    if(!st.run)return;
+    var L=lvl(),raw=input.value;
+    if(!String(raw).trim()){msg.textContent=S('اكتب إجابة الأول.','Type an answer first.');return}
+    var ok=false;
+    if(L.kind==='text'){
+      ok=(norm(raw)===norm(L.answer));
+    }else{
+      var n=parseInt(String(raw).replace(/[^0-9-]/g,''),10);
+      if(!isNaN(n))ok=Math.abs(n-L.answer)<=(L.tol||0);
+    }
+    if(ok){
+      st.run=false;
+      st.score+=Math.max(6,20-st.tries*5);
+      var stars=st.tries===0?3:st.tries===1?2:1;
+      msg.textContent=S('صح. ','Correct. ')+S(L.answerText?L.answerText[0]:'',L.answerText?L.answerText[1]:'');
+      sh.finish(st.score,stars,function(a){start(a==='next'?sh.level+1:sh.level)});
+      return;
+    }
+    st.tries++;st.lives--;hud();
+    if(st.lives<=0){
+      st.run=false;
+      msg.textContent=S('الإجابة كانت: ','The answer was: ')+String(L.answer);
+      sh.finish(st.score,0,function(){start(sh.level)});
+      return;
+    }
+    msg.textContent=S('مش الإجابة. جرّب تاني.','Not it. Try again.');
+    input.value='';
+    input.focus();
+  }
+
+  checkBtn.onclick=check;
+  input.addEventListener('keydown',function(e){if(e.key==='Enter')check()});
+
+  function start(lv){
+    var maxLv=(cfg.levels&&cfg.levels.length)||8;
+    sh.level=Math.max(1,Math.min(maxLv,lv));
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    st.run=true;st.score=0;st.lives=3;st.tries=0;
+    sh.drawStrip(sh.level,start);
+    render();
+  }
+
+  sh.start=start;
+  window['__g_'+cfg.id]={st:st,start:start,shell:sh,check:check};
+  sh.drawStrip(1,start);start(1);
+};
+
+var CAP={name:'office.pcap',packets:41,duration:3.2};
+
+var NET={id:'anetdrill',capture:CAP,
+ n:['دورة الشبكات · تدريبات الالتقاط','Networks course · Capture drills'],
+ d:['تدريبات دورة الشبكات على نفس الالتقاط اللي في تاب شارك: افتحه هناك، لاقي الحزمة أو اقرأ الحقل، واكتب إجابتك هنا.','The networking course drills on the same capture as TabShark: open it there, find the packet or read the field, and answer here.'],
+ palette:['#f7edd2','#f2e6c8'],
+ levels:[
+  {kind:'num',answer:3,title:['١ · ابحث عن سؤال DNS','1 · Find the DNS question'],
+   q:['أي حزمة تسأل عن سجل A للنطاق example.com؟','Which packet asks for the A record of example.com?'],
+   hint:['اضغط شريحة DNS في تاب شارك.','Click the DNS chip in TabShark.']},
+  {kind:'num',answer:18,title:['٢ · الاسم اللي مش موجود','2 · The name that does not exist'],
+   q:['أي حزمة هي جواب DNS اللي بيقول إن الاسم مش موجود؟','Which packet is the DNS answer saying the name does not exist?'],
+   hint:['افتح المشاكل في تاب شارك.','Open Problems in TabShark.']},
+  {kind:'num',answer:5,title:['٣ · أول مصافحة','3 · First handshake'],
+   q:['أي حزمة بتبدأ أول اتصال TCP (SYN)؟','Which packet starts the first TCP connection (SYN)?'],
+   hint:['اضغط شريحة SYN.','Click the SYN chip.']},
+  {kind:'num',answer:35,title:['٤ · الرفض','4 · The refusal'],
+   q:['أي حزمة هي إعادة ضبط من جهاز مفيهوش حاجة بتستمع على المنفذ 8080؟','Which packet is a reset from a host with nothing listening on port 8080?'],
+   hint:['فلتر على الأخطاء.','Filter on errors.']},
+  {kind:'num',answer:40,title:['٥ · بيانات مكررة','5 · Repeated data'],
+   q:['أي حزمة هي إعادة إرسال طلب HTTP على المنفذ 49801؟','Which packet is the retransmitted HTTP request on port 49801?'],
+   hint:['افتح المشاكل.','Open Problems.']},
+  {kind:'num',answer:3,title:['٦ · عدّ الـ ping','6 · Count the pings'],
+   q:['كم طلب صدى ICMP في الالتقاط؟','How many ICMP echo requests are in the capture?']},
+  {kind:'num',answer:41,title:['٧ · عدد الحزم','7 · Packet count'],
+   q:['كم حزمة في الالتقاط؟','How many packets are in the capture?']},
+  {kind:'text',answer:'a4:2b:b0:11:c3:90',title:['٨ · العنوان المادي للراوتر','8 · Router hardware address'],
+   q:['ما العنوان المادي في رد ARP (الحزمة 2)؟','What is the hardware address in the ARP reply (packet 2)?']},
+  {kind:'text',answer:'secure.example.net',title:['٩ · اسم الخادم','9 · Server name'],
+   q:['ما اسم الخادم في TLS client hello (الحزمة 30)؟','Which server name is in the TLS client hello (packet 30)?']},
+  {kind:'num',answer:19,tol:1,title:['١٠ · زمن الذهاب والعودة','10 · Round trip'],
+   q:['الحزمتان 19 و20 ping ورده. كم ميلي ثانية بينهما تقريبًا؟','Packets 19 and 20 are a ping and its reply. About how many milliseconds apart?']}
+ ]};
+
+[NET].forEach(function(c){
+  window.__t2.TOOLS.push({id:c.id,n:{ar:c.n[0],en:c.n[1]},d:{ar:c.d[0],en:c.d[1]},f:function(){G.drillsGame(c)}});
+});
+})();
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
