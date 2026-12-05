@@ -6049,7 +6049,7 @@ G.sortGame=function(cfg){
   var st={run:false,score:0,level:1,items:[],bins:[],tries:0,maxTries:0,sel:null,mistakes:0,placed:0};
 
   var wrap=document.createElement('div');
-  wrap.style.cssText='position:absolute;inset:8px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center';
+  wrap.style.cssText='position:relative;inset:auto;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;width:100%;padding:8px;box-sizing:border-box';
   sh.area.appendChild(wrap);
   sh.area.style.height='auto';sh.area.style.minHeight='400px';
   wrap.style.padding='6px';wrap.style.boxSizing='border-box';
@@ -6775,7 +6775,7 @@ G.mazeGame=function(cfg){
 (function(){
 var G=window.__GE;function S(a,b){return G.S(a,b)}
 function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.mazeGame(cfg)}})}
-var LV=[{n:3,traps:1,lives:3},{n:3,traps:2,lives:3},{n:4,traps:2,lives:3},{n:4,traps:3,lives:2},{n:5,traps:3,lives:2}];
+var LV=[{n:3,traps:1,lives:3},{n:3,traps:2,lives:3},{n:4,traps:2,lives:3},{n:4,traps:3,lives:2},{n:5,traps:3,lives:2},{n:6,traps:4,lives:1},{n:7,traps:5,lives:1},{n:8,traps:6,lives:1}];
 var D=[
  {id:'kwalk',n:['الطريق للباب','The way out'],
   d:['حرّك المربع الأحمر بالأسهم لحد الباب الأخضر، وابعد عن البلوك الوردي.','Steer the red square with the arrows to the green door, and stay off the pink blocks.'],
@@ -6821,11 +6821,11 @@ var D=[
  sort('ksort2',['شنطة المدرسة','Pack the bag'],
   ['كل حاجة ليها مكانها: في الشنطة ولا في البيت؟','Every item has its place: in the school bag, or at home?'],
   ['#f7edd2','#f2e6c8'],[S('في الشنطة','In the bag'),S('في البيت','At home')],KIDBAG,
-  [{n:4},{n:5},{n:6},{n:7},{n:8}]),
+  [{n:4},{n:5},{n:6},{n:7},{n:8},{n:9},{n:9},{n:9}]),
  sort('asort2',['قبل ما تطلب','Before you order'],
   ['اسحب كل طلب لمكانه: اطلبه من التطبيق الرسمي، ولا اتأكد الأول، ولا متطلبوش؟','Drag each request to its place: order it in the official app, check first, or skip it?'],
   ['#e6f2e8','#d8ecdc'],[S('من التطبيق الرسمي','Official app'),S('اتأكد الأول','Check first'),S('متطلبوش','Skip it')],GROWNORD,
-  [{n:3},{n:4},{n:5},{n:5},{n:6}]),
+  [{n:3},{n:4},{n:5},{n:5},{n:6},{n:7},{n:8},{n:9}]),
  word('kword2',['كلمات المدرسة','School words'],
   ['اسحب على الحروف في خط واحد لتطلع كلمة من المدرسة.','Drag a straight line of letters to uncover a school word.'],
   ['#f7edd2','#f2e6c8'],['مدرسة','كتاب','قلم','سبورة','فصل','واجب','صاحب','مدرس','شنطة','ملعب','جرس','حصة'],'easy',false,6),
