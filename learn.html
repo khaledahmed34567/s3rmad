@@ -2243,7 +2243,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       fsUrl(m.getAttribute("data-fs"), function(f){ if (pc) pc.textContent = Math.round(f * 100) + "%"; }).then(function(u){ m.src = m.hasAttribute("data-pdf") ? u + "#toolbar=0&navpanes=0&statusbar=0" : u; if (pc) pc.textContent = ""; }).catch(function(){ if (pc) pc.textContent = tt("تعذر تحميل الملف", "Could not load the file"); });
     });
   }
-  var STYPE = { text:["📖","نص","Text"], article:["📖","مقال","Article"], video:["🎬","فيديو","Video"], audio:["🎧","صوت","Audio"], pdf:["📄","PDF","PDF"], choose:["❓","اختر","Choose"], complete:["✏️","أكمل","Complete"], lab:["🧪","معمل","Lab"] };
+  var STYPE = { text:["📖","نص","Text"], article:["📖","مقال","Article"], video:["🎬","فيديو","Video"], audio:["🎧","صوت","Audio"], pdf:["📄","PDF","PDF"], choose:["❓","اختر","Choose"], complete:["✏️","أكمل","Complete"], lab:["🧪","معمل","Lab"], netlab:["🧪","معمل تفاعلي","Interactive lab"] };
   function labTicks(cid, lid, i){ var rm = ((lp(cid, lid) || {}).lab || {})[i]; if (Array.isArray(rm)) return rm; try { var a = JSON.parse(localStorage.getItem("sl_lab_" + cid + "_" + lid + "_" + i) || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
   function stepHtml(cid, l, s, i, P){
     var sq = P.sq || {}, ans = sq[i], m = STYPE[s.type] || STYPE.text;
@@ -2266,6 +2266,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       var parts = esc(Lx(s.q)).split("___"), inp = '<input id="lvIn" class="lv-blank ' + (ans ? (ans.ok ? "good" : "bad") : "") + '" ' + (ans ? "readonly" : "") + ' value="' + esc(ans ? ans.txt : "") + '" dir="ltr" autocomplete="off">';
       return head + '<p class="lv-q" style="line-height:2.4">' + parts.join(inp) + "</p>" + (ans ? '<div class="lv-callout">' + (ans.ok ? tt("إجابة صحيحة.", "Correct.") : (rev ? tt("الإجابة الصحيحة: ", "Correct answer: ") + '<b dir="ltr">' + esc((s.ans || [""])[0]) + "</b>" : tt("إجابة غير صحيحة.", "Not correct."))) + " " + (rev && s.x ? esc(Lx(s.x)) : "") + "</div>" + retryBtn(s, P, i, ans) : '<button class="lv-btn pri" data-lv="check">' + tt("تحقق", "Check") + "</button>") + '<p class="lv-mut">' + triesHint(s, P, i) + "</p>";
     }
+    if (s.type === "netlab") return head + '<div class="nl2-host"></div>';
     if (s.type === "lab"){
       var tk = labTicks(cid, l.id, i), tasks = Lx(s.tasks) || [];
       return head + (s.goal && Lx(s.goal) ? '<div class="lv-callout"><b>' + tt("الهدف", "Goal") + "</b><br>" + esc(Lx(s.goal)) + "</div>" : "") + '<p class="lv-mut" style="margin:10px 0 6px">' + tt("اضغط على كل خطوة لتعليمها كمنجزة.", "Tap each step to mark it done.") + '</p><div class="lv-opts">' + tasks.map(function(x, k){ return '<button class="lv-opt ' + (tk[k] ? "good" : "") + '" data-lv="tick" data-k="' + k + '">' + (tk[k] ? "✓" : "○") + " " + esc(x) + "</button>"; }).join("") + "</div>";
@@ -2329,7 +2330,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       var s = l.steps[i], q = isQ(s), doneN = 0; l.steps.forEach(function(x, k){ if (sd[k]) doneN++; });
       var pct = Math.round(doneN / l.steps.length * 100), last = i === l.steps.length - 1, answered = !!sd[i];
       var st = quizStat(l, P), allDone = doneN === l.steps.length, pass = passOf(l), lecDone = !!P.done, leftR = roundsOf(l) - (P.round || 0);
-      var canDone = !sd[i] && (!q || qFin(s, P, i)) && (s.type !== "lab" || (function(){ var n = (Lx(s.tasks) || []).length; return n === 0 || labTicks(cid, l.id, i).filter(Boolean).length >= n; })());
+      var canDone = !sd[i] && (!q || qFin(s, P, i)) && (s.type !== "lab" || (function(){ var n = (Lx(s.tasks) || []).length; return n === 0 || labTicks(cid, l.id, i).filter(Boolean).length >= n; })()) && (s.type !== "netlab" || !!(window.__NL2 && window.__NL2.done(cid, l.id, i)));
       var pills = l.steps.map(function(x, k){ return '<button class="lv-pill ' + (k === i ? "on " : "") + (sd[k] ? "ok" : "") + '" data-lv="go" data-i="' + k + '" aria-label="' + (k + 1) + '">' + (sd[k] ? "✓" : (k + 1)) + "</button>"; }).join("");
       var result = (last && allDone && hasQuiz(l) && !lecDone) ? '<div class="lv-callout"><b>' + tt("لم تحقق النتيجة المطلوبة", "Required score not reached") + "</b><br>" + tt("نتيجتك ", "Your score ") + st.pct + "% — " + tt("المطلوب ", "required ") + pass + "%." + (leftR > 0 ? '<br><button class="lv-btn pri" style="margin-top:10px" data-lv="retake">' + tt("إعادة الاختبار", "Retake quiz") + " (" + leftR + ")</button>" : "<br>" + tt("استُنفدت مرات الإعادة.", "No retakes left.")) + "</div>" : "";
       main = '<div class="lv-crumb"><a href="#" data-lv="home">' + tt("سرمد ليرننج", "Sarmad Learning") + "</a> › <a href=\"#\" data-lv=\"course\">" + esc(courseTitle(cid)) + "</a> › " + tt("محاضرة ", "Lecture ") + (idx + 1) + "/" + ls.length + (Number(l.min) > 0 ? " · " + Number(l.min) + " " + tt("دقيقة", "min") : "") + "</div>" +
@@ -2340,6 +2341,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     }
     v.innerHTML = '<div class="lv-wrap">' + side + '<div class="lv-main">' + main + "</div></div>";
     lvHydrate(v);
+    try { if (s.type === "netlab" && window.__NL2) { var nlh = v.querySelector(".nl2-host"); if (nlh) window.__NL2.mount(nlh, s, cid, l.id, i, renderLesson); } } catch (e) { if (window.console) console.warn("netlab", e); }
   }
   function lvAct(btn){
     var a = btn.getAttribute("data-lv"), cid = LV.cid, ls = lvLessons(cid), l = ls.filter(function(x){ return x.id === LV.lid; })[0];
@@ -13446,7 +13448,291 @@ D.addEventListener('storage',function(e){if(e.key===KEY)run()});
 D.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
 window.__lqYhState=function(){return {t:totals(),p:prog()}};
 })()}catch(e){if(window.console)console.warn('learn-q35',e)}
-</script></body>
+</script><!-- Sarmad Learning: interactive lab engine for the networking course (appended block) -->
+<script>
+/* Sarmad Learning · interactive lab engine for the networking course.
+   Renders a step of type "netlab" from data in the course doc and checks the learner's work.
+   No dependencies. Exposes window.__NL2 = {mount, done}. */
+(function () {
+  var KEY = function (cid, lid, i) { return "sl_nl2_" + cid + "_" + lid + "_" + i; };
+  function lang() { try { return (document.documentElement.lang || "ar").slice(0, 2) === "en" ? "en" : "ar"; } catch (e) { return "ar"; } }
+  function T(o) { if (o == null) return ""; if (typeof o === "string") return o; return o[lang()] || o.ar || o.en || ""; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+  function norm(s) { return String(s == null ? "" : s).trim().toLowerCase().replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); }).replace(/\s+/g, " ").replace(/[،,]/g, ""); }
+  function num(s) { var m = norm(s).replace(/[^0-9.\-]/g, ""); return m === "" ? null : +m; }
+  function ip4(s) {
+    var t = norm(s).replace(/\s/g, ""); var p = t.split("."); if (p.length !== 4) return null;
+    var out = []; for (var i = 0; i < 4; i++) { if (!/^\d{1,3}$/.test(p[i])) return null; var v = +p[i]; if (v > 255) return null; out.push(v); } return out;
+  }
+  function ip6(s) {
+    var t = norm(s).replace(/\s/g, "");
+    if (!/^[0-9a-f:]+$/.test(t) || t.indexOf(":") < 0) return null;
+    var dbl = t.indexOf("::"); var head = t, tail = "";
+    if (dbl >= 0) { if (t.indexOf("::", dbl + 1) >= 0) return null; head = t.slice(0, dbl); tail = t.slice(dbl + 2); }
+    var hp = head ? head.split(":") : [], tp = tail ? tail.split(":") : [];
+    if (dbl < 0 && hp.length !== 8) return null;
+    var miss = 8 - hp.length - tp.length; if (dbl < 0) miss = 0; if (miss < 0) return null;
+    var groups = hp.concat(new Array(miss + 1).join("0:").split(":").filter(function (x) { return x !== ""; }), tp);
+    if (groups.length !== 8) return null;
+    var out = []; for (var i = 0; i < 8; i++) { if (!/^[0-9a-f]{1,4}$/.test(groups[i])) return null; out.push(parseInt(groups[i], 16)); } return out;
+  }
+  function same(a, b, kind) {
+    if (kind === "ip") { var x = ip4(a), y = ip4(b); return !!x && !!y && x.join(".") === y.join("."); }
+    if (kind === "ip6") { var p = ip6(a), q = ip6(b); return !!p && !!q && p.join(":") === q.join(":"); }
+    if (kind === "num") { var m = num(a), n = num(b); return m != null && n != null && m === n; }
+    if (kind === "mask") { var k1 = ip4(a) || (norm(a).charAt(0) === "/" ? String(cidrMask(+norm(a).slice(1))) : null), k2 = ip4(b) || (norm(b).charAt(0) === "/" ? String(cidrMask(+norm(b).slice(1))) : null); return !!k1 && !!k2 && k1.join(".") === k2.join("."); }
+    var A = norm(a), B = norm(b);
+    if (!A || !B) return false;
+    if (A === B) return true;
+    var aa = A.split("|").map(function (x) { return x.trim(); }), bb = B.split("|").map(function (x) { return x.trim(); });
+    for (var i = 0; i < aa.length; i++) { for (var j = 0; j < bb.length; j++) { if (aa[i] && aa[i] === bb[j]) return true; } }
+    return false;
+  }
+  function cidrMask(p) { var v = 0; for (var i = 0; i < 32; i++) { if (i < p) v += Math.pow(2, 31 - i); } var b = [(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]; return b.join("."); }
+  function subnetOf(ip, p) {
+    var a = ip4(ip); if (!a || p < 0 || p > 32) return null;
+    var v = ((a[0] << 24) | (a[1] << 16) | (a[2] << 8) | a[3]) >>> 0;
+    var mask = p === 0 ? 0 : (0xffffffff << (32 - p)) >>> 0;
+    var net = (v & mask) >>> 0, bc = (net | (~mask >>> 0)) >>> 0;
+    var b2i = function (x) { return [(x >>> 24) & 255, (x >>> 16) & 255, (x >>> 8) & 255, x & 255].join("."); };
+    var hosts = p >= 31 ? (p === 32 ? 1 : 2) : Math.pow(2, 32 - p) - 2;
+    return { network: b2i(net), broadcast: b2i(bc), first: b2i(p >= 31 ? net : net + 1), last: b2i(p >= 31 ? bc : bc - 1), hosts: hosts, mask: cidrMask(p), prefix: p };
+  }
+  var CSS = ".nl2{--nl2a:#0f4c81;--nl2ok:#1f7a45;--nl2bad:#b3261e;--nl2line:rgba(128,128,128,.35);--nl2bg:rgba(128,128,128,.08);margin:12px 0;font:inherit;color:inherit;direction:inherit}" +
+    ".nl2 *{box-sizing:border-box}.nl2-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}" +
+    ".nl2-h b{font-size:1.05rem}.nl2-bar{flex:1;min-width:120px;height:8px;border-radius:99px;background:var(--nl2bg);overflow:hidden}.nl2-bar i{display:block;height:100%;background:var(--nl2a);width:0}" +
+    ".nl2-goal{border-inline-start:4px solid var(--nl2a);background:var(--nl2bg);border-radius:10px;padding:10px 12px;margin:8px 0;line-height:1.7}" +
+    ".nl2-card{border:1px solid var(--nl2line);border-radius:14px;padding:14px;margin:12px 0;background:transparent}" +
+    ".nl2-card.ok{border-color:var(--nl2ok)}.nl2-card.bad{border-color:var(--nl2bad)}" +
+    ".nl2-q{font-weight:700;margin:0 0 4px}.nl2-sub{opacity:.75;font-size:.92em;margin:0 0 10px;line-height:1.6}" +
+    ".nl2-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.nl2-row>label{min-width:110px;opacity:.85}" +
+    ".nl2 input.nl2-in{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--nl2line);background:transparent;color:inherit;min-width:150px;direction:ltr;text-align:left}" +
+    ".nl2 input.nl2-in.ok{border-color:var(--nl2ok)}.nl2 input.nl2-in.bad{border-color:var(--nl2bad)}" +
+    ".nl2-btn{font:inherit;padding:9px 14px;border-radius:10px;border:1px solid var(--nl2line);background:transparent;color:inherit;cursor:pointer}" +
+    ".nl2-btn.pri{background:var(--nl2a);color:#fff;border-color:transparent;font-weight:700}" +
+    ".nl2-btn:disabled{opacity:.55;cursor:default}" +
+    ".nl2-opt{display:block;width:100%;text-align:start;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--nl2line);background:transparent;color:inherit;margin:6px 0;cursor:pointer}" +
+    ".nl2-opt.sel{border-color:var(--nl2a);box-shadow:inset 0 0 0 1px var(--nl2a)}.nl2-opt.ok{border-color:var(--nl2ok)}.nl2-opt.bad{border-color:var(--nl2bad)}.nl2-opt[disabled]{cursor:default}" +
+    ".nl2-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.nl2-chip{font:inherit;font-size:.92em;padding:6px 12px;border-radius:99px;border:1px solid var(--nl2-line,var(--nl2line));background:transparent;color:inherit;cursor:pointer}" +
+    ".nl2-chip.on{background:var(--nl2a);color:#fff;border-color:transparent}" +
+    ".nl2-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;text-align:left;white-space:pre-wrap;background:var(--nl2bg);border-radius:10px;padding:10px 12px;font-size:.9em;margin:8px 0}" +
+    ".nl2-fb{margin-top:10px;font-size:.95em;line-height:1.6}.nl2-fb.ok{color:var(--nl2ok)}.nl2-fb.bad{color:var(--nl2bad)}" +
+    ".nl2-done{border:1px solid var(--nl2ok);background:rgba(31,122,69,.1);border-radius:14px;padding:12px 14px;margin:12px 0;line-height:1.7}" +
+    ".nl2-slots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.nl2-slot{min-width:44px;height:36px;border-radius:10px;border:1px dashed var(--nl2line);display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:.9em}" +
+    ".nl2-slot.f{border-style:solid;border-color:var(--nl2a)}";
+
+  function inject() { if (document.getElementById("nl2-css")) return; var s = document.createElement("style"); s.id = "nl2-css"; s.textContent = CSS; document.head.appendChild(s); }
+
+  /* ---------- kind renderers: each returns {node, check(), setSolved(bool), reset()} ---------- */
+  function kindFill(it, st) {
+    var wrap = el("div"), rows = [];
+    (it.rows || []).forEach(function (r, ri) {
+      var row = el("div", "nl2-row"); var lab = el("label", null, T(r.l)); var inp = el("input", "nl2-in"); inp.setAttribute("data-row", ri);
+      inp.type = "text"; inp.dir = "ltr"; inp.autocomplete = "off"; inp.spellcheck = false;
+      if (r.ph) inp.placeholder = T(r.ph);
+      if (r.width) inp.style.minWidth = r.width;
+      row.appendChild(lab); row.appendChild(inp); wrap.appendChild(row);
+      rows.push({ r: r, inp: inp });
+    });
+    function check() {
+      var okAll = true;
+      rows.forEach(function (x) { var ok = same(x.inp.value, x.r.a, x.r.k || "text"); x.inp.classList.toggle("ok", ok); x.inp.classList.toggle("bad", !ok); if (!ok) okAll = false; });
+      return okAll;
+    }
+    return { node: wrap, check: check, solved: function () { rows.forEach(function (x) { x.inp.value = x.r.a; x.inp.readOnly = true; x.inp.classList.add("ok"); x.inp.classList.remove("bad"); }); } };
+  }
+  function kindPick(it, st) {
+    var wrap = el("div"), chosen = -1, opts = [];
+    (it.o || []).forEach(function (o, k) {
+      var b = el("button", "nl2-opt", T(o)); b.type = "button"; b.setAttribute("data-opt", k);
+      b.addEventListener("click", function () {
+        if (b.disabled) return; chosen = k;
+        opts.forEach(function (x, j) { x.classList.toggle("sel", j === k); });
+      });
+      opts.push(b); wrap.appendChild(b);
+    });
+    return {
+      node: wrap, check: function () { return chosen === (+it.a || 0); },
+      reveal: function (right) { opts.forEach(function (x, j) { x.disabled = true; x.classList.remove("sel"); if (j === (+it.a || 0)) x.classList.add("ok"); else if (j === chosen && !right) x.classList.add("bad"); }); },
+      solved: function () { opts.forEach(function (x, j) { x.disabled = true; if (j === (+it.a || 0)) x.classList.add("ok"); }); }
+    };
+  }
+  function kindOrder(it, st) {
+    var wrap = el("div"), seq = [], chips = [], slots = el("div", "nl2-slots"), pool = el("div", "nl2-chips");
+    var order = it.items.slice();
+    (function () { var h = 0; for (var i = 0; i < order.length; i++) { h = (h * 31 + order[i].id.charCodeAt(0) + i) % 997; } var sh = order.slice(); for (var i = sh.length - 1; i > 0; i--) { var j = h % (i + 1); var t = sh[i]; sh[i] = sh[j]; sh[j] = t; h = (h * 7 + 13) % 991; } order = sh; })();
+    function paint() {
+      slots.innerHTML = ""; pool.innerHTML = "";
+      for (var k = 0; k < it.items.length; k++) {
+        var sl = el("div", "nl2-slot" + (seq[k] ? " f" : ""), seq[k] ? T(seq[k].short || seq[k].l) : String(k + 1));
+        slots.appendChild(sl);
+      }
+      order.forEach(function (x) {
+        var used = seq.indexOf(x) >= 0;
+        var c = el("button", "nl2-chip" + (used ? " on" : ""), T(x.l)); c.type = "button"; c.disabled = used; c.setAttribute("data-id", x.id);
+        c.addEventListener("click", function () { if (seq.indexOf(x) < 0) { seq.push(x); paint(); } });
+        pool.appendChild(c);
+      });
+      if (seq.length) { var u = el("button", "nl2-btn", lang() === "ar" ? "مسح الترتيب" : "Clear order"); u.type = "button"; u.addEventListener("click", function () { seq = []; paint(); }); pool.appendChild(u); }
+    }
+    paint(); wrap.appendChild(slots); wrap.appendChild(pool);
+    return {
+      node: wrap,
+      check: function () { var a = it.a || []; if (seq.length !== a.length) return false; for (var k = 0; k < a.length; k++) { if (!seq[k] || seq[k].id !== a[k]) return false; } return true; },
+      reveal: function (right) { if (right) return; slots.innerHTML = ""; (it.a || []).forEach(function (id, k) { var x = it.items.filter(function (y) { return y.id === id; })[0]; var sl = el("div", "nl2-slot f ok", T(x ? (x.short || x.l) : id)); sl.style.borderColor = "var(--nl2ok)"; slots.appendChild(sl); }); },
+      solved: function () { seq = it.a.map(function (id) { return it.items.filter(function (y) { return y.id === id; })[0]; }); paint(); }
+    };
+  }
+  function kindMatch(it, st) {
+    var wrap = el("div"), pairs = {}, sel = null, L = el("div"), R = el("div");
+    var lb = {}, rb = {};
+    (it.left || []).forEach(function (x) { var b = el("button", "nl2-opt", T(x.l)); b.type = "button"; b.setAttribute("data-ml", x.id); b.addEventListener("click", function () { sel = x.id; paint(); }); lb[x.id] = b; L.appendChild(b); });
+    (it.right || []).forEach(function (x) { var b = el("button", "nl2-opt", T(x.l)); b.type = "button"; b.setAttribute("data-mr", x.id); b.addEventListener("click", function () { if (!sel) return; pairs[sel] = x.id; sel = null; paint(); }); rb[x.id] = b; R.appendChild(b); });
+    function paint() {
+      (it.left || []).forEach(function (x) { var b = lb[x.id]; b.classList.toggle("sel", sel === x.id); var m = pairs[x.id]; b.classList.toggle("ok", !!m); b.textContent = T(x.l) + (m ? "  →  " + T((it.right.filter(function (y) { return y.id === m; })[0] || {}).l) : ""); });
+      (it.right || []).forEach(function (x) { var b = rb[x.id]; var taken = Object.keys(pairs).some(function (k) { return pairs[k] === x.id; }); b.disabled = taken; b.classList.toggle("ok", taken); });
+    }
+    paint();
+    var grid = el("div"); grid.style.display = "grid"; grid.style.gap = "4px";
+    grid.appendChild(el("div", "nl2-sub", lang() === "ar" ? "اضغط عنصرًا من اليمين ثم ما يقابله من اليسار." : "Tap an item on the right, then its match on the left."));
+    grid.appendChild(L); grid.appendChild(R); wrap.appendChild(grid);
+    return {
+      node: wrap,
+      check: function () { var a = it.a || {}; var ks = Object.keys(a); if (Object.keys(pairs).length !== ks.length) return false; for (var i = 0; i < ks.length; i++) { if (pairs[ks[i]] !== a[ks[i]]) return false; } return true; },
+      solved: function () { pairs = {}; var a = it.a || {}; Object.keys(a).forEach(function (k) { pairs[k] = a[k]; }); sel = null; paint(); },
+      reveal: function (right) { if (right) return; this.solved(); }
+    };
+  }
+  function kindClassify(it, st) {
+    var wrap = el("div"), put = {}, bins = {}, items = {};
+    var binRow = el("div", "nl2-chips");
+    (it.bins || []).forEach(function (b) {
+      var btn = el("button", "nl2-chip", T(b.l)); btn.type = "button"; btn.setAttribute("data-cb", b.id);
+      btn.addEventListener("click", function () { if (!sel) return; put[sel] = b.id; sel = null; paint(); });
+      bins[b.id] = btn; binRow.appendChild(btn);
+    });
+    var itemRow = el("div", "nl2-chips"), sel = null;
+    (it.items || []).forEach(function (x) {
+      var btn = el("button", "nl2-chip", T(x.l)); btn.type = "button"; btn.setAttribute("data-ci", x.id);
+      btn.addEventListener("click", function () { sel = x.id; paint(); });
+      items[x.id] = btn; itemRow.appendChild(btn);
+    });
+    function paint() {
+      (it.items || []).forEach(function (x) { var b = items[x.id]; b.classList.toggle("sel", sel === x.id); b.classList.toggle("on", !!put[x.id]); b.textContent = T(x.l) + (put[x.id] ? " → " + T((it.bins.filter(function (y) { return y.id === put[x.id]; })[0] || {}).l) : ""); });
+    }
+    paint(); wrap.appendChild(el("div", "nl2-sub", lang() === "ar" ? "اضغط العنصر ثم الخانة اللي ينتمي لها." : "Tap an item, then the bin it belongs to."));
+    wrap.appendChild(itemRow); wrap.appendChild(binRow);
+    return {
+      node: wrap,
+      check: function () { for (var i = 0; i < it.items.length; i++) { var x = it.items[i]; if (put[x.id] !== x.bin) return false; } return true; },
+      solved: function () { (it.items || []).forEach(function (x) { put[x.id] = x.bin; }); sel = null; paint(); },
+      reveal: function (right) { if (right) return; this.solved(); }
+    };
+  }
+  function kindSubnet(it, st) {
+    var ask = it.ask || ["network", "broadcast", "first", "last", "hosts"];
+    var cidr = String(it.net || "").replace(/\s/g, "").split("/");
+    var exp = subnetOf(cidr[0], +cidr[1]);
+    var LBL = { network: { ar: "عنوان الشبكة", en: "Network address" }, broadcast: { ar: "عنوان البث", en: "Broadcast address" }, first: { ar: "أول عنوان مستخدم", en: "First usable" }, last: { ar: "آخر عنوان مستخدم", en: "Last usable" }, hosts: { ar: "عدد الأجهزة المتاحة", en: "Usable hosts" }, mask: { ar: "قناع الشبكة", en: "Subnet mask" } };
+    var rows = ask.map(function (k) { return { l: LBL[k] || { ar: k, en: k }, a: String(exp ? exp[k] : ""), k: k === "hosts" ? "num" : (k === "mask" ? "mask" : "ip"), ph: k === "hosts" ? "0" : "0.0.0.0" }; });
+    var f = kindFill({ rows: rows }, st);
+    var box = el("div");
+    if (it.show) box.appendChild(el("p", "nl2-sub", T(it.show)));
+    box.appendChild(el("div", "nl2-mono", String(it.net || "")));
+    box.appendChild(f.node);
+    return { node: box, check: f.check, solved: f.solved };
+  }
+  function kindTrace(it, st) { /* read a diagnostic output, then answer a multiple-choice question about it */
+    var box = el("div");
+    if (it.out) box.appendChild(el("div", "nl2-mono", T(it.out)));
+    var p = kindPick(it, st); box.appendChild(p.node);
+    return { node: box, check: p.check, solved: p.solved, reveal: p.reveal };
+  }
+
+  function renderer(it, st) {
+    if (it.k === "fill") return kindFill(it, st);
+    if (it.k === "pick") return kindPick(it, st);
+    if (it.k === "order") return kindOrder(it, st);
+    if (it.k === "match") return kindMatch(it, st);
+    if (it.k === "classify") return kindClassify(it, st);
+    if (it.k === "subnet") return kindSubnet(it, st);
+    if (it.k === "trace") return kindTrace(it, st);
+    return kindFill(it, st);
+  }
+
+  function mount(host, step, cid, lid, idx, refresh) {
+    inject();
+    var items = step.items || [], total = items.length;
+    var solvedAll = false;
+    try { solvedAll = localStorage.getItem(KEY(cid, lid, idx)) === "1"; } catch (e) {}
+    var solved = {}, tries = {};
+    var root = el("div", "nl2");
+    var head = el("div", "nl2-h");
+    head.appendChild(el("b", null, lang() === "ar" ? "معمل تفاعلي" : "Interactive lab"));
+    var bar = el("div", "nl2-bar"); var fill = el("i"); bar.appendChild(fill);
+    var cnt = el("span", null, "0/" + total);
+    head.appendChild(bar); head.appendChild(cnt); root.appendChild(head);
+    if (step.goal && T(step.goal)) root.appendChild(el("div", "nl2-goal", T(step.goal)));
+    var cards = [], api = [];
+    items.forEach(function (it, k) {
+      var card = el("div", "nl2-card");
+      card.appendChild(el("p", "nl2-q", (k + 1) + ". " + T(it.t)));
+      if (it.q && T(it.q)) card.appendChild(el("p", "nl2-sub", T(it.q)));
+      if (it.out && it.k !== "trace") card.appendChild(el("div", "nl2-mono", T(it.out)));
+      var api1 = renderer(it, solved);
+      card.appendChild(api1.node);
+      var fb = el("div", "nl2-fb"), btn = el("button", "nl2-btn pri", lang() === "ar" ? "تحقق" : "Check"); btn.type = "button";
+      btn.style.marginTop = "10px";
+      var row = el("div"); row.appendChild(btn);
+      card.appendChild(row); card.appendChild(fb);
+      btn.addEventListener("click", function () {
+        if (solved[k]) return;
+        var ok = !!api1.check();
+        tries[k] = (tries[k] || 0) + 1;
+        if (ok) {
+          solved[k] = 1; card.classList.add("ok"); card.classList.remove("bad");
+          fb.className = "nl2-fb ok"; fb.textContent = (lang() === "ar" ? "صحيح. " : "Correct. ") + (it.why ? T(it.why) : "");
+          if (api1.reveal) api1.reveal(true);
+          btn.disabled = true; btn.textContent = lang() === "ar" ? "تم" : "Done";
+          if (api1.solved) api1.solved();
+          paint();
+        } else {
+          card.classList.add("bad");
+          var hint = it.hint ? " " + T(it.hint) : "";
+          fb.className = "nl2-fb bad"; fb.textContent = (lang() === "ar" ? "مش مظبوط." : "Not quite.") + hint + " " + (lang() === "ar" ? "(محاولة " + tries[k] + ")" : "(attempt " + tries[k] + ")");
+          if (tries[k] >= 3) { if (api1.reveal) api1.reveal(false); fb.textContent += " " + (lang() === "ar" ? "شوف الحل الصح فوق وجرب تاني." : "Check the correct answer above and try again."); }
+        }
+      });
+      cards.push(card); api.push(api1); root.appendChild(card);
+    });
+    var doneBox = el("div", "nl2-done");
+    root.appendChild(doneBox);
+    function paint() {
+      var n = Object.keys(solved).length;
+      fill.style.width = (total ? Math.round(n / total * 100) : 100) + "%"; cnt.textContent = n + "/" + total;
+      if (n === total && !solvedAll) {
+        solvedAll = true;
+        try { localStorage.setItem(KEY(cid, lid, idx), "1"); } catch (e) {}
+        doneBox.textContent = lang() === "ar" ? "خلّصت المعمل كله صح. اضغط «إتمام المهمة» تحت عشان تتسجل." : "Lab complete, every check passed. Press “Complete task” below to record it.";
+        if (refresh) setTimeout(function () { try { refresh(); } catch (e) {} }, 700);
+      } else if (n === total) {
+        doneBox.textContent = lang() === "ar" ? "المعمل ده متسجل كمنجز." : "This lab is already recorded as done.";
+      } else { doneBox.textContent = ""; doneBox.style.border = "0"; doneBox.style.background = "none"; }
+    }
+    if (solvedAll) {
+      for (var k = 0; k < items.length; k++) { solved[k] = 1; cards[k].classList.add("ok"); if (api[k].solved) api[k].solved(); }
+      doneBox.textContent = lang() === "ar" ? "المعمل ده متسجل كمنجز." : "This lab is already recorded as done.";
+    }
+    host.innerHTML = ""; host.appendChild(root);
+    paint();
+  }
+  function done(cid, lid, idx) { try { return localStorage.getItem(KEY(cid, lid, idx)) === "1"; } catch (e) { return false; } }
+  window.__NL2 = { mount: mount, done: done, subnet: subnetOf };
+})();
+
+</script>
+</body>
 </html>
 <!-- ============================================================
   Sarmad Learning -> Yaqez private labs button (append-only block)
