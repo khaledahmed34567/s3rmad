@@ -10371,8 +10371,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar','atype','aroom','kroom','abudget','kbudget','awire','kwire','apacket','kpacket','adefend','arhythm','acards','asim'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2','ktimebar','ktype','awire','kwire','apacket','kpacket','kdefend2','krhythm','kcards','ksim'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar','atype','aroom','kroom','abudget','kbudget','awire','kwire','apacket','kpacket','adefend','arhythm','acards','asim','acontain','apatt','anetdrill'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2','ktimebar','ktype','awire','kwire','apacket','kpacket','kdefend2','krhythm','kcards','ksim','kcontain','kpatt'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
@@ -10408,7 +10408,7 @@ bar.textContent='';bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin
 var c=chip(x[0],x[1],curF===x[0]);c.onclick=function(){render(x[0])};bar.appendChild(c)});
 if(!on)return;
 var T=window.__t2.TOOLS;
-var list=(curF==='kids'?KIDS:curF==='game'?HANDS:HANDS.concat(KIDS)).map(function(id){return T.filter(function(t){return t.id===id})[0]}).filter(Boolean);
+var list=(curF==='kids'?KIDS:curF==='game'?HANDS:HANDS.concat(KIDS)).filter(function(v,i,a){return a.indexOf(v)===i}).map(function(id){return T.filter(function(t){return t.id===id})[0]}).filter(Boolean);
 var grid=document.createElement('div');grid.id='gamesGrid';
 grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px';
 list.forEach(function(t,i){grid.appendChild(card(t,i,KIDS.indexOf(t.id)>=0?'kids':'game'))});
