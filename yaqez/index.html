@@ -8717,6 +8717,181 @@ var SIM_K={id:'ksim',n:['مسؤول الحماية','The safety officer'],d:['ك
 });
 })();
 
+/* New mechanic: contain the infection. Cut the links before it reaches your data. */
+(function(){
+var G=window.__GE;if(!G)return;
+function S(a,b){return G.S(a,b)}
+function E(tag,txt,cls,css){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(css)e.style.cssText=css;return e}
+var NS='http://www.w3.org/2000/svg';
+
+G.containGame=function(cfg){
+  var sh=G.shell(cfg);
+  sh.area.style.height='auto';sh.area.style.minHeight='500px';
+  var st={run:false,score:0,level:1,infected:{},cut:{},cuts:0,ticks:0,over:false,timer:null};
+
+  var wrap=E('div',null,null,'position:relative;display:flex;flex-direction:column;gap:8px;align-items:center;padding:8px;box-sizing:border-box;width:100%');
+  sh.area.appendChild(wrap);
+  var board=E('div',null,null,'position:relative;width:100%;max-width:330px;aspect-ratio:1/1;background:#fffdf8;border:1.5px solid rgba(26,26,26,0.14);border-radius:16px;overflow:hidden');
+  var msg=E('p',null,'note','margin:0;text-align:center;min-height:18px;font-size:12px;line-height:1.35');
+  var go=E('button',null,'btn','align-self:center;min-width:160px');
+  wrap.appendChild(board);wrap.appendChild(go);wrap.appendChild(msg);
+
+  var svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 100 100');
+  svg.style.cssText='position:absolute;inset:0;width:100%;height:100%';
+  board.appendChild(svg);
+  var nodeEls={};
+
+  function hud(){sh.setHud([S('قطع: ','Cuts: ')+st.cuts,S('دور: ','Ticks: ')+st.ticks,S('مستوى: ','Level: ')+sh.level])}
+  function lvl(){return cfg.levels[sh.level-1]}
+  function byId(L,id){for(var i=0;i<L.nodes.length;i++)if(L.nodes[i].i===id)return L.nodes[i];return null}
+
+  function draw(){
+    var L=lvl();
+    svg.textContent='';
+    L.edges.forEach(function(e){
+      var a=byId(L,e[0]),b=byId(L,e[1]);if(!a||!b)return;
+      var cut=st.cut[e[0]]||st.cut[e[1]];
+      var inf=st.infected[e[0]]||st.infected[e[1]];
+      var ln=document.createElementNS(NS,'line');
+      ln.setAttribute('x1',a.x*100);ln.setAttribute('y1',a.y*100);
+      ln.setAttribute('x2',b.x*100);ln.setAttribute('y2',b.y*100);
+      ln.setAttribute('stroke',cut?'#d8d0bd':(inf?'#c8442b':'rgba(26,26,26,0.32)'));
+      ln.setAttribute('stroke-width',cut?0.8:1.5);
+      if(cut)ln.setAttribute('stroke-dasharray','2 2');
+      svg.appendChild(ln);
+    });
+    Object.keys(nodeEls).forEach(function(k){if(nodeEls[k]&&nodeEls[k].parentNode)nodeEls[k].parentNode.removeChild(nodeEls[k])});
+    nodeEls={};
+    L.nodes.forEach(function(n){
+      var isT=(n.i===L.target);
+      var b=E('button',null,null,'position:absolute;transform:translate(-50%,-50%);min-width:40px;border-radius:11px;font:inherit;font-size:8px;font-weight:800;line-height:1.1;padding:7px 7px;box-sizing:border-box;white-space:nowrap;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;'+
+        'left:'+(n.x*100)+'%;top:'+(n.y*100)+'%;border:2px solid '+(st.cut[n.i]?'#b8ae97':st.infected[n.i]?'#c8442b':isT?'#2f7d4f':'rgba(26,26,26,0.25)')+';'+
+        'background:'+(st.cut[n.i]?'#efe8d8':st.infected[n.i]?'#f7d9d1':isT?'#e6f2e8':'#fff')+';'+
+        'color:'+(st.cut[n.i]?'#9a917f':'#1a1a1a'));
+      b.type='button';b.setAttribute('data-node',n.i);
+      b.textContent=S(n.n[0],n.n[1]);
+      b.onclick=function(){cutNode(n.i)};
+      board.appendChild(b);nodeEls[n.i]=b;
+    });
+    hud();
+  }
+
+  function cutNode(id){
+    if(!st.run||st.over)return;
+    if(st.cut[id])return;
+    if(st.cuts<=0){msg.textContent=S('مفيش قطع فاضل.','No cuts left.');return}
+    var L=lvl(),n=byId(L,id);
+    st.cut[id]=1;st.cuts--;
+    msg.textContent=S('قطعت ','Cut ')+S(n.n[0],n.n[1])+S('. الفيروس مش هيعدي من هنا.','. The infection cannot pass here.');
+    draw();
+  }
+
+  function tick(){
+    if(!st.run||st.over)return;
+    var L=lvl();
+    st.ticks++;
+    var add=[];
+    L.edges.forEach(function(e){
+      if(st.cut[e[0]]||st.cut[e[1]])return;
+      if(st.infected[e[0]]&&!st.infected[e[1]])add.push(e[1]);
+      if(st.infected[e[1]]&&!st.infected[e[0]])add.push(e[0]);
+    });
+    add.forEach(function(k){st.infected[k]=1});
+    draw();
+    if(st.infected[L.target]){
+      st.over=true;st.run=false;clearInterval(st.timer);st.timer=null;
+      msg.textContent=S('وصل الفيروس لبياناتك.','The infection reached your data.');
+      sh.finish(st.score,0,function(){start(sh.level)});
+      return;
+    }
+    var canSpread=false;
+    L.edges.forEach(function(e){
+      if(st.cut[e[0]]||st.cut[e[1]])return;
+      if(st.infected[e[0]]&&!st.infected[e[1]])canSpread=true;
+      if(st.infected[e[1]]&&!st.infected[e[0]])canSpread=true;
+    });
+    if(!canSpread||st.ticks>=L.ticks){
+      st.over=true;st.run=false;clearInterval(st.timer);st.timer=null;
+      st.score+=st.cuts*12+st.ticks*6;
+      var stars=st.cuts>0?3:(st.ticks<L.ticks?3:2);
+      msg.textContent=S('وقفت الانتشار.','You stopped it spreading.');
+      sh.finish(st.score,stars,function(a){start(a==='next'?sh.level+1:sh.level)});
+    }
+  }
+
+  function start(lv){
+    var maxLv=(cfg.levels&&cfg.levels.length)||8;
+    sh.level=Math.max(1,Math.min(maxLv,lv));
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    clearInterval(st.timer);st.timer=null;
+    var L=lvl();
+    st.run=true;st.over=false;st.score=0;st.ticks=0;st.infected={};st.cut={};st.cuts=L.cuts;
+    (L.start||[]).forEach(function(k){st.infected[k]=1});
+    sh.drawStrip(sh.level,start);
+    draw();
+    go.disabled=false;go.style.opacity='1';go.textContent=S('ابدأ الانتشار','Let it spread');
+    msg.textContent=S('اقطع الطرق قبل ما الفيروس يوصل للجهاز الأخضر.','Cut the paths before it reaches the green device.');
+  }
+
+  go.onclick=function(){
+    if(!st.run||st.over||st.timer)return;
+    go.disabled=true;go.style.opacity='0.5';
+    st.timer=setInterval(tick,1150);
+  };
+
+  sh.start=start;
+  window['__g_'+cfg.id]={st:st,start:start,shell:sh,cut:cutNode,tick:tick};
+  sh.drawStrip(1,start);start(1);
+};
+
+var C_A={id:'acontain',n:['اقطع الانتشار','Cut the spread'],d:['الفيروس بينتشر من جهاز لجهاز. اقطع الطرق قبل ما يوصل لبياناتك.','The infection hops from device to device. Cut the links before it reaches your data.'],
+ palette:['#f7edd2','#f2e6c8'],
+ levels:[
+  {nodes:[{i:'a',x:0.15,y:0.5,n:['تليفون','Phone']},{i:'b',x:0.5,y:0.5,n:['راوتر','Router']},{i:'t',x:0.85,y:0.5,n:['بياناتك','Your data']}],
+   edges:[['a','b'],['b','t']],start:['a'],target:'t',cuts:1,ticks:4},
+  {nodes:[{i:'a',x:0.12,y:0.5,n:['لابتوب','Laptop']},{i:'b',x:0.38,y:0.5,n:['واي فاي','Wi-Fi']},{i:'c',x:0.64,y:0.5,n:['راوتر','Router']},{i:'t',x:0.88,y:0.5,n:['بياناتك','Your data']}],
+   edges:[['a','b'],['b','c'],['c','t']],start:['a'],target:'t',cuts:1,ticks:4},
+  {nodes:[{i:'a',x:0.12,y:0.5,n:['تليفون','Phone']},{i:'b',x:0.5,y:0.18,n:['واي فاي','Wi-Fi']},{i:'c',x:0.5,y:0.82,n:['بلوتوث','Bluetooth']},{i:'t',x:0.86,y:0.5,n:['بياناتك','Your data']}],
+   edges:[['a','b'],['a','c'],['b','t'],['c','t']],start:['a'],target:'t',cuts:2,ticks:4},
+  {nodes:[{i:'s1',x:0.12,y:0.25,n:['تليفون','Phone']},{i:'s2',x:0.12,y:0.75,n:['تابلت','Tablet']},{i:'m',x:0.5,y:0.5,n:['راوتر','Router']},{i:'t',x:0.86,y:0.5,n:['بياناتك','Your data']}],
+   edges:[['s1','m'],['s2','m'],['m','t']],start:['s1','s2'],target:'t',cuts:1,ticks:4},
+  {nodes:[{i:'a',x:0.1,y:0.5,n:['تليفون','Phone']},{i:'b',x:0.36,y:0.16,n:['واي فاي','Wi-Fi']},{i:'c',x:0.36,y:0.5,n:['كاميرا','Camera']},{i:'d',x:0.36,y:0.84,n:['تابلت','Tablet']},{i:'e',x:0.64,y:0.32,n:['راوتر','Router']},{i:'f',x:0.64,y:0.68,n:['سيرفر','Server']},{i:'t',x:0.9,y:0.5,n:['بياناتك','Your data']}],
+   edges:[['a','b'],['a','c'],['a','d'],['b','e'],['c','e'],['d','f'],['e','t'],['f','t']],start:['a'],target:'t',cuts:2,ticks:5},
+  {nodes:[{i:'s1',x:0.12,y:0.18,n:['تليفون','Phone']},{i:'s2',x:0.12,y:0.82,n:['لابتوب','Laptop']},{i:'a',x:0.45,y:0.18,n:['واي فاي','Wi-Fi']},{i:'b',x:0.45,y:0.82,n:['بلوتوث','Bluetooth']},{i:'c',x:0.7,y:0.5,n:['راوتر','Router']},{i:'t',x:0.9,y:0.5,n:['بياناتك','Your data']}],
+   edges:[['s1','a'],['s2','b'],['a','c'],['b','c'],['c','t']],start:['s1','s2'],target:'t',cuts:2,ticks:5},
+  {nodes:[{i:'a',x:0.1,y:0.5,n:['تليفون','Phone']},{i:'b',x:0.32,y:0.2,n:['واي فاي','Wi-Fi']},{i:'c',x:0.32,y:0.5,n:['كاميرا','Camera']},{i:'d',x:0.32,y:0.8,n:['تابلت','Tablet']},{i:'e',x:0.6,y:0.32,n:['راوتر','Router']},{i:'f',x:0.6,y:0.7,n:['سيرفر','Server']},{i:'t',x:0.87,y:0.5,n:['بياناتك','Your data']}],
+   edges:[['a','b'],['a','c'],['a','d'],['b','e'],['c','e'],['c','f'],['d','f'],['e','t'],['f','t']],start:['a'],target:'t',cuts:2,ticks:5},
+  {nodes:[{i:'s1',x:0.1,y:0.2,n:['تليفون','Phone']},{i:'s2',x:0.1,y:0.8,n:['لابتوب','Laptop']},{i:'a',x:0.35,y:0.2,n:['واي فاي','Wi-Fi']},{i:'b',x:0.35,y:0.8,n:['بلوتوث','Bluetooth']},{i:'d',x:0.65,y:0.2,n:['راوتر','Router']},{i:'e',x:0.65,y:0.8,n:['سيرفر','Server']},{i:'t',x:0.9,y:0.5,n:['بياناتك','Your data']}],
+   edges:[['s1','a'],['s2','b'],['a','d'],['b','e'],['a','e'],['b','d'],['d','t'],['e','t']],start:['s1','s2'],target:'t',cuts:2,ticks:5}
+ ]};
+
+var C_K={id:'kcontain',n:['الحق الفيروس','Stop the virus'],d:['الفيروس بينتشر. اقطع الطريق قبل ما يوصل لصورك.','The virus is spreading. Cut the path before it reaches your photos.'],
+ palette:['#e6f2e8','#d8ecdc'],
+ levels:[
+  {nodes:[{i:'a',x:0.15,y:0.5,n:['لعبة','Game']},{i:'b',x:0.5,y:0.5,n:['واي فاي','Wi-Fi']},{i:'t',x:0.85,y:0.5,n:['صورك','Photos']}],
+   edges:[['a','b'],['b','t']],start:['a'],target:'t',cuts:1,ticks:4},
+  {nodes:[{i:'a',x:0.12,y:0.5,n:['لعبة','Game']},{i:'b',x:0.38,y:0.5,n:['تابلت','Tablet']},{i:'c',x:0.64,y:0.5,n:['واي فاي','Wi-Fi']},{i:'t',x:0.88,y:0.5,n:['صورك','Photos']}],
+   edges:[['a','b'],['b','c'],['c','t']],start:['a'],target:'t',cuts:1,ticks:4},
+  {nodes:[{i:'a',x:0.12,y:0.5,n:['لعبة','Game']},{i:'b',x:0.5,y:0.18,n:['تابلت','Tablet']},{i:'c',x:0.5,y:0.82,n:['تليفون','Phone']},{i:'t',x:0.86,y:0.5,n:['صورك','Photos']}],
+   edges:[['a','b'],['a','c'],['b','t'],['c','t']],start:['a'],target:'t',cuts:2,ticks:4},
+  {nodes:[{i:'s1',x:0.14,y:0.25,n:['لعبة','Game']},{i:'s2',x:0.14,y:0.75,n:['تابلت','Tablet']},{i:'m',x:0.5,y:0.5,n:['واي فاي','Wi-Fi']},{i:'t',x:0.86,y:0.5,n:['صورك','Photos']}],
+   edges:[['s1','m'],['s2','m'],['m','t']],start:['s1','s2'],target:'t',cuts:1,ticks:4},
+  {nodes:[{i:'a',x:0.1,y:0.5,n:['لعبة','Game']},{i:'b',x:0.4,y:0.18,n:['تابلت','Tablet']},{i:'c',x:0.4,y:0.82,n:['تليفون','Phone']},{i:'e',x:0.68,y:0.5,n:['واي فاي','Wi-Fi']},{i:'t',x:0.9,y:0.5,n:['صورك','Photos']}],
+   edges:[['a','b'],['a','c'],['b','e'],['c','e'],['e','t']],start:['a'],target:'t',cuts:1,ticks:5},
+  {nodes:[{i:'m',x:0.2,y:0.5,n:['لعبة','Game']},{i:'b',x:0.55,y:0.2,n:['تابلت','Tablet']},{i:'c',x:0.55,y:0.8,n:['تليفون','Phone']},{i:'t',x:0.88,y:0.5,n:['صورك','Photos']}],
+   edges:[['m','b'],['m','c'],['b','t'],['c','t']],start:['m'],target:'t',cuts:1,ticks:4},
+  {nodes:[{i:'a',x:0.1,y:0.5,n:['لعبة','Game']},{i:'b',x:0.38,y:0.16,n:['تابلت','Tablet']},{i:'c',x:0.38,y:0.5,n:['تليفون','Phone']},{i:'d',x:0.38,y:0.84,n:['مدرسة','School']},{i:'e',x:0.68,y:0.5,n:['واي فاي','Wi-Fi']},{i:'t',x:0.9,y:0.5,n:['صورك','Photos']}],
+   edges:[['a','b'],['a','c'],['a','d'],['b','e'],['c','e'],['d','e'],['e','t']],start:['a'],target:'t',cuts:1,ticks:5},
+  {nodes:[{i:'s1',x:0.12,y:0.22,n:['لعبة','Game']},{i:'s2',x:0.12,y:0.78,n:['تابلت','Tablet']},{i:'a',x:0.45,y:0.22,n:['تليفون','Phone']},{i:'b',x:0.45,y:0.78,n:['مدرسة','School']},{i:'c',x:0.7,y:0.5,n:['واي فاي','Wi-Fi']},{i:'t',x:0.9,y:0.5,n:['صورك','Photos']}],
+   edges:[['s1','a'],['s2','b'],['a','c'],['b','c'],['c','t']],start:['s1','s2'],target:'t',cuts:2,ticks:5}
+ ]};
+
+[C_A,C_K].forEach(function(c){
+  window.__t2.TOOLS.push({id:c.id,n:{ar:c.n[0],en:c.n[1]},d:{ar:c.d[0],en:c.d[1]},f:function(){G.containGame(c)}});
+});
+})();
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
