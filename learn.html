@@ -13886,6 +13886,126 @@ try{new MutationObserver(function(){setTimeout(run,100)}).observe(D.getElementBy
 D.addEventListener('hashchange',function(){setTimeout(run,300)});
 window.__lqProjState=function(){return {step:!!STEP,box:!!D.getElementById('lqProj'),cfg:CFG}};
 })()}catch(e){if(window.console)console.warn('learn-q36',e)}
+</script><style id="learn-q39-css">
+#lqYlLine{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--cream);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:12.5px;color:var(--ink2)}
+#lqYlLine .p{background:var(--green3);color:var(--green);border-radius:999px;padding:2px 10px;font-variant-numeric:tabular-nums}
+#lqYlLine a,#lqWeakCard a.lq-yl{color:var(--green);font-weight:600;text-decoration:underline}
+#lqWeakCard a.lq-yl{font-size:12px;margin-inline-start:8px;white-space:nowrap}
+#lqYlLine a:focus-visible,#lqWeakCard a.lq-yl:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+</style><script id="learn-q39-js">
+try{(function(){'use strict';var D=document;
+if(window.__lqYl)return;window.__lqYl=1;
+var KEY='yaqez_progress_v1',BASE='https://www.sarmad.qd.je/yaqez/#';
+var RX=[
+ {g:'aphish',r:/phish|scam|\u062a\u0635\u064a|\u0627\u062d\u062a\u064a\u0627\u0644/i,ar:'\u0627\u0644\u062a\u0635\u064a\u0651\u062f',en:'phishing'},
+ {g:'apass2',r:/password|passphrase|\u0643\u0644\u0645[\u0629\u0647] (\u0627\u0644)?(\u0645\u0631\u0648\u0631|\u0633\u0631)|\u0643\u0644\u0645\u0627\u062a (\u0627\u0644)?(\u0645\u0631\u0648\u0631|\u0633\u0631)/i,ar:'\u0643\u0644\u0645\u0627\u062a \u0627\u0644\u0645\u0631\u0648\u0631',en:'passwords'},
+ {g:'a2fa',r:/2fa|two-factor|multi-factor|mfa|\u062e\u0637\u0648\u062a\u064a\u0646|\u0645\u062a\u0639\u062f\u062f \u0627\u0644\u0639\u0648\u0627\u0645\u0644/i,ar:'\u0627\u0644\u062a\u062d\u0642\u0642 \u0628\u062e\u0637\u0648\u062a\u064a\u0646',en:'two-factor'},
+ {g:'aback',r:/backup|\u0646\u0633\u062e \u0627\u062d\u062a\u064a\u0627\u0637/i,ar:'\u0627\u0644\u0646\u0633\u062e \u0627\u0644\u0627\u062d\u062a\u064a\u0627\u0637\u064a',en:'backups'},
+ {g:'labfw',lab:1,r:/firewall|\u062c\u062f\u0627\u0631|\u0627\u0644\u0645\u0646\u0627\u0641\u0630|ports/i,ar:'\u0627\u0644\u062c\u062f\u0627\u0631 \u0627\u0644\u0646\u0627\u0631\u064a \u0648\u0627\u0644\u0645\u0646\u0627\u0641\u0630',en:'firewall and ports'},
+ {g:'labnet',lab:1,r:/router|\u0631\u0627\u0648\u062a\u0631|wi-?fi|\u0648\u0627\u064a/i,ar:'\u0627\u0644\u0634\u0628\u0643\u0629 \u0627\u0644\u0645\u0646\u0632\u0644\u064a\u0629',en:'home network'},
+ {g:'aupd2',r:/update|patch|\u062a\u062d\u062f\u064a\u062b|\u062a\u0631\u0642\u064a\u0639/i,ar:'\u0627\u0644\u062a\u062d\u062f\u064a\u062b\u0627\u062a',en:'updates'},
+ {g:'labir',lab:1,r:/incident|\u062d\u0627\u062f\u062b|\u062d\u0648\u0627\u062f\u062b/i,ar:'\u0627\u0644\u062d\u0648\u0627\u062f\u062b',en:'incident handling'}
+];
+function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
+ l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
+function T2(a,e){return LANG()==='ar'?a:e}
+function el(t,c,x){var e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function bdi(n,t){n.textContent='';var b=D.createElement('bdi');b.setAttribute('dir','auto');b.textContent=t;n.appendChild(b)}
+function match(t){t=String(t||'');for(var i=0;i<RX.length;i++)if(RX[i].r.test(t))return RX[i];return null}
+function stars(g){var o=null;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!o||!o.games)return 0;var v=o.games[g],n=0;
+ if(Object.prototype.toString.call(v)==='[object Array]'){v.forEach(function(x){var q=Number(x);if(isFinite(q)&&q>0)n+=q})}else{var q=Number(v);if(isFinite(q)&&q>0)n=q}return n}
+function href(m){return BASE+(m.lab?'lab=':'g=')+encodeURIComponent(m.g)}
+function mk(m,cls){var a=el('a',cls);a.href=href(m);a.target='_blank';a.rel='noopener';return a}
+function weak(){var box=D.getElementById('lqWeakCard');if(!box)return;
+ var lis=box.querySelectorAll('li');
+ for(var i=0;i<lis.length;i++){var li=lis[i];if(li.querySelector('a.lq-yl'))continue;
+  var m=match(li.textContent);if(!m)continue;
+  var a=mk(m,'lq-yl');bdi(a,T2('\u062a\u0645\u0631\u0651\u0646 \u0639\u0644\u0649 \u064a\u0642\u0638','Practise on Yaqez'));
+  var an=li.querySelector('a');if(an&&an.nextSibling)li.insertBefore(a,an.nextSibling);else li.insertBefore(a,li.firstChild)}}
+function lesson(){
+ var host=D.getElementById('v-lesson'),line=D.getElementById('lqYlLine');
+ var h='';try{h=location.hash||''}catch(e){}
+ if(!host||h.indexOf('#learn-')!==0||host.classList.contains('hidden')){if(line&&line.parentNode)line.parentNode.removeChild(line);return}
+ var t=host.querySelector('.lv-h1');var m=match(t&&t.textContent);
+ if(!m){if(line&&line.parentNode)line.parentNode.removeChild(line);return}
+ var s=stars(m.g);
+ if(!line){line=el('div');line.id='lqYlLine';var after=D.getElementById('lqChecklist')||t;
+  if(after&&after.parentNode)after.parentNode.insertBefore(line,after.nextSibling);else host.insertBefore(line,host.firstChild)}
+ var key=m.g+'|'+s+'|'+LANG();if(line.getAttribute('data-k')===key)return;line.setAttribute('data-k',key);
+ line.textContent='';
+ var p=el('span','p');bdi(p,s>0?T2('\u064a\u0642\u0638 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0636\u0648\u0639 \u062f\u0647: \u2605 '+s,'Yaqez on this topic: \u2605 '+s):T2('\u0645\u0641\u064a\u0634 \u0646\u062c\u0648\u0645 \u064a\u0642\u0638 \u0644\u0644\u0645\u0648\u0636\u0648\u0639 \u062f\u0647 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632','No Yaqez stars on this topic yet'));
+ line.appendChild(p);
+ var a=mk(m,'');bdi(a,T2('\u062a\u0645\u0631\u0651\u0646 \u0639\u0644\u0649 \u064a\u0642\u0638 ('+m.ar+')','Practise on Yaqez ('+m.en+')'));line.appendChild(a)}
+function run(){try{weak()}catch(e){}}
+run();var n=0,iv=setInterval(function(){run();if(++n>300)clearInterval(iv)},1500);
+D.addEventListener('hashchange',function(){setTimeout(run,400)});
+D.addEventListener('storage',function(e){if(e.key===KEY)run()});
+window.__lqYlState=function(){return {m:match(D.querySelector('#v-lesson .lv-h1')&&D.querySelector('#v-lesson .lv-h1').textContent)}};
+})()}catch(e){if(window.console)console.warn('learn-q39',e)}
+</script><style id="learn-q40-css">
+#v-lesson button[data-lq-xlock="1"]{opacity:.55;cursor:not-allowed}
+#lqXNote{font-size:12.5px;color:var(--ink2);margin:6px 0}
+</style><script id="learn-q40-js">
+try{(function(){'use strict';var D=document;
+if(window.__lqGate)return;window.__lqGate=1;
+/* Backstop only: the real certificate gate is on the worker. Reads the student's OWN pass docs: examPass/<uid>__<cid> and projectPass/<uid>__<cid>, field pass===true. */
+var CFG={project:'saemad-8a204',examCol:'examPass',projCol:'projectPass'};
+var EXAMS={netintro:'l13',cyber987654129987:'l7'};
+var FS='https://firestore.googleapis.com/v1/projects/'+CFG.project+'/databases/(default)/documents/';
+function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
+ l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
+function T2(a,e){return LANG()==='ar'?a:e}
+function srmApp(){try{if(window.firebase&&firebase.app)return firebase.app('learn')}catch(e){}try{if(window.firebase&&firebase.apps&&firebase.apps.length)return firebase.apps[0]}catch(e){}return null}
+function user(){var u=null,a=srmApp();try{if(a&&window.firebase&&firebase.auth)u=firebase.auth(a).currentUser}catch(e){}if(!u){try{if(window.firebase&&firebase.auth)u=firebase.auth().currentUser}catch(e){}}return u}
+function token(){var u=user();if(u&&u.getIdToken)return u.getIdToken();if(window.SRM_ID_TOKEN)return Promise.resolve(window.SRM_ID_TOKEN);return Promise.reject(new Error('no session'))}
+function uidOf(tk){var u=user();if(u&&u.uid)return u.uid;try{var p=JSON.parse(atob(String(tk).split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return p.user_id||p.sub||''}catch(e){return ''}}
+function loc(){var m=/^#learn-(.+)-([^-]+)$/.exec(String(location.hash||''));return m?{cid:m[1],lid:m[2]}:null}
+var C={};
+function rd(col,cid){
+ return token().then(function(tk){var uid=uidOf(tk);if(!uid)return 'none';
+  var k=col+'|'+uid+'|'+cid,c=C[k];if(c&&Date.now()-c.t<(c.v==='yes'?600000:4000))return c.v;
+  return fetch(FS+col+'/'+encodeURIComponent(uid+'__'+cid),{headers:{authorization:'Bearer '+tk}}).then(function(r){
+   if(r.status===404)return 'none';if(!r.ok)return 'denied';
+   return r.json().then(function(d){var f=d&&d.fields&&d.fields.pass;return f&&f.booleanValue===true?'yes':'none'})}).then(function(v){C[k]={t:Date.now(),v:v};return v})
+ }).catch(function(){return 'none'})}
+function btns(){return D.querySelectorAll('#v-lesson button[data-lv="done"]')}
+function lock(b,msg){b.disabled=true;b.setAttribute('data-lq-xlock','1');b.title=msg}
+function unlock(b){if(b.getAttribute('data-lq-xlock')==='1'){b.removeAttribute('data-lq-xlock');b.disabled=false;b.removeAttribute('title')}}
+D.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var b=t.closest('button[data-lv="done"]');
+ if(b&&b.getAttribute('data-lq-xlock')==='1'){e.preventDefault();e.stopImmediatePropagation()}},true);
+function note(on,txt){var n=D.getElementById('lqXNote'),v=D.getElementById('v-lesson');
+ if(!on){if(n&&n.parentNode)n.parentNode.removeChild(n);return}
+ if(!v)return;if(!n){n=D.createElement('div');n.id='lqXNote';n.setAttribute('role','status');var b=btns()[0];if(b&&b.parentNode)b.parentNode.insertBefore(n,b);else v.appendChild(n)}
+ n.textContent=txt}
+var BUSY=0;
+function run(){
+ var v=D.getElementById('v-lesson'),L=loc();
+ if(!v||v.classList.contains('hidden')||!L){note(false);return}
+ var bs=btns();if(!bs.length){note(false);return}
+ if(EXAMS[L.cid]===L.lid){
+  /* exam lesson: lock first, unlock only on a server-side pass */
+  for(var i=0;i<bs.length;i++)if(bs[i].getAttribute('data-lq-xlock')!=='1')lock(bs[i],T2('اجتز الامتحان النهائي الأول','Pass the final exam first'));
+  if(BUSY)return;BUSY=1;
+  rd(CFG.examCol,L.cid).then(function(r){BUSY=0;var L2=loc();if(!L2||L2.cid!==L.cid||L2.lid!==L.lid)return;
+   var b2=btns();
+   if(r==='yes'){for(var j=0;j<b2.length;j++)unlock(b2[j]);note(false)}
+   else{for(var j2=0;j2<b2.length;j2++)if(b2[j2].getAttribute('data-lq-xlock')!=='1')lock(b2[j2],T2('اجتز الامتحان النهائي الأول','Pass the final exam first'));
+    note(true,r==='denied'?T2('تعذر التحقق من نتيجة الامتحان دلوقتي.','Could not check your exam result right now.'):T2('الإتمام بيتفتح بعد ما تنجح في الامتحان النهائي.','Completing opens after you pass the final exam.'))}});
+  return}
+ /* project step locked by the q36 gate: also accept the server record */
+ var pl=D.querySelector('#v-lesson button[data-lv="done"][data-lq-lock="1"]');
+ if(pl&&!BUSY){BUSY=1;
+  rd(CFG.projCol,L.cid).then(function(r){BUSY=0;if(r!=='yes')return;
+   var p=D.querySelector('#v-lesson .lv-pill.on'),i=p?parseInt(p.getAttribute('data-i'),10):-1;
+   token().then(function(tk){var uid=uidOf(tk);if(uid&&i>=0){try{localStorage.setItem('lqProj_'+uid+'_'+L.cid+'_'+L.lid+'_'+i,JSON.stringify({pass:true,server:true,ts:Date.now()}))}catch(e){}}});
+   var b3=D.querySelector('#v-lesson button[data-lv="done"][data-lq-lock="1"]');
+   if(b3){b3.disabled=false;b3.classList.remove('lqProjLock');b3.removeAttribute('data-lq-lock');b3.removeAttribute('title')}})}
+ else note(false)}
+function go(){try{run()}catch(e){BUSY=0}}
+go();setInterval(go,2500);
+D.addEventListener('hashchange',function(){setTimeout(go,300)});
+window.__lqGateState=function(){return {c:C}};
+})()}catch(e){if(window.console)console.warn('learn-q40',e)}
 </script></body>
 </html>
 <!-- ============================================================
