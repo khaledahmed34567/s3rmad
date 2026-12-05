@@ -7138,6 +7138,216 @@ window.__BATCHV=D.map(function(c){return c.id});
 })();
 
 
+/* Runtime sound: every effect synthesised with Web Audio. No files, no CDN. Starts only after a real gesture. */
+(function(){
+  var KEY='yaqez_snd';
+  var state='on';
+  try{var v=localStorage.getItem(KEY);if(v==='off')state='off'}catch(e){}
+  var ctx=null,unlocked=false;
+  var log=[];
+
+  function ensure(){
+    if(ctx)return ctx;
+    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC()}catch(e){ctx=null}
+    return ctx;
+  }
+  function note(f,t0,dur,type,peak){
+    if(!ctx)return;
+    try{
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.type=type||'sine';
+      o.frequency.setValueAtTime(f,ctx.currentTime+t0);
+      g.gain.setValueAtTime(0.0001,ctx.currentTime+t0);
+      g.gain.linearRampToValueAtTime(peak||0.10,ctx.currentTime+t0+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0008,ctx.currentTime+t0+dur);
+      o.connect(g);g.connect(ctx.destination);
+      o.start(ctx.currentTime+t0);o.stop(ctx.currentTime+t0+dur+0.03);
+    }catch(e){}
+  }
+  var BANKS={
+    click:function(){note(520,0,0.05,'square',0.05)},
+    correct:function(){note(660,0,0.09,'triangle',0.09);note(990,0.07,0.12,'triangle',0.09)},
+    wrong:function(){note(190,0,0.16,'sawtooth',0.08);note(140,0.09,0.18,'sawtooth',0.07)},
+    win:function(){note(523,0,0.12,'sine',0.09);note(659,0.10,0.12,'sine',0.09);note(784,0.20,0.12,'sine',0.09);note(1046,0.30,0.20,'sine',0.10)},
+    fail:function(){note(392,0,0.16,'sine',0.09);note(311,0.14,0.18,'sine',0.09);note(262,0.30,0.24,'sine',0.08)}
+  };
+
+  function play(name){
+    var ok=false;
+    if(state==='on'&&unlocked&&ctx&&BANKS[name]){
+      try{BANKS[name]();ok=true}catch(e){ok=false}
+    }
+    log.push(name+(ok?'':'(silent)'));
+    if(log.length>60)log.shift();
+    return ok;
+  }
+
+  function unlock(){
+    if(unlocked)return;
+    var c=ensure();
+    if(!c)return;
+    try{if(c.state==='suspended')c.resume()}catch(e){}
+    unlocked=true;
+    paint();
+  }
+  ['pointerdown','keydown','touchstart'].forEach(function(ev){
+    window.addEventListener(ev,unlock,{capture:true,passive:true});
+  });
+
+  function paint(){
+    var bs=document.querySelectorAll('[data-yq-snd]');
+    for(var i=0;i<bs.length;i++){
+      var b=bs[i];
+      b.textContent=(window.__GE?window.__GE.S('الصوت','Sound'):'Sound');
+      b.setAttribute('aria-pressed',state==='on'?'true':'false');
+      b.style.background=state==='on'?'#1a1a1a':'#fdfbf6';
+      b.style.color=state==='on'?'#ffffff':'#1a1a1a';
+      b.style.borderColor=state==='on'?'#1a1a1a':'rgba(26,26,26,0.22)';
+      b.title=state==='on'?'اضغط لكتم الصوت':'اضغط لتشغيل الصوت';
+    }
+  }
+  function toggle(){
+    unlock();
+    state=state==='on'?'off':'on';
+    try{localStorage.setItem(KEY,state)}catch(e){}
+    paint();
+    if(state==='on')play('click');
+  }
+  function mount(el){
+    if(!el||el.querySelector('[data-yq-snd]'))return null;
+    var b=document.createElement('button');
+    b.type='button';
+    b.setAttribute('data-yq-snd','1');
+    b.style.cssText='font:inherit;font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;border:1.5px solid '+
+      'rgba(26,26,26,0.22);background:#fdfbf6;color:#1a1a1a;cursor:pointer;margin:0 6px';
+    b.onclick=function(e){e.stopPropagation();toggle()};
+    el.appendChild(b);paint();
+    return b;
+  }
+
+  function mountFixed(){
+    if(document.querySelector('[data-yq-snd-fixed]'))return null;
+    var b=document.createElement('button');
+    b.type='button';
+    b.setAttribute('data-yq-snd','1');
+    b.setAttribute('data-yq-snd-fixed','1');
+    b.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9998;font:inherit;font-size:12px;font-weight:800;'+
+      'padding:8px 14px;border-radius:999px;border:1.5px solid rgba(26,26,26,0.22);background:#fdfbf6;color:#1a1a1a;'+
+      'cursor:pointer;box-shadow:0 6px 18px rgba(26,26,26,.18)';
+    b.onclick=function(e){e.stopPropagation();toggle()};
+    document.body.appendChild(b);paint();
+    return b;
+  }
+  window.__sfx={play:play,mount:mount,mountFixed:mountFixed,state:function(){return state},unlocked:function(){return unlocked},
+    log:function(){return log.slice()},toggle:toggle};
+})();
+
+/* Shared polish: depth, transitions, feedback animation and sound hooks for every game in the box. */
+(function(){
+  var G=window.__GE;if(!G)return;
+
+  var css=[
+    '#gamesBox [id$="Area"]{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 16px 34px rgba(26,26,26,.08);',
+    'transition:background .35s ease,box-shadow .35s ease}',
+    '#gamesBox [id$="Area"] button{transition:transform .12s ease,box-shadow .15s ease,background .18s ease,color .18s ease;',
+    'box-shadow:0 1px 0 rgba(26,26,26,.05),0 3px 8px rgba(26,26,26,.07)}',
+    '#gamesBox [id$="Area"] button:hover{box-shadow:0 5px 14px rgba(26,26,26,.14)}',
+    '#gamesBox [id$="Area"] button:active{transform:translateY(1px) scale(.98)}',
+    '#gamesBox [id$="Area"] input[type=range]{accent-color:#c8442b}',
+    '#gamesBox [id$="Hud"] span{transition:transform .2s ease,color .2s ease;display:inline-block}',
+    '.yqPulse{animation:yqPulse .34s ease}',
+    '@keyframes yqPulse{0%{transform:scale(1)}45%{transform:scale(1.14);color:#c8442b}100%{transform:scale(1)}}',
+    '#gamesBox [id$="Over"]{animation:yqPop .3s cubic-bezier(.2,.9,.3,1.2)}',
+    '@keyframes yqPop{0%{transform:scale(.92);opacity:0}70%{transform:scale(1.01);opacity:1}100%{transform:scale(1);opacity:1}}',
+    '.yqStar{display:inline-block;animation:yqStar .42s ease both}',
+    '@keyframes yqStar{0%{transform:scale(.4) rotate(-12deg);opacity:0}70%{transform:scale(1.18) rotate(4deg);opacity:1}100%{transform:scale(1);opacity:1}}',
+    '#gamesBox [id$="Area"]{border-color:rgba(26,26,26,.18)!important}'
+  ].join('');
+  try{var st=document.createElement('style');st.id='yqPolish';st.textContent=css;document.head.appendChild(st)}catch(e){}
+
+  function sfx(n){try{if(window.__sfx)window.__sfx.play(n)}catch(e){}}
+
+  var origShell=G.shell;
+  G.shell=function(cfg){
+    var sh=origShell.apply(G,arguments);
+    try{
+      var prev=[];
+      var origHud=sh.setHud;
+      sh.setHud=function(pairs){
+        var out=origHud.apply(sh,arguments);
+        try{
+          var spans=sh.hud.children;
+          for(var i=0;i<spans.length;i++){
+            if(prev[i]!==undefined&&prev[i]!==pairs[i]){
+              (function(el){
+                el.classList.remove('yqPulse');
+                void el.offsetWidth;
+                el.classList.add('yqPulse');
+                setTimeout(function(){try{el.classList.remove('yqPulse')}catch(e){}},360);
+              })(spans[i]);
+            }
+          }
+          prev=pairs.slice();
+        }catch(e){}
+        return out;
+      };
+      var origFinish=sh.finish;
+      sh.finish=function(score,stars,onNext){
+        sfx(stars>0?'win':'fail');
+        var out=origFinish.apply(sh,arguments);
+        try{
+          var ov=sh.area.querySelector('[id$="Over"]');
+          if(ov){
+            var kids=ov.children;
+            for(var i=0;i<kids.length;i++){
+              if(/★|☆/.test(kids[i].textContent||'')){
+                var chars=kids[i].textContent.split('');
+                kids[i].textContent='';
+                chars.forEach(function(ch,k){
+                  var s=document.createElement('span');
+                  s.className='yqStar';s.textContent=ch;
+                  s.style.animationDelay=(k*90)+'ms';
+                  kids[i].appendChild(s);
+                });
+                break;
+              }
+            }
+          }
+        }catch(e){}
+        return out;
+      };
+      if(window.__sfx){try{window.__sfx.mount(sh.b)}catch(e){}}
+    }catch(e){}
+    return sh;
+  };
+
+  var origHit=G.hit;
+  G.hit=function(st,good,base){
+    try{sfx(good?'correct':'wrong')}catch(e){}
+    return origHit.apply(G,arguments);
+  };
+
+  try{
+    document.addEventListener('pointerdown',function(e){
+      var t=e.target;
+      if(!t||!t.closest)return;
+      if(t.closest('[data-yq-snd]'))return;
+      if(t.closest('#gamesBox button')||t.closest('#gamesGrid [data-tool]'))sfx('click');
+    },true);
+  }catch(e){}
+
+  try{if(window.__sfx)window.__sfx.mountFixed()}catch(e){}
+  var mtries=0;
+  (function mountWhenReady(){
+    try{
+      var row=document.getElementById('gTab-kids');
+      if(row&&row.parentNode&&window.__sfx){window.__sfx.mount(row.parentNode);return}
+    }catch(e){}
+    if(mtries++<40)setTimeout(mountWhenReady,250);
+  })();
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
