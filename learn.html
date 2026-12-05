@@ -14403,6 +14403,7 @@ window.__lqLabState=function(){return {code:S.code,attempt:S.attempt,graded:S.gr
 .tsf .xds{margin:0 0 14px;max-width:640px;font-size:14px;line-height:1.85;color:var(--ttx)}
 .tsf .xpill{display:inline-block;background:var(--tac);color:#FFFFFF;border-radius:999px;padding:6px 16px;
  font:400 14.5px/1.5 "TS Khalaya","TS RB",sans-serif;margin:0 0 14px}
+@media(max-width:420px){.tsf .xpill{font-size:12px;padding:5px 12px;white-space:nowrap;text-align:center}}
 .tsf .xnt{margin:0;background:var(--tpg);border:1px solid var(--tbd);border-inline-start:4px solid var(--tam);
  border-radius:14px;padding:10px 14px;font-size:13.5px;line-height:1.8;color:var(--ttx)}
 .tsf .xside{margin:0}
@@ -14442,7 +14443,7 @@ function build(mini){
  main.appendChild(el('h2','xte','Networking, packet by packet','ltr'));
  if(!mini){
   main.appendChild(ar?el('p','xds',desc(),'rtl'):el('p','xds',desc(),'ltr'));
-  main.appendChild(el('span','xpill',ar?'\u0628\u062f\u0639\u0645 TabShark':'Supported by TabShark',ar?'rtl':'ltr'));
+  main.appendChild(el('span','xpill',ar?'مدعوم من تابشارك ويقظ':'SUPPORTED BY TABSHARK AND YAQEZ',ar?'rtl':'ltr'));
  }
  main.appendChild(ar?el('p','xnt',AR_NOTE,'rtl'):el('p','xnt',EN_NOTE,'ltr'));
  g.appendChild(main);
