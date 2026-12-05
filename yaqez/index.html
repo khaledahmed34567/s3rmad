@@ -7968,6 +7968,220 @@ var PK_K={id:'kpacket',n:['رحلة الرسالة','The message trip'],d:['وص
 });
 })();
 
+/* New mechanic: place defences on a grid, then hold the line against waves of threats. */
+(function(){
+var G=window.__GE;if(!G)return;
+function S(a,b){return G.S(a,b)}
+function E(tag,txt,cls,css){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(css)e.style.cssText=css;return e}
+
+var DEF={
+  upd:{n:['تحديثات','Updates'],cost:2,c:'#2f7d4f'},
+  fw:{n:['جدار ناري','Firewall'],cost:3,c:'#1a1a1a'},
+  bk:{n:['نسخة احتياطية','Backups'],cost:2,c:'#c8442b'},
+  tfa:{n:['تحقق بخطوتين','Two-step'],cost:3,c:'#7a5c2e'}
+};
+var THR={
+  virus:{n:['فيروس','Virus'],stop:'upd'},
+  spy:{n:['تجسس','Spyware'],stop:'fw'},
+  ransom:{n:['فدية','Ransomware'],stop:'bk'},
+  login:{n:['سرقة حساب','Account theft'],stop:'tfa'}
+};
+
+function pathFor(n){
+  var p=[],r,c,flip=false;
+  for(r=0;r<n;r+=2){
+    if(!flip){for(c=0;c<n;c++)p.push([r,c])}
+    else{for(c=n-1;c>=0;c--)p.push([r,c])}
+    flip=!flip;
+  }
+  return p;
+}
+
+G.tdGame=function(cfg){
+  var sh=G.shell(cfg);
+  sh.area.style.height='auto';sh.area.style.minHeight='470px';
+  var st={run:false,score:0,lives:3,budget:0,sel:'upd',placed:{},charges:{},wave:0,left:0,threats:[],timer:null,busy:false};
+
+  var wrap=E('div',null,null,'position:relative;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;width:100%');
+  sh.area.appendChild(wrap);
+  var pal=E('div',null,null,'display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%');
+  var grid=E('div',null,null,'display:grid;gap:4px;width:100%;justify-content:center');
+  var msg=E('p',null,'note','margin:0;text-align:center;min-height:16px;font-size:12px;line-height:1.3');
+  var go=E('button',null,'btn','align-self:center;min-width:150px');
+  wrap.appendChild(pal);wrap.appendChild(grid);wrap.appendChild(go);wrap.appendChild(msg);
+
+  var cellEls={};
+
+  function hud(){sh.setHud([S('النقط: ','Score: ')+st.score,S('قلوب: ','Lives: ')+st.lives,S('ميزانية: ','Budget: ')+st.budget,S('موجة: ','Wave: ')+(st.wave+1)+'/'+cfg.levels[sh.level-1].waves.length])}
+
+  function key(r,c){return r+','+c}
+
+  function drawPal(){
+    pal.textContent='';
+    for(var id in DEF){
+      var d=DEF[id];
+      var b=E('button',null,null,'display:flex;flex-direction:column;gap:1px;align-items:center;padding:5px 7px;border-radius:11px;border:2px solid '+(st.sel===id?'#c8442b':'rgba(26,26,26,0.2)')+';background:'+(st.sel===id?'#f7e2dc':'#fff')+';font:inherit;cursor:pointer;min-width:0');
+      b.type='button';b.setAttribute('data-def',id);
+      b.appendChild(E('span',S(d.n[0],d.n[1]),null,'font-weight:800;font-size:11px;line-height:1.2'));
+      b.appendChild(E('span',String(d.cost),null,'font-weight:800;font-size:10.5px;color:'+d.c));
+      b.onclick=function(){if(!st.run)return;st.sel=id;drawPal()};
+      pal.appendChild(b);
+    }
+  }
+
+  function drawGrid(){
+    var L=cfg.levels[sh.level-1],n=L.size;
+    grid.style.gridTemplateColumns='repeat('+n+',1fr)';
+    grid.textContent='';cellEls={};
+    for(var r=0;r<n;r++)for(var c=0;c<n;c++){
+      var k=key(r,c),isPath=false;
+      for(var i=0;i<L.path.length;i++)if(L.path[i][0]===r&&L.path[i][1]===c){isPath=true;break}
+      var b=E('button',null,null,'position:relative;aspect-ratio:1/1;border-radius:9px;border:2px solid '+(isPath?'rgba(26,26,26,0.22)':'rgba(26,26,26,0.10)')+';background:'+(isPath?'#efe8d8':'#fff')+';font:inherit;cursor:'+(isPath?'default':'pointer')+';padding:0;overflow:hidden');
+      b.type='button';b.setAttribute('data-cell',k);
+      var d=st.placed[k];
+      if(d){
+        var left=st.charges[k]||0;
+        b.style.background=left>0?'#e6f2e8':'#f2ece0';
+        b.style.borderColor=DEF[d].c;
+        b.appendChild(E('span',S(DEF[d].n[0],DEF[d].n[1]).split(' ')[0],null,'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;color:'+DEF[d].c+';opacity:'+(left>0?1:0.4)));
+        b.appendChild(E('span',String(left),null,'position:absolute;left:3px;top:2px;font-size:9px;font-weight:800;color:#6b6555'));
+      }
+      if(!isPath)b.onclick=function(rr,cc){return function(){place(rr,cc)}}(r,c);
+      cellEls[k]=b;grid.appendChild(b);
+    }
+  }
+
+  function drawThreats(){
+    var L=cfg.levels[sh.level-1];
+    var olds=sh.area.querySelectorAll('div[data-thr]');
+    for(var i=0;i<olds.length;i++)olds[i].parentNode.removeChild(olds[i]);
+    st.threats.forEach(function(t){
+      var cell=L.path[Math.min(t.pos,L.path.length-1)];
+      var el=cellEls[key(cell[0],cell[1])];if(!el)return;
+      var dot=E('div',null,null,'position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;background:'+(THR[t.t].stop==='upd'?'#2f7d4f':THR[t.t].stop==='fw'?'#1a1a1a':THR[t.t].stop==='bk'?'#c8442b':'#7a5c2e')+';transform:translate(-50%,-50%);box-shadow:0 0 0 2px rgba(255,255,255,0.9)');
+      dot.setAttribute('data-thr','1');
+      el.appendChild(dot);
+    });
+  }
+
+  function place(r,c){
+    if(!st.run)return;
+    var k=key(r,c);
+    if(st.placed[k]){msg.textContent=S('فيه دفاع هنا بالفعل.','There is already a defence here.');return}
+    var d=DEF[st.sel];
+    if(st.budget<d.cost){msg.textContent=S('الميزانية مش كفاية.','Not enough budget.');return}
+    st.budget-=d.cost;st.placed[k]=st.sel;st.charges[k]=3;
+    msg.textContent=S('اتحط: ','Placed: ')+S(d.n[0],d.n[1]);
+    drawPal();drawGrid();hud();
+  }
+
+  function tick(){
+    if(!st.run)return;
+    var L=cfg.levels[sh.level-1];
+    st.threats.forEach(function(t){t.pos++});
+    st.threats.slice().forEach(function(t){
+      if(t.pos>=L.path.length){st.threats=st.threats.filter(function(x){return x!==t});st.lives--;hud();return}
+      var cell=L.path[t.pos],need=THR[t.t].stop;
+      for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){
+        if(!dr&&!dc)continue;
+        var k=key(cell[0]+dr,cell[1]+dc),d=st.placed[k];
+        if(d===need&&(st.charges[k]||0)>0){
+          st.charges[k]--;st.score+=10;
+          st.threats=st.threats.filter(function(x){return x!==t});
+          drawGrid();hud();return;
+        }
+      }
+    });
+    drawThreats();hud();
+    if(st.lives<=0){st.run=false;clearInterval(st.timer);sh.finish(st.score,0,function(){start(sh.level)});return}
+    if(!st.threats.length&&st.left<=0&&st.wave>=L.waves.length){st.run=false;clearInterval(st.timer);
+      sh.finish(st.score,G.starFor(0.5+0.5*Math.min(1,st.lives/3)),function(a){start(a==='next'?sh.level+1:sh.level)})}
+  }
+
+  function spawnWave(){
+    if(!st.run)return;
+    var L=cfg.levels[sh.level-1];
+    if(st.wave>=L.waves.length){
+      if(!st.threats.length){st.run=false;clearInterval(st.timer);sh.finish(st.score,G.starFor(0.5+0.5*Math.min(1,st.lives/3)),function(a){start(a==='next'?sh.level+1:sh.level)})}
+      return;
+    }
+    var w=L.waves[st.wave];st.wave++;st.left=w.length;hud();
+    msg.textContent=S('موجة ','Wave ')+st.wave+S(' جاية.','incoming.');
+    var i=0;
+    var sp=setInterval(function(){
+      if(!st.run){clearInterval(sp);return}
+      if(i>=w.length){clearInterval(sp);return}
+      st.threats.push({t:w[i],pos:0});i++;st.left--;
+      drawThreats();
+    },700);
+  }
+
+  function start(lv){
+    var maxLv=(cfg.levels&&cfg.levels.length)||8;
+    sh.level=Math.max(1,Math.min(maxLv,lv));
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    clearInterval(st.timer);
+    var L=cfg.levels[sh.level-1];
+    st.run=false;st.score=0;st.lives=3;st.budget=L.budget;st.placed={};st.charges={};st.wave=0;st.left=0;st.threats=[];st.sel='upd';st.busy=false;
+    go.disabled=false;go.style.opacity='1';
+    L.path=pathFor(L.size);
+    sh.drawStrip(sh.level,start);
+    drawPal();drawGrid();drawThreats();
+    go.textContent=S('ابدأ الموجات','Start the waves');
+    msg.textContent=S('حطّ دفاعاتك الأول، وبعدين ابدأ.','Place your defences first, then start.');
+    hud();
+    st.run=true;
+  }
+
+  go.onclick=function(){
+    if(!st.run||st.busy)return;
+    st.busy=true;go.disabled=true;go.style.opacity='0.5';
+    clearInterval(st.timer);
+    st.timer=setInterval(tick,800);
+    spawnWave();
+    var iv=setInterval(function(){
+      if(!st.run){clearInterval(iv);return}
+      if(st.wave<cfg.levels[sh.level-1].waves.length&&!st.left)spawnWave();
+      else if(st.wave>=cfg.levels[sh.level-1].waves.length)clearInterval(iv);
+    },900);
+  };
+
+  sh.start=start;
+  window['__g_'+cfg.id]={st:st,start:start,place:place,shell:sh,tick:tick};
+  sh.drawStrip(1,start);start(1);
+};
+
+var TD_A={id:'adefend',n:['دافع عن الشبكة','Hold the network'],d:['حطّ دفاعات على الشبكة قبل ما الموجات توصل لبياناتك.','Place defences on the grid before the waves reach your data.'],
+ palette:['#f7edd2','#f2e6c8'],
+ levels:[
+  {size:3,budget:4,waves:[['virus','virus']]},
+  {size:3,budget:5,waves:[['virus','virus','spy']]},
+  {size:5,budget:6,waves:[['virus','spy','virus']]},
+  {size:5,budget:7,waves:[['spy','spy','virus'],['ransom','ransom']]},
+  {size:5,budget:8,waves:[['virus','spy','ransom'],['login','login']]},
+  {size:5,budget:9,waves:[['ransom','virus','spy'],['login','ransom','virus']]},
+  {size:5,budget:10,waves:[['login','spy','ransom'],['virus','virus','login'],['ransom','spy']]},
+  {size:5,budget:11,waves:[['virus','spy','ransom','login'],['login','ransom','spy','virus'],['virus','login']]}
+ ]};
+
+var TD_K={id:'kdefend2',n:['احمي الأوضة','Guard the room'],d:['حطّ الدفاعات على الشبكة قبل ما الحاجات الوحشة توصل.','Place the defences before the bad things arrive.'],
+ palette:['#e6f2e8','#d8ecdc'],
+ levels:[
+  {size:3,budget:3,waves:[['virus','virus']]},
+  {size:3,budget:4,waves:[['virus','spy']]},
+  {size:5,budget:5,waves:[['virus','spy','virus']]},
+  {size:5,budget:6,waves:[['spy','virus'],['virus','virus']]},
+  {size:5,budget:6,waves:[['ransom','virus'],['spy','spy']]},
+  {size:5,budget:7,waves:[['virus','ransom','spy'],['login','virus']]},
+  {size:5,budget:8,waves:[['login','spy','virus'],['ransom','ransom']]},
+  {size:5,budget:9,waves:[['virus','spy','ransom'],['login','virus','spy']]}
+ ]};
+
+[TD_A,TD_K].forEach(function(c){
+  window.__t2.TOOLS.push({id:c.id,n:{ar:c.n[0],en:c.n[1]},d:{ar:c.d[0],en:c.d[1]},f:function(){G.tdGame(c)}});
+});
+})();
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -9114,8 +9328,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar','atype','aroom','kroom','abudget','kbudget','awire','kwire','apacket','kpacket'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2','ktimebar','ktype','awire','kwire','apacket','kpacket'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar','atype','aroom','kroom','abudget','kbudget','awire','kwire','apacket','kpacket','adefend'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2','ktimebar','ktype','awire','kwire','apacket','kpacket','kdefend2'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
