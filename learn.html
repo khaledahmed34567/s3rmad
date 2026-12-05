@@ -2346,17 +2346,18 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       var s = l.steps[i], q = isQ(s), doneN = 0; l.steps.forEach(function(x, k){ if (sd[k]) doneN++; });
       var pct = Math.round(doneN / l.steps.length * 100), last = i === l.steps.length - 1, answered = !!sd[i];
       var st = quizStat(l, P), allDone = doneN === l.steps.length, pass = passOf(l), lecDone = !!P.done, leftR = roundsOf(l) - (P.round || 0);
-      var canDone = !sd[i] && (!q || qFin(s, P, i)) && (s.type !== "lab" || (function(){ var n = (Lx(s.tasks) || []).length; return n === 0 || labTicks(cid, l.id, i).filter(Boolean).length >= n; })()) && (s.type !== "netlab" || !!(window.__NL2 && window.__NL2.done(cid, l.id, i)));
+      var canDone = !sd[i] && !(s.type === "lab" && s.labId) && (!q || qFin(s, P, i)) && (s.type !== "lab" || (function(){ var n = (Lx(s.tasks) || []).length; return n === 0 || labTicks(cid, l.id, i).filter(Boolean).length >= n; })()) && (s.type !== "netlab" || !!(window.__NL2 && window.__NL2.done(cid, l.id, i)));
       var pills = l.steps.map(function(x, k){ return '<button class="lv-pill ' + (k === i ? "on " : "") + (sd[k] ? "ok" : "") + '" data-lv="go" data-i="' + k + '" aria-label="' + (k + 1) + '">' + (sd[k] ? "✓" : (k + 1)) + "</button>"; }).join("");
       var result = (last && allDone && hasQuiz(l) && !lecDone) ? '<div class="lv-callout"><b>' + tt("لم تحقق النتيجة المطلوبة", "Required score not reached") + "</b><br>" + tt("نتيجتك ", "Your score ") + st.pct + "% — " + tt("المطلوب ", "required ") + pass + "%." + (leftR > 0 ? '<br><button class="lv-btn pri" style="margin-top:10px" data-lv="retake">' + tt("إعادة الاختبار", "Retake quiz") + " (" + leftR + ")</button>" : "<br>" + tt("استُنفدت مرات الإعادة.", "No retakes left.")) + "</div>" : "";
       main = '<div class="lv-crumb"><a href="#" data-lv="home">' + tt("سرمد ليرننج", "Sarmad Learning") + "</a> › <a href=\"#\" data-lv=\"course\">" + esc(courseTitle(cid)) + "</a> › " + tt("محاضرة ", "Lecture ") + (idx + 1) + "/" + ls.length + (Number(l.min) > 0 ? " · " + Number(l.min) + " " + tt("دقيقة", "min") : "") + "</div>" +
         '<h1 class="lv-h1">' + esc(Lx(l.t)) + "</h1>" +
         '<div class="lv-bar"><div class="lv-row"><span>' + doneN + "/" + l.steps.length + " " + tt("مهمة مكتملة", "tasks done") + "</span><span>" + pct + '%</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><div class="lv-pills">' + pills + "</div></div>" +
-        '<div class="lv-step">' + stepHtml(cid, l, s, i, P) + (sd[i] ? '<p class="lv-tag">✓ ' + tt("تمت هذه المهمة", "Task completed") + "</p>" : (canDone ? '<button class="lv-btn acc" data-lv="done">✓ ' + tt("إتمام المهمة", "Complete task") + "</button>" : (s.type === "lab" ? (function(){ var n = (Lx(s.tasks) || []).length, d = labTicks(cid, l.id, i).filter(Boolean).length; return '<button class="lv-btn acc" disabled style="opacity:.55">✓ ' + tt("إتمام المهمة", "Complete task") + '</button><p class="lv-mut" style="margin-top:8px">' + tt("علّم كل خطوة بعد ما تنفذها (", "Tick each step once you have done it (") + d + "/" + n + tt(") ليتفعل زر الإتمام.", ") to enable the complete button.") + "</p>"; })() : ""))) + result + "</div>" +
+        '<div class="lv-step">' + stepHtml(cid, l, s, i, P) + (sd[i] ? '<p class="lv-tag">✓ ' + tt("تمت هذه المهمة", "Task completed") + "</p>" : (canDone ? '<button class="lv-btn acc" data-lv="done">✓ ' + tt("إتمام المهمة", "Complete task") + "</button>" : (s.type === "lab" && s.labId ? '<div class="labgate" data-lab="' + esc(String(s.labId)) + '"><p class="lv-mut" data-lgs="line">' + tt("بنتحقق من نتيجتك في المعمل…", "Checking your lab score…") + '</p><button type="button" class="lv-btn" data-lgs="check">' + tt("تحقق من النتيجة", "Check score") + '</button></div>' : (s.type === "lab" ? (function(){ var n = (Lx(s.tasks) || []).length, d = labTicks(cid, l.id, i).filter(Boolean).length; return '<button class="lv-btn acc" disabled style="opacity:.55">✓ ' + tt("إتمام المهمة", "Complete task") + '</button><p class="lv-mut" style="margin-top:8px">' + tt("علّم كل خطوة بعد ما تنفذها (", "Tick each step once you have done it (") + d + "/" + n + tt(") ليتفعل زر الإتمام.", ") to enable the complete button.") + "</p>"; })() : "")))) + result + "</div>" +
         '<div class="lv-nav"><button class="lv-btn" data-lv="prev" ' + (i === 0 ? "disabled" : "") + ">" + tt("السابق", "Previous") + '</button><div class="lv-row">' + (!answered ? '<span class="lv-mut">' + tt("أتمم المهمة لتتابع", "Complete the task to continue") + "</span>" : "") + '<button class="lv-btn pri" data-lv="next" ' + (answered ? "" : "disabled") + ">" + (last ? tt("إنهاء المحاضرة", "Finish lecture") : tt("التالي", "Next")) + "</button></div></div>";
     }
     v.innerHTML = '<div class="lv-wrap">' + side + '<div class="lv-main">' + main + "</div></div>";
     lvHydrate(v);
+    try { if (window.LABGATE) window.LABGATE.refresh(v); } catch (e) {}
     try { if (s.type === "netlab" && window.__NL2) { var nlh = v.querySelector(".nl2-host"); if (nlh) window.__NL2.mount(nlh, s, cid, l.id, i, renderLesson); } } catch (e) { if (window.console) console.warn("netlab", e); }
   }
   function lvAct(btn){
@@ -14787,6 +14788,90 @@ body.dark .lv-prose a.xlnk,body.dark .lv-callout a.xlnk{color:#7FA8FF}
   setTimeout(fix, 2000);
 })();
 
+</script>
+<style id="learn-labgate-css">
+.labgate{margin:10px 0 0}
+.labgate [data-lgs="line"]{margin:0 0 6px}
+.labgate .lgs-ok{color:var(--green,#0a7a4a);font-weight:600}
+.labgate [data-lgs="check"]{margin-top:2px}
+</style>
+<script id="learn-labgate-js">
+/* learn-labgate-js: a lab step completes only on a server-verified pass (80% default). Fail closed. */
+(function(){
+  var API = "https://sarmad-bot.khaledahmedelbrbary80.workers.dev";
+  function L2(){ var l = (document.documentElement.getAttribute("lang") || "ar").toLowerCase(); return l.indexOf("ar") === 0 ? "ar" : "en"; }
+  function T(a, b){ return L2() === "ar" ? a : b; }
+  function app(){ try { return (typeof firebase !== "undefined" && firebase.app) ? firebase.app("learn") : null; } catch(e){ return null; } }
+  function who(){ var a = app(); try { if (a) return a.auth().currentUser; } catch(e){} try { if (typeof firebase !== "undefined") return firebase.auth().currentUser; } catch(e){} return null; }
+  function token(){ var u = who(); if (u && u.getIdToken) return u.getIdToken(); if (window.SRM_ID_TOKEN) return Promise.resolve(window.SRM_ID_TOKEN); return Promise.reject(new Error("no session")); }
+  var CACHE = {};
+  function score(labId, fresh){
+    var c = CACHE[labId];
+    if (!fresh && c && (Date.now() - c.ts) < 15000) return Promise.resolve(c);
+    return token().then(function(t){
+      return fetch(API + "/lab/score", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + t }, body: JSON.stringify({ labId: labId }) });
+    }).then(function(r){ return r.json().catch(function(){ return null; }); }).then(function(j){
+      if (!j || typeof j !== "object") return null;
+      var v = { found: j.found === true, pass: j.pass === true, score: Number(j.score) || 0, right: Number(j.right) || 0, total: Number(j.total) || 0, passMark: Number(j.passMark) || 80, at: Number(j.at) || 0, ts: Date.now() };
+      CACHE[labId] = v;
+      return v;
+    }).catch(function(){ return null; });
+  }
+  function pct(v){ return v.total > 0 ? Math.round(v.right / v.total * 100) : Math.round(v.score); }
+  function line(v){
+    if (!v) return T("مش قادرين نتحقق من النتيجة دلوقتي. جرّب «تحقق من النتيجة».", "Could not check the score right now. Try “Check score”.");
+    var mark = v.passMark || 80;
+    if (!v.found) return T("لسه مفيش محاولة مسجّلة في المعمل ده. المطلوب " + mark + "% عشان تكمّل.", "No attempt recorded for this lab yet. You need " + mark + "% to continue.");
+    var head = T("نتيجتك " + v.right + "/" + v.total + " (" + pct(v) + "%)", "Your score " + v.right + "/" + v.total + " (" + pct(v) + "%)");
+    return v.pass ? head + T(" — نجحت. المطلوب " + mark + "%.", " - passed. Required " + mark + "%.")
+                  : head + T(" — لازم " + mark + "% على الأقل عشان تكمّل.", " - you need at least " + mark + "% to continue.");
+  }
+  function apply(box, v){
+    var ok = !!(v && v.found === true && v.pass === true);
+    var le = box.querySelector('[data-lgs="line"]');
+    if (le){ le.textContent = line(v); le.className = "lv-mut" + (ok ? " lgs-ok" : ""); }
+    var step = box.closest(".lv-step") || box.parentNode;
+    var btn = step ? step.querySelector('button[data-lv="done"]') : null;
+    if (ok){
+      if (!btn){
+        var nb = document.createElement("button");
+        nb.className = "lv-btn acc"; nb.setAttribute("data-lv", "done");
+        nb.textContent = "✓ " + T("إتمام المهمة", "Complete task");
+        box.parentNode.insertBefore(nb, box.nextSibling);
+      }
+      var chk = box.querySelector('[data-lgs="check"]'); if (chk) chk.hidden = true;
+    } else {
+      if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+      var chk2 = box.querySelector('[data-lgs="check"]'); if (chk2) chk2.hidden = false;
+    }
+  }
+  function refresh(root, fresh){
+    var r = root || document;
+    var boxes = r.querySelectorAll ? r.querySelectorAll(".labgate") : [];
+    Array.prototype.forEach.call(boxes, function(box){
+      var labId = box.getAttribute("data-lab") || "";
+      if (!labId) return;
+      score(labId, fresh).then(function(v){ apply(box, v); });
+    });
+  }
+  function recheck(){
+    var v = document.getElementById("v-lesson");
+    if (!v || v.classList.contains("hidden") || !v.querySelector(".labgate")) return;
+    refresh(v, true);
+  }
+  window.addEventListener("focus", function(){ setTimeout(recheck, 400); });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) setTimeout(recheck, 400); });
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest && e.target.closest('[data-lgs="check"]');
+    if (!b) return;
+    e.preventDefault();
+    var box = b.closest(".labgate");
+    if (box){ var le = box.querySelector('[data-lgs="line"]'); if (le){ le.textContent = T("بنتحقق…", "Checking…"); le.className = "lv-mut"; } }
+    refresh(document, true);
+  }, true);
+  window.LABGATE = { refresh: refresh, score: score };
+  setTimeout(recheck, 1200);
+})();
 </script>
 </body>
 </html>
