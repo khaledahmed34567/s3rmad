@@ -2258,8 +2258,8 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     if (s.type === "choose"){
       var ord = permute(s.o.length, cid + l.id + i);
       return head + '<p class="lv-q">' + esc(Lx(s.q)) + '</p><div class="lv-opts">' + ord.map(function(k){
-        var cls = ans ? ((k === s.a && rev) ? "good" : (ans.v === k && !ans.ok && rev ? "bad" : "")) : "";
-        return '<button class="lv-opt ' + cls + '" ' + (ans ? "disabled" : "") + ' data-lv="pick" data-v="' + k + '">' + (ans ? ((k === s.a && rev) ? "✓ " : (ans.v === k && !ans.ok && rev ? "✗ " : "")) : "") + esc(Lx(s.o[k])) + "</button>";
+        var cls = ans ? ((k === Number(s.a) && rev) ? "good" : (ans.v === k && !ans.ok && rev ? "bad" : "")) : "";
+        return '<button class="lv-opt ' + cls + '" ' + (ans ? "disabled" : "") + ' data-lv="pick" data-v="' + k + '">' + (ans ? ((k === Number(s.a) && rev) ? "✓ " : (ans.v === k && !ans.ok && rev ? "✗ " : "")) : "") + esc(Lx(s.o[k])) + "</button>";
       }).join("") + "</div>" + (ans ? '<div class="lv-callout">' + (ans.ok ? tt("إجابة صحيحة.", "Correct.") : tt("إجابة غير صحيحة.", "Not correct.")) + " " + (rev && s.x ? esc(Lx(s.x)) : "") + "</div>" + retryBtn(s, P, i, ans) + '<p class="lv-mut">' + triesHint(s, P, i) + "</p>" : '<p class="lv-mut">' + triesHint(s, P, i) + "</p>");
     }
     if (s.type === "complete"){
@@ -2365,7 +2365,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       return;
     }
     LVBUSY = true;
-    if (a === "pick"){ var v = +btn.getAttribute("data-v"); if ((P.sq || {})[i]){ LVBUSY = false; return; } saveStep(cid, LV.lid, function(n){ var kk = (n.tr[i] || 0) + 1; n.tr[i] = kk; n.sq[i] = { v: v, ok: v === s.a, n: kk }; }).then(done, fail); return; }
+    if (a === "pick"){ var v = +btn.getAttribute("data-v"); if ((P.sq || {})[i]){ LVBUSY = false; return; } if (s.a == null || s.a === ""){ LVBUSY = false; return; } saveStep(cid, LV.lid, function(n){ var kk = (n.tr[i] || 0) + 1; n.tr[i] = kk; n.sq[i] = { v: v, ok: v === Number(s.a), n: kk }; }).then(done, fail); return; }
     if (a === "check"){ var inp = $("lvIn"), txt = ((inp && inp.value) || "").trim(); if (!txt){ LVBUSY = false; lvToast(tt("اكتب إجابتك أولًا", "Type your answer first")); return; } var ok = (s.ans || []).some(function(x){ return String(x).toLowerCase() === txt.toLowerCase(); }); if ((P.sq || {})[i]){ LVBUSY = false; return; } saveStep(cid, LV.lid, function(n){ var kk = (n.tr[i] || 0) + 1; n.tr[i] = kk; n.sq[i] = { txt: txt, ok: ok, n: kk }; }).then(done, fail); return; }
     if (a === "retry"){ var aa = (P.sq || {})[i]; if (!aa || aa.ok || usedOf(P, i) >= triesOf(s) || (P.steps || {})[i]){ LVBUSY = false; return; } saveStep(cid, LV.lid, function(n){ delete n.sq[i]; }).then(done, fail); return; }
     if (a === "tick"){ var kt = +btn.getAttribute("data-k"), tk = labTicks(cid, LV.lid, i).slice(); tk[kt] = !tk[kt]; try { localStorage.setItem("sl_lab_" + cid + "_" + LV.lid + "_" + i, JSON.stringify(tk)); } catch(e){} var cur = lp(cid, LV.lid), lab = Object.assign({}, cur.lab || {}), nv; for (var q = 0; q < tk.length; q++) tk[q] = !!tk[q]; lab[i] = tk; nv = Object.assign({}, cur, { lab: lab }); PRG[cid] = PRG[cid] || {}; PRG[cid][LV.lid] = nv; writePrg(cid, LV.lid, nv).catch(function(){}); LVBUSY = false; renderLesson(); return; }
@@ -11796,10 +11796,10 @@ function pool(cb){
       var ct={ar:(d.t&&d.t.ar)||cid,en:(d.t&&d.t.en)||(d.t&&d.t.ar)||cid};
       mods.forEach(function(m){(m.lessons||[]).forEach(function(l){
         (l.steps||[]).forEach(function(x,k){
-          if(!x||x.type!=='choose'||!x.q||!x.o||x.o.length<2)return;
+          if(!x||x.type!=='choose'||!x.q||!x.o||x.o.length<2||x.a==null||x.a===''||!isFinite(+x.a)||+x.a<0||+x.a>=x.o.length)return;
           var qa=(x.q.ar||x.q.en||'').trim(),qe=(x.q.en||x.q.ar||'').trim();
           if(!qa)return;
-          items.push({id:cid+':'+(l.id||'l')+':'+k,cid:cid,ct:ct,lt:l.t||{},q:{ar:qa,en:qe},o:x.o,a:(typeof x.a==='number'?x.a:0),x:(x.x&&(x.x.ar||x.x.en))?{ar:x.x.ar||x.x.en,en:x.x.en||x.x.ar}:{}});
+          items.push({id:cid+':'+(l.id||'l')+':'+k,cid:cid,ct:ct,lt:l.t||{},q:{ar:qa,en:qe},o:x.o,a:(x.a!=null&&isFinite(+x.a)?+x.a:0),x:(x.x&&(x.x.ar||x.x.en))?{ar:x.x.ar||x.x.en,en:x.x.en||x.x.ar}:{}});
         })})});
     });
     LOADING=0;POOL=items;try{ss('lqSrsPool',JSON.stringify({v:1,items:items}))}catch(e){}
