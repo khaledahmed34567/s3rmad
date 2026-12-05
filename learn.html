@@ -13732,7 +13732,159 @@ window.__lqYhState=function(){return {t:totals(),p:prog()}};
 })();
 
 </script>
-</body>
+<style id="learn-q36-css">
+#lqProj{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:14px;margin:12px 0}
+#lqProj h3{margin:0 0 6px;font-size:15px}
+#lqProj .br{font-size:13.5px;line-height:1.8;color:var(--ink)}
+#lqProj ul.rb{margin:8px 0 10px;padding-inline-start:20px;font-size:13px;line-height:1.7;color:var(--ink2)}
+#lqProj .fr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+#lqProj input[type=file]{font:inherit;font-size:13px;max-width:100%}
+#lqProj button.pj{background:var(--green);color:#fff;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+#lqProj button.pj:disabled{opacity:.5;cursor:not-allowed}
+#lqProj .st{margin-top:10px;font-size:13px;line-height:1.7;padding:9px 12px;border-radius:10px;background:var(--cream);color:var(--ink)}
+#lqProj .st.ok{background:var(--green3);color:var(--green)}
+#lqProj .st.bad{background:#fbe9e7;color:#8c2f26}
+body.dark #lqProj .st.bad{background:#3a1f1c;color:#f0b4ac}
+#lqProj .sc{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+#lqProj .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+#lqProj .bar i{display:block;height:100%;background:var(--green);width:0}
+#lqProj button.pj:focus-visible,#lqProj input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.lqProjLock{opacity:.55}
+</style><script id="learn-q36-js">
+try{(function(){'use strict';var D=document;
+if(window.__lqProj)return;window.__lqProj=1;
+/* ---- the three things to point elsewhere: ---- */
+var CFG={
+ project:'saemad-8a204',key:'AIzaSyDwo9ylUI7cq7DodekA0vM7iMw-6COp3BI',
+ uploadCol:'project_uploads',      /* where uploads are written: <col>/<uid>__<cid>__<lid>__<idx> and its chunks subcollection */
+ worker:'https://sarmad-bot.khaledahmedelbrbary80.workers.dev',
+ reviewPath:'/project/review',    /* POST {cid,lid,idx,fileId} -> {ok,score,feedback:{ar,en},pass} */
+ chunkBytes:600000
+};
+var FS='https://firestore.googleapis.com/v1/projects/'+CFG.project+'/databases/(default)/documents/';
+function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
+ l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
+function T2(a,e){return LANG()==='ar'?a:e}
+function el(t,c,x){var e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function bd(n,t){n.textContent='';var b=D.createElement('bdi');b.setAttribute('dir','auto');b.textContent=String(t==null?'':t);n.appendChild(b)}
+function Lx(o){if(o==null)return '';if(typeof o==='string')return o;var a=LANG();return o[a]||o.ar||o.en||''}
+function srmApp(){try{if(window.firebase&&firebase.app)return firebase.app('learn')}catch(e){}try{if(window.firebase&&firebase.apps&&firebase.apps.length)return firebase.apps[0]}catch(e){}return null}
+function user(){var u=null,a=srmApp();try{if(a&&window.firebase&&firebase.auth)u=firebase.auth(a).currentUser}catch(e){}if(!u){try{if(window.firebase&&firebase.auth)u=firebase.auth().currentUser}catch(e){}}return u}
+function token(){var u=user();if(u&&u.getIdToken)return u.getIdToken();if(window.SRM_ID_TOKEN)return Promise.resolve(window.SRM_ID_TOKEN);return Promise.reject(new Error('no session'))}
+function uidOf(tk){var u=user();if(u&&u.uid)return u.uid;try{var p=JSON.parse(atob(String(tk).split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return p.user_id||p.sub||''}catch(e){return ''}}
+function un(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return Number(v.integerValue);if('doubleValue' in v)return v.doubleValue;if('booleanValue' in v)return v.booleanValue;if('nullValue' in v)return null;
+ if('arrayValue' in v)return (v.arrayValue.values||[]).map(un);if('mapValue' in v){var o={},f=v.mapValue.fields||{};Object.keys(f).forEach(function(k){o[k]=un(f[k])});return o}return null}
+var CACHE={};
+function course(cid){
+ if(CACHE[cid])return Promise.resolve(CACHE[cid]);
+ return fetch(FS+'content_courses/'+encodeURIComponent(cid)+'?key='+CFG.key).then(function(r){return r.ok?r.json():null}).then(function(d){
+  if(!d||!d.fields)return null;var c={};Object.keys(d.fields).forEach(function(k){c[k]=un(d.fields[k])});CACHE[cid]=c;return c}).catch(function(){return null})}
+function loc(){var m=String(location.hash||'').match(/^#learn-(.+)$/);if(!m)return null;return m[1]}
+function find(c,rest){
+ if(!c||!c.modules)return null;
+ for(var i=0;i<c.modules.length;i++){var ls=c.modules[i].lessons||[];
+  for(var j=0;j<ls.length;j++){if(rest===(c.id||'')+'-'+ls[j].id||rest.slice(-(String(ls[j].id).length+1))==='-'+ls[j].id)return ls[j]}}
+ return null}
+function stepIdx(){var p=D.querySelector('#v-lesson .lv-pill.on');if(!p)return -1;var i=parseInt(p.getAttribute('data-i'),10);return isFinite(i)?i:-1}
+function ctx(){
+ var v=D.getElementById('v-lesson');if(!v||v.classList.contains('hidden'))return null;
+ var r=loc();if(!r)return null;var i=stepIdx();if(i<0)return null;return {rest:r,i:i,v:v}}
+function keyOf(uid,cid,lid,i){return 'lqProj_'+uid+'_'+cid+'_'+lid+'_'+i}
+var CUR=null,BUSY=0;
+function cidlid(rest,c){
+ /* course id is the part before the lesson id; lesson ids are l1, l2 ... */
+ var m=null;(c.modules||[]).forEach(function(mod){(mod.lessons||[]).forEach(function(l){if(rest===c.id+'-'+l.id)m={cid:c.id,lid:l.id,l:l}})});return m}
+function cidFrom(rest){var k=rest.lastIndexOf('-');return k>0?{cid:rest.slice(0,k),lid:rest.slice(k+1)}:null}
+function passed(uid,cid,lid,i){try{var o=JSON.parse(localStorage.getItem(keyOf(uid,cid,lid,i))||'');return o&&o.pass===true?o:null}catch(e){return null}}
+function status(box,cls,txt){var s=box.querySelector('.st');if(!s){s=el('div','st');s.setAttribute('role','status');s.setAttribute('aria-live','polite');box.appendChild(s)}s.className='st'+(cls?' '+cls:'');bd(s,txt)}
+function b64(buf){var s='',a=new Uint8Array(buf),n=0x8000;for(var i=0;i<a.length;i+=n)s+=String.fromCharCode.apply(null,a.subarray(i,i+n));return btoa(s)}
+function put(path,fields,tk){return fetch(FS+path,{method:'PATCH',headers:{authorization:'Bearer '+tk,'content-type':'application/json'},body:JSON.stringify({fields:fields})})}
+function sv(x){return {stringValue:String(x)}} function iv(x){return {integerValue:String(x)}}
+function upload(file,cid,lid,i,tk,uid,prog){
+ var id=uid+'__'+cid+'__'+lid+'__'+i,col=CFG.uploadCol+'/'+id;
+ return file.arrayBuffer().then(function(buf){
+  var n=Math.ceil(buf.byteLength/CFG.chunkBytes)||1,seq=Promise.resolve();
+  for(var k=0;k<n;k++)(function(k){seq=seq.then(function(){
+    var part=buf.slice(k*CFG.chunkBytes,(k+1)*CFG.chunkBytes);
+    return put(col+'/chunks/'+k,{n:iv(k),d:sv(b64(part)),uid:sv(uid)},tk).then(function(r){if(!r.ok)throw new Error('upload:'+r.status);prog((k+1)/n)})})})(k);
+  return seq.then(function(){return put(col,{uid:sv(uid),cid:sv(cid),lid:sv(lid),idx:iv(i),name:sv(file.name),size:iv(file.size),mime:sv(file.type||''),chunks:iv(n),ts:iv(Date.now())},tk)}).then(function(r){if(!r.ok)throw new Error('upload:'+r.status);return id})})}
+function review(cid,lid,i,fid,tk){
+ return fetch(CFG.worker+CFG.reviewPath,{method:'POST',headers:{authorization:'Bearer '+tk,'content-type':'application/json'},body:JSON.stringify({cid:cid,lid:lid,idx:i,fileId:fid})}).then(function(r){
+  if(r.status===404||r.status===405)throw new Error('noroute');
+  if(r.status===429)throw new Error('limit');
+  return r.json().then(function(j){if(!r.ok||!j||j.ok!==true)throw new Error('review:'+((j&&j.error)||r.status));return j})})}
+function build(step,cid,lid,i){
+ var box=el('div');box.id='lqProj';box.setAttribute('data-k',cid+'|'+lid+'|'+i);
+ box.appendChild(el('h3',null,T2('مشروع للتسليم','Project to submit')));
+ var br=el('div','br');bd(br,Lx(step.brief));box.appendChild(br);
+ var rb=(step.rubric&&(step.rubric[LANG()]||step.rubric.ar||step.rubric.en))||[];
+ if(rb.length){box.appendChild(el('div',null,T2('معايير التقييم:','Rubric:'))).style.cssText='font-size:13px;font-weight:600;margin-top:8px';
+  var ul=el('ul','rb');rb.forEach(function(x){var li=el('li');bd(li,x);ul.appendChild(li)});box.appendChild(ul)}
+ var max=Number(step.maxMB)||10,acc=String(step.accept||'pdf,txt,zip,md').split(',').map(function(x){return '.'+x.trim().replace(/^\./,'')}).join(',');
+ var fr=el('div','fr'),inp=el('input');inp.type='file';inp.accept=acc;inp.id='lqProjFile';inp.setAttribute('aria-label',T2('اختر ملف المشروع','Choose the project file'));
+ var go=el('button','pj',T2('ارفع وراجع','Upload and review'));go.type='button';
+ fr.appendChild(inp);fr.appendChild(go);box.appendChild(fr);
+ var info=el('div',null);info.style.cssText='font-size:12px;color:var(--ink2);margin-top:6px';bd(info,T2('الأنواع: ','Types: ')+acc.replace(/\./g,'')+' \u00b7 '+T2('الحد الأقصى ','max ')+max+' MB \u00b7 '+T2('الدرجة المطلوبة ','pass mark ')+(Number(step.minScore)||60));box.appendChild(info);
+ var bar=el('div','bar');var bi=el('i');bar.appendChild(bi);bar.hidden=true;box.appendChild(bar);
+ go.addEventListener('click',function(){
+  if(BUSY)return;var f=inp.files&&inp.files[0];
+  if(!f){status(box,'bad',T2('اختر ملف الأول.','Choose a file first.'));return}
+  var ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(acc.split(',').indexOf('.'+ext)<0){status(box,'bad',T2('نوع الملف مش مقبول.','That file type is not accepted.'));return}
+  if(f.size>max*1048576){status(box,'bad',T2('الملف أكبر من '+max+' MB.','The file is larger than '+max+' MB.'));return}
+  BUSY=1;go.disabled=true;bar.hidden=false;status(box,'',T2('بنرفع الملف...','Uploading...'));
+  token().then(function(tk){var uid=uidOf(tk);if(!uid)throw new Error('no session');
+   return upload(f,cid,lid,i,tk,uid,function(p){bi.style.width=Math.round(p*100)+'%'}).then(function(fid){
+    status(box,'',T2('اترفع. بتتراجع بالذكاء الاصطناعي...','Uploaded. The AI is reviewing it...'));
+    return review(cid,lid,i,fid,tk).then(function(j){return {j:j,uid:uid}})})}).then(function(o){
+   var j=o.j,min=Number(step.minScore)||60,sc=Number(j.score),pass=j.pass===true&&isFinite(sc)&&sc>=min;
+   var fb=j.feedback||{};var txt=(LANG()==='ar'?(fb.ar||fb.en):(fb.en||fb.ar))||'';
+   var s=box.querySelector('.st');status(box,pass?'ok':'bad','');s=box.querySelector('.st');s.textContent='';
+   var a=el('div','sc');var ab=D.createElement('bdi');ab.setAttribute('dir','ltr');ab.textContent=(isFinite(sc)?sc:0)+' / 100';a.appendChild(ab);s.appendChild(a);
+   var t=el('div');bd(t,(pass?T2('نجحت. ','Passed. '):T2('لسه ما وصلتش للدرجة المطلوبة ('+min+'). ','Not at the pass mark yet ('+min+'). '))+txt);s.appendChild(t);
+   if(pass){try{localStorage.setItem(keyOf(o.uid,cid,lid,i),JSON.stringify({pass:true,score:sc,ts:Date.now()}))}catch(e){}}
+   gate()
+  }).catch(function(e){
+   var m=String(e&&e.message||e);
+   if(m==='no session')status(box,'bad',T2('سجّل الدخول الأول.','Sign in first.'));
+   else if(m.indexOf('upload:')===0)status(box,'bad',T2('الرفع مش متاح دلوقتي ('+m.slice(7)+'). مفيش حاجة اتحسبت.','Upload is not available right now ('+m.slice(7)+'). Nothing was counted.'));
+   else if(m==='noroute')status(box,'bad',T2('المراجعة بالذكاء الاصطناعي مش متاحة لسه. الملف اترفع ومحدش اتحسب له نجاح.','AI review is not available yet. Your file is uploaded and no pass was recorded.'));
+   else if(m==='limit')status(box,'bad',T2('وصلت لحد المحاولات. جرّب بعدين.','Attempt limit reached. Try again later.'));
+   else status(box,'bad',T2('تعذرت المراجعة. جرّب تاني بعد شوية.','The review failed. Try again in a moment.'))
+  }).then(function(){BUSY=0;go.disabled=false;bar.hidden=true})});
+ return box}
+var STEP=null;
+function gate(){
+ var c=ctx();var b=D.querySelector('#v-lesson button[data-lv="done"]');
+ if(!c||!STEP||!b)return;
+ var info=cidFrom(c.rest);var tk=window.SRM_ID_TOKEN;var uid='';var u=user();if(u&&u.uid)uid=u.uid;else if(tk)uid=uidOf(tk);
+ var ok=uid&&passed(uid,info.cid,info.lid,c.i);
+ if(ok){b.disabled=false;b.classList.remove('lqProjLock');b.removeAttribute('data-lq-lock');return}
+ b.disabled=true;b.classList.add('lqProjLock');b.setAttribute('data-lq-lock','1');
+ b.title=T2('ارفع المشروع واجتز المراجعة الأول','Upload the project and pass the review first')}
+D.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var b=t.closest('button[data-lv="done"]');
+ if(b&&b.getAttribute('data-lq-lock')==='1'){e.preventDefault();e.stopImmediatePropagation()}},true);
+function run(){
+ var c=ctx();var old=D.getElementById('lqProj');
+ if(!c){STEP=null;if(old&&old.parentNode)old.parentNode.removeChild(old);return}
+ var info=cidFrom(c.rest);if(!info)return;
+ course(info.cid).then(function(co){
+  if(!co)return;var c2=ctx();if(!c2||c2.rest!==c.rest||c2.i!==c.i)return;
+  var l=null;(co.modules||[]).forEach(function(m){(m.lessons||[]).forEach(function(x){if(x.id===info.lid)l=x})});
+  var st=l&&l.steps&&l.steps[c2.i];
+  if(!st||st.type!=='project'){STEP=null;var o=D.getElementById('lqProj');if(o&&o.parentNode)o.parentNode.removeChild(o);return}
+  STEP=st;var key=info.cid+'|'+info.lid+'|'+c2.i;var o2=D.getElementById('lqProj');
+  if(!o2||o2.getAttribute('data-k')!==key){if(o2&&o2.parentNode)o2.parentNode.removeChild(o2);
+   var h=c2.v.querySelector('.lv-step .lv-st')||c2.v.querySelector('.lv-step');
+   var bx=build(st,info.cid,info.lid,c2.i);
+   if(h&&h.nextSibling)h.parentNode.insertBefore(bx,h.nextSibling);else if(h)h.parentNode.appendChild(bx)}
+  gate()}).catch(function(){})}
+run();var n=0,iv2=setInterval(function(){run();if(++n>600)clearInterval(iv2)},900);
+try{new MutationObserver(function(){setTimeout(run,100)}).observe(D.getElementById('app')||D.body,{childList:true,subtree:true})}catch(e){}
+D.addEventListener('hashchange',function(){setTimeout(run,300)});
+window.__lqProjState=function(){return {step:!!STEP,box:!!D.getElementById('lqProj'),cfg:CFG}};
+})()}catch(e){if(window.console)console.warn('learn-q36',e)}
+</script></body>
 </html>
 <!-- ============================================================
   Sarmad Learning -> Yaqez private labs button (append-only block)
