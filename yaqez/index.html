@@ -6051,6 +6051,8 @@ G.sortGame=function(cfg){
   var wrap=document.createElement('div');
   wrap.style.cssText='position:absolute;inset:8px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center';
   sh.area.appendChild(wrap);
+  sh.area.style.height='auto';sh.area.style.minHeight='400px';
+  wrap.style.padding='6px';wrap.style.boxSizing='border-box';
 
   var binsRow=document.createElement('div');
   binsRow.style.cssText='display:flex;gap:8px;width:100%;max-width:520px;align-items:stretch';
@@ -6161,10 +6163,11 @@ G.sortGame=function(cfg){
   });
 
   function build(){
-    var c=cfg.levels[sh.level-1];
-    var pool=cfg.pool.slice();
+    var c=(cfg.levels&&cfg.levels[sh.level-1])||{every:2000,ms:12000,goal:50};
+    var src=cfg.pool||cfg.items||[];
+    var pool=src.map(function(p){return Object.prototype.toString.call(p)==='[object Array]'?{t:p[0],b:p[1]}:p});
     for(var i=pool.length-1;i>0;i--){var j=rnd(i+1);var t=pool[i];pool[i]=pool[j];pool[j]=t}
-    var want=Math.min(c.n,pool.length);
+    var want=Math.min(c.n||4,pool.length);
     st.bins=cfg.bins.map(function(n2){return {n:n2}});
     st.items=pool.slice(0,want).map(function(p){return {t:p.t,bin:p.b,placed:false}});
     for(var bi2=0;bi2<st.bins.length;bi2++){
@@ -6186,7 +6189,8 @@ G.sortGame=function(cfg){
   function lose(){sh.finish(st.score,0,function(){start(sh.level)})}
 
   function start(lv){
-    sh.level=Math.max(1,Math.min(5,lv));st.run=false;st.score=0;
+    var maxLv=(cfg.levels&&cfg.levels.length)||5;
+    sh.level=Math.max(1,Math.min(maxLv,lv));st.run=false;st.score=0;
     var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
     sh.drawStrip(sh.level,start);
     build();st.run=true;
@@ -6482,7 +6486,7 @@ G.aimGame=function(cfg){
   function hud(){sh.setHud([S('محاولات: ','Shots: ')+st.shots+S(' من ',' of ')+st.maxShots,S('هدف: ','Target: ')+st.hits,S('مستوى: ','Level: ')+sh.level])}
 
   function geom(){
-    var L=cfg.levels[sh.level-1];
+    var L=(cfg.levels&&cfg.levels[sh.level-1])||{n:6,traps:2,lives:3};
     var W=field.clientWidth||520,H=field.clientHeight||198;
     var r=Math.max(20,Math.min(38,W*0.05))*(cfg.bigTarget?1.2:1);
     return {x:L.tx*W,y:L.ty*H,r:r,W:W,H:H};
@@ -6679,7 +6683,7 @@ G.mazeGame=function(cfg){
   }
 
   function build(){
-    var L=cfg.levels[sh.level-1];
+    var L=(cfg.levels&&cfg.levels[sh.level-1])||{n:6,traps:2,lives:3};
     st.n=L.n;var g=carve(L.n);st.map=g.map;st.size=g.W;
     st.goal=[g.W-2,g.W-2];st.pos=[1,1];st.steps=0;st.lives=L.lives||3;
     st.traps=deadEnds(g.map,g.W).slice(0,L.traps||2);
@@ -6726,7 +6730,7 @@ G.mazeGame=function(cfg){
   }
 
   function win(){
-    var L=cfg.levels[sh.level-1];
+    var L=(cfg.levels&&cfg.levels[sh.level-1])||{n:6,traps:2,lives:3};
     var par=L.par||(st.n*st.n*3);
     var stars=st.steps<=par?3:st.steps<=par*1.5?2:1;
     st.score+=15*stars;
@@ -6927,7 +6931,7 @@ G.timingGame=function(cfg){
   function loop(){if(raf)cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(tick)}
 
   function placeZone(){
-    var L=cfg.levels[sh.level-1];
+    var L=(cfg.levels&&cfg.levels[sh.level-1])||{n:6,traps:2,lives:3};
     var w=L.w||0.24;
     var a=0.06+Math.random()*(0.88-w);
     st.zone=[a,a+w];
@@ -6964,7 +6968,7 @@ G.timingGame=function(cfg){
   btn.addEventListener('click',function(){stop()});
 
   function win(){
-    var L=cfg.levels[sh.level-1];
+    var L=(cfg.levels&&cfg.levels[sh.level-1])||{n:6,traps:2,lives:3};
     var stars=st.lives>=3?3:st.lives===2?2:1;
     st.score+=15*stars;
     sh.finish(st.score,stars,function(a){start(a==='next'?sh.level+1:sh.level)});
@@ -6975,7 +6979,7 @@ G.timingGame=function(cfg){
     lv=lv||1;sh.level=Math.max(1,Math.min(5,lv));st.run=false;st.score=0;st.hits=0;st.busy=false;
     var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
     sh.drawStrip(1,start);
-    var L=cfg.levels[sh.level-1];
+    var L=(cfg.levels&&cfg.levels[sh.level-1])||{n:6,traps:2,lives:3};
     st.rounds=L.rounds||4;st.lives=L.lives||3;
     placeZone();hud();note.textContent='';
     st.run=true;loop();
@@ -7102,7 +7106,7 @@ G.typeGame=function(cfg){
     lv=lv||1;sh.level=Math.max(1,Math.min(5,lv));st.run=false;st.score=0;st.done=0;st.i=0;st.busy=false;
     var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
     sh.drawStrip(1,start);
-    var L=cfg.levels[sh.level-1];
+    var L=(cfg.levels&&cfg.levels[sh.level-1])||{n:6,traps:2,lives:3};
     var pool=cfg.phrases.slice();
     for(var k=pool.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=pool[k];pool[k]=pool[j];pool[j]=t}
     st.phrases=pool.slice(0,L.n||3);
