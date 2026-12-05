@@ -2204,7 +2204,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
   }
   function fsUrl(id, onp){ if (FSC[id]) return Promise.resolve(FSC[id]); return fsParts(id, onp).then(function(r){ return (FSC[id] = URL.createObjectURL(new Blob(r.parts, { type: r.type }))); }); }
   function mediaTag(kind, src){
-    var fsid = /^fs:[A-Za-z0-9]{20}$/.test(src || "") ? src.slice(3) : "";
+    var fsid = /^fs:[A-Za-z0-9]{15,64}$/.test(src || "") ? src.slice(3) : "";
     var a = fsid ? 'data-fs="' + fsid + '"' : 'src="' + esc(src) + '"';
     var bar = '<div class="cp" dir="ltr"><button type="button" class="cp-play" aria-label="play"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="cp-ic-play" d="M8 5v14l11-7z" fill="currentColor"/><path class="cp-ic-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" style="display:none"/></svg></button><button type="button" class="cp-back" aria-label="-10s">-10</button><span class="cp-t">0:00</span><input type="range" class="cp-seek" min="0" max="1000" value="0" step="1" aria-label="seek"><span class="cp-d">0:00</span><button type="button" class="cp-rate" aria-label="speed">1x</button>' + (kind === "video" ? '<button type="button" class="cp-fs" aria-label="fullscreen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>' : '') + '</div>';
     if (kind === "video") return '<div class="lv-media cp-wrap" data-kind="video"><video playsinline preload="metadata" controlsList="nodownload noremoteplayback" disablePictureInPicture disableRemotePlayback draggable="false" ' + a + '></video>' + bar + '<span class="lv-pct"></span></div>';
