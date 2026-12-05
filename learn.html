@@ -14006,6 +14006,77 @@ go();setInterval(go,2500);
 D.addEventListener('hashchange',function(){setTimeout(go,300)});
 window.__lqGateState=function(){return {c:C}};
 })()}catch(e){if(window.console)console.warn('learn-q40',e)}
+</script><style id="learn-q41-css">
+.lqCg{flex-basis:100%;width:100%;margin-top:8px;border:1px solid var(--line);background:var(--cream);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.7;color:var(--ink)}
+.lqCg button{background:var(--green);color:#fff;border:0;border-radius:999px;padding:6px 14px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;margin-inline-start:8px}
+.lqCg button:disabled{opacity:.55;cursor:default}
+.lqCg button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#lqCgToast{position:fixed;inset-inline:12px;bottom:84px;z-index:2147483000;max-width:460px;margin:0 auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:12px 14px;font-size:13.5px;line-height:1.7}
+</style><script id="learn-q41-js">
+try{(function(){'use strict';var D=document;
+if(window.__lqCg)return;window.__lqCg=1;
+/* Page side of the certificate gate. Reads the worker's why code (auto:false, why:'gate:...') from the /receipt reply and from the student's own pending cert doc, and shows a short true message with a retry. No codes on screen. */
+var W='https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
+var GATE={},BUSY={};
+function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
+ l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
+function T2(a,e){return LANG()==='ar'?a:e}
+function srmApp(){try{if(window.firebase&&firebase.app)return firebase.app('learn')}catch(e){}try{if(window.firebase&&firebase.apps&&firebase.apps.length)return firebase.apps[0]}catch(e){}return null}
+function user(){var u=null,a=srmApp();try{if(a&&firebase.auth)u=firebase.auth(a).currentUser}catch(e){}return u}
+function msg(why){
+ why=String(why||'');
+ if(why==='gate:exam')return T2('لازم تنجح في الامتحان النهائي الأول، وبعدها اطلب الشهادة تاني.','You need to pass the final exam first. Then request your certificate again.');
+ if(why==='gate:project')return T2('لازم تجتاز مراجعة المشروع الأول، وبعدها اطلب الشهادة تاني.','Your project needs a passing review first. Then request your certificate again.');
+ if(why==='gate:examsig'||why==='gate:projsig')return T2('مقدرناش نتأكد من نتيجتك. لو نجحت جرّب تاني، ولو لسه لازم تنجح الأول.','We could not verify your result. If you have passed, try again; if not, pass it first.');
+ return T2('مقدرناش نتأكد من نتيجتك دلوقتي. جرّب تاني بعد شوية.','We could not verify your result right now. Try again in a moment.')}
+function isGate(j){return !!(j&&j.auto===false&&typeof j.why==='string'&&j.why.indexOf('gate:')===0)}
+function toast(t){var o=D.getElementById('lqCgToast');if(!o){o=D.createElement('div');o.id='lqCgToast';o.setAttribute('role','status');D.body.appendChild(o)}
+ o.textContent=t;clearTimeout(toast.t);toast.t=setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o)},9000)}
+/* 1. read the worker reply to the cert request */
+var of=window.fetch;
+if(typeof of==='function')window.fetch=function(u,o){
+ var p=of.apply(this,arguments);
+ try{var url=String(u&&u.url||u),b=o&&o.body;
+  if(/\/receipt$/.test(url)&&typeof b==='string'){var q=JSON.parse(b);
+   if(q&&q.kind==='cert'&&q.certId){p.then(function(r){try{r.clone().json().then(function(j){
+    if(isGate(j)){GATE[q.certId]=j.why;toast(msg(j.why));paint()}else if(j&&GATE[q.certId]){delete GATE[q.certId];paint()}}).catch(function(){})}catch(e){}}).catch(function(){})}}}catch(e){}
+ return p};
+/* 2. read the student's own pending cert docs (rules already allow userId==uid) */
+function scan(){
+ var u=user(),a=srmApp();if(!u||!a||!D.querySelector('#certList .cert'))return;
+ try{firebase.firestore(a).collection('certs').where('userId','==',u.uid).get().then(function(s){
+  var ch=0;s.forEach(function(d){var v=d.data()||{};
+   if((v.status==='pending'||!v.status)&&isGate(v)){if(GATE[d.id]!==v.why){GATE[d.id]=v.why;ch=1}}
+   else if(GATE[d.id]&&v.status&&v.status!=='pending'){delete GATE[d.id];ch=1}});
+  if(ch)paint()}).catch(function(){})}catch(e){}}
+/* 3. show it on the pending cert row, with one tap to retry */
+function retry(id,box,btn){
+ if(BUSY[id])return;BUSY[id]=1;btn.disabled=true;box.firstChild.textContent=T2('بنراجع نتيجتك...','Checking your result...');
+ var u=user();if(!u||!u.getIdToken){BUSY[id]=0;btn.disabled=false;box.firstChild.textContent=msg('');return}
+ u.getIdToken().then(function(t){return fetch(W+'/receipt',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:t,kind:'cert',certId:id})})})
+ .then(function(r){return r.json().catch(function(){return {}})}).then(function(j){
+  BUSY[id]=0;box.setAttribute('data-w','');
+  if(isGate(j)){GATE[id]=j.why}else{delete GATE[id];toast(T2('بنجهّز شهادتك. حدّث الصفحة بعد لحظات.','Your certificate is being issued. Refresh in a moment.'))}
+  paint()}).catch(function(){BUSY[id]=0;box.setAttribute('data-w','');GATE[id]=GATE[id]||'gate:fs';paint()})}
+function paint(){
+ var rows=D.querySelectorAll('#certList .cert');
+ for(var i=0;i<rows.length;i++){var r=rows[i],code=r.querySelector('.code'),m=code&&/CRT-[A-Z0-9]+/.exec(code.textContent||'');
+  var old=r.querySelector('.lqCg');
+  if(!m||!GATE[m[0]]){if(old&&old.parentNode)old.parentNode.removeChild(old);continue}
+  var id=m[0],w=GATE[id];
+  if(old&&old.getAttribute('data-w')===w+'|'+LANG()&&!BUSY[id])continue;
+  if(old&&BUSY[id])continue;
+  if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var box=D.createElement('div');box.className='lqCg';box.setAttribute('role','status');box.setAttribute('data-w',w+'|'+LANG());
+  var sp=D.createElement('span');var bd=D.createElement('bdi');bd.setAttribute('dir','auto');bd.textContent=msg(w);sp.appendChild(bd);box.appendChild(sp);
+  var b=D.createElement('button');b.type='button';b.textContent=T2('جرّب تاني','Try again');
+  (function(id,box,b){b.addEventListener('click',function(){retry(id,box,b)})})(id,box,b);
+  box.appendChild(b);r.style.flexWrap='wrap';r.appendChild(box)}}
+function run(){try{paint();scan()}catch(e){}}
+run();setInterval(run,6000);
+D.addEventListener('hashchange',function(){setTimeout(run,400)});
+window.__lqCgState=function(){return {g:GATE}};
+})()}catch(e){if(window.console)console.warn('learn-q41',e)}
 </script></body>
 </html>
 <!-- ============================================================
