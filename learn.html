@@ -14537,7 +14537,7 @@ html[data-theme="dark"] .xlab-note{color:#9CA3AF}
     }
     h += '<div class="xlab"><button type="button" class="xlab-btn" data-xl="open" data-lab="' + es(String(s.labId || "")) + '">' + tt2("افتح المعمل", "Open lab") + "</button>"
       + '<div class="xlab-out" hidden><div class="xlab-code" dir="ltr"><bdi data-xl="code"></bdi><button type="button" class="xlab-cp" data-xl="cp">' + tt2("نسخ", "Copy") + "</button></div>"
-      + '<p class="xlab-note">' + tt2("الكود صالح 30 دقيقة ويعمل مرة واحدة. افتح صفحة المعمل واستخدمه هناك.", "The code lasts 30 minutes and works once. Open the lab page and use it there.") + "</p>"
+      + '<p class="xlab-note">' + tt2("الكود صالح 15 دقيقة ويعمل مرة واحدة. افتح صفحة المعمل واستخدمه هناك.", "The code lasts 15 minutes and works once. Open the lab page and use it there.") + "</p>"
       + '<a class="xlab-go" target="_blank" rel="noopener" hidden>' + tt2("افتح صفحة المعمل", "Open the lab page") + "</a></div>"
       + '<p class="xlab-msg" hidden></p></div>';
     return h;
@@ -14564,7 +14564,7 @@ html[data-theme="dark"] .xlab-note{color:#9CA3AF}
         out.querySelector('[data-xl="code"]').textContent = c;
         out.setAttribute("data-code", c);
         var go = out.querySelector(".xlab-go");
-        var url = YQ + encodeURIComponent(labId);
+        var url = YQ + '?lab=' + encodeURIComponent(labId);
         go.setAttribute("href", url);
         var w = null; try { w = window.open(url, "_blank", "noopener"); } catch (e) {}
         if (!w) go.hidden = false;
