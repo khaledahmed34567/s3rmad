@@ -7367,13 +7367,16 @@ var ITEM={
   tape:['شريط لاصق','Sticky tape'],
   code:['الرمز','The code'],
   card:['كارت الدخول','Access card'],
-  badge:['كارت ملزوق','Taped card']
+  badge:['كارت ملزوق','Taped card'],
+  battery:['بطارية','A battery'],
+  torch:['كشاف مطفّي','A dead torch'],
+  light:['كشاف شغال','A working torch']
 };
 
 G.escGame=function(cfg){
   var sh=G.shell(cfg);
   var st={run:false,score:0,lives:3,inv:[],taken:{},solved:{},sel:null,lv:1};
-  var wrap=E('div',null,null,'position:absolute;inset:10px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center');
+  var wrap=E('div',null,null,'position:relative;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;width:100%;padding:10px;box-sizing:border-box');
   sh.area.appendChild(wrap);
   sh.area.style.height='auto';sh.area.style.minHeight='420px';
   var room=E('div',null,null,'display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:10px;width:100%;max-width:460px');
@@ -7466,16 +7469,26 @@ var ROOM_A={id:'aroom',n:['اطلع من الأوضة','Get out of the room'],d:
  levels:[
   {spots:[{id:'drawer',n:['الدرج','The drawer'],gives:'key'},{id:'door',n:['الباب','The door'],needs:'key',final:1}],combine:[]},
   {spots:[{id:'rug',n:['السجادة','The rug'],gives:'note'},{id:'tape',n:['الرف','The shelf'],gives:'tape'},{id:'laptop',n:['اللابتوب','The laptop'],needs:'code'},{id:'door',n:['الباب','The door'],needs:'key',final:1},{id:'drawer',n:['الدرج','The drawer'],gives:'key'}],combine:[['note','tape','code']]},
-  {spots:[{id:'drawer',n:['الدرج','The drawer'],gives:'card'},{id:'shelf',n:['الرف','The shelf'],gives:'tape'},{id:'reader',n:['القارئ','The reader'],needs:'badge'},{id:'door',n:['الباب','The door'],needs:'key',final:1},{id:'hook',n:['العلاقة','The hook'],gives:'key'}],combine:[['card','tape','badge']]}
- ]};
+  {spots:[{id:'drawer',n:['الدرج','The drawer'],gives:'card'},{id:'shelf',n:['الرف','The shelf'],gives:'tape'},{id:'reader',n:['القارئ','The reader'],needs:'badge'},{id:'door',n:['الباب','The door'],needs:'key',final:1},{id:'hook',n:['العلاقة','The hook'],gives:'key'}],combine:[['card','tape','badge']]},
+  {spots:[{id:'hook',n:['العلاقة','The hook'],gives:'key'},{id:'box',n:['الكرتونة','The box'],gives:'card'},{id:'shelf',n:['الرف','The shelf'],gives:'tape'},{id:'reader',n:['القارئ','The reader'],needs:'badge'},{id:'door',n:['الباب','The door'],needs:'key',final:1}],combine:[['card','tape','badge']]},
+  {spots:[{id:'drawer',n:['الدرج','The drawer'],gives:'key'},{id:'rug',n:['السجادة','The rug'],gives:'note'},{id:'shelf',n:['الرف','The shelf'],gives:'tape'},{id:'laptop',n:['اللابتوب','The laptop'],needs:'code'},{id:'window',n:['الشباك','The window']},{id:'door',n:['الباب','The door'],needs:'key',final:1}],combine:[['note','tape','code']]},
+  {spots:[{id:'hook',n:['العلاقة','The hook'],gives:'key'},{id:'drawer',n:['الدرج','The drawer'],gives:'battery'},{id:'shelf',n:['الرف','The shelf'],gives:'torch'},{id:'lamp',n:['اللمبة','The lamp'],needs:'light'},{id:'door',n:['الباب','The door'],needs:'key',final:1}],combine:[['battery','torch','light']]},
+  {spots:[{id:'hook',n:['العلاقة','The hook'],gives:'key'},{id:'rug',n:['السجادة','The rug'],gives:'note'},{id:'shelf',n:['الرف','The shelf'],gives:'tape'},{id:'drawer',n:['الدرج','The drawer'],gives:'battery'},{id:'box',n:['الكرتونة','The box'],gives:'torch'},{id:'laptop',n:['اللابتوب','The laptop'],needs:'code'},{id:'lamp',n:['اللمبة','The lamp'],needs:'light'},{id:'door',n:['الباب','The door'],needs:'key',final:1}],combine:[['note','tape','code'],['battery','torch','light']]},
+  {spots:[{id:'hook',n:['العلاقة','The hook'],gives:'key'},{id:'rug',n:['السجادة','The rug'],gives:'note'},{id:'shelf',n:['الرف','The shelf'],gives:'tape'},{id:'drawer',n:['الدرج','The drawer'],gives:'battery'},{id:'box',n:['الكرتونة','The box'],gives:'torch'},{id:'laptop',n:['اللابتوب','The laptop'],needs:'code'},{id:'lamp',n:['اللمبة','The lamp'],needs:'light'},{id:'window',n:['الشباك','The window']},{id:'plant',n:['الزرعة','The plant']},{id:'door',n:['الباب','The door'],needs:'key',final:1}],combine:[['note','tape','code'],['battery','torch','light']]}
+]};
 
 var ROOM_K={id:'kroom',n:['اوضة الألغاز','The puzzle room'],d:['دور على الحاجات وجمّعها عشان تطلع.','Find the things and put them together to get out.'],
  palette:['#e6f2e8','#d8ecdc'],
  levels:[
   {spots:[{id:'box',n:['الصندوق','The box'],gives:'key'},{id:'door',n:['الباب','The door'],needs:'key',final:1}],combine:[]},
   {spots:[{id:'mat',n:['السجادة','The mat'],gives:'note'},{id:'shelf',n:['الرف','The shelf'],gives:'tape'},{id:'door',n:['الباب','The door'],needs:'code',final:1}],combine:[['note','tape','code']]},
-  {spots:[{id:'box',n:['الصندوق','The box'],gives:'card'},{id:'shelf',n:['الرف','The shelf'],gives:'tape'},{id:'door',n:['الباب','The door'],needs:'badge',final:1}],combine:[['card','tape','badge']]}
- ]};
+  {spots:[{id:'box',n:['الصندوق','The box'],gives:'card'},{id:'shelf',n:['الرف','The shelf'],gives:'tape'},{id:'door',n:['الباب','The door'],needs:'badge',final:1}],combine:[['card','tape','badge']]},
+  {spots:[{id:'box',n:['الصندوق','The box'],gives:'key'},{id:'teddy',n:['الدبدوب','The teddy']},{id:'door',n:['الباب','The door'],needs:'key',final:1}],combine:[]},
+  {spots:[{id:'mat',n:['السجادة','The mat'],gives:'note'},{id:'shelf',n:['الرف','The shelf'],gives:'tape'},{id:'teddy',n:['الدبدوب','The teddy']},{id:'door',n:['الباب','The door'],needs:'code',final:1}],combine:[['note','tape','code']]},
+  {spots:[{id:'box',n:['الصندوق','The box'],gives:'card'},{id:'shelf',n:['الرف','The shelf'],gives:'tape'},{id:'teddy',n:['الدبدوب','The teddy']},{id:'door',n:['الباب','The door'],needs:'badge',final:1}],combine:[['card','tape','badge']]},
+  {spots:[{id:'hook',n:['العلاقة','The hook'],gives:'key'},{id:'drawer',n:['الدرج','The drawer'],gives:'battery'},{id:'shelf',n:['الرف','The shelf'],gives:'torch'},{id:'lamp',n:['اللمبة','The lamp'],needs:'light'},{id:'door',n:['الباب','The door'],needs:'key',final:1}],combine:[['battery','torch','light']]},
+  {spots:[{id:'mat',n:['السجادة','The mat'],gives:'note'},{id:'shelf',n:['الرف','The shelf'],gives:'tape'},{id:'box',n:['الصندوق','The box'],gives:'key'},{id:'laptop',n:['اللابتوب','The laptop'],needs:'code'},{id:'door',n:['الباب','The door'],needs:'key',final:1}],combine:[['note','tape','code']]}
+]};
 
 [ROOM_A,ROOM_K].forEach(function(c){
   window.__t2.TOOLS.push({id:c.id,n:{ar:c.n[0],en:c.n[1]},d:{ar:c.d[0],en:c.d[1]},f:function(){G.escGame(c)}});
