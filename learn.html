@@ -222,7 +222,7 @@ body{font-family:'Alexandria','Segoe UI',Tahoma,'Noto Naskh Arabic',system-ui,-a
   .lv-step{margin-top:22px}.lv-kind{font-size:12px;color:var(--ink2)}.lv-st{font-size:clamp(19px,2.6vw,26px);margin:6px 0 16px}
   .lv-prose{font-size:16px;line-height:2}.lv-prose h2{font-size:20px;margin:18px 0 8px}.lv-prose pre{background:var(--green3);border-radius:12px;padding:12px;overflow:auto;text-align:left}.lv-prose img,.lv-prose figure img{max-width:100%;height:auto;border-radius:12px}
   .lv-prose mark.hl{background:#f6e7b4;color:inherit;border-radius:4px;padding:0 3px}.lv-prose .cg{color:var(--green);font-weight:700}.lv-prose .cy{color:var(--gold);font-weight:700}.lv-prose .cb{color:#2a62a8;font-weight:700}
-  .lv-callout{background:var(--green3);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:14px;line-height:1.8}.lv-q{font-size:17px;margin:0 0 14px}
+  .lv-callout{background:var(--green3);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:14px;line-height:1.8}.lv-q{font-size:17px;margin:0 0 14px}.lv-links{display:flex;flex-direction:column;gap:8px;margin:12px 0 16px}.lv-links a.xlnk{display:inline-block;font-size:14.5px;line-height:1.7;color:#2563EB;text-decoration:underline;word-break:break-word}body.dark .lv-links a.xlnk{color:#7FA8FF}
   .lv-opts{display:grid;gap:10px}.lv-opt{text-align:start;font-family:inherit;font-size:15px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}.lv-opt.good{border-color:var(--green);background:var(--green3)}.lv-opt.bad{border-color:var(--red)}
   .lv-blank{font-family:inherit;font-size:15px;padding:4px 10px;border:1.5px solid var(--line);border-radius:10px;min-width:120px;background:var(--paper);color:var(--ink)}.lv-blank.good{border-color:var(--green)}.lv-blank.bad{border-color:var(--red)}
   .lv-media{position:relative}.lv-media video,.lv-media audio{width:100%;border-radius:14px;background:#000}.lv-media audio{background:none}.lv-pdf{width:100%;height:70vh;border:1px solid var(--line);border-radius:14px}.lv-pct{position:absolute;top:8px;inset-inline-start:10px;font-size:12px;color:var(--ink2)}
@@ -2250,11 +2250,11 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     /* reveal the right answer and explanation only when correct or attempts are used up */
     var rev = !!ans && (ans.ok || qFin(s, P, i) || !!(P.steps || {})[i]);
     var head = '<div class="lv-kind">' + m[0] + " " + tt(m[1], m[2]) + " · " + tt("المهمة", "Task") + " " + (i + 1) + "/" + l.steps.length + '</div><h2 class="lv-st">' + esc(Lx(s.t)) + "</h2>";
-    if (s.type === "text") return head + '<div class="lv-prose">' + lvBlocks(Lx(s.body)) + "</div>";
-    if (s.type === "article") return head + '<article class="lv-prose">' + (s.min ? '<div class="lv-mut">' + s.min + " " + tt("د قراءة", "min read") + "</div>" : "") + lvBlocks(Lx(s.body)) + "</article>";
-    if (s.type === "video") return head + mediaTag("video", s.src) + (s.note ? '<p class="lv-mut">' + esc(Lx(s.note)) + "</p>" : "");
-    if (s.type === "audio") return head + mediaTag("audio", s.src) + (s.body ? '<div class="lv-prose">' + lvBlocks(Lx(s.body)) + "</div>" : "");
-    if (s.type === "pdf") return head + mediaTag("pdf", s.src);
+    if (s.type === "text") return head + '<div class="lv-prose">' + lvBlocks(Lx(s.body)) + "</div>" + lvLinks(s);
+    if (s.type === "article") return head + '<article class="lv-prose">' + (s.min ? '<div class="lv-mut">' + s.min + " " + tt("د قراءة", "min read") + "</div>" : "") + lvBlocks(Lx(s.body)) + "</article>" + lvLinks(s);
+    if (s.type === "video") return head + mediaTag("video", s.src) + (s.note ? '<p class="lv-mut">' + esc(Lx(s.note)) + "</p>" : "") + lvLinks(s);
+    if (s.type === "audio") return head + mediaTag("audio", s.src) + (s.body ? '<div class="lv-prose">' + lvBlocks(Lx(s.body)) + "</div>" : "") + lvLinks(s);
+    if (s.type === "pdf") return head + mediaTag("pdf", s.src) + lvLinks(s);
     if (s.type === "choose"){
       var ord = permute(s.o.length, cid + l.id + i);
       return head + '<p class="lv-q">' + esc(Lx(s.q)) + '</p><div class="lv-opts">' + ord.map(function(k){
@@ -2267,12 +2267,27 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       return head + '<p class="lv-q" style="line-height:2.4">' + parts.join(inp) + "</p>" + (ans ? '<div class="lv-callout">' + (ans.ok ? tt("إجابة صحيحة.", "Correct.") : (rev ? tt("الإجابة الصحيحة: ", "Correct answer: ") + '<b dir="ltr">' + esc((s.ans || [""])[0]) + "</b>" : tt("إجابة غير صحيحة.", "Not correct."))) + " " + (rev && s.x ? esc(Lx(s.x)) : "") + "</div>" + retryBtn(s, P, i, ans) : '<button class="lv-btn pri" data-lv="check">' + tt("تحقق", "Check") + "</button>") + '<p class="lv-mut">' + triesHint(s, P, i) + "</p>";
     }
     if (s.type === "netlab") return head + '<div class="nl2-host"></div>';
-    if (s.type === "lab" && s.labId && typeof window.XLAB === "function") return head + window.XLAB(s);
+    if (s.type === "lab" && s.labId && typeof window.XLAB === "function") return head + lvLinks(s) + window.XLAB(s);
     if (s.type === "lab"){
       var tk = labTicks(cid, l.id, i), tasks = Lx(s.tasks) || [];
-      return head + (s.goal && Lx(s.goal) ? '<div class="lv-callout"><b>' + tt("الهدف", "Goal") + "</b><br>" + esc(Lx(s.goal)) + "</div>" : "") + '<p class="lv-mut" style="margin:10px 0 6px">' + tt("اضغط على كل خطوة لتعليمها كمنجزة.", "Tap each step to mark it done.") + '</p><div class="lv-opts">' + tasks.map(function(x, k){ return '<button class="lv-opt ' + (tk[k] ? "good" : "") + '" data-lv="tick" data-k="' + k + '">' + (tk[k] ? "✓" : "○") + " " + esc(x) + "</button>"; }).join("") + "</div>";
+      return head + (s.goal && Lx(s.goal) ? '<div class="lv-callout"><b>' + tt("الهدف", "Goal") + "</b><br>" + esc(Lx(s.goal)) + "</div>" : "") + lvLinks(s) + '<p class="lv-mut" style="margin:10px 0 6px">' + tt("اضغط على كل خطوة لتعليمها كمنجزة.", "Tap each step to mark it done.") + '</p><div class="lv-opts">' + tasks.map(function(x, k){ return '<button class="lv-opt ' + (tk[k] ? "good" : "") + '" data-lv="tick" data-k="' + k + '">' + (tk[k] ? "✓" : "○") + " " + esc(x) + "</button>"; }).join("") + "</div>";
     }
     return head;
+  }
+  /* optional per-step links: s.links = [{label, url}] */
+  function lvLinks(s){
+    var ls = s && s.links;
+    if (!ls || !ls.length) return "";
+    var out = "";
+    for (var k = 0; k < ls.length; k++){
+      var it = ls[k];
+      if (!it || !it.url) continue;
+      var u = String(it.url).replace(/^\s+|\s+$/g, "");
+      if (!/^(https?:\/\/|mailto:|\/)/i.test(u)) u = "https://" + u;
+      var lb = Lx(it.label) || u;
+      out += '<a class="xlnk" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(lb) + "</a>";
+    }
+    return out ? '<div class="lv-links">' + out + "</div>" : "";
   }
   function triesHint(s, P, i){ return tt("المحاولات المتبقية: ", "Attempts left: ") + Math.max(0, triesOf(s) - usedOf(P, i)) + "/" + triesOf(s); }
   function retryBtn(s, P, i, ans){
@@ -14564,7 +14579,7 @@ html[data-theme="dark"] .xlab-note{color:#9CA3AF}
         out.querySelector('[data-xl="code"]').textContent = c;
         out.setAttribute("data-code", c);
         var go = out.querySelector(".xlab-go");
-        var url = YQ + encodeURIComponent(labId);
+        var url = YQ + encodeURIComponent(labId) + "&code=" + encodeURIComponent(c);
         go.setAttribute("href", url);
         var w = null; try { w = window.open(url, "_blank", "noopener"); } catch (e) {}
         if (!w) go.hidden = false;
