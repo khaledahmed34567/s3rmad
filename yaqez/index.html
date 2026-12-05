@@ -6866,6 +6866,147 @@ window.__BATCHS=D.map(function(c){return c.id});
 })();
 
 
+/* New mechanic: timing bar. A marker slides along the bar; press in time to stop it inside the zone. */
+(function(){
+var G=window.__GE;
+function S(a,b){return G.S(a,b)}
+function rnd(n){return Math.floor(Math.random()*n)}
+
+G.timingGame=function(cfg){
+  var sh=G.shell(cfg);
+  try{if(cfg.palette&&cfg.palette.length>=2)sh.area.style.background='linear-gradient(180deg,'+cfg.palette[0]+','+cfg.palette[1]+')'}catch(e){}
+  var st={run:false,score:0,level:1,pos:0,dir:1,speed:0.6,zone:[0.4,0.6],round:0,rounds:5,lives:3,hits:0,busy:false};
+
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:absolute;inset:8px;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center';
+  sh.area.appendChild(wrap);
+
+  var bar=document.createElement('div');
+  bar.style.cssText='position:relative;width:100%;max-width:420px;height:64px;border-radius:16px;background:#fdfbf6;'+
+    'border:1.5px solid rgba(26,26,26,0.16);overflow:hidden';
+  wrap.appendChild(bar);
+
+  var zone=document.createElement('div');
+  zone.style.cssText='position:absolute;top:0;bottom:0;background:#dfe9d8;border-left:2px solid #7fa07a;border-right:2px solid #7fa07a';
+  bar.appendChild(zone);
+
+  var mark=document.createElement('div');
+  mark.style.cssText='position:absolute;top:0;bottom:0;width:6px;background:#c8442b;border-radius:3px';
+  bar.appendChild(mark);
+
+  var btn=document.createElement('button');
+  btn.type='button';
+  btn.textContent=S('الآن','Now');
+  btn.style.cssText='font:inherit;font-size:16px;font-weight:800;padding:12px 34px;border-radius:14px;border:1.5px solid #c8442b;'+
+    'background:#c8442b;color:#ffffff;cursor:pointer';
+  wrap.appendChild(btn);
+
+  var note=document.createElement('div');
+  note.style.cssText='font:inherit;font-size:13px;font-weight:800;color:#1a1a1a;height:18px;opacity:0.85';
+  wrap.appendChild(note);
+
+  function hud(){sh.setHud([S('جولات: ','Rounds: ')+st.hits+S(' من ',' of ')+st.rounds,S('قلوب: ','Lives: ')+st.lives,S('مستوى: ','Level: ')+sh.level])}
+
+  function paint(){
+    zone.style.left=(st.zone[0]*100)+'%';
+    zone.style.width=((st.zone[1]-st.zone[0])*100)+'%';
+    mark.style.left='calc('+(st.pos*100)+'% - 3px)';
+  }
+
+  var raf=null,last=0;
+  function tick(ts){
+    if(!st.run||st.busy)return;
+    if(!last)last=ts;
+    var dt=Math.min(60,ts-last)/1000;last=ts;
+    st.pos+=st.dir*st.speed*dt;
+    if(st.pos>1){st.pos=1;st.dir=-1}
+    if(st.pos<0){st.pos=0;st.dir=1}
+    paint();
+    raf=requestAnimationFrame(tick);
+  }
+  function loop(){if(raf)cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(tick)}
+
+  function placeZone(){
+    var L=cfg.levels[sh.level-1];
+    var w=L.w||0.24;
+    var a=0.06+Math.random()*(0.88-w);
+    st.zone=[a,a+w];
+    st.speed=L.speed||0.6;
+    st.pos=0;st.dir=1;
+    paint();
+  }
+
+  function round(hit){
+    st.busy=false;
+    if(hit){
+      st.hits++;st.score+=10;
+      note.textContent=S('تمام!','Good!');
+      hud();
+      if(st.hits>=st.rounds){st.run=false;win();return}
+      placeZone();loop();
+      return;
+    }
+    st.lives--;note.textContent=S('فات الوقت','Too late');
+    hud();
+    if(st.lives<=0){st.run=false;lose();return}
+    placeZone();loop();
+  }
+
+  function stop(){
+    if(!st.run||st.busy)return null;
+    st.busy=true;
+    if(raf)cancelAnimationFrame(raf);
+    var hit=st.pos>=st.zone[0]&&st.pos<=st.zone[1];
+    setTimeout(function(){round(hit)},260);
+    return hit;
+  }
+
+  btn.addEventListener('click',function(){stop()});
+
+  function win(){
+    var L=cfg.levels[sh.level-1];
+    var stars=st.lives>=3?3:st.lives===2?2:1;
+    st.score+=15*stars;
+    sh.finish(st.score,stars,function(a){start(a==='next'?sh.level+1:sh.level)});
+  }
+  function lose(){sh.finish(st.score,0,function(){start(sh.level)})}
+
+  function start(lv){
+    lv=lv||1;sh.level=Math.max(1,Math.min(5,lv));st.run=false;st.score=0;st.hits=0;st.busy=false;
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    sh.drawStrip(1,start);
+    var L=cfg.levels[sh.level-1];
+    st.rounds=L.rounds||4;st.lives=L.lives||3;
+    placeZone();hud();note.textContent='';
+    st.run=true;loop();
+  }
+
+  sh.start=start;
+  window['__g_'+cfg.id]={st:st,start:start,stop:stop,cfg:cfg,btn:btn,bar:bar,zoneEl:zone,markEl:mark,
+    setPos:function(v){st.pos=v;paint()},shell:sh};
+  hud();sh.drawStrip(1,start);sh.b.appendChild(backBtn());start(1)
+};
+})();
+
+/* Batch T: timing-bar games. */
+(function(){
+var G=window.__GE;function S(a,b){return G.S(a,b)}
+function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.timingGame(cfg)}})}
+var D=[
+ {id:'ktimebar',n:['دوس في الوقت','Press in time'],
+  d:['المؤشر بيمشي على الشريط. دوس "الآن" وهو جوه المنطقة الخضراء.','The marker slides along the bar. Press Now while it is inside the green zone.'],
+  palette:['#f7edd2','#f2e6c8'],
+  levels:[{w:0.30,speed:0.55,rounds:4,lives:4},{w:0.26,speed:0.65,rounds:4,lives:4},{w:0.22,speed:0.8,rounds:5,lives:3},{w:0.20,speed:0.95,rounds:5,lives:3},{w:0.18,speed:1.1,rounds:5,lives:3}]},
+ {id:'atimebar',n:['اقفل قبل ما يعدي','Close it in time'],
+  d:['المؤشر بيمشي والمنطقة بتضيق كل مرحلة. اضغط في الوقت الصح.','The marker keeps moving and the zone narrows every level. Press at the right moment.'],
+  palette:['#e6f2e8','#d8ecdc'],
+  levels:[{w:0.24,speed:0.7,rounds:4,lives:3},{w:0.20,speed:0.85,rounds:5,lives:3},{w:0.18,speed:1.0,rounds:5,lives:3},{w:0.16,speed:1.15,rounds:5,lives:2},{w:0.14,speed:1.3,rounds:6,lives:2}]}
+];
+D.forEach(reg);
+window.__BATCHT=D.map(function(c){return c.id});
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -8012,8 +8153,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2','ktimebar'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
