@@ -9048,6 +9048,183 @@ var NET={id:'anetdrill',capture:CAP,
 });
 })();
 
+/* New mechanic: draw the pattern lock. Connect the dots under the level's rules. */
+(function(){
+var G=window.__GE;if(!G)return;
+function S(a,b){return G.S(a,b)}
+function E(tag,txt,cls,css){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(css)e.style.cssText=css;return e}
+var NS='http://www.w3.org/2000/svg';
+
+G.pattGame=function(cfg){
+  var sh=G.shell(cfg);
+  sh.area.style.height='auto';sh.area.style.minHeight='500px';
+  var st={run:false,score:0,lives:3,level:1,path:[],tries:0,done:false};
+
+  var wrap=E('div',null,null,'position:relative;display:flex;flex-direction:column;gap:8px;align-items:center;padding:8px;box-sizing:border-box;width:100%');
+  sh.area.appendChild(wrap);
+  var rules=E('div',null,null,'display:flex;flex-direction:column;gap:3px;width:100%;max-width:330px;font-size:11.5px;font-weight:700;line-height:1.5;text-align:right');
+  var board=E('div',null,null,'position:relative;width:100%;max-width:300px;flex:none;aspect-ratio:1/1;background:#fffdf8;border:1.5px solid rgba(26,26,26,0.14);border-radius:16px;touch-action:none;user-select:none');
+  board.setAttribute('data-patt-board','1');
+  var msg=E('p',null,'note','margin:0;text-align:center;min-height:18px;font-size:12px;line-height:1.4');
+  var clearBtn=E('button',null,'btn','align-self:center;min-width:140px;font-size:12px');
+  wrap.appendChild(rules);wrap.appendChild(board);wrap.appendChild(clearBtn);wrap.appendChild(msg);
+
+  var svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox','0 0 100 100');
+  svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+  board.appendChild(svg);
+  var dotEls=[];
+
+  function pos(i){return {x:20+30*(i%3),y:20+30*Math.floor(i/3)}}
+  function hud(){sh.setHud([S('النقط: ','Score: ')+st.score,S('قلوب: ','Lives: ')+st.lives,S('مستوى: ','Level: ')+sh.level])}
+  function lvl(){return cfg.levels[sh.level-1]}
+
+  function drawDots(){
+    dotEls.forEach(function(d){if(d.parentNode)d.parentNode.removeChild(d)});
+    dotEls=[];
+    for(var i=0;i<9;i++){
+      var p=pos(i);
+      var L2=lvl(),req=L2.mustPass&&L2.mustPass.indexOf(i)>=0,used=st.path.indexOf(i)>=0;
+      var d=E('div',null,null,'position:absolute;width:26px;height:26px;border-radius:50%;transform:translate(-50%,-50%);left:'+p.x+'%;top:'+p.y+'%;background:'+(used?'#c8442b':(req?'#f7e2dc':'#fff'))+';border:2px '+(req&&!used?'dashed':'solid')+' '+(used?'#c8442b':(req?'#c8442b':'rgba(26,26,26,0.30)'))+';pointer-events:none');
+      board.appendChild(d);dotEls.push(d);
+    }
+  }
+
+  function drawLines(){
+    svg.textContent='';
+    for(var k=1;k<st.path.length;k++){
+      var a=pos(st.path[k-1]),b=pos(st.path[k]);
+      var ln=document.createElementNS(NS,'line');
+      ln.setAttribute('x1',a.x);ln.setAttribute('y1',a.y);ln.setAttribute('x2',b.x);ln.setAttribute('y2',b.y);
+      ln.setAttribute('stroke','#c8442b');ln.setAttribute('stroke-width','2');ln.setAttribute('stroke-linecap','round');
+      svg.appendChild(ln);
+    }
+    drawDots();
+  }
+
+  function rulesText(){
+    var L=lvl(),out=[];
+    out.push(S('لازم '+L.min+' نقط على الأقل','At least '+L.min+' dots'));
+    if(L.max)out.push(S('و'+L.max+' بالكتير','and no more than '+L.max));
+    if(L.noLine)out.push(S('ممنوع خط مستقيم على ٣ نقط ورا بعض','no straight line across three dots in a row'));
+    if(L.mustPass&&L.mustPass.length)out.push(S('لازم تعدي على النقط المعلّمة','you must pass through the marked dots'));
+    if(L.noCornerStart)out.push(S('متوبدأش من ركن','do not start on a corner'));
+    rules.textContent='';
+    out.forEach(function(t){
+      var p=E('p',null,null,'margin:0;padding:4px 8px;background:rgba(255,255,255,0.7);border-radius:8px');
+      p.textContent='• '+t;rules.appendChild(p);
+    });
+  }
+
+  function collinear(a,b,c){
+    var A=pos(a),B=pos(b),C=pos(c);
+    return (B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x)===0;
+  }
+
+  function pick(i){
+    if(!st.run||st.done)return;
+    if(st.path.length&&st.path[st.path.length-1]===i)return;
+    if(st.path.indexOf(i)>=0){msg.textContent=S('النقطة متكررة.','That dot is already used.');return}
+    st.path.push(i);drawLines();
+    msg.textContent=S('نقط: ','Dots: ')+st.path.length;
+  }
+
+  function clear(){if(!st.run||st.done)return;st.path=[];drawLines();msg.textContent=''}
+
+  function commit(){
+    if(!st.run||st.done)return;
+    var L=lvl(),p=st.path.slice();
+    if(p.length<2){msg.textContent=S('ارسم النمط الأول.','Draw a pattern first.');return}
+    var fail='';
+    if(p.length<L.min)fail=S('محتاج '+L.min+' نقط على الأقل.','You need at least '+L.min+' dots.');
+    else if(L.max&&p.length>L.max)fail=S('كتير أوي: '+L.max+' نقط بالكتير.','Too many: '+L.max+' dots at most.');
+    else if(L.noCornerStart&&[0,2,6,8].indexOf(p[0])>=0)fail=S('متبدأش من ركن.','Do not start on a corner.');
+    else if(L.mustPass&&L.mustPass.length){
+      for(var i=0;i<L.mustPass.length;i++)if(p.indexOf(L.mustPass[i])<0){fail=S('نسيت نقطة لازم تعدي عليها.','You missed a dot you must pass through.');break}
+    }
+    if(!fail&&L.noLine){
+      for(var k=2;k<p.length;k++){
+        if(collinear(p[k-2],p[k-1],p[k])){fail=S('في خط مستقيم على ٣ نقط. غيّر الاتجاه.','There is a straight line across three dots. Change direction.');break}
+      }
+    }
+    if(fail){
+      st.tries++;st.lives--;hud();
+      msg.textContent=fail;
+      if(st.lives<=0){st.done=true;st.run=false;sh.finish(st.score,0,function(){start(sh.level)});return}
+      st.path=[];drawLines();return;
+    }
+    st.done=true;st.run=false;
+    st.score+=Math.max(8,24-st.tries*6);
+    var stars=st.tries===0?3:st.tries===1?2:1;
+    msg.textContent=S('قفل قوي.','A strong lock.');
+    sh.finish(st.score,stars,function(a){start(a==='next'?sh.level+1:sh.level)});
+  }
+
+  board.addEventListener('pointerdown',function(e){
+    var r=board.getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+    var best=-1,bd=99;
+    for(var i=0;i<9;i++){var p=pos(i),d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=i}}
+    if(bd<14){clear();pick(best)}
+  });
+  board.addEventListener('pointermove',function(e){
+    if(!st.run||st.done)return;
+    if(e.buttons===0&&e.pointerType!=='touch')return;
+    var r=board.getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+    for(var i=0;i<9;i++){var p=pos(i);if(Math.hypot(p.x-x,p.y-y)<12&&st.path.indexOf(i)<0){pick(i);break}}
+  });
+  board.addEventListener('pointerup',function(){commit()});
+
+  clearBtn.onclick=clear;
+  clearBtn.textContent=S('امسح وابدأ تاني','Clear and start again');
+
+  function start(lv){
+    var maxLv=(cfg.levels&&cfg.levels.length)||8;
+    sh.level=Math.max(1,Math.min(maxLv,lv));
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    st.run=true;st.score=0;st.lives=3;st.tries=0;st.path=[];st.done=false;
+    sh.drawStrip(sh.level,start);
+    rulesText();drawLines();hud();
+    msg.textContent=S('ارسم النمط بإصبعك.','Draw the pattern with your finger.');
+  }
+
+  sh.start=start;
+  window['__g_'+cfg.id]={st:st,start:start,shell:sh,pick:pick,commit:commit,clear:clear};
+  sh.drawStrip(1,start);start(1);
+};
+
+var P_A={id:'apatt',n:['ارسم القفل','Draw the lock'],d:['ارسم نمط القفل على التسع نقط، وخلي بالك من الشروط.','Draw the lock pattern on the nine dots, and mind the rules.'],
+ palette:['#f7edd2','#f2e6c8'],
+ levels:[
+  {min:4,mustPass:[4]},
+  {min:5,noLine:1},
+  {min:5,mustPass:[0,2,6,8]},
+  {min:6,noLine:1,mustPass:[4]},
+  {min:6,noLine:1,noCornerStart:1},
+  {min:7,noLine:1},
+  {min:7,noLine:1,mustPass:[4]},
+  {min:8,noLine:1,noCornerStart:1}
+ ]};
+
+var P_K={id:'kpatt',n:['ارسم النمط','Draw the pattern'],d:['ارسم نمط على النقط التسعة، وخلي بالك من الشرط.','Draw a pattern on the nine dots and mind the rule.'],
+ palette:['#e6f2e8','#d8ecdc'],
+ levels:[
+  {min:3},
+  {min:4},
+  {min:4,mustPass:[4]},
+  {min:5},
+  {min:5,mustPass:[4]},
+  {min:5,noLine:1},
+  {min:6,noLine:1},
+  {min:6,noLine:1,mustPass:[4]}
+ ]};
+
+[P_A,P_K].forEach(function(c){
+  window.__t2.TOOLS.push({id:c.id,n:{ar:c.n[0],en:c.n[1]},d:{ar:c.d[0],en:c.d[1]},f:function(){G.pattGame(c)}});
+});
+})();
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
