@@ -14826,24 +14826,37 @@ body.dark .lv-prose a.xlnk,body.dark .lv-callout a.xlnk{color:#7FA8FF}
     return v.pass ? head + T(" — نجحت. المطلوب " + mark + "%.", " - passed. Required " + mark + "%.")
                   : head + T(" — لازم " + mark + "% على الأقل عشان تكمّل.", " - you need at least " + mark + "% to continue.");
   }
+  function since(labId){
+    try { var m = JSON.parse(localStorage.getItem("sl_labdone") || "{}"); return !!(m && m[labId]); } catch(e){ return false; }
+  }
+  function markSince(labId){
+    try { var m = JSON.parse(localStorage.getItem("sl_labdone") || "{}"); m[labId] = Date.now(); localStorage.setItem("sl_labdone", JSON.stringify(m)); } catch(e){}
+  }
   function apply(box, v){
     var ok = !!(v && v.found === true && v.pass === true);
+    var labId = box.getAttribute("data-lab") || "";
     var le = box.querySelector('[data-lgs="line"]');
     if (le){ le.textContent = line(v); le.className = "lv-mut" + (ok ? " lgs-ok" : ""); }
     var step = box.closest(".lv-step") || box.parentNode;
     var btn = step ? step.querySelector('button[data-lv="done"]') : null;
-    var alreadyDone = !!(step && step.querySelector(".lv-tag"));
-    if (ok){
-      if (!btn && !alreadyDone){
+    var tag = step ? step.querySelector(".lv-tag") : null;
+    /* the stored step flag is not authoritative for a lab step: the Worker pass is */
+    if (!ok){
+      if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+      if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
+      var chk2 = box.querySelector('[data-lgs="check"]'); if (chk2) chk2.hidden = false;
+    } else if (since(labId)){
+      var chk3 = box.querySelector('[data-lgs="check"]'); if (chk3) chk3.hidden = true;
+    } else {
+      if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
+      if (!btn){
         var nb = document.createElement("button");
         nb.className = "lv-btn acc"; nb.setAttribute("data-lv", "done");
         nb.textContent = "✓ " + T("إتمام المهمة", "Complete task");
+        nb.addEventListener("click", function(){ markSince(labId); }, true);
         box.parentNode.insertBefore(nb, box.nextSibling);
       }
       var chk = box.querySelector('[data-lgs="check"]'); if (chk) chk.hidden = true;
-    } else {
-      if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
-      var chk2 = box.querySelector('[data-lgs="check"]'); if (chk2) chk2.hidden = false;
     }
   }
   function refresh(root, fresh){
