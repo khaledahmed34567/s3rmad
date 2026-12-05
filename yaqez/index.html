@@ -8069,6 +8069,7 @@ G.tdGame=function(cfg){
     var k=key(r,c);
     if(st.placed[k]){msg.textContent=S('فيه دفاع هنا بالفعل.','There is already a defence here.');return}
     var d=DEF[st.sel];
+    if(!d){msg.textContent=S('اختار نوع الحماية الأول.','Pick a defence type first.');return}
     if(st.budget<d.cost){msg.textContent=S('الميزانية مش كفاية.','Not enough budget.');return}
     st.budget-=d.cost;st.placed[k]=st.sel;st.charges[k]=3;
     msg.textContent=S('اتحط: ','Placed: ')+S(d.n[0],d.n[1]);
@@ -8386,15 +8387,30 @@ var ATK={
 G.cardGame=function(cfg){
   var sh=G.shell(cfg);
   sh.area.style.height='auto';sh.area.style.minHeight='450px';
-  var st={run:false,score:0,lives:3,hand:[],deck:[],discard:[],queue:[],turn:0,drawn:0};
+  var st={run:false,score:0,lives:3,hand:[],deck:[],discard:[],queue:[],turn:0,drawn:0,redraws:0};
 
   var wrap=E('div',null,null,'position:relative;display:flex;flex-direction:column;gap:8px;padding:10px;box-sizing:border-box;width:100%');
   sh.area.appendChild(wrap);
   var atkBox=E('div',null,null,'display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:16px;border:2px solid rgba(200,68,43,0.5);background:#fbe9e6;min-height:74px;justify-content:center');
   var mid=E('p',null,'note','margin:0;text-align:center;min-height:16px;font-size:12px;line-height:1.3');
   var handRow=E('div',null,null,'display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%');
+  var redrawBtn=E('button',null,'btn','align-self:center;min-width:170px;font-size:12px');
+  redrawBtn.setAttribute('data-redraw','1');
   var foot=E('p',null,'note','margin:0;text-align:center;font-size:11.5px;color:#6b6555');
-  wrap.appendChild(atkBox);wrap.appendChild(mid);wrap.appendChild(handRow);wrap.appendChild(foot);
+  wrap.appendChild(atkBox);wrap.appendChild(mid);wrap.appendChild(handRow);wrap.appendChild(redrawBtn);wrap.appendChild(foot);
+  function hasAnswer(){
+    if(!st.queue.length)return true;
+    return st.hand.indexOf(ATK[st.queue[0]].by)>=0;
+  }
+  redrawBtn.onclick=function(){
+    if(!st.run)return;
+    var free=!hasAnswer();
+    if(!free&&st.redraws<=0)return;
+    st.hand.forEach(function(c){st.discard.push(c)});st.hand=[];
+    if(!free)st.redraws--;
+    fill();renderHand();
+    mid.textContent=free?S('مفيش كارت بيرد على الهجوم ده، السحب ببلاش.','No card answers this attack, so the redraw is free.'):S('إيد جديدة، نفس الهجوم.','A fresh hand, same attack.');
+  };
 
   function hud(){sh.setHud([S('النقط: ','Score: ')+st.score,S('قلوب: ','Lives: ')+st.lives,S('مستوى: ','Level: ')+sh.level,S('دور: ','Turn: ')+st.turn])}
 
@@ -8432,6 +8448,10 @@ G.cardGame=function(cfg){
       handRow.appendChild(b);
     });
     if(!st.hand.length)handRow.appendChild(E('div',S('إيدك فاضية.','Your hand is empty.'),'note',''));
+    var freeNow=!hasAnswer();
+    redrawBtn.textContent=freeNow?S('اسحب إيد جديدة (ببلاش)','New hand (free)'):S('اسحب إيد جديدة (','New hand (')+st.redraws+')';
+    redrawBtn.disabled=(!freeNow&&st.redraws<=0);
+    redrawBtn.style.opacity=(!freeNow&&st.redraws<=0)?'0.45':'1';
     foot.textContent=S('في الإيد: ','In hand: ')+st.hand.length+S(' | في السحب: ',' | in deck: ')+st.deck.length+S(' | اترمي: ',' | discarded: ')+st.discard.length;
   }
 
@@ -8464,7 +8484,7 @@ G.cardGame=function(cfg){
     var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
     var L=cfg.levels[sh.level-1];
     st.run=false;st.score=0;st.lives=3;st.turn=0;st.drawn=0;
-    st.deck=shuffle(L.deck.slice());st.discard=[];st.hand=[];st.queue=L.queue.slice();
+    st.deck=shuffle(L.deck.slice());st.discard=[];st.hand=[];st.queue=L.queue.slice();st.redraws=L.redraws||2;
     sh.drawStrip(sh.level,start);
     fill();
     renderAtk();renderHand();
@@ -8624,25 +8644,25 @@ var SIM_A={id:'asim',n:['مدير الأمان','The security manager'],d:['كل
  levels:[
   {weeks:4,points:3,decay:1,start:6},
   {weeks:5,points:3,decay:1,start:5},
-  {weeks:5,points:3,decay:2,start:6},
+  {weeks:5,points:4,decay:2,start:6},
   {weeks:6,points:4,decay:2,start:6},
-  {weeks:6,points:3,decay:2,start:5},
-  {weeks:7,points:4,decay:2,start:5},
-  {weeks:8,points:4,decay:3,start:6},
-  {weeks:8,points:3,decay:3,start:5}
+  {weeks:6,points:5,decay:2,start:6},
+  {weeks:7,points:5,decay:2,start:6},
+  {weeks:7,points:6,decay:3,start:6},
+  {weeks:8,points:7,decay:3,start:6}
  ]};
 
 var SIM_K={id:'ksim',n:['مسؤول الحماية','The safety officer'],d:['كل أسبوع الحاجات بتنقص. وزّع نقطك بسرعة.','Things drop every week. Spend your points in time.'],
  palette:['#e6f2e8','#d8ecdc'],
  levels:[
   {weeks:3,points:3,decay:1,start:6},
-  {weeks:4,points:3,decay:1,start:5},
-  {weeks:4,points:3,decay:2,start:6},
+  {weeks:4,points:3,decay:1,start:6},
+  {weeks:4,points:4,decay:2,start:6},
   {weeks:5,points:4,decay:2,start:6},
-  {weeks:5,points:3,decay:2,start:5},
-  {weeks:6,points:4,decay:2,start:5},
-  {weeks:6,points:4,decay:3,start:6},
-  {weeks:7,points:4,decay:3,start:6}
+  {weeks:5,points:5,decay:2,start:6},
+  {weeks:6,points:5,decay:2,start:6},
+  {weeks:6,points:6,decay:3,start:6},
+  {weeks:7,points:7,decay:3,start:6}
  ]};
 
 [SIM_A,SIM_K].forEach(function(c){
