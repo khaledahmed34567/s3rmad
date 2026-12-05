@@ -54,7 +54,7 @@ footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var
 .lg,.lgi{background:transparent;border-radius:10px}.hero{position:relative}.hero .lgi{height:110px;width:110px;border-radius:22px;float:inline-end;margin-inline-start:14px}button{color:var(--fg)}.btn{color:var(--accent-ink)}.cp,.opt,#histClr{font:inherit;cursor:pointer;border:1px solid var(--muted);background:var(--bg2);color:var(--fg);border-radius:var(--r);padding:8px 14px}.opt{border-color:var(--line)}.res.safe .meter i{background:var(--ok)}.res.warn .meter i{background:var(--warn)}.res.bad .meter i{background:var(--bad)}footer{text-align:center}::selection{background:#c8442b;color:#f7f3ea;text-shadow:none}::-moz-selection{background:#c8442b;color:#f7f3ea}.btn::selection,.btn *::selection{background:#1a1a1a;color:#f7f3ea}img,canvas{-webkit-user-drag:none;user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}img{pointer-events:none}body{-webkit-user-select:none;user-select:none}input,textarea,.res,.res *,#vres,#vres *,#pwOut,#pw{-webkit-user-select:text;user-select:text}button,input,select,textarea{font:inherit;color:var(--fg)}button:not(.btn):not(.tabs button):not(.tools button){cursor:pointer;border:1px solid var(--muted);background:var(--bg2);border-radius:var(--r);padding:8px 14px}button:not(.btn):hover{border-color:var(--accent)}.btn{font:inherit;font-weight:600}input[type=range]{accent-color:#c8442b;height:28px}input[type=checkbox],input[type=radio],progress{accent-color:#c8442b}select{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px}input[type=text],input[type=password],input:not([type]),textarea{background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}.btn:disabled{cursor:not-allowed}html[lang=en] .sa-ar,html[lang=ar] .sa-en{display:none}html[lang=en] .hv-ar,html[lang=ar] .hv-en{display:none}input[type=email]{width:100%;font:inherit;padding:12px;border:1px solid var(--line2,var(--line));border-radius:var(--r);background:var(--bg);color:var(--fg)}
 body.gated .hero,body.gated .tabs,body.gated .panel{display:none}
 body.gated #p-acct{display:block;max-width:440px;margin:30px auto;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:24px}
-body.gated.pubver #p-acct{display:none}body.gated.pubver #p-ver,.gated.pubver #p-netlab{display:block}body.gated .tabs{display:flex}body.gated .tabs button:not([data-p=ver]){display:none}
+body.gated.pubver #p-acct{display:none}body.gated .panel.on{display:block}body:not(.nlview) #netlab-root{display:none}body.gated .tabs{display:flex}body.gated .tabs button:not([data-p=ver]):not([data-p=labs]){display:none}
 #aCode{letter-spacing:.35em;text-align:center;font-size:1.4rem}
 #gateBanner{display:none}body.gated.pubver #gateBanner{display:block}mark{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inherit;border-radius:4px;padding:0 2px}.tools button{min-width:40px}
 /* netlab light theme */
@@ -197,6 +197,7 @@ body.gated.nlview .tabs{display:none}
   <div id="aStep2" style="display:none"><input type="text" id="aCode" class="ltr" dir="ltr" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="code"><div class="row" style="margin-top:10px"><button class="btn" id="aVer" type="button"></button> <button type="button" id="aResend" disabled></button> <button type="button" id="aBack"></button></div></div>
   <div id="aIn" style="display:none"><div class="card" style="overflow-wrap:anywhere"><p class="note" id="aWhoL" style="margin:0 0 4px"></p><h3 id="aWhoE" class="ltr" dir="ltr" style="margin:0 0 8px;text-align:start"></h3><p class="note" id="aSync"></p><div class="row"><button type="button" id="aOut"></button></div></div></div>
   <p id="aMsg" class="note" role="status"></p>
+  <div class="row" style="margin-top:14px"><a class="btn" id="aLabs" href="#labs" style="text-decoration:none"></a></div>
   <p class="note" id="aNote"></p>
 </section>
 <section class="panel" id="p-ver">
@@ -220,7 +221,7 @@ body.gated.nlview .tabs{display:none}
 </section>
  <section class="panel" id="p-labs">
    <h2>المعامل التفاعلية</h2>
-   <p class="note">معامل تشغيل حقيقية: تعمل بيدك وتشوف النتيجة على طول.</p>
+   <p class="note" id="labsIntro"></p>
    <div id="labsBox"></div>
  </section>
 </main>
@@ -2375,12 +2376,15 @@ async function aSendCodeAgain(){const em=aEmail;aMsg('');try{const j=await aPost
 $('#aBack').onclick=()=>{aEmail='';clearInterval(aTimer);aMsg(null);aPaint()};$('#aOut').onclick=aOut;
 $('#acctBtn').onclick=()=>{location.hash='#acct'};
 $('#aEm').addEventListener('keydown',e=>{if(e.key=='Enter')aSendCode()});$('#aCode').addEventListener('keydown',e=>{if(e.key=='Enter')aVerify()});
-function gateApply(){const pub=/^#(v=|ver|netlab)/.test(location.hash);document.body.classList.toggle('gated',!SES);document.body.classList.toggle('pubver',!SES&&pub);if(!SES&&!pub){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id=='p-acct'))}$('#acctBtn').style.display=SES?'':'none';$('#gateGo').textContent=L=='ar'?'دخول إلى يقظ':'Sign in to Yaqez'}
+function gateApply(){const pub=/^#(v=|ver|netlab|labs)/.test(location.hash);document.body.classList.toggle('gated',!SES);document.body.classList.toggle('pubver',!SES&&pub);if(!SES&&!pub){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id=='p-acct'))}$('#acctBtn').style.display=SES?'':'none';$('#gateGo').textContent=L=='ar'?'دخول إلى يقظ':'Sign in to Yaqez'}
 $('#gateGo').onclick=()=>{location.hash='#acct';gateApply()};document.querySelector('.tabs [data-p=ver]').addEventListener('click',()=>{setTimeout(()=>{if(!SES){if(location.hash!=='#ver')location.hash='#ver';gateApply()}},0)});
 addEventListener('hashchange',gateApply);$('#lang').addEventListener('click',()=>setTimeout(gateApply,0));
 aPaint();gateApply();$('#lang').addEventListener('click',()=>setTimeout(aPaint,0));if(SES)syncPull();
 function setCertPh(){$('#cname').placeholder=L=='ar'?'اسمك بالعربي (للشهادة العربية)':'Your name in Arabic (for the Arabic certificate)';$('#cnameEn').placeholder=L=='ar'?'اسمك بالإنجليزي (للشهادة الإنجليزية)':'Your name in English (for the English certificate)'}
 setCertPh();$('#lang').addEventListener('click',()=>setTimeout(setCertPh,0));
+(function(){var a=document.getElementById('aLabs');if(!a)return;
+function paint(){var lg='ar';try{lg=localStorage.getItem('yaqez_lang')||'ar'}catch(e){}a.textContent=lg==='ar'?'المعامل التفاعلية مفتوحة من غير تسجيل':'Interactive labs are open without signing in'}
+paint();$('#lang').addEventListener('click',()=>setTimeout(paint,0))})();
 function hashTab(){let h=location.hash.replace('#','');if(h=='howto')h='how';if(h.indexOf('netlab')===0)h='netlab';if(['link','msg','send','quiz','pw','tips','prog','ver','how','acct','tools','netlab','labs','games'].includes(h)){const b=document.querySelector('.tabs button[data-p="'+h+'"]');if(b)b.click();else{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected','false'));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id=='p-'+h))}}}
 addEventListener('hashchange',hashTab);hashTab();
 (function(){
@@ -4295,6 +4299,9 @@ window.__t2.TOOLS.push(
 function L(){try{return localStorage.getItem('yaqez_lang')||'ar'}catch(e){return 'ar'}}
 function S(a,b){return L()==='ar'?a:b}
 function shell(t,d,id){var b=box();b.textContent='';
+var bk=E('button',S('رجوع للمعامل','Back to labs'),'btn');bk.type='button';bk.id='tBack';bk.className='btn t2Back';
+bk.style.cssText='margin:0 0 12px';bk.onclick=function(){if(window.__labsTab)window.__labsTab();else render(true)};
+b.appendChild(bk);
 b.appendChild(E('h3',S(t[0],t[1])));
 b.appendChild(E('p',S(d[0],d[1]),'note'));
 var hud=E('div');hud.id=id+'Hud';hud.style.cssText='display:flex;gap:16px;flex-wrap:wrap;font-weight:800;margin:8px 0;font-size:15px';b.appendChild(hud);
@@ -4755,6 +4762,7 @@ window.__BATCHA=['kbub','kshield','kdoor','ksafe','kgate','klock','a2fa','aphish
 function L2(){try{return localStorage.getItem('yaqez_lang')||'ar'}catch(e){return 'ar'}}
 function S(a,b){return L2()==='ar'?a:b}
 var IDS=['labnet','labpw','labfw','labir'];
+var COURSE_URL='https://www.sarmad.qd.je/learn#course-tsnet';
 var COLORS=['#2f7d4f','#c8442b','#3a6ea5','#b8860b'];
 var TINTS=['#e2efe6','#f7e2da','#e2eaf4','#f7edd2'];
 function tools(){return window.__t2.TOOLS||[]}
@@ -4782,20 +4790,33 @@ function card(t,i){
 }
 function render(force){
   var box=document.getElementById('labsBox');if(!box)return;
-  if(!force&&box.querySelector('.t2Back'))return;
+  if(!force&&(box.querySelector('.t2Back')||box.querySelector('#labsGrid')))return;
   var list=IDS.map(function(id){return tools().filter(function(t){return t.id===id})[0]}).filter(Boolean);
   if(!list.length){setTimeout(function(){render(true)},300);return}
+  var intro=document.getElementById('labsIntro');
+  if(intro)intro.textContent=S('في نوعين من المعامل: اللي تحت مفتوحة وبتشتغل على طول، ومعامل دورة الشبكات بتتفتح بكود من الدرس.','Two kinds of labs: the ones below are open and start right away, and the networking course labs open with a code from the lesson.');
   box.textContent='';
   var grid=document.createElement('div');grid.id='labsGrid';
   grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%';
   list.forEach(function(t,i){grid.appendChild(card(t,i))});
   box.appendChild(grid);
+
+  var cc=document.createElement('div');cc.id='labsCourse';
+  cc.style.cssText='margin:18px 0 0;padding:16px;border-radius:20px;border:2px solid var(--line);background:#fdfbf6';
+  cc.appendChild(E('h3',S('معامل الدورة','Course labs'),null,'margin:0 0 6px;font-size:17px'));
+  cc.appendChild(E('p',S('معامل دورة الشبكات بتتفتح من خطوة المعمل جوه الدرس. الكود 8 حروف، بيطلع من صفحة الدرس، وصالح 15 دقيقة وبيشتغل مرة واحدة. مفيش كود؟ افتح الدرس من صفحة الدورة.','The networking course labs open from the lab step inside the lesson. The code is eight characters, comes from the lesson page, lasts 15 minutes and works once. No code? Open the lesson from the course page.'),'note','margin:0 0 12px;font-size:13px;line-height:1.7'));
+  var a=document.createElement('a');
+  a.textContent=S('افتح دورة الشبكات','Open the networking course');
+  a.href=COURSE_URL; a.target='_blank'; a.rel='noopener noreferrer';
+  a.className='btn'; a.style.cssText='display:inline-block;text-decoration:none;text-align:center;font-weight:800';
+  cc.appendChild(a);
+  box.appendChild(cc);
 }
 var tb=document.querySelector('.tabs button[data-p="labs"]');
 if(tb)tb.addEventListener('click',function(){render(true)});
 addEventListener('hashchange',function(){if(/#labs$/.test(location.hash))render(true)});
 document.addEventListener('click',function(e){var t=e.target;while(t&&t!==document){if(t.matches&&t.matches('.tabs button[data-p="labs"]')){render(true);return}t=t.parentNode}},true);
-setInterval(function(){var pn=document.getElementById('p-labs');if(pn&&pn.classList.contains('on')){var g=document.getElementById('labsGrid');if(!g||!g.children.length)render(true)}},1200);
+setInterval(function(){var pn=document.getElementById('p-labs');if(pn&&pn.classList.contains('on')){var b=document.getElementById('labsBox');if(b&&b.querySelector('.t2Back'))return;var g=document.getElementById('labsGrid');if(!g||!g.children.length)render(true)}},1200);
 window.__labsTab=function(){render(true)};
 setTimeout(function(){try{render()}catch(e){}},0);
 addEventListener('load',function(){try{render()}catch(e){}});
@@ -10144,8 +10165,8 @@ window.__t2.menu();
    Payload: window.NETLAB_PAYLOAD or window.NETLAB_PAYLOAD_URL (JSON, same shape as netlab-payload.json). */
 (function () {
   var WORKER = 'https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
-  var LANG = (navigator.language || 'ar').slice(0, 2) === 'en' ? 'en' : 'ar';
-  function langNow() { LANG = ((localStorage.getItem('yaqez_lang') || navigator.language || 'ar')).slice(0, 2) === 'en' ? 'en' : 'ar'; }
+  var LANG = ((localStorage.getItem('yaqez_lang') || 'ar')).slice(0, 2) === 'en' ? 'en' : 'ar';
+  function langNow() { LANG = ((localStorage.getItem('yaqez_lang') || 'ar')).slice(0, 2) === 'en' ? 'en' : 'ar'; }
   var P = null, ST = {};
   var CSS = '.nl{--c:var(--card,#141c2f);--f:var(--fg,#e8eefc);--a:var(--accent,#34c3ff);color:var(--f);background:var(--bg,#0b1220);padding:16px;max-width:860px;margin:0 auto;line-height:1.7;font-family:system-ui,sans-serif}' +
     '.nl h2{font-size:22px;margin:0 0 4px}.nl .sub{color:#93a4c4;font-size:14px;margin:0 0 14px}' +
@@ -10165,7 +10186,7 @@ window.__t2.menu();
   function root() {
     var r = document.getElementById('netlab-root');
     if (!r) { r = document.createElement('div'); r.id = 'netlab-root'; document.body.appendChild(r); }
-    r.className = 'nl'; return r;
+    r.className = 'nl'; r.setAttribute('dir', LANG === 'en' ? 'ltr' : 'rtl'); return r;
   }
   function inject() {
     if (document.getElementById('nl-css')) return;
@@ -10174,7 +10195,23 @@ window.__t2.menu();
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function lock(msg, sub) {
     langNow();
-    root().innerHTML = '<div class="lock"><h2>' + esc(msg) + '</h2><p class="sub">' + esc(sub || '') + '</p></div>';
+    var ar = LANG === 'ar';
+    var h = '<div class="lock"><h2>' + esc(msg) + '</h2><p class="sub">' + esc(sub || '') + '</p>';
+    h += '<div class="card" style="text-align:start;max-width:520px;margin:18px auto 0">';
+    h += '<h3 style="margin:0 0 6px;font-size:17px">' + (ar ? 'المعامل بتتفتح من الدرس' : 'Labs open from the lesson') + '</h3>';
+    h += '<p class="sub" style="margin:0 0 10px">' + (ar
+      ? 'معامل دورة الشبكات بتتفتح من خطوة المعمل جوه الدرس: بتاخد كود 8 حروف من صفحة الدرس، الكود صالح 15 دقيقة وبيشتغل مرة واحدة. مفيش كود؟ افتح الدرس من صفحة الدورة.'
+      : 'The networking course labs open from the lab step inside the lesson: you take an eight-character code from the lesson page, it lasts 15 minutes and works once. No code? Open the lesson from the course page.') + '</p>';
+    h += '<a href="https://www.sarmad.qd.je/learn#course-tsnet" style="display:inline-block;padding:10px 16px;border-radius:12px;background:#c8442b;color:#fff;text-decoration:none;font-weight:800">' + (ar ? 'افتح دورة الشبكات' : 'Open the networking course') + '</a>';
+    h += '</div>';
+    h += '<div class="card" style="text-align:start;max-width:520px;margin:12px auto 0">';
+    h += '<h3 style="margin:0 0 6px;font-size:17px">' + (ar ? 'مش محتاج كود للمعامل دي' : 'These labs need no code') + '</h3>';
+    h += '<p class="sub" style="margin:0 0 10px">' + (ar
+      ? 'أربع معامل مفتوحة بتشتغل على طول: الشبكة المنزلية، كلمات السر، الجدار الناري، ومعمل الحادثة.'
+      : 'Four open labs start right away: home network, passwords, firewall, and the incident lab.') + '</p>';
+    h += '<a href="#labs" style="display:inline-block;padding:10px 16px;border-radius:12px;border:2px solid #c8442b;color:#c8442b;text-decoration:none;font-weight:800">' + (ar ? 'افتح المعامل المفتوحة' : 'Open the free labs') + '</a>';
+    h += '</div></div>';
+    root().innerHTML = h;
   }
   function mount(payload) {
     langNow();
@@ -10359,7 +10396,7 @@ window.__t2.menu();
 })();
 </script>
 <script>
-(function(){function nlview(){document.body.classList.toggle('nlview',/netlab=/.test(location.hash))}
+(function(){function nlview(){document.body.classList.toggle('nlview',/netlab/.test(location.hash))}
 function nlglue(){nlview();if(!/netlab=/.test(location.hash))return;var r=document.getElementById('netlab-root');if(r&&!r.children.length){location.reload()}}
 addEventListener('hashchange',nlglue);nlview();})();
 </script>
@@ -10557,7 +10594,7 @@ function render(token,lab,exp){
         results.forEach(function(x){
           if(x&&x.ok)right++;
           var card=r.querySelector('[data-task="'+x.taskId+'"]');
-          if(card){var fb=document.createElement('p');fb.className='err '+(x.ok?'ok':'bad');fb.textContent=(x.ok?'✔ ':'✘ ')+BX(x.why);card.appendChild(fb)}
+          if(card){var fb=document.createElement('p');fb.className='err '+(x.ok?'ok':'bad');fb.textContent=(x.ok?'✔ ':'✘ ')+(BX(x.why)||(x.ok?S('صح','Correct'):S('مش صح','Not right')));card.appendChild(fb)}
         });
         res.className='err ok';
         res.textContent=LANG==='ar'?('النتيجة: '+right+' من '+tasks.length):('Score: '+right+' / '+tasks.length);
