@@ -10466,6 +10466,11 @@ var WORKER='https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
 var params=new URLSearchParams(location.search||'');
 var labId=params.get('lab');
 if(!labId)return;
+/* A lesson can hand the code over in the link: ?lab=<id>&code=<8 chars>. */
+var codeIn=(params.get('code')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+if(params.has('code')){
+  try{var uu=new URL(location.href);uu.searchParams.delete('code');history.replaceState(null,'',uu.pathname+uu.search+uu.hash)}catch(e){}
+}
 var LANG='ar';
 try{LANG=(localStorage.getItem('yaqez_lang')||'ar');}catch(e){}
 function S(a,b){return LANG==='ar'?a:b}
@@ -10497,7 +10502,11 @@ var COURSE='https://www.sarmad.qd.je/learn#course-tsnet';
 function refuse(title,sub){
   css();var r=root();
   r.innerHTML='<div class="in">'+mark()+'<h2>'+esc(title)+'</h2><p class="sub">'+esc(sub)+'</p>'+
-    '<div class="card" style="text-align:center"><a href="'+COURSE+'">'+esc(S('افتح صفحة الدورة','Open the course page'))+'</a></div></div>';
+    '<div class="card" style="text-align:center"><a href="'+COURSE+'">'+esc(S('افتح صفحة الدورة','Open the course page'))+'</a></div>'+
+    '<div class="card"><button id="tslab-retry">'+esc(S('جرّب كود تاني','Try another code'))+'</button>'+
+    '<p class="sub" style="font-size:12px;margin:8px 0 0">'+esc(S('الكود بيشتغل مرة واحدة. لو الكود جديد، امسحه واكتبه تاني.','A code works once. If the code is new, clear it and type it again.'))+'</p></div></div>';
+  var rt=document.getElementById('tslab-retry');
+  if(rt)rt.onclick=function(){gate()};
 }
 function neutral(){refuse(S('المعمل ده بيتفتح من صفحة الدورة','This lab opens from the course page'),S('الكود بيطلع من خطوة المعمل في الدرس، وصالح لمدة قصيرة ولمرة واحدة.','The code comes from the lab step in the lesson, and it is short-lived and single-use.'))}
 
@@ -10509,6 +10518,7 @@ function gate(){
     '<div class="card"><input id="tslab-code" maxlength="9" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX" dir="ltr"><button id="tslab-go">'+esc(S('افتح المعمل','Open the lab'))+'</button><p class="err" id="tslab-err"></p></div>'+
     '<p class="sub" style="font-size:12px">'+esc(S('مفيش كود؟ افتح الدرس من صفحة الدورة.','No code? Open the lesson from the course page.'))+'</p></div>';
   var inp=document.getElementById('tslab-code'),btn=document.getElementById('tslab-go'),err=document.getElementById('tslab-err');
+  if(codeIn.length===8){inp.value=codeIn.slice(0,4)+'-'+codeIn.slice(4);btn.focus();codeIn=''}
   inp.addEventListener('input',function(){
     var raw=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
     inp.value=raw.length>4?raw.slice(0,4)+'-'+raw.slice(4):raw;
