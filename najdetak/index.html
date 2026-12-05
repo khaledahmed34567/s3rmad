@@ -216,6 +216,7 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:26px 16px 8px
     <p class="small">المريض بيديك كود أو يبعتلك QR. الكود صالح مرة واحدة و١٠ دقايق.</p>
     <input class="inp code" id="qcode" inputmode="numeric" maxlength="24" dir="ltr" placeholder="الكود">
     <button class="btn" id="gopen" style="margin-top:12px" type="button">افتح الملف</button>
+    <button class="btn ghost" id="gpaste" style="margin-top:8px" type="button">الصق الكود من الحافظة</button>
     <button class="btn ghost" id="goscan" style="margin-top:8px" type="button">امسح QR بالكاميرا</button>
     <div id="scanbox" class="hide" style="margin-top:10px">
       <video id="scanvid" playsinline muted style="width:100%;border-radius:14px;background:#1c1414;display:block;aspect-ratio:4/3;object-fit:cover"></video>
@@ -10517,7 +10518,14 @@ $('saveprof').onclick=function(){
 document.querySelectorAll('#tabs button').forEach(function(b){
   b.onclick=function(){var v=b.getAttribute('data-v');if(v==='profile')fillProfile();show(v)};
 });
-$('gopen').onclick=function(){openCode(nd($('qcode').value).trim())};
+function codeFrom(v){var t=nd(v).trim(),m=/[?&#]c=([A-Za-z0-9_\-]{4,64})/.exec(t);return m?m[1]:t}
+$('gopen').onclick=function(){var c=codeFrom($('qcode').value);$('qcode').value=c;openCode(c)};
+$('qcode').addEventListener('input',function(){if(/[?&#]c=/.test(this.value)){var c=codeFrom(this.value);this.value=c}});
+$('qcode').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('gopen').click()}});
+if($('gpaste')){$('gpaste').onclick=function(){
+  if(!(navigator.clipboard&&navigator.clipboard.readText)){toastN('الصق الكود بإيدك في الخانة');$('qcode').focus();return}
+  navigator.clipboard.readText().then(function(t){var c=codeFrom(t);if(!c){toastN('الحافظة فاضية');return}$('qcode').value=c;toastN('اتلصق الكود')},function(){toastN('مش قادر أقرا الحافظة. الصقه بإيدك.');$('qcode').focus()})
+}}
 $('goscan').onclick=scanStart;$('scanstop').onclick=scanStop;$('scanfile').onchange=function(){scanFile(this.files[0]);this.value=''};
 $('chk_go').onclick=doCheck;
 try{var qs=new URLSearchParams(location.search),qr_=qs.get('rid'),qc_=qs.get('code');if(qr_&&qc_){$('chk_rid').value=qr_;$('chk_code').value=vcFmt(qc_)}}catch(e){}
