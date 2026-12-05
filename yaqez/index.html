@@ -8364,6 +8364,153 @@ var RH_K={id:'krhythm',n:['إيقاع الأوضة','The room beat'],d:['اسم�
 });
 })();
 
+/* New mechanic: card battle. A hand of defences against a queue of attacks, with a deck that reshuffles. */
+(function(){
+var G=window.__GE;if(!G)return;
+function S(a,b){return G.S(a,b)}
+function E(tag,txt,cls,css){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(css)e.style.cssText=css;return e}
+
+var CARDS={
+  upd:{n:['تحديث','Update'],c:'#2f7d4f'},
+  tfa:{n:['تحقق بخطوتين','Two-step'],c:'#7a5c2e'},
+  bk:{n:['نسخة احتياطية','Backup'],c:'#c8442b'},
+  fw:{n:['جدار ناري','Firewall'],c:'#1a1a1a'}
+};
+var ATK={
+  virus:{n:['فيروس','A virus'],by:'upd'},
+  steal:{n:['سرقة حساب','Account theft'],by:'tfa'},
+  ransom:{n:['فدية','Ransomware'],by:'bk'},
+  spy:{n:['تجسس','Spyware'],by:'fw'}
+};
+
+G.cardGame=function(cfg){
+  var sh=G.shell(cfg);
+  sh.area.style.height='auto';sh.area.style.minHeight='450px';
+  var st={run:false,score:0,lives:3,hand:[],deck:[],discard:[],queue:[],turn:0,drawn:0};
+
+  var wrap=E('div',null,null,'position:relative;display:flex;flex-direction:column;gap:8px;padding:10px;box-sizing:border-box;width:100%');
+  sh.area.appendChild(wrap);
+  var atkBox=E('div',null,null,'display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border-radius:16px;border:2px solid rgba(200,68,43,0.5);background:#fbe9e6;min-height:74px;justify-content:center');
+  var mid=E('p',null,'note','margin:0;text-align:center;min-height:16px;font-size:12px;line-height:1.3');
+  var handRow=E('div',null,null,'display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%');
+  var foot=E('p',null,'note','margin:0;text-align:center;font-size:11.5px;color:#6b6555');
+  wrap.appendChild(atkBox);wrap.appendChild(mid);wrap.appendChild(handRow);wrap.appendChild(foot);
+
+  function hud(){sh.setHud([S('النقط: ','Score: ')+st.score,S('قلوب: ','Lives: ')+st.lives,S('مستوى: ','Level: ')+sh.level,S('دور: ','Turn: ')+st.turn])}
+
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}
+    return a;
+  }
+
+  function draw(){
+    if(!st.deck.length){st.deck=shuffle(st.discard.slice());st.discard=[]}
+    return st.deck.length?st.deck.pop():null;
+  }
+
+  function fill(){
+    while(st.hand.length<4){
+      var c=draw();if(!c)break;
+      st.hand.push(c);st.drawn++;
+    }
+  }
+
+  function renderAtk(){
+    atkBox.textContent='';
+    if(!st.queue.length){atkBox.appendChild(E('div',S('مفيش هجوم.','No attack.'),null,'font-weight:800;font-size:13px;color:#6b6555'));return}
+    var a=st.queue[0];
+    atkBox.appendChild(E('div',S('هجوم: ','Attack: ')+S(ATK[a].n[0],ATK[a].n[1]),null,'font-weight:800;font-size:14px;color:#c8442b'));
+    atkBox.appendChild(E('div',S('محتاج: ','Needs: ')+S(CARDS[ATK[a].by].n[0],CARDS[ATK[a].by].n[1]),null,'font-size:11.5px;font-weight:700;color:#6b6555'));
+  }
+
+  function renderHand(){
+    handRow.textContent='';
+    st.hand.forEach(function(c,i){
+      var b=E('button',null,null,'padding:10px 8px;border-radius:14px;border:2px solid '+CARDS[c].c+';background:#fff;font:inherit;font-weight:800;font-size:12.5px;line-height:1.3;color:#1a1a1a;cursor:pointer;min-height:56px');
+      b.type='button';b.setAttribute('data-card',String(i));b.textContent=S(CARDS[c].n[0],CARDS[c].n[1]);
+      b.onclick=function(){play(i)};
+      handRow.appendChild(b);
+    });
+    if(!st.hand.length)handRow.appendChild(E('div',S('إيدك فاضية.','Your hand is empty.'),'note',''));
+    foot.textContent=S('في الإيد: ','In hand: ')+st.hand.length+S(' | في السحب: ',' | in deck: ')+st.deck.length+S(' | اترمي: ',' | discarded: ')+st.discard.length;
+  }
+
+  function play(i){
+    if(!st.run||!st.queue.length)return;
+    var c=st.hand[i];if(!c)return;
+    var a=st.queue[0];
+    st.hand.splice(i,1);st.turn++;
+    if(CARDS[c]&&ATK[a].by===c){
+      st.queue.shift();st.score+=10;st.discard.push(c);
+      mid.textContent=S('صدّيت الهجوم.','You blocked it.');
+    }else{
+      st.discard.push(c);st.lives--;st.score=Math.max(0,st.score-3);
+      mid.textContent=S('الكارت مش بتاع الهجوم ده.','That card does not answer this attack.');
+    }
+    hud();
+    if(st.lives<=0){st.run=false;sh.finish(st.score,0,function(){start(sh.level)});return}
+    if(!st.queue.length){
+      st.run=false;
+      mid.textContent=S('خلصت كل الهجمات.','You survived every attack.');
+      sh.finish(st.score,G.starFor(0.5+0.5*Math.min(1,st.lives/3)),function(a2){start(a2==='next'?sh.level+1:sh.level)});
+      return;
+    }
+    fill();renderAtk();renderHand();
+  }
+
+  function start(lv){
+    var maxLv=(cfg.levels&&cfg.levels.length)||8;
+    sh.level=Math.max(1,Math.min(maxLv,lv));
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    var L=cfg.levels[sh.level-1];
+    st.run=false;st.score=0;st.lives=3;st.turn=0;st.drawn=0;
+    st.deck=shuffle(L.deck.slice());st.discard=[];st.hand=[];st.queue=L.queue.slice();
+    sh.drawStrip(sh.level,start);
+    fill();
+    renderAtk();renderHand();
+    mid.textContent=S('اختار الكارت اللي يرد على الهجوم.','Pick the card that answers the attack.');
+    hud();
+    st.run=true;
+  }
+
+  sh.start=start;
+  window['__g_'+cfg.id]={st:st,start:start,shell:sh,play:play};
+  sh.drawStrip(1,start);start(1);
+};
+
+function deck(n){var d=[];for(var k in n){for(var i=0;i<n[k];i++)d.push(k)}return d}
+
+var CB_A={id:'acards',n:['معركة الحماية','The defence battle'],d:['هجمات بتيجي عليك، وإنت بترد بكارت. اختار الصح.','Attacks come at you and you answer with a card. Pick the right one.'],
+ palette:['#f7edd2','#f2e6c8'],
+ levels:[
+  {deck:deck({upd:3,tfa:2,bk:2,fw:2}),queue:['virus','steal','ransom','spy']},
+  {deck:deck({upd:3,tfa:3,bk:2,fw:2}),queue:['virus','steal','spy','ransom','virus']},
+  {deck:deck({upd:3,tfa:3,bk:3,fw:2}),queue:['steal','virus','spy','ransom','steal']},
+  {deck:deck({upd:4,tfa:3,bk:3,fw:2}),queue:['virus','spy','steal','ransom','virus','spy']},
+  {deck:deck({upd:4,tfa:4,bk:3,fw:3}),queue:['ransom','steal','virus','spy','ransom','steal']},
+  {deck:deck({upd:4,tfa:4,bk:4,fw:3}),queue:['spy','virus','steal','ransom','spy','virus','steal']},
+  {deck:deck({upd:5,tfa:4,bk:4,fw:4}),queue:['virus','ransom','steal','spy','virus','ransom','spy']},
+  {deck:deck({upd:5,tfa:5,bk:5,fw:4}),queue:['steal','virus','spy','ransom','steal','virus','spy','ransom']}
+ ]};
+
+var CB_K={id:'kcards',n:['كروت الحماية','The protection cards'],d:['كل هجوم ليه كارت. اختار الكارت الصح.','Every attack has a card. Pick the right one.'],
+ palette:['#e6f2e8','#d8ecdc'],
+ levels:[
+  {deck:deck({upd:3,tfa:2,bk:2,fw:2}),queue:['virus','steal','spy']},
+  {deck:deck({upd:3,tfa:2,bk:2,fw:2}),queue:['virus','steal','spy','virus']},
+  {deck:deck({upd:3,tfa:3,bk:2,fw:2}),queue:['steal','virus','ransom','spy']},
+  {deck:deck({upd:3,tfa:3,bk:3,fw:2}),queue:['virus','spy','steal','ransom','virus']},
+  {deck:deck({upd:4,tfa:3,bk:3,fw:3}),queue:['ransom','steal','virus','spy','steal']},
+  {deck:deck({upd:4,tfa:4,bk:3,fw:3}),queue:['spy','virus','ransom','steal','virus','spy']},
+  {deck:deck({upd:4,tfa:4,bk:4,fw:4}),queue:['virus','steal','spy','ransom','virus','steal']},
+  {deck:deck({upd:5,tfa:4,bk:4,fw:4}),queue:['steal','virus','spy','ransom','steal','virus']}
+ ]};
+
+[CB_A,CB_K].forEach(function(c){
+  window.__t2.TOOLS.push({id:c.id,n:{ar:c.n[0],en:c.n[1]},d:{ar:c.d[0],en:c.d[1]},f:function(){G.cardGame(c)}});
+});
+})();
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -9510,8 +9657,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar','atype','aroom','kroom','abudget','kbudget','awire','kwire','apacket','kpacket','adefend','arhythm'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2','ktimebar','ktype','awire','kwire','apacket','kpacket','kdefend2','krhythm'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar','atype','aroom','kroom','abudget','kbudget','awire','kwire','apacket','kpacket','adefend','arhythm','acards'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2','ktimebar','ktype','awire','kwire','apacket','kpacket','kdefend2','krhythm','kcards'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
