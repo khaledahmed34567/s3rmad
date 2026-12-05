@@ -14564,7 +14564,7 @@ html[data-theme="dark"] .xlab-note{color:#9CA3AF}
         out.querySelector('[data-xl="code"]').textContent = c;
         out.setAttribute("data-code", c);
         var go = out.querySelector(".xlab-go");
-        var url = YQ + '?lab=' + encodeURIComponent(labId);
+        var url = YQ + encodeURIComponent(labId);
         go.setAttribute("href", url);
         var w = null; try { w = window.open(url, "_blank", "noopener"); } catch (e) {}
         if (!w) go.hidden = false;
