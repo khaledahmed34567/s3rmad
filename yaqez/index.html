@@ -6037,6 +6037,387 @@ window.__BATCHM=D.map(function(c){return c.id});
 })();
 
 
+/* New mechanic: drag-and-place. Drag each chip out of the tray into the bin it belongs to. */
+(function(){
+var G=window.__GE;
+function S(a,b){return G.S(a,b)}
+function rnd(n){return Math.floor(Math.random()*n)}
+
+G.sortGame=function(cfg){
+  var sh=G.shell(cfg);
+  try{if(cfg.palette&&cfg.palette.length>=2)sh.area.style.background='linear-gradient(180deg,'+cfg.palette[0]+','+cfg.palette[1]+')'}catch(e){}
+  var st={run:false,score:0,level:1,items:[],bins:[],tries:0,maxTries:0,sel:null,mistakes:0,placed:0};
+
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:absolute;inset:8px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center';
+  sh.area.appendChild(wrap);
+
+  var binsRow=document.createElement('div');
+  binsRow.style.cssText='display:flex;gap:8px;width:100%;max-width:520px;align-items:stretch';
+  wrap.appendChild(binsRow);
+
+  var tray=document.createElement('div');
+  tray.style.cssText='display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;max-width:520px;min-height:44px';
+  wrap.appendChild(tray);
+
+  function hud(){sh.setHud([S('اتحط: ','Placed: ')+st.placed+S(' من ',' of ')+st.items.length,
+    S('محاولات: ','Tries: ')+st.tries,S('مستوى: ','Level: ')+sh.level])}
+
+  function chipStyle(){
+    return 'font:inherit;font-size:12.5px;font-weight:800;line-height:1.35;padding:6px 10px;border-radius:12px;'+
+      'border:1.5px solid rgba(26,26,26,0.16);background:#fdfbf6;color:#1a1a1a;cursor:grab;max-width:100%;text-align:center'
+  }
+
+  function render(){
+    binsRow.textContent='';
+    st.bins.forEach(function(bn,bi){
+      var d=document.createElement('div');
+      d.setAttribute('data-bin',bi);
+      d.style.cssText='flex:1;min-width:0;border:2px dashed '+(st.sel!==null?'#c8442b':'rgba(26,26,26,0.22)')+';border-radius:14px;'+
+        'background:rgba(255,255,255,0.55);padding:6px;display:flex;flex-direction:column;gap:4px;min-height:96px';
+      var h=document.createElement('div');
+      h.style.cssText='font-size:12.5px;font-weight:800;color:#1a1a1a;text-align:center;opacity:0.85';
+      h.textContent=bn.n;
+      d.appendChild(h);
+      st.items.forEach(function(it,i){
+        if(!it.placed||it.bin!==bi)return;
+        var p=document.createElement('div');
+        p.style.cssText='font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:9px;background:#dfe9d8;color:#1a1a1a;border:1px solid #7fa07a;text-align:center';
+        p.textContent=it.t;p.setAttribute('data-in',i);
+        d.appendChild(p);
+      });
+      binsRow.appendChild(d);
+    });
+    tray.textContent='';
+    st.items.forEach(function(it,i){
+      if(it.placed)return;
+      var b=document.createElement('button');
+      b.type='button';b.setAttribute('data-item',i);
+      b.style.cssText=chipStyle()+(st.sel===i?';border-color:#c8442b;background:#f7e2dc':'');
+      b.textContent=it.t;
+      tray.appendChild(b);
+    });
+  }
+
+  var drag=null,ghost=null;
+  function ghostAt(x,y){if(!ghost)return;ghost.style.left=x+'px';ghost.style.top=y+'px'}
+  function binAt(x,y){
+    var el=document.elementFromPoint(x,y);
+    if(!el||!el.closest)return null;
+    var b=el.closest('[data-bin]');
+    return b?+b.getAttribute('data-bin'):null;
+  }
+  function killGhost(){if(ghost&&ghost.parentNode)ghost.parentNode.removeChild(ghost);ghost=null}
+
+  function place(i,bi){
+    if(!st.run)return false;
+    var it=st.items[i];
+    if(!it||it.placed)return false;
+    if(it.bin===bi){
+      it.placed=true;st.placed++;st.score+=10;st.sel=null;
+      render();hud();
+      if(st.placed===st.items.length){st.run=false;win()}
+      return true;
+    }
+    st.mistakes++;st.tries--;st.sel=null;
+    render();hud();
+    if(st.tries<=0){st.run=false;lose()}
+    return false;
+  }
+
+  wrap.addEventListener('pointerdown',function(e){
+    if(!st.run)return;
+    var cb=e.target.closest&&e.target.closest('button[data-item]');
+    if(cb){
+      e.preventDefault();
+      var i=+cb.getAttribute('data-item');
+      drag={i:i,x0:e.clientX,y0:e.clientY,moved:false};
+      ghost=document.createElement('div');
+      ghost.textContent=st.items[i].t;
+      ghost.style.cssText=chipStyle()+';position:fixed;pointer-events:none;z-index:9999;opacity:0.95;box-shadow:0 6px 18px rgba(0,0,0,0.18);transform:translate(-50%,-50%)';
+      document.body.appendChild(ghost);
+      ghostAt(e.clientX,e.clientY);
+      return;
+    }
+    var bb=e.target.closest&&e.target.closest('[data-bin]');
+    if(bb&&st.sel!==null){
+      e.preventDefault();
+      place(st.sel,+bb.getAttribute('data-bin'));
+    }
+  });
+  window.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    if(Math.abs(e.clientX-drag.x0)>6||Math.abs(e.clientY-drag.y0)>6)drag.moved=true;
+    ghostAt(e.clientX,e.clientY);
+  });
+  window.addEventListener('pointerup',function(e){
+    if(!drag)return;
+    var d=drag;drag=null;
+    var bi=binAt(e.clientX,e.clientY);
+    killGhost();
+    if(bi!==null){place(d.i,bi);return}
+    st.sel=d.moved?null:d.i;
+    render();hud();
+  });
+
+  function build(){
+    var c=cfg.levels[sh.level-1];
+    var pool=cfg.pool.slice();
+    for(var i=pool.length-1;i>0;i--){var j=rnd(i+1);var t=pool[i];pool[i]=pool[j];pool[j]=t}
+    var want=Math.min(c.n,pool.length);
+    st.bins=cfg.bins.map(function(n2){return {n:n2}});
+    st.items=pool.slice(0,want).map(function(p){return {t:p.t,bin:p.b,placed:false}});
+    for(var bi2=0;bi2<st.bins.length;bi2++){
+      if(st.items.some(function(it){return it.bin===bi2}))continue;
+      var rep=null;
+      for(var q=0;q<pool.length;q++){if(pool[q].b===bi2&&!st.items.some(function(it){return it.t===pool[q].t})){rep=pool[q];break}}
+      if(rep&&st.items.length)st.items[rnd(st.items.length)]={t:rep.t,bin:rep.b,placed:false};
+    }
+    st.tries=Math.max(4,st.items.length*(cfg.tries||2));st.maxTries=st.tries;
+    st.placed=0;st.mistakes=0;st.sel=null;drag=null;killGhost();
+    render();hud();
+  }
+  function win(){
+    var par=st.items.length;
+    var stars=st.mistakes===0?3:st.mistakes<=Math.ceil(par/2)?2:1;
+    st.score+=3*st.tries;hud();
+    sh.finish(st.score,stars,function(a){start(a==='next'?sh.level+1:sh.level)});
+  }
+  function lose(){sh.finish(st.score,0,function(){start(sh.level)})}
+
+  function start(lv){
+    sh.level=Math.max(1,Math.min(5,lv));st.run=false;st.score=0;
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    sh.drawStrip(sh.level,start);
+    build();st.run=true;
+  }
+
+  sh.start=start;
+  window['__g_'+cfg.id]={st:st,start:start,place:place,binEl:function(b){return binsRow.children[b]},
+    chipEl:function(i){return tray.querySelector('button[data-item="'+i+'"]')},
+    tray:tray,binsRow:binsRow,shell:sh};
+  hud();sh.drawStrip(1,start);sh.b.appendChild(backBtn());start(1)
+};
+})();
+
+/* Batch N: drag-and-place sorting games. */
+(function(){
+var G=window.__GE;function S(a,b){return G.S(a,b)}
+function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.sortGame(cfg)}})}
+var KSEC=1,KFINE=0;
+var KIDS=[
+ {t:'صورتك',b:KSEC},{t:'رقم تليفونك',b:KSEC},{t:'عنوان بيتك',b:KSEC},{t:'كلمة السر',b:KSEC},{t:'رقم بطاقة بابا',b:KSEC},{t:'اسم مدرستك',b:KSEC},
+ {t:'لونك المفضل',b:KFINE},{t:'لعبتك المفضلة',b:KFINE},{t:'أكلة بتحبها',b:KFINE},{t:'اسمك الأول',b:KFINE},{t:'اسم صاحبك المفضل',b:KFINE},{t:'فصلك في المدرسة',b:KFINE}
+];
+var SAFE=0,ODD=1,SCAM=2;
+var GROWN=[
+ {t:'إشعار تحديث من المتجر',b:SAFE},{t:'صاحبك بيبعتلك لينك فيديو',b:SAFE},{t:'فاتورة من موقع الشركة الرسمي',b:SAFE},{t:'دعوة اجتماع من زميل شغل',b:SAFE},
+ {t:'لينك مختصر من رقم غريب',b:ODD},{t:'إيميل من مديرك بملف مش متوقع',b:ODD},{t:'رسالة فيها أخطاء إملائية كتير',b:ODD},
+ {t:'بنك: حسابك هيتقفل خلال ساعة',b:SCAM},{t:'كسبت جائزة من غير ما تشترك',b:SCAM},{t:'شركة توصيل عايزة رقم الكارت',b:SCAM},{t:'حد بيقولك ابعت كود التحقق',b:SCAM}
+];
+var D=[
+ {id:'ksort',n:['سر ولا عادي','Secret or fine'],
+  d:['اسحب كل حاجة من تحت وحطها في مكانها: خليها سر، ولا ينفع تقولها؟','Drag each one from the tray into the right bin: keep it secret, or fine to share?'],
+  palette:['#f7edd2','#f2e6c8'],bins:[S('ينفع تقوله','Fine to share'),S('خليه سري','Keep it secret')],pool:KIDS,tries:3,
+  levels:[{n:3},{n:4},{n:5},{n:6},{n:8}]},
+ {id:'asort',n:['صنّف الرسالة','Sort the message'],
+  d:['اسحب كل رسالة لمكانها الصح: آمنة، ولا مشبوهة، ولا احتيال؟','Drag each message to the right bin: safe, suspicious, or a scam?'],
+  palette:['#e6f2e8','#d8ecdc'],bins:[S('آمن','Safe'),S('مشبوه','Suspicious'),S('احتيال','Scam')],pool:GROWN,tries:2,
+  levels:[{n:3},{n:4},{n:4},{n:5},{n:6}]}
+];
+D.forEach(reg);
+window.__BATCHN=D.map(function(c){return c.id});
+})();
+
+
+/* New mechanic: choose-your-path. Every step is a situation with real branches; the wrong branch ends the run. */
+(function(){
+var G=window.__GE;
+function S(a,b){return G.S(a,b)}
+
+G.pathGame=function(cfg){
+  var sh=G.shell(cfg);
+  try{if(cfg.palette&&cfg.palette.length>=2)sh.area.style.background='linear-gradient(180deg,'+cfg.palette[0]+','+cfg.palette[1]+')'}catch(e){}
+  var st={run:false,score:0,level:1,node:'',steps:0,wrong:0,trail:[]};
+
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:absolute;inset:8px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center';
+  sh.area.appendChild(wrap);
+
+  var trail=document.createElement('div');
+  trail.style.cssText='display:flex;gap:5px;justify-content:center;height:10px';
+  wrap.appendChild(trail);
+
+  var card=document.createElement('div');
+  card.style.cssText='width:100%;max-width:460px;background:rgba(255,255,255,0.72);border:1.5px solid rgba(26,26,26,0.16);'+
+    'border-radius:16px;padding:12px 14px;font:inherit;font-size:14.5px;line-height:1.75;font-weight:700;color:#1a1a1a;text-align:right';
+  wrap.appendChild(card);
+
+  var opts=document.createElement('div');
+  opts.style.cssText='display:flex;flex-direction:column;gap:6px;width:100%;max-width:460px';
+  wrap.appendChild(opts);
+
+  function hud(){sh.setHud([S('خطوات: ','Steps: ')+st.steps,S('غلطات: ','Wrong: ')+st.wrong,S('مستوى: ','Level: ')+sh.level])}
+
+  function paintTrail(){
+    trail.textContent='';
+    st.trail.forEach(function(bad){
+      var d=document.createElement('div');
+      d.style.cssText='width:9px;height:9px;border-radius:50%;background:'+(bad?'#c8442b':'#7fa07a');
+      trail.appendChild(d);
+    });
+  }
+
+  function optBtn(text,primary){
+    var b=document.createElement('button');
+    b.type='button';
+    b.style.cssText='font:inherit;font-size:13.5px;font-weight:800;line-height:1.5;padding:9px 12px;border-radius:12px;cursor:pointer;'+
+      'text-align:right;width:100%;border:1.5px solid '+(primary?'#c8442b':'rgba(26,26,26,0.18)')+';'+
+      'background:'+(primary?'#c8442b':'#fdfbf6')+';color:'+(primary?'#ffffff':'#1a1a1a');
+    b.textContent=text;
+    return b;
+  }
+
+  function render(){
+    var L=cfg.levels[sh.level-1],n=L.nodes[st.node];
+    paintTrail();hud();
+    card.textContent=n.t;
+    opts.textContent='';
+    (n.opts||[]).forEach(function(o){
+      var b=optBtn(o.t,false);
+      b.onclick=function(){choose(o)};
+      opts.appendChild(b);
+    });
+  }
+
+  function choose(o){
+    if(!st.run)return;
+    st.steps++;st.trail.push(o.bad?1:0);
+    if(o.bad)st.wrong++;
+    var L=cfg.levels[sh.level-1],n2=L.nodes[o.to];
+    if(n2&&n2.end){st.node=o.to;end(!!n2.ok);return}
+    st.node=o.to;render();
+  }
+
+  function end(ok){
+    st.run=false;
+    var L=cfg.levels[sh.level-1],n=L.nodes[st.node];
+    card.textContent=n.t;
+    opts.textContent='';
+    hud();paintTrail();
+    var b=optBtn(ok?S('كمّل','Go on'):S('جرّب تاني','Try again'),true);
+    b.onclick=function(){
+      if(ok){
+        var stars=st.wrong===0?3:st.wrong===1?2:1;
+        st.score+=15*st.steps;
+        sh.finish(st.score,stars,function(a){start(a==='next'?sh.level+1:sh.level)});
+      }else{
+        start(sh.level);
+      }
+    };
+    opts.appendChild(b);
+  }
+
+  function start(lv){
+    sh.level=Math.max(1,Math.min(5,lv));st.run=false;st.score=0;st.steps=0;st.wrong=0;st.trail=[];
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    sh.drawStrip(sh.level,start);
+    st.node=cfg.levels[sh.level-1].start;
+    render();st.run=true;
+  }
+
+  sh.start=start;
+  window['__g_'+cfg.id]={st:st,start:start,cfg:cfg,choose:choose,optsEl:opts,cardEl:card,trailEl:trail,
+    cur:function(){return cfg.levels[st.level-1].nodes[st.node]},shell:sh};
+  hud();sh.drawStrip(1,start);sh.b.appendChild(backBtn());start(1)
+};
+})();
+
+/* Batch O: choose-your-path games. */
+(function(){
+var G=window.__GE;function S(a,b){return G.S(a,b)}
+function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.pathGame(cfg)}})}
+var KL=[
+ {start:'a',nodes:{
+  a:{t:'واحد غريب في اللعبة بيقولك: أنا صاحبك من المدرسة، قولي اسمك الكامل وعندك كام سنة.',opts:[{t:'مردش عليه وأقول لبابا أو ماما',to:'b'},{t:'أقوله اسمي وسني',to:'x1',bad:1}]},
+  b:{t:'عملت صح. الغريب زعل وقال: طيب ابعتلي صورة وشك بس.',opts:[{t:'أقفل الشات وأعمله بلوك',to:'c'},{t:'أبعت الصورة',to:'x2',bad:1}]},
+  x1:{t:'الغريب عرف اسمك وسنك، وبقى يسأل كل يوم عن مدرستك. ده مش صح خالص.',end:1},
+  x2:{t:'الصورة راحت لواحد مش عارفه. أي صورة بتوصل لحد غريب ممكن تفضل معاه للأبد.',end:1},
+  c:{t:'الشات اتقفل. ولو حد ضايقك تاني، تقول لحد كبير تثق فيه على طول.',end:1,ok:1}}},
+ {start:'a',nodes:{
+  a:{t:'وصلتك رسالة من رقم غريب: مبروك كسبت تليفون جديد، افتح اللينك واكتب بياناتك.',opts:[{t:'أمسح الرسالة من غير ما أفتح اللينك',to:'b'},{t:'أفتح اللينك وأشوف',to:'x1',bad:1}]},
+  b:{t:'الرسالة اتمسحت. بعد شوية جات رسالة تانية من نفس الرقم: ليه مش بترد؟',opts:[{t:'أعمل بلوك للرقم وأقول لحد كبير',to:'c'},{t:'أرد وأقول مش مهتم',to:'x2',bad:1}]},
+  x1:{t:'اللينك فتح صفحة بتطلب اسمك وكلمة السر. لو كتبتهم، الحساب مش بتاعك لوحدك.',end:1},
+  x2:{t:'الرد معناه إن الرقم شغال، فهيفضلوا يبعتوا. متتكلمش مع رقم غريب.',end:1},
+  c:{t:'الرقم اتعمله بلوك. الرسالة اللي بتوعد بجايزة من غير ما تشترك مش بتيجي من حد صادق.',end:1,ok:1}}},
+ {start:'a',nodes:{
+  a:{t:'صاحبك بيقولك: ابعتلي كلمة سر حسابك، أنا هدخل ألعب بدالك شوية.',opts:[{t:'أقوله لأ ومبعتش حاجة',to:'b'},{t:'أبعتها، ده صاحبي',to:'x1',bad:1}]},
+  b:{t:'زعل شوية وقال: طيب قولي بس كود التحقق اللي جه على تليفونك.',opts:[{t:'أقوله لأ وأقول لبابا أو ماما',to:'c'},{t:'أقوله الكود',to:'x2',bad:1}]},
+  x1:{t:'كلمة السر مش سر لو عرفها حد تاني. وصاحبك نفسه ممكن يغلط أو حسابه يكون مسروق.',end:1},
+  x2:{t:'الكود ده مفتاح حسابك. اللي بيطلبه مش محتاج مساعدة، هو بيحاول يدخل.',end:1},
+  c:{t:'حتى صاحبك مبياخدش كلمة السر ولا الكود. لو محتاج مساعدة، حد كبير يساعد.',end:1,ok:1}}},
+ {start:'a',nodes:{
+  a:{t:'بتلعب أونلاين وواحد بيقولك: أنا بشتري لك شدات ببلاش، بس ادخل على اللينك واكتب حساب بابا.',opts:[{t:'أرفض وأكمل لعبي',to:'b'},{t:'أدخل اللينك',to:'x1',bad:1}]},
+  b:{t:'فضل يزن عليك ويقول: ده عرض لمرة واحدة بس.',opts:[{t:'أعمله بلوك وأقول لحد كبير',to:'c'},{t:'أديله حسابي بس من غير فلوس',to:'x2',bad:1}]},
+  x1:{t:'اللينك طلب منك حساب بابا. اللي بيوعد ببلاش عادة بياخد أغلى حاجة.',end:1},
+  x2:{t:'حسابك فيه بياناتك وممكن يكون فيه فلوس. أي حساب بتديه لحد غريب بيبقى مش بتاعك.',end:1},
+  c:{t:'قفلت الموضوع. أي حد بيوعدك بحاجة ببلاش مقابل حساب أو كود، ده مش صاحب.',end:1,ok:1}}},
+ {start:'a',nodes:{
+  a:{t:'واحد من اللعبة بيقولك: إحنا في نفس المدينة، تعالى نتقابل في المول وأنا هجيب معايا هدية.',opts:[{t:'أقوله لأ وأقول لبابا أو ماما',to:'b'},{t:'أروح أقابله لوحدي',to:'x1',bad:1}]},
+  b:{t:'أصرّ وقال: خلاص ابعتلي عنوان بيتك وأنا أجي أنا.',opts:[{t:'مبعتش العنوان',to:'c'},{t:'أبعت العنوان',to:'x2',bad:1}]},
+  x1:{t:'مقابلة حد من النت لوحدك خطر. مهما كان كلامه حلو، هو لسه واحد مش عارفه.',end:1},
+  x2:{t:'العنوان مش معلومة عادية. لو حد غريب عرفه، بقى يعرف مكانك.',end:1},
+  c:{t:'صح. وآخر حاجة: حد طلب منك صور أو أسرار تاني؟',opts:[{t:'لأ، وأنا عارف إني أقول لحد كبير لو حصل',to:'z'},{t:'أيوه بعت',to:'x3',bad:1}]},
+  x3:{t:'الصور والأسرار مش بترجع. قول لحد كبير على طول لو حصل حاجة زي كده.',end:1},
+  z:{t:'تمام. الطريق الآمن دايمًا: متديش حد بياناتك، وقول لحد كبير لو حسيت إن في حاجة غلط.',end:1,ok:1}}}
+];
+var AL=[
+ {start:'a',nodes:{
+  a:{t:'إيميل من البنك بيقول: حسابك هيتقفل خلال 24 ساعة، ادخل اللينك ده لتأكيد بياناتك.',opts:[{t:'أفتح تطبيق البنك الرسمي وأتأكد',to:'b'},{t:'أدخل اللينك بسرعة قبل ما يتقفل',to:'x1',bad:1}]},
+  b:{t:'مفيش أي إشعار في التطبيق، والإيميل جاي من عنوان غريب.',opts:[{t:'أبلّغ عن الإيميل وأمسحه',to:'c'},{t:'أرد على الإيميل وأسأل',to:'x2',bad:1}]},
+  x1:{t:'اللينك خدك لصفحة شكلها زي البنك بالظبط. البيانات اللي كتبتها راحت للحرامي.',end:1},
+  x2:{t:'الرد بيثبت إن الإيميل شغال، وبيفتح باب لمحاولات تانية.',end:1},
+  c:{t:'البنك عمره ما بيطلب تأكيد بياناتك من لينك في إيميل.',end:1,ok:1}}},
+ {start:'a',nodes:{
+  a:{t:'رسالة من رقم غريب بصورة صاحبك: ده رقمي الجديد، محتاج تحويل 500 جنيه حالاً.',opts:[{t:'أتصل بصاحبي على رقمه القديم',to:'b'},{t:'أحوّل الفلوس على طول',to:'x1',bad:1}]},
+  b:{t:'صاحبك بيقول إنه مبعتش حاجة، والرقم مش بتاعه.',opts:[{t:'أعمل بلوك وأبلّغ',to:'c'},{t:'أكلم الرقم الجديد وأسأله',to:'x2',bad:1}]},
+  x1:{t:'الفلوس اللي بتروح لرقم غريب مش بترجع.',end:1},
+  x2:{t:'الرقم مش صاحبك. أي كلام معاه بيخليه يعرف إنك بتصدّق.',end:1},
+  c:{t:'أي طلب فلوس من رقم جديد لازم يتأكد بمكالمة على الرقم القديم.',end:1,ok:1}}},
+ {start:'a',nodes:{
+  a:{t:'واحد بيقول إنه من الدعم الفني وبيطلب كود التحقق اللي وصلك في رسالة.',opts:[{t:'مبعتش الكود وأتأكد من التطبيق الرسمي',to:'b'},{t:'أبعته، ده الدعم',to:'x1',bad:1}]},
+  b:{t:'دخلت التطبيق ولقيت محاولة دخول من مدينة تانية.',opts:[{t:'أغيّر كلمة السر وأفعّل التحقق بخطوتين',to:'c'},{t:'أسيبها، أكيد غلطة منهم',to:'x2',bad:1}]},
+  x1:{t:'كود التحقق معناه إن حد بيحاول يدخل حسابك. اللي بيطلبه هو نفسه اللي بيحاول.',end:1},
+  x2:{t:'المحاولة مش غلطة. اللي بيحاول هيكررها.',end:1},
+  c:{t:'ولا حد بيطلب الكود، ولا حد محتاج يعرفه غيرك.',end:1,ok:1}}},
+ {start:'a',nodes:{
+  a:{t:'قاعد في كافيه ووصلت على واي فاي مفتوح، وعايز تدخل حسابك البنكي.',opts:[{t:'أستنى لحد ما أوصل على شبكة آمنة',to:'b'},{t:'أدخل عادي، أنا مستعجل',to:'x1',bad:1}]},
+  b:{t:'بعد شوية تطبيق طلب صلاحية قراءة كل رسايلك، وهو مش محتاجها.',opts:[{t:'أرفض الصلاحية',to:'c'},{t:'أوافق وأنا مش مركز',to:'x2',bad:1}]},
+  x1:{t:'الشبكة المفتوحة ممكن حد يقرا اللي بتبعته، وكلمة السر بتبقى مكشوفة.',end:1},
+  x2:{t:'صلاحية قراءة الرسايل بتفتح باب للأكواد والرسايل الشخصية.',end:1},
+  c:{t:'الشبكة المجانية للتصفح العادي، والحسابات على شبكة تثق فيها.',end:1,ok:1}}},
+ {start:'a',nodes:{
+  a:{t:'إيميل من مديرك: ده ملف الرواتب، افتحه بسرعة. بس الإيميل جاي من عنوان مش بتاع الشركة.',opts:[{t:'أتأكد من مديري على قناة تانية',to:'b'},{t:'أفتح الملف على طول',to:'x1',bad:1}]},
+  b:{t:'مديرك بيقول إنه مبعتش حاجة، والملف كان فيروس.',opts:[{t:'أبلّغ فريق الأمن وأمسح الإيميل',to:'c'},{t:'أرد على الإيميل وأقوله مش أنت',to:'x2',bad:1}]},
+  x1:{t:'الملف كان فيروس، وأول ما فتحته بقى على جهازك.',end:1},
+  x2:{t:'الرد بيثبت إن الإيميل شغال، ومش بيوقف حد.',end:1},
+  c:{t:'الأمن شكرك. آخر حاجة: حد طلب منك كود تحقق بعد كده؟',opts:[{t:'لأ، ومش ببعته لحد',to:'z'},{t:'أيوه بعته',to:'x3',bad:1}]},
+  x3:{t:'كود التحقق مفتاح حسابك. اللي بيطلبه مش محتاج مساعدة.',end:1},
+  z:{t:'الطريق الصح: أتأكد من قناة تانية، وبلّغ، ومتدّيش حد كود.',end:1,ok:1}}}
+];
+var D=[
+ {id:'kpath',n:['اختار طريقك','Pick your path'],
+  d:['كل اختيار بيفتح طريق. اختار الطريق الآمن وكمّل لحد الآخر.','Every choice opens a path. Pick the safe one and make it to the end.'],
+  palette:['#f7edd2','#f2e6c8'],levels:KL},
+ {id:'apath',n:['قرار كل خطوة','A choice at every step'],
+  d:['مواقف حقيقية، وكل قرار بيغيّر اللي بعده. الطريق الغلط بيوقفك.','Real situations, and every call changes what comes next. The wrong path stops you.'],
+  palette:['#e6f2e8','#d8ecdc'],levels:AL}
+];
+D.forEach(reg);
+window.__BATCHO=D.map(function(c){return c.id});
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -7183,8 +7564,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
