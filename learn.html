@@ -13224,6 +13224,45 @@ function poll(){
 setInterval(function(){try{poll()}catch(e){}},250);
 window.__lqMissState=function(){return M.slice()};
 })()}catch(e){if(window.console)console.warn('learn-q32',e)}
+</script><style id="learn-q33-css">
+#lqDayCard{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:10px 14px;margin:10px 0 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#lqDayCard b{font-size:14.5px}
+#lqDayCard .d{font-size:13px;color:var(--ink2)}
+</style><script id="learn-q33-js">
+try{(function(){'use strict';var D=document;
+if(window.__lqDay)return;window.__lqDay=1;
+function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
+ l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
+function T2(a,e){return LANG()==='ar'?a:e}
+function key(){var d=new Date();return 'lqDay_'+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function get(){try{var o=JSON.parse(localStorage.getItem(key())||'');if(o&&o.n>=0)return o}catch(e){}return {n:0,r:0}}
+function put(o){try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
+function prune(){try{var k=key(),del=[];for(var i=0;i<localStorage.length;i++){var x=localStorage.key(i);if(x&&x.indexOf('lqDay_')===0&&x!==k)del.push(x)}del.forEach(function(x){localStorage.removeItem(x)})}catch(e){}}
+function card(){
+ var host=D.getElementById('v-home'),box=D.getElementById('lqDayCard'),o=get();
+ if(!host||!o.n){if(box&&box.parentNode)box.parentNode.removeChild(box);return}
+ if(!box){box=D.createElement('div');box.id='lqDayCard';
+  var after=D.getElementById('lqWeakCard')||D.getElementById('lqPracCard');
+  if(after&&after.parentNode===host)host.insertBefore(box,after.nextSibling);
+  else if(host.firstChild)host.insertBefore(box,host.firstChild);else host.appendChild(box)}
+ box.textContent='';
+ var b=D.createElement('b');b.textContent=T2('جاوبت النهاردة','Answered today');
+ var d=D.createElement('span');d.className='d';var bd=D.createElement('bdi');bd.setAttribute('dir','auto');
+ bd.textContent=T2(o.n+' سؤال، '+o.r+' صح',o.n+' questions, '+o.r+' right');d.appendChild(bd);
+ box.appendChild(b);box.appendChild(d)}
+D.addEventListener('click',function(e){
+ var t=e.target;if(!t||!t.closest)return;var b=t.closest('.lq-o');if(!b||b.disabled)return;
+ if(!b.closest('#lqSrsOv,#lqPracOv,#lqQuizOv,#lqMistOv'))return;
+ setTimeout(function(){
+  if(!b.disabled)return;
+  var ok=false;var sib=b.parentNode?b.parentNode.querySelector('.lq-o.ok'):null;ok=(b.className.indexOf('ok')>=0);
+  var o=get();o.n++;if(ok)o.r++;put(o);card()},60)
+},true);
+prune();
+function run(){try{card()}catch(e){}}
+run();var n=0,iv=setInterval(function(){run();if(++n>300)clearInterval(iv)},1500);
+window.__lqDayState=function(){return get()};
+})()}catch(e){if(window.console)console.warn('learn-q33',e)}
 </script></body>
 </html>
 <!-- ============================================================
