@@ -4804,7 +4804,7 @@ function render(force){
   var cc=document.createElement('div');cc.id='labsCourse';
   cc.style.cssText='margin:18px 0 0;padding:16px;border-radius:20px;border:2px solid var(--line);background:#fdfbf6';
   cc.appendChild(E('h3',S('معامل الدورة','Course labs'),null,'margin:0 0 6px;font-size:17px'));
-  cc.appendChild(E('p',S('معامل دورة الشبكات بتتفتح من خطوة المعمل جوه الدرس: بتاخد كود من صفحة الدرس بيبدأ بـ NL-، الكود صالح 30 دقيقة وبيشتغل مرة واحدة. مفيش كود؟ افتح الدرس وخد واحد جديد.','Networking labs open from the lab step inside the lesson: you get a code from the lesson page that starts with NL-, valid for 30 minutes and works once. No code? Open the lesson and get a new one.'),'note','margin:0 0 12px;font-size:13px;line-height:1.7'));
+  cc.appendChild(E('p',S('معامل دورة الشبكات بتتفتح من خطوة المعمل جوه الدرس: بتاخد كود 8 حروف من صفحة الدرس، الكود صالح 15 دقيقة وبيشتغل مرة واحدة، وتفتحه من صفحة يقظ مع ?lab= في الرابط.','Networking course labs open from the lab step inside the lesson: you get an 8-character code from the lesson page, valid for 15 minutes and single use, and you open it on the Yaqez page with ?lab= in the link.'),'note','margin:0 0 12px;font-size:13px;line-height:1.7'));
   var a=document.createElement('a');
   a.textContent=S('افتح دورة الشبكات','Open the networking course');
   a.href=COURSE_URL; a.target='_blank'; a.rel='noopener noreferrer';
@@ -10200,8 +10200,8 @@ window.__t2.menu();
     h += '<div class="card" style="text-align:start;max-width:520px;margin:18px auto 0">';
     h += '<h3 style="margin:0 0 6px;font-size:17px">' + (ar ? 'المعامل بتتفتح من الدرس' : 'Labs open from the lesson') + '</h3>';
     h += '<p class="sub" style="margin:0 0 10px">' + (ar
-      ? 'معامل دورة الشبكات بتتفتح من خطوة المعمل جوه الدرس: بتاخد كود من صفحة الدرس بيبدأ بـ NL-، الكود صالح 30 دقيقة وبيشتغل مرة واحدة. مفيش كود؟ افتح الدرس وخد واحد جديد.'
-      : 'Networking labs open from the lab step inside the lesson: you get a code from the lesson page that starts with NL-, valid for 30 minutes and works once. No code? Open the lesson and get a new one.') + '</p>';
+      ? 'معامل دورة الشبكات بتتفتح من خطوة المعمل جوه الدرس: بتاخد كود 8 حروف من صفحة الدرس، الكود صالح 15 دقيقة وبيشتغل مرة واحدة، وتفتحه من صفحة يقظ مع ?lab= في الرابط.'
+      : 'Networking course labs open from the lab step inside the lesson: you get an 8-character code from the lesson page, valid for 15 minutes and single use, and you open it on the Yaqez page with ?lab= in the link.') + '</p>';
     h += '<a href="https://www.sarmad.qd.je/learn#course-tsnet" style="display:inline-block;padding:10px 16px;border-radius:12px;background:#c8442b;color:#fff;text-decoration:none;font-weight:800">' + (ar ? 'افتح دورة الشبكات' : 'Open the networking course') + '</a>';
     h += '</div>';
     h += '<div class="card" style="text-align:start;max-width:520px;margin:12px auto 0">';
