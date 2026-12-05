@@ -8182,6 +8182,188 @@ var TD_K={id:'kdefend2',n:['احمي الأوضة','Guard the room'],d:['حطّ 
 });
 })();
 
+/* New mechanic: rhythm by sound. The pattern is played as tones only; you repeat it by ear. */
+(function(){
+var G=window.__GE;if(!G)return;
+function S(a,b){return G.S(a,b)}
+function E(tag,txt,cls,css){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(css)e.style.cssText=css;return e}
+
+var PADS=[
+  {id:0,f:392,n:['١','1']},
+  {id:1,f:523,n:['٢','2']},
+  {id:2,f:659,n:['٣','3']},
+  {id:3,f:784,n:['٤','4']}
+];
+
+G.rhythmGame=function(cfg){
+  var sh=G.shell(cfg);
+  sh.area.style.height='auto';sh.area.style.minHeight='430px';
+  var ctx=null;
+  var st={run:false,score:0,lives:3,phase:'idle',pattern:[],pos:0,played:0,taps:0,wrong:0,timer:null};
+
+  var wrap=E('div',null,null,'position:relative;display:flex;flex-direction:column;gap:10px;padding:10px;box-sizing:border-box;width:100%;align-items:center');
+  sh.area.appendChild(wrap);
+  var beat=E('div',null,null,'height:10px;border-radius:99px;background:#e6ded0;width:100%;overflow:hidden');
+  var beatFill=E('div',null,null,'height:100%;width:0%;background:#c8442b;transition:width .12s linear');
+  beat.appendChild(beatFill);
+  var counter=E('p',null,'note','margin:0;text-align:center;font-size:13px;font-weight:800');
+  var padRow=E('div',null,null,'display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:300px');
+  var msg=E('p',null,'note','margin:0;text-align:center;min-height:18px;font-size:12.5px;line-height:1.35');
+  var go=E('button',null,'btn','min-width:170px');
+  wrap.appendChild(beat);wrap.appendChild(counter);wrap.appendChild(padRow);wrap.appendChild(go);wrap.appendChild(msg);
+
+  function audio(){
+    if(ctx)return ctx;
+    try{var AC=window.AudioContext||window.webkitAudioContext;ctx=AC?new AC():null}catch(e){ctx=null}
+    return ctx;
+  }
+  function tone(f,dur,peak){
+    if(window.__sfx&&window.__sfx.state()==='off')return false;
+    var c=audio();if(!c)return false;
+    try{if(c.state==='suspended')c.resume()}catch(e){}
+    try{
+      var o=c.createOscillator(),g=c.createGain();
+      o.type='sine';o.frequency.setValueAtTime(f,c.currentTime);
+      g.gain.setValueAtTime(0.0001,c.currentTime);
+      g.gain.linearRampToValueAtTime(peak||0.12,c.currentTime+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0008,c.currentTime+(dur||0.28));
+      o.connect(g);g.connect(c.destination);
+      o.start();o.stop(c.currentTime+(dur||0.28)+0.03);
+      return true;
+    }catch(e){return false}
+  }
+
+  var padEls=[];
+  function buildPads(){
+    padRow.textContent='';padEls=[];
+    PADS.forEach(function(p){
+      var b=E('button',S(p.n[0],p.n[1]),null,'aspect-ratio:1/1;border-radius:18px;border:2px solid rgba(26,26,26,0.2);background:#fff;font:inherit;font-size:24px;font-weight:800;color:#1a1a1a;cursor:pointer');
+      b.type='button';b.setAttribute('data-pad',String(p.id));
+      b.onclick=function(){tap(p.id)};
+      padEls.push(b);padRow.appendChild(b);
+    });
+  }
+
+  function hud(){sh.setHud([S('النقط: ','Score: ')+st.score,S('قلوب: ','Lives: ')+st.lives,S('مستوى: ','Level: ')+sh.level])}
+
+  function flash(i){
+    var b=padEls[i];if(!b)return;
+    b.style.background='#f7e2dc';b.style.borderColor='#c8442b';
+    setTimeout(function(){b.style.background='#fff';b.style.borderColor='rgba(26,26,26,0.2)'},120);
+  }
+
+  function playPattern(){
+    var L=cfg.levels[sh.level-1];
+    st.phase='listen';st.played=0;st.pos=0;
+    msg.textContent=S('اسمع الإيقاع... ','Listen... ');
+    var i=0;
+    function step(){
+      if(!st.run||st.phase!=='listen')return;
+      if(i>=st.pattern.length){
+        st.phase='play';
+        msg.textContent=S('دورك: دوس على نفس الترتيب.','Your turn: tap the same order.');
+        counter.textContent=S('دورك','Your turn');
+        beatFill.style.width='0%';
+        return;
+      }
+      tone(PADS[st.pattern[i]].f,0.26,0.13);
+      st.played=i+1;
+      beatFill.style.width=Math.round(100*(i+1)/st.pattern.length)+'%';
+      counter.textContent=S('نغمة ','Tone ')+(i+1)+S(' من ',' of ')+st.pattern.length;
+      i++;
+      st.timer=setTimeout(step,L.step);
+    }
+    step();
+  }
+
+  function tap(id){
+    if(!st.run)return;
+    if(st.phase!=='play'){if(st.phase==='listen')msg.textContent=S('استنى لحد ما الإيقاع يخلص.','Wait for the beat to finish.');return}
+    st.taps++;
+    tone(PADS[id].f,0.16,0.1);
+    flash(id);
+    if(id===st.pattern[st.pos]){
+      st.pos++;st.score+=10;hud();
+      beatFill.style.width=Math.round(100*st.pos/st.pattern.length)+'%';
+      if(st.pos>=st.pattern.length){
+        st.run=false;clearTimeout(st.timer);
+        msg.textContent=S('جبت الإيقاع كله.','You got the whole beat.');
+        sh.finish(st.score,G.starFor(0.5+0.5*Math.min(1,st.lives/3)),function(a){start(a==='next'?sh.level+1:sh.level)});
+      }
+      return;
+    }
+    st.lives--;st.wrong++;st.score=Math.max(0,st.score-4);hud();
+    msg.textContent=S('غلط: ده مش اللي بعده.','Wrong: that is not the next one.');
+    if(st.lives<=0){st.run=false;clearTimeout(st.timer);sh.finish(st.score,0,function(){start(sh.level)})}
+  }
+
+  function start(lv){
+    var maxLv=(cfg.levels&&cfg.levels.length)||8;
+    sh.level=Math.max(1,Math.min(maxLv,lv));
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    clearTimeout(st.timer);
+    var L=cfg.levels[sh.level-1];
+    st.run=false;st.score=0;st.lives=3;st.phase='idle';st.pos=0;st.played=0;st.taps=0;st.wrong=0;
+    st.pattern=L.pattern.slice();
+    sh.drawStrip(sh.level,start);
+    buildPads();
+    go.textContent=S('اسمع الإيقاع','Play the beat');
+    go.disabled=false;go.style.opacity='1';
+    beatFill.style.width='0%';
+    counter.textContent=S('نغمات: ','Tones: ')+st.pattern.length;
+    msg.textContent=S('دوس على الزرار الأول، وبعدها اسمع.','Tap the button first, then listen.');
+    hud();
+    st.run=true;
+  }
+
+  go.onclick=function(){
+    if(!st.run)return;
+    if(window.__sfx&&window.__sfx.state()==='off'){
+      msg.textContent=S('الصوت مقفول: شغّله من زرار الصوت تحت.','Sound is off: turn it on with the sound button below.');
+      return;
+    }
+    if(st.phase==='listen')return;
+    playPattern();
+  };
+
+  sh.start=start;
+  window['__g_'+cfg.id]={st:st,start:start,shell:sh,play:playPattern,tap:tap,tone:tone};
+  sh.drawStrip(1,start);start(1);
+};
+
+function pat(s){return s.split('').map(function(c){return +c})}
+
+var RH_A={id:'arhythm',n:['اسمع الإيقاع','Hear the beat'],d:['النغمات بس اللي بتقولك الترتيب. اسمع، وبعدين كرّره.','Only the tones tell you the order. Listen, then repeat it.'],
+ palette:['#f7edd2','#f2e6c8'],
+ levels:[
+  {pattern:pat('012'),step:560},
+  {pattern:pat('0210'),step:520},
+  {pattern:pat('1203'),step:480},
+  {pattern:pat('3012'),step:460},
+  {pattern:pat('02130'),step:440},
+  {pattern:pat('1320'),step:420},
+  {pattern:pat('203120'),step:400},
+  {pattern:pat('3120310'),step:380}
+ ]};
+
+var RH_K={id:'krhythm',n:['إيقاع الأوضة','The room beat'],d:['اسمع النغمات وكرّرها بالترتيب.','Listen to the tones and repeat them in order.'],
+ palette:['#e6f2e8','#d8ecdc'],
+ levels:[
+  {pattern:pat('01'),step:560},
+  {pattern:pat('010'),step:520},
+  {pattern:pat('102'),step:500},
+  {pattern:pat('2010'),step:480},
+  {pattern:pat('0212'),step:460},
+  {pattern:pat('12030'),step:440},
+  {pattern:pat('23012'),step:420},
+  {pattern:pat('3012301'),step:400}
+ ]};
+
+[RH_A,RH_K].forEach(function(c){
+  window.__t2.TOOLS.push({id:c.id,n:{ar:c.n[0],en:c.n[1]},d:{ar:c.d[0],en:c.d[1]},f:function(){G.rhythmGame(c)}});
+});
+})();
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -9328,8 +9510,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar','atype','aroom','kroom','abudget','kbudget','awire','kwire','apacket','kpacket','adefend'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2','ktimebar','ktype','awire','kwire','apacket','kpacket','kdefend2'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar','atype','aroom','kroom','abudget','kbudget','awire','kwire','apacket','kpacket','adefend','arhythm'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2','ktimebar','ktype','awire','kwire','apacket','kpacket','kdefend2','krhythm'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
