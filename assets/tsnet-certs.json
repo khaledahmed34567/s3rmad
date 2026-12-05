@@ -1,0 +1,4 @@
+{
+  "_doc": "One entry per issued certificate, keyed by the code printed on it. name = student name, course = course title, date = issue date (YYYY-MM-DD). Unknown codes show «كود غير صحيح».",
+  "certs": {}
+}
