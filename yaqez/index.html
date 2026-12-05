@@ -6635,6 +6635,7 @@ function rnd(n){return Math.floor(Math.random()*n)}
 
 G.mazeGame=function(cfg){
   var sh=G.shell(cfg);
+  if(!cfg.levels||!cfg.levels.length)cfg.levels=[{n:6,traps:2,lives:3},{n:6,traps:3,lives:3},{n:7,traps:3,lives:3},{n:7,traps:4,lives:3},{n:8,traps:4,lives:2},{n:8,traps:5,lives:2},{n:9,traps:5,lives:2},{n:9,traps:6,lives:2}];
   try{if(cfg.palette&&cfg.palette.length>=2)sh.area.style.background='linear-gradient(180deg,'+cfg.palette[0]+','+cfg.palette[1]+')'}catch(e){}
   var st={run:false,score:0,level:1,n:0,size:0,map:[],pos:[1,1],goal:[1,1],lives:3,steps:0,traps:[],cells:[]};
 
