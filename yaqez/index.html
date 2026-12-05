@@ -7481,6 +7481,125 @@ var ROOM_K={id:'kroom',n:['اوضة الألغاز','The puzzle room'],d:['دو�
 });
 })();
 
+/* New mechanic: security budget. Spend a limited budget across defences, then take the attacks. */
+(function(){
+var G=window.__GE;if(!G)return;
+function S(a,b){return G.S(a,b)}
+function E(tag,txt,cls,css){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(css)e.style.cssText=css;return e}
+
+var MEAS=[
+ {id:'upd',n:['التحديثات','Updates']},
+ {id:'pw',n:['كلمات السر','Passwords']},
+ {id:'bk',n:['النسخ الاحتياطي','Backups']},
+ {id:'tfa',n:['التحقق بخطوتين','Two-step login']}
+];
+
+G.budgetGame=function(cfg){
+  var sh=G.shell(cfg);
+  var st={run:false,score:0,lives:3,lv:1,left:0,alloc:{},phase:'plan'};
+  var wrap=E('div',null,null,'position:absolute;inset:10px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center');
+  sh.area.appendChild(wrap);
+  sh.area.style.height='auto';sh.area.style.minHeight='430px';
+  var budgetLine=E('p',null,'note','margin:0;text-align:center');
+  var rows=E('div',null,null,'display:flex;flex-direction:column;gap:6px;width:100%;max-width:440px');
+  var msg=E('p',null,'note','margin:0;text-align:center;min-height:18px');
+  var goBtn=E('button',null,'btn','min-width:150px');
+  wrap.appendChild(budgetLine);wrap.appendChild(rows);wrap.appendChild(msg);wrap.appendChild(goBtn);
+
+  function hud(){sh.setHud([G.S('النقط: ','Score: ')+st.score,G.S('قلوب: ','Lives: ')+st.lives,G.S('مستوى: ','Level: ')+sh.level])}
+
+  function draw(){
+    var lv=cfg.levels[sh.level-1];
+    budgetLine.textContent=G.S('الميزانية: ','Budget: ')+lv.budget+G.S(' | فاضل: ',' | left: ')+st.left;
+    rows.textContent='';
+    MEAS.forEach(function(m){
+      var row=E('div',null,null,'display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid rgba(26,26,26,0.14);border-radius:14px;padding:8px 10px');
+      var nm=E('span',G.S(m.n[0],m.n[1]),null,'flex:1;font-weight:800;font-size:13px');
+      var val=E('span',String(st.alloc[m.id]||0),null,'font-weight:800;min-width:26px;text-align:center');
+      var minus=E('button','−',null,'width:34px;height:34px;border-radius:10px;border:1.5px solid rgba(26,26,26,0.18);background:#fdfbf6;font:inherit;font-weight:800;cursor:pointer');
+      var plus=E('button','+',null,'width:34px;height:34px;border-radius:10px;border:1.5px solid rgba(26,26,26,0.18);background:#fdfbf6;font:inherit;font-weight:800;cursor:pointer');
+      minus.setAttribute('data-m','-');minus.setAttribute('data-k',m.id);
+      plus.setAttribute('data-m','+');plus.setAttribute('data-k',m.id);
+      minus.onclick=function(){bump(m.id,-1)};
+      plus.onclick=function(){bump(m.id,1)};
+      row.appendChild(nm);row.appendChild(minus);row.appendChild(val);row.appendChild(plus);
+      rows.appendChild(row);
+    });
+    goBtn.textContent=G.S('ابدأ الهجوم','Take the attacks');
+    hud();
+  }
+
+  function bump(id,d){
+    if(!st.run)return;
+    var lv=cfg.levels[sh.level-1];
+    var cur=st.alloc[id]||0;
+    if(d>0&&st.left<=0)return;
+    if(d<0&&cur<=0)return;
+    st.alloc[id]=cur+d;st.left-=d;
+    draw();
+  }
+
+  function run(){
+    if(!st.run)return;
+    var lv=cfg.levels[sh.level-1];
+    var blocked=0,failed=[];
+    lv.threats.forEach(function(t){
+      if((st.alloc[t.m]||0)>=(t.need||1))blocked++;
+      else failed.push(G.S(t.n[0],t.n[1]));
+    });
+    if(!failed.length){
+      st.score+=10+blocked*3;
+      msg.textContent=G.S('صدّيت كل الهجمات.','Every attack was blocked.');
+      st.run=false;
+      sh.finish(st.score,G.starFor(0.5+0.5*Math.min(1,st.lives/3)),function(a){start(a==='next'?sh.level+1:sh.level)});
+      return;
+    }
+    st.lives--;st.score=Math.max(0,st.score-2);hud();
+    msg.textContent=G.S('عدّى: ','Got through: ')+failed.slice(0,2).join(G.S(' و ',' and '));
+    if(st.lives<=0){st.run=false;sh.finish(st.score,0,function(){start(sh.level)})}
+    draw();
+  }
+
+  function start(lv){
+    var maxLv=(cfg.levels&&cfg.levels.length)||3;
+    sh.level=Math.max(1,Math.min(maxLv,lv));
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    var L=cfg.levels[sh.level-1];
+    st.run=false;st.score=0;st.lives=3;st.alloc={};st.left=L.budget;st.phase='plan';
+    MEAS.forEach(function(m){st.alloc[m.id]=0});
+    sh.drawStrip(sh.level,start);
+    draw();msg.textContent=G.S('وزّع الميزانية على اللي بيحميك.','Spread the budget over what protects you.');
+    st.run=true;
+  }
+
+  goBtn.onclick=run;
+  sh.start=start;
+  window['__g_'+cfg.id]={st:st,start:start,run:run,bump:bump,shell:sh};
+  sh.drawStrip(1,start);start(1);
+};
+
+var BUD_A={id:'abudget',n:['ميزانية الأمان','The security budget'],d:['وزّع فلوسك على اللي بيحميك، وبعدين استقبل الهجمات.','Spread your money over what protects you, then take the attacks.'],
+ palette:['#f7edd2','#f2e6c8'],
+ levels:[
+  {budget:3,threats:[{n:['فيروس قديم','An old virus'],m:'upd',need:2},{n:['كلمة سر سهلة','A weak password'],m:'pw',need:1}]},
+  {budget:4,threats:[{n:['فيروس قديم','An old virus'],m:'upd',need:2},{n:['كلمة سر مسروقة','A stolen password'],m:'pw',need:1},{n:['دخول من جهاز غريب','Login from a strange device'],m:'tfa',need:1}]},
+  {budget:6,threats:[{n:['فيروس قديم','An old virus'],m:'upd',need:2},{n:['كلمة سر مسروقة','A stolen password'],m:'pw',need:2},{n:['دخول من جهاز غريب','Login from a strange device'],m:'tfa',need:1},{n:['ملفات ضاعت','Files lost'],m:'bk',need:1}]},
+  {budget:7,threats:[{n:['فيروس قديم','An old virus'],m:'upd',need:3},{n:['كلمة سر مسروقة','A stolen password'],m:'pw',need:2},{n:['دخول من جهاز غريب','Login from a strange device'],m:'tfa',need:1},{n:['ملفات ضاعت','Files lost'],m:'bk',need:1}]}
+ ]};
+
+var BUD_K={id:'kbudget',n:['مصروف الحماية','The protection money'],d:['وزّع المصروف على الحاجات اللي تحميك.','Spread the pocket money over the things that protect you.'],
+ palette:['#e6f2e8','#d8ecdc'],
+ levels:[
+  {budget:2,threats:[{n:['فيروس','A virus'],m:'upd',need:1},{n:['كلمة سر سهلة','A weak password'],m:'pw',need:1}]},
+  {budget:3,threats:[{n:['فيروس','A virus'],m:'upd',need:2},{n:['كلمة سر سهلة','A weak password'],m:'pw',need:1}]},
+  {budget:4,threats:[{n:['فيروس','A virus'],m:'upd',need:2},{n:['كلمة سر سهلة','A weak password'],m:'pw',need:1},{n:['حد بيدخل حسابك','Someone in your account'],m:'tfa',need:1}]}
+ ]};
+
+[BUD_A,BUD_K].forEach(function(c){
+  window.__t2.TOOLS.push({id:c.id,n:{ar:c.n[0],en:c.n[1]},d:{ar:c.d[0],en:c.d[1]},f:function(){G.budgetGame(c)}});
+});
+})();
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -8627,7 +8746,7 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar','atype','aroom','kroom'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar','atype','aroom','kroom','abudget','kbudget'];
 var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2','ktimebar','ktype'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
