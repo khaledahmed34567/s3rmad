@@ -14734,5 +14734,48 @@ if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boo
 until(boot);setInterval(boot,900);
 })()}catch(e){if(window.console)console.warn('tam-q46',e)}
 </script>
+<style id="tam-q47-css">/* tam-q47-css: one container for the rows this agent adds under the amount calculator, so they keep a fixed numeric order on every load. Nothing outside that container is styled. */
+#tam-qord{display:block}
+#tam-qord>div,#tam-qord>div.row{width:auto;max-width:100%}
+</style>
+<script id="tam-q47-js">/* tam-q47-js: keeps the rows this agent adds under the amount calculator in one container, ordered by block number, so two separate loads show the same order. It moves only nodes created by tam-q* blocks; native calculator rows and any other agent's nodes stay where they are. */
+try{(function(){'use strict';var D=document;
+if(window.__tamQ47)return;window.__tamQ47=1;
+function $(i){return D.getElementById(i)}
+function card(){var a=$('tp1-amt');if(!a)return null;return a.closest?a.closest('.card'):null}
+function num(id){var m=/^tam-q(\d+)$/.exec(id||'');return m?parseInt(m[1],10):0}
+function ensure(c){var b=$('tam-qord');if(b&&b.parentNode===c)return b;
+ if(!b){b=D.createElement('div');b.id='tam-qord';b.setAttribute('data-owner','tam')}
+ c.appendChild(b);return b}
+function collect(c,b){var out=[],list=[],i,e,n;
+ for(i=0;i<c.children.length;i++){if(c.children[i]!==b)list.push(c.children[i])}
+ for(i=0;i<b.children.length;i++)list.push(b.children[i]);
+ for(i=0;i<list.length;i++){e=list[i];
+  if(!e||!e.id&&!e.querySelector)continue;
+  if(e.id==='tam-q2-list'){out.push({k:2.5,e:e,id:'tam-q2-list'});continue}
+  try{if(e.querySelector&&e.querySelector('#tam-q2-save')){out.push({k:2,e:e,id:'tam-q2-row'});continue}}catch(x){}
+  n=num(e.id);if(n)out.push({k:n,e:e,id:e.id})}
+ return out}
+function apply(){try{
+ var c=card();if(!c)return;
+ var b=ensure(c),items=collect(c,b);if(!items.length)return;
+ items.sort(function(x,y){return x.k-y.k||(x.id<y.id?-1:1)});
+ var i,n=items.length;
+ for(i=0;i<n;i++){var w=items[i].e,cur=b.children[i];
+  if(cur!==w){b.insertBefore(w,cur||null)}}
+}catch(e){}}
+var t=0;function soon(){clearTimeout(t);t=setTimeout(apply,120)}
+function boot(){apply();
+ var c=card();
+ try{if(c&&window.MutationObserver&&!c.__tamq47){c.__tamq47=1;new MutationObserver(soon).observe(c,{childList:true})}}catch(e){}
+ var m=$('main')||D.body;
+ try{if(m&&window.MutationObserver&&!m.__tamq47b){m.__tamq47b=1;new MutationObserver(soon).observe(m,{childList:true,subtree:true})}}catch(e){}
+}
+window.__tamQ47Order=function(){var b=$('tam-qord');if(!b)return null;var o=[],i;for(i=0;i<b.children.length;i++)o.push(b.children[i].id||b.children[i].tagName+'.'+(b.children[i].className||''));return o};
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
+setInterval(boot,400);
+D.addEventListener('hashchange',function(){setTimeout(boot,300)});
+})()}catch(e){if(window.console)console.warn('tam-q47-js',e)}
+</script>
 </body>
 </html>
