@@ -2369,7 +2369,7 @@ const lb=+(localStorage.getItem('yaqez_best')||0),lbg=lget('yaqez_badges')||[];c
 SYNCING=true;localStorage.setItem('yaqez_best',best);localStorage.setItem('yaqez_badges',JSON.stringify(bg));SYNCING=false;renderProgX();await syncPush(true)}catch(e){aMsg('syncf')}}
 let SYNCING=false,pushT=null;
 async function syncPush(now){if(!SES)return;const go=async()=>{const tk=await aToken();if(!tk)return;try{const body={fields:{email:{stringValue:SES.email},best:{integerValue:String(+(localStorage.getItem('yaqez_best')||0))},badges:{stringValue:localStorage.getItem('yaqez_badges')||'[]'},updated:{stringValue:new Date().toISOString()}}};const r=await fetch(FSB+SES.uid,{method:'PATCH',headers:{Authorization:'Bearer '+tk,'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0;aMsg(null);$('#aMsg').textContent=at('synced');$('#aMsg').style.color='var(--ok)'}catch(e){aMsg('syncf')}};if(now)return go();clearTimeout(pushT);pushT=setTimeout(go,800)}
-const _si=localStorage.setItem.bind(localStorage);Storage.prototype.setItem=function(k,v){_si.call(this,k,v);if(!SYNCING&&(k=='yaqez_best'||k=='yaqez_badges'))syncPush()};
+const _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){_si.call(this,k,v);if(!SYNCING&&this===localStorage&&(k=='yaqez_best'||k=='yaqez_badges'))syncPush()};
 $('#aSend').onclick=aSendCode;$('#aVer').onclick=aVerify;$('#aResend').onclick=()=>{$('#aCode').value='';aEmail&&($('#aEm').value=aEmail);aSendCodeAgain()};
 async function aSendCodeAgain(){const em=aEmail;aMsg('');try{const j=await aPost('/otplogin/start',{email:em,portal:'yaqez'});if(j&&j.ok){$('#aMsg').textContent=at('sent')+em;$('#aMsg').style.color='var(--ok)';aResendTimer()}else aMsg(j&&j.why=='slow'?'slow':'net')}catch(e){aMsg('net')}}
 $('#aBack').onclick=()=>{aEmail='';clearInterval(aTimer);aMsg(null);aPaint()};$('#aOut').onclick=aOut;
@@ -10560,7 +10560,7 @@ function render(token,lab,exp){
           if(card){var fb=document.createElement('p');fb.className='err '+(x.ok?'ok':'bad');fb.textContent=(x.ok?'✔ ':'✘ ')+BX(x.why);card.appendChild(fb)}
         });
         res.className='err ok';
-        res.textContent=S('النتيجة: ','Score: ')+right+' / '+tasks.length;
+        res.textContent=LANG==='ar'?('النتيجة: '+right+' من '+tasks.length):('Score: '+right+' / '+tasks.length);
         btn.textContent=S('تم','Done');
       })
       .catch(function(){btn.disabled=false;res.textContent=S('تعذر الاتصال. جرّب تاني.','Could not connect. Try again.')});
