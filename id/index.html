@@ -2834,6 +2834,8 @@ function ocrGlyphs(dataUrl,cb){
             var fixed='';
             for(var p=0;p<14&&!fixed;p++){var alt=win[p].a;if(alt==='/')continue;var s2=str.substr(0,p)+lat(alt)+str.substr(p+1);if(nidParse(s2).ok)fixed=s2}
             for(p=0;p<14&&!fixed;p++)for(var q=p+1;q<14&&!fixed;q++){var al1=win[p].a,al2=win[q].a;if(al1==='/'||al2==='/')continue;var s3=str.substr(0,p)+lat(al1)+str.substr(p+1);s3=s3.substr(0,q)+lat(al2)+s3.substr(q+1);if(nidParse(s3).ok)fixed=s3}
+            if(!fixed){var c0=['2','3'];for(var ci=0;ci<2&&!fixed;ci++){var s4=c0[ci]+str.substr(1);if(nidParse(s4).ok)fixed=s4}}
+            if(!fixed){for(var pp2=1;pp2<14&&!fixed;pp2++){for(var ci2=0;ci2<2&&!fixed;ci2++){var s5=('23'.charAt(ci2))+str.substr(1);var s6=s5.substr(0,pp2)+lat(win[pp2].a)+s5.substr(pp2+1);if(win[pp2].a!=='/'&&nidParse(s6).ok)fixed=s6}}}
             if(fixed){lines.push(fixed);break}
           }
           // dates: 10-symbol windows, height taken from the window itself (label letters are taller)
