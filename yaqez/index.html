@@ -6839,6 +6839,33 @@ window.__BATCHR=D.map(function(c){return c.id});
 })();
 
 
+/* Batch S: more cards on the other five new mechanics. */
+(function(){
+var G=window.__GE;function S(a,b){return G.S(a,b)}
+function push(cfg,fn){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){fn(cfg)}})}
+var D=[
+ {id:'kconnect2',n:['وصّل النور','Wire the light'],d:['لف البلاطات لحد ما السلك يوصل من الفيشة للمبة.','Rotate the tiles until the wire runs from the socket to the lamp.'],
+  palette:['#f7edd2','#f2e6c8'],levels:[{size:4,par:10},{size:5,par:12},{size:5,par:14},{size:6,par:16},{size:6,par:18}]},
+ {id:'acode2',n:['كود الخزنة','Safe code'],d:['خزنة بكود من أرقام. جرّب واستنتج الكود من الردود.','A safe with a number code. Guess and deduce it from the replies.'],
+  palette:['#e6f2e8','#d8ecdc'],symbols:['1','2','3','4','5','6'],levels:[{len:3,tries:8},{len:4,tries:8},{len:4,tries:7},{len:5,tries:7},{len:5,tries:6}]},
+ {id:'alights2',n:['اطفي الكاميرات','Switch off the cameras'],d:['كل كاميرا مفتوحة بتنوّر اللي جنبها. اقفلهم كلهم.','Every open camera lights its neighbours. Switch them all off.'],
+  palette:['#e6f2e8','#d8ecdc'],onWord:S('مفتوح','on'),levels:[{size:4,start:5,par:10},{size:4,start:7,par:12},{size:5,start:9,par:16},{size:5,start:11,par:18},{size:6,start:14,par:22}]},
+ {id:'kaimfire',n:['ارمي الطفاية','Throw the extinguisher'],d:['اضبط الزاوية والقوة واضغط اطلق لحد ما توصل للنار.','Set the angle and the power, then launch until you reach the fire.'],
+  palette:['#f7edd2','#f2e6c8'],bigTarget:true,levels:[{tx:0.58,ty:0.30,shots:5,par:3},{tx:0.68,ty:0.22,shots:5,par:3},{tx:0.76,ty:0.36,shots:4,par:2},{tx:0.82,ty:0.24,shots:4,par:2},{tx:0.86,ty:0.34,shots:4,par:2}]},
+ {id:'kwalk2',n:['اخرج من المتاهة','Out of the maze'],d:['حرّك المربع بالأسهم لحد الباب الأخضر، وابعد عن الفخاخ.','Steer the square with the arrows to the green door, and keep off the traps.'],
+  palette:['#f7edd2','#f2e6c8'],levels:[{n:3,traps:2,lives:3},{n:4,traps:2,lives:3},{n:4,traps:3,lives:3},{n:5,traps:3,lives:2},{n:5,traps:4,lives:2}]}
+];
+D.forEach(function(cfg){
+  if(cfg.id.indexOf('connect')>0)push(cfg,G.connectGame);
+  else if(cfg.id.indexOf('code')>0)push(cfg,G.codeGame);
+  else if(cfg.id.indexOf('lights')>0)push(cfg,G.lightsGame);
+  else if(cfg.id.indexOf('aim')>0)push(cfg,G.aimGame);
+  else push(cfg,G.mazeGame);
+});
+window.__BATCHS=D.map(function(c){return c.id});
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -7985,8 +8012,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
