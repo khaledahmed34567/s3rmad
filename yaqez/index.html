@@ -6623,6 +6623,167 @@ window.__BATCHP=D.map(function(c){return c.id});
 })();
 
 
+/* New mechanic: maze. Steer the marker cell by cell through a walled maze to the exit, without stepping on traps. */
+(function(){
+var G=window.__GE;
+function S(a,b){return G.S(a,b)}
+function rnd(n){return Math.floor(Math.random()*n)}
+
+G.mazeGame=function(cfg){
+  var sh=G.shell(cfg);
+  try{if(cfg.palette&&cfg.palette.length>=2)sh.area.style.background='linear-gradient(180deg,'+cfg.palette[0]+','+cfg.palette[1]+')'}catch(e){}
+  var st={run:false,score:0,level:1,n:0,size:0,map:[],pos:[1,1],goal:[1,1],lives:3,steps:0,traps:[],cells:[]};
+
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:absolute;inset:8px;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center';
+  sh.area.appendChild(wrap);
+
+  var grid=document.createElement('div');
+  grid.style.cssText='display:grid;gap:2px;width:100%;max-width:280px;aspect-ratio:1;touch-action:none;user-select:none;direction:ltr';
+  wrap.appendChild(grid);
+
+  var pad=document.createElement('div');
+  pad.style.cssText='display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,34px);gap:4px;justify-items:center;align-items:center;direction:ltr';
+  wrap.appendChild(pad);
+
+  function hud(){sh.setHud([S('خطوات: ','Steps: ')+st.steps,S('قلوب: ','Lives: ')+st.lives,S('مستوى: ','Level: ')+sh.level])}
+
+  function carve(n){
+    var W=2*n+1,map=new Array(W*W).fill(1);
+    var stack=[[1,1]];map[1*W+1]=0;
+    while(stack.length){
+      var cur=stack[stack.length-1],r=cur[0],c=cur[1],opts=[];
+      [[0,-2],[0,2],[-2,0],[2,0]].forEach(function(d){
+        var nr=r+d[0],nc=c+d[1];
+        if(nr>0&&nc>0&&nr<W-1&&nc<W-1&&map[nr*W+nc]===1)opts.push([nr,nc,r+d[0]/2,c+d[1]/2]);
+      });
+      if(!opts.length){stack.pop();continue}
+      var p=opts[rnd(opts.length)];
+      map[p[0]*W+p[1]]=0;map[p[2]*W+p[3]]=0;
+      stack.push([p[0],p[1]]);
+    }
+    return {map:map,W:W};
+  }
+
+  function deadEnds(m,W){
+    var out=[];
+    for(var r=1;r<W-1;r+=2)for(var c=1;c<W-1;c+=2){
+      if(r===1&&c===1)continue;
+      if(r===W-2&&c===W-2)continue;
+      var open=0;
+      [[0,1],[0,-1],[1,0],[-1,0]].forEach(function(d){if(m[(r+d[0])*W+(c+d[1])]===0)open++});
+      if(open<=1)out.push([r,c]);
+    }
+    for(var i=out.length-1;i>0;i--){var j=rnd(i+1),t=out[i];out[i]=out[j];out[j]=t}
+    return out;
+  }
+
+  function build(){
+    var L=cfg.levels[sh.level-1];
+    st.n=L.n;var g=carve(L.n);st.map=g.map;st.size=g.W;
+    st.goal=[g.W-2,g.W-2];st.pos=[1,1];st.steps=0;st.lives=L.lives||3;
+    st.traps=deadEnds(g.map,g.W).slice(0,L.traps||2);
+    grid.style.gridTemplateColumns='repeat('+g.W+',1fr)';
+    grid.textContent='';st.cells=[];
+    for(var i=0;i<g.W*g.W;i++){(function(i){
+      var d=document.createElement('div');
+      d.style.cssText='border-radius:3px;aspect-ratio:1';
+      grid.appendChild(d);st.cells.push(d)})(i)}
+    paint();hud();
+  }
+
+  function paint(){
+    var W=st.size;
+    for(var i=0;i<st.cells.length;i++){
+      var r=Math.floor(i/W),c=i%W,d=st.cells[i];
+      var wall=st.map[i]===1;
+      var isP=(r===st.pos[0]&&c===st.pos[1]);
+      var isG=(r===st.goal[0]&&c===st.goal[1]);
+      var isT=st.traps.some(function(t){return t[0]===r&&t[1]===c});
+      d.style.background=wall?'rgba(26,26,26,0.22)':isP?'#c8442b':isG?'#7fa07a':isT?'#e8b4a8':'#fdfbf6';
+      d.style.boxShadow=isP?'0 0 0 2px rgba(200,68,43,0.35) inset':'none';
+    }
+  }
+
+  function step(dr,dc){
+    if(!st.run)return false;
+    var W=st.size,r=st.pos[0]+dr,c=st.pos[1]+dc;
+    if(r<0||c<0||r>=W||c>=W)return false;
+    if(st.map[r*W+c]===1)return false;
+    st.pos=[r,c];st.steps++;
+    var trap=st.traps.some(function(t){return t[0]===r&&t[1]===c});
+    if(trap){
+      st.lives--;
+      st.traps=st.traps.filter(function(t){return !(t[0]===r&&t[1]===c)});
+      st.pos=[1,1];
+      paint();hud();
+      if(st.lives<=0){st.run=false;lose()}
+      return true;
+    }
+    paint();hud();
+    if(st.pos[0]===st.goal[0]&&st.pos[1]===st.goal[1]){st.run=false;win()}
+    return true;
+  }
+
+  function win(){
+    var L=cfg.levels[sh.level-1];
+    var par=L.par||(st.n*st.n*3);
+    var stars=st.steps<=par?3:st.steps<=par*1.5?2:1;
+    st.score+=15*stars;
+    sh.finish(st.score,stars,function(a){start(a==='next'?sh.level+1:sh.level)});
+  }
+  function lose(){sh.finish(st.score,0,function(){start(sh.level)})}
+
+  var arrows=[[-1,0,'▲',2,1],[0,-1,'◀',1,2],[1,0,'▼',2,2],[0,1,'▶',3,2]];
+  arrows.forEach(function(a){
+    var b=document.createElement('button');
+    b.type='button';
+    b.style.cssText='width:42px;height:34px;border-radius:10px;border:1.5px solid rgba(26,26,26,0.18);background:#fdfbf6;'+
+      'color:#1a1a1a;font:inherit;font-size:15px;font-weight:800;cursor:pointer;grid-column:'+a[3]+';grid-row:'+a[4];
+    b.textContent=a[2];
+    b.setAttribute('data-dir',a[0]+','+a[1]);
+    b.onclick=function(){step(a[0],a[1])};
+    pad.appendChild(b);
+  });
+
+  window.addEventListener('keydown',function(e){
+    if(!st.run)return;
+    var m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+    if(m){e.preventDefault();step(m[0],m[1])}
+  });
+
+  function start(lv){
+    lv=lv||1;sh.level=Math.max(1,Math.min(5,lv));st.run=false;st.score=0;
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    sh.drawStrip(1,start);
+    build();st.run=true;
+  }
+
+  sh.start=start;
+  window['__g_'+cfg.id]={st:st,start:start,step:step,grid:grid,pad:pad,cfg:cfg,
+    padBtn:function(d){return pad.querySelector('[data-dir="'+d+'"]')},shell:sh};
+  hud();sh.drawStrip(1,start);sh.b.appendChild(backBtn());start(1)
+};
+})();
+
+/* Batch Q: maze games. */
+(function(){
+var G=window.__GE;function S(a,b){return G.S(a,b)}
+function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.mazeGame(cfg)}})}
+var LV=[{n:3,traps:1,lives:3},{n:3,traps:2,lives:3},{n:4,traps:2,lives:3},{n:4,traps:3,lives:2},{n:5,traps:3,lives:2}];
+var D=[
+ {id:'kwalk',n:['الطريق للباب','The way out'],
+  d:['حرّك المربع الأحمر بالأسهم لحد الباب الأخضر، وابعد عن البلوك الوردي.','Steer the red square with the arrows to the green door, and stay off the pink blocks.'],
+  palette:['#f7edd2','#f2e6c8'],levels:LV},
+ {id:'awalk',n:['اخرج من الشبكة','Get out of the net'],
+  d:['الشبكة مليانة فخاخ. وصل للمخرج بأقل خطوات ومن غير ما تقع في فخ.','The net is full of traps. Reach the exit in as few steps as you can without tripping one.'],
+  palette:['#e6f2e8','#d8ecdc'],levels:LV}
+];
+D.forEach(reg);
+window.__BATCHQ=D.map(function(c){return c.id});
+})();
+
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -7769,8 +7930,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
