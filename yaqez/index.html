@@ -8511,6 +8511,145 @@ var CB_K={id:'kcards',n:['كروت الحماية','The protection cards'],d:['�
 });
 })();
 
+/* New mechanic: resource sim. Four defences decay week by week; spend your points to hold them up. */
+(function(){
+var G=window.__GE;if(!G)return;
+function S(a,b){return G.S(a,b)}
+function E(tag,txt,cls,css){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;if(css)e.style.cssText=css;return e}
+
+var JOBS=[
+  {id:'upd',n:['تحديثات','Updates'],c:'#2f7d4f'},
+  {id:'bk',n:['نسخ احتياطي','Backups'],c:'#c8442b'},
+  {id:'trn',n:['تدريب الناس','Training'],c:'#7a5c2e'},
+  {id:'mon',n:['مراقبة','Monitoring'],c:'#1a1a1a'}
+];
+
+G.simGame=function(cfg){
+  var sh=G.shell(cfg);
+  sh.area.style.height='auto';sh.area.style.minHeight='450px';
+  var st={run:false,score:0,lives:3,week:1,points:0,meters:{},spent:0,incidents:0};
+
+  var wrap=E('div',null,null,'position:relative;display:flex;flex-direction:column;gap:8px;padding:10px;box-sizing:border-box;width:100%');
+  sh.area.appendChild(wrap);
+  var top=E('p',null,'note','margin:0;text-align:center;font-weight:800;font-size:12.5px');
+  var rows=E('div',null,null,'display:flex;flex-direction:column;gap:6px;width:100%');
+  var msg=E('p',null,'note','margin:0;text-align:center;min-height:16px;font-size:12px;line-height:1.3');
+  var endBtn=E('button',null,'btn','align-self:center;min-width:170px');
+  wrap.appendChild(top);wrap.appendChild(rows);wrap.appendChild(endBtn);wrap.appendChild(msg);
+
+  function hud(){sh.setHud([S('النقط: ','Score: ')+st.score,S('بياناتك: ','Your data: ')+st.lives,S('أسبوع: ','Week: ')+st.week+'/'+cfg.levels[sh.level-1].weeks])}
+
+  function bar(v){
+    var b=E('div',null,null,'height:12px;border-radius:99px;background:#e6ded0;overflow:hidden;width:100%');
+    var f=E('div',null,null,'height:100%;width:'+Math.max(0,Math.min(100,v*10))+'%;background:'+(v>=5?'#2f7d4f':v>=3?'#c8a02b':'#c8442b'));
+    b.appendChild(f);return b;
+  }
+
+  function render(){
+    var L=cfg.levels[sh.level-1];
+    top.textContent=S('نقط الأسبوع: ','Points this week: ')+st.points+S(' | ',' | ')+S('اللي بيتأكل كل أسبوع: ','Weekly decay: ')+L.decay;
+    rows.textContent='';
+    JOBS.forEach(function(j){
+      var r=E('div',null,null,'display:grid;grid-template-columns:70px 1fr 20px 32px;align-items:center;gap:8px;background:#fff;border:1.5px solid rgba(26,26,26,0.14);border-radius:13px;padding:8px 9px;width:100%;box-sizing:border-box');
+      var nm=E('span',S(j.n[0],j.n[1]),null,'font-weight:800;font-size:12px;min-width:78px');
+      var v=st.meters[j.id]||0;
+      r.appendChild(nm);r.appendChild(bar(v));
+      r.appendChild(E('span',String(v),null,'font-weight:800;font-size:12px;min-width:18px;text-align:center'));
+      var b=E('button','+',null,'width:32px;height:32px;border-radius:9px;border:1.5px solid '+j.c+';background:#fdfbf6;color:'+j.c+';font:inherit;font-weight:800;font-size:16px;cursor:pointer');
+      b.type='button';b.setAttribute('data-job',j.id);
+      b.onclick=function(){spend(j.id)};
+      r.appendChild(b);
+      rows.appendChild(r);
+    });
+    hud();
+  }
+
+  function spend(id){
+    if(!st.run||st.points<=0)return;
+    if((st.meters[id]||0)>=10)return;
+    st.points--;st.meters[id]=(st.meters[id]||0)+2;st.spent++;
+    render();
+  }
+
+  function endWeek(){
+    if(!st.run)return;
+    var L=cfg.levels[sh.level-1];
+    var broke=[];
+    JOBS.forEach(function(j){
+      st.meters[j.id]=Math.max(0,(st.meters[j.id]||0)-L.decay);
+      if(st.meters[j.id]<=0){broke.push(j);st.meters[j.id]=2}
+    });
+    if(broke.length){
+      st.lives--;st.incidents++;st.score=Math.max(0,st.score-6);
+      msg.textContent=S('وقعت حادثة في: ','An incident hit: ')+broke.map(function(j){return S(j.n[0],j.n[1])}).join(S(' و ',' and '));
+      if(st.lives<=0){st.run=false;sh.finish(st.score,0,function(){start(sh.level)});return}
+    }else{
+      st.score+=12;
+      msg.textContent=S('الأسبوع عدّى من غير حوادث.','The week passed with no incident.');
+    }
+    st.week++;
+    if(st.week>L.weeks){
+      st.run=false;
+      msg.textContent=S('خلصت الفترة وبياناتك سليمة.','The run is over and your data held.');
+      sh.finish(st.score,G.starFor(0.5+0.5*Math.min(1,st.lives/3)),function(a){start(a==='next'?sh.level+1:sh.level)});
+      return;
+    }
+    st.points=L.points;
+    render();
+  }
+
+  function start(lv){
+    var maxLv=(cfg.levels&&cfg.levels.length)||8;
+    sh.level=Math.max(1,Math.min(maxLv,lv));
+    var ov=sh.area.querySelector('div[id$="Over"]');if(ov)ov.remove();
+    var L=cfg.levels[sh.level-1];
+    st.run=false;st.score=0;st.lives=3;st.week=1;st.points=L.points;st.spent=0;st.incidents=0;
+    st.meters={};
+    JOBS.forEach(function(j){st.meters[j.id]=L.start});
+    sh.drawStrip(sh.level,start);
+    endBtn.textContent=S('أنهِ الأسبوع','End the week');
+    msg.textContent=S('وزّع نقطك، وبعدين أنهِ الأسبوع.','Spend your points, then end the week.');
+    render();
+    st.run=true;
+  }
+
+  endBtn.onclick=endWeek;
+  sh.start=start;
+  window['__g_'+cfg.id]={st:st,start:start,shell:sh,spend:spend,endWeek:endWeek};
+  sh.drawStrip(1,start);start(1);
+};
+
+var SIM_A={id:'asim',n:['مدير الأمان','The security manager'],d:['كل أسبوع دفاعاتك بتنقص. وزّع نقطك قبل ما تقع حادثة.','Your defences drop every week. Spend your points before something breaks.'],
+ palette:['#f7edd2','#f2e6c8'],
+ levels:[
+  {weeks:4,points:3,decay:1,start:6},
+  {weeks:5,points:3,decay:1,start:5},
+  {weeks:5,points:3,decay:2,start:6},
+  {weeks:6,points:4,decay:2,start:6},
+  {weeks:6,points:3,decay:2,start:5},
+  {weeks:7,points:4,decay:2,start:5},
+  {weeks:8,points:4,decay:3,start:6},
+  {weeks:8,points:3,decay:3,start:5}
+ ]};
+
+var SIM_K={id:'ksim',n:['مسؤول الحماية','The safety officer'],d:['كل أسبوع الحاجات بتنقص. وزّع نقطك بسرعة.','Things drop every week. Spend your points in time.'],
+ palette:['#e6f2e8','#d8ecdc'],
+ levels:[
+  {weeks:3,points:3,decay:1,start:6},
+  {weeks:4,points:3,decay:1,start:5},
+  {weeks:4,points:3,decay:2,start:6},
+  {weeks:5,points:4,decay:2,start:6},
+  {weeks:5,points:3,decay:2,start:5},
+  {weeks:6,points:4,decay:2,start:5},
+  {weeks:6,points:4,decay:3,start:6},
+  {weeks:7,points:4,decay:3,start:6}
+ ]};
+
+[SIM_A,SIM_K].forEach(function(c){
+  window.__t2.TOOLS.push({id:c.id,n:{ar:c.n[0],en:c.n[1]},d:{ar:c.d[0],en:c.d[1]},f:function(){G.simGame(c)}});
+});
+})();
+
 // ---- tools tab categories (data tools vs checklists), with filter chips
 const CAT_DATA=['hdr','lnkx','hash','ppg','dump','load','vault','crypt','strip','qr','search','a11y','off','redact','base','gen','csvjson','comp','urlclean','codec','jsonfmt','look','mask','clean','exif','bulk','sheet'];
 const CAT_ASK=['audit','breach','hard','rep','tfa','priv','wifi','backup','fam','legacy','dns','perm','mkt','call','word','mailchk','kid','trip','iot','charity','oldacct','extchk'];
@@ -9657,8 +9796,8 @@ var lb=document.getElementById('lang');if(lb)lb.addEventListener('click',functio
 <script>
 /* Games tab: launcher grid for every game, separate from the tools tab. */
 (function(){
-var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar','atype','aroom','kroom','abudget','kbudget','awire','kwire','apacket','kpacket','adefend','arhythm','acards'];
-var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2','ktimebar','ktype','awire','kwire','apacket','kpacket','kdefend2','krhythm','kcards'];
+var HANDS=['cipher','ctf','fake','race','logh','pkt','hashg','qrf','pscan','sechat','a2fa','aphish','aport','aback','arisk','awifi','asess','aupd','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','aaim','atime','abal','aaim2','atime2','abal2','adodge','amem','adodge2','amem2','adodge3','amem3','aodd','aodd2','aodd3','aodd4','aorder','aorder2','aorder3','aorder4','aspell','aspell2','aspell3','aspell4','aconnect','acode','alights','aword','asort','apath','aportx','awalk','asort2','aword2','acode2','alights2','atimebar','atype','aroom','kroom','abudget','kbudget','awire','kwire','apacket','kpacket','adefend','arhythm','acards','asim'];
+var KIDS=['guard','k2sort','k2street','kmatch','kpass','kscene','klinks','kadult','kbub','kshield','kdoor','ksafe','kgate','klock','ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','kdefend','ktime','kbal','kaim2','ktime2','kbal2','kdodge','kmem','kdodge2','kmem2','kdodge3','kmem3','kodd','kodd2','kodd3','kodd4','korder','korder2','korder3','korder4','kspell','kspell2','kspell3','kspell4','kconnect','kcode','klights','kword','ksort','kpath','kaimkey','kwalk','ksort2','kword2','kpath2','kconnect2','kaimfire','kwalk2','ktimebar','ktype','awire','kwire','apacket','kpacket','kdefend2','krhythm','kcards','ksim'];
 var LABS=['labnet','labpw','labfw','labir'];
 var COLORS=['#c8442b','#2f7d4f','#b8860b','#3a6ea5','#7a4fa3'];
 var TINTS=['#f7e2da','#e2efe6','#f7edd2','#e2eaf4','#eee2f5'];
