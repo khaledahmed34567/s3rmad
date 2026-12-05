@@ -10539,8 +10539,9 @@ function gate(){
         if(typeof lab==='string'){try{lab=JSON.parse(lab)}catch(e){lab=null}}
         if(!lab||!lab.tasks){err.textContent=S('المعمل فتح بس مفيش مهام. جرّب تحديث الصفحة.','The lab opened but carried no tasks. Reload and try again.');return}
         var exp=Number(j.exp||j.expiresAt||0);if(exp&&exp<1e12)exp*=1000;
-        try{sessionStorage.setItem('yaqez_tslab',JSON.stringify({labId:labId,token:j.token,exp:exp,lab:lab}))}catch(e){}
-        render(j.token,lab,exp);
+        var att=j.attempt||null;
+        try{sessionStorage.setItem('yaqez_tslab',JSON.stringify({labId:labId,token:j.token,exp:exp,lab:lab,attempt:att}))}catch(e){}
+        render(j.token,lab,exp,att);
       })
       .catch(function(){
         btn.disabled=false;
@@ -10553,9 +10554,30 @@ function gate(){
   inp.focus();
 }
 
-function render(token,lab,exp){
+function graded(r,tasks,att,lab){
+  var byId={};(att.tasks||[]).forEach(function(x){if(x&&x.taskId!=null)byId[String(x.taskId)]=x});
+  var right=Number(att.right||0),total=Number(att.total||tasks.length||0),pm=Number(att.passMark||80);
+  var pct=total?Math.round(right/total*100):0;
+  var h='<div class="in">'+mark()+'<h2>'+esc(BX(lab.title)||BX(lab.t)||S('معمل الدورة','Course lab'))+'</h2>'+
+        '<p class="sub">'+esc(BX(lab.d))+'</p>';
+  tasks.forEach(function(t,i){
+    var id=String(t.id!=null?t.id:i),x=byId[id];
+    var prompt=BX(t.prompt)||BX(t.q);
+    h+='<div class="card" data-task="'+esc(id)+'"><div class="q">'+(i+1)+'. '+esc(prompt)+'</div>';
+    if(x)h+='<p class="err '+(x.ok?'ok':'bad')+'">'+(x.ok?'\u2714 '+S('صح','Correct'):'\u2718 '+S('مش صح','Not right'))+'</p>';
+    h+='</div>';
+  });
+  h+='<p class="err '+(att.pass?'ok':'bad')+'">'+(LANG==='ar'?('النتيجة: '+right+' من '+total+' ('+pct+'%)'):('Score: '+right+' / '+total+' ('+pct+'%)'))+'</p>';
+  h+='<p class="sub">'+(att.pass?S('نجحت في المعمل ده. تم التسليم مرة واحدة ومش هينفع تعدّل.','You passed this lab. It was submitted once and cannot be changed.'):S('لازم '+pm+'% على الأقل. تم التسليم مرة واحدة ومش هينفع تعدّل.','You need at least '+pm+'%. It was submitted once and cannot be changed.'))+'</p></div>';
+  r.innerHTML=h;
+}
+function saveAttempt(att){
+  try{var s0=JSON.parse(sessionStorage.getItem('yaqez_tslab')||'null');if(s0){s0.attempt=att;sessionStorage.setItem('yaqez_tslab',JSON.stringify(s0))}}catch(e){}
+}
+function render(token,lab,exp,attempt){
   css();var r=root();
   var tasks=(lab.tasks||[]).slice();
+  if(attempt&&attempt.found){graded(r,tasks,attempt,lab);return}
   var ans={};
   var h='<div class="in">'+mark()+'<h2>'+esc(BX(lab.title)||BX(lab.t)||S('معمل الدورة','Course lab'))+'</h2>'+
         '<p class="sub">'+esc(BX(lab.d))+'</p>';
@@ -10598,17 +10620,16 @@ function render(token,lab,exp){
         var j=null;try{j=JSON.parse(raw)}catch(e){}
         btn.disabled=false;
         if(!j){res.textContent=S('الرد مش مفهوم. جرّب تاني.','Unreadable reply. Try again.');return}
-        if(!j.ok){neutral();return}
+        if(!j.ok){
+          if(j.error==='already_submitted'&&j.result){var a2=j.result;a2.found=true;saveAttempt(a2);graded(r,tasks,a2,lab);return}
+          neutral();return
+        }
         var results=j.results||[];
         var right=0;
-        results.forEach(function(x){
-          if(x&&x.ok)right++;
-          var card=r.querySelector('[data-task="'+x.taskId+'"]');
-          if(card){var fb=document.createElement('p');fb.className='err '+(x.ok?'ok':'bad');fb.textContent=(x.ok?'✔ ':'✘ ')+(BX(x.why)||(x.ok?S('صح','Correct'):S('مش صح','Not right')));card.appendChild(fb)}
-        });
-        res.className='err ok';
-        res.textContent=LANG==='ar'?('النتيجة: '+right+' من '+tasks.length):('Score: '+right+' / '+tasks.length);
-        btn.textContent=S('تم','Done');
+        results.forEach(function(x){if(x&&x.ok)right++});
+        var att={found:true,score:(j.score!=null?j.score:right),pass:!!j.pass,right:(j.right!=null?j.right:right),total:(j.total!=null?j.total:tasks.length),passMark:(j.passMark||80),at:(j.at||Date.now()),tasks:results.map(function(x){return{taskId:String(x.taskId),ok:!!x.ok}})};
+        saveAttempt(att);
+        graded(r,tasks,att,lab);
       })
       .catch(function(){btn.disabled=false;res.textContent=S('تعذر الاتصال. جرّب تاني.','Could not connect. Try again.')});
   };
@@ -10617,7 +10638,7 @@ function render(token,lab,exp){
 if(!/^tsnet-[a-z0-9-]+-\d+$/.test(labId)){neutral();return}
 var saved=null;
 try{saved=JSON.parse(sessionStorage.getItem('yaqez_tslab')||'null')}catch(e){}
-if(saved&&saved.labId===labId&&saved.token&&(!saved.exp||saved.exp>Date.now()))render(saved.token,saved.lab,saved.exp);
+if(saved&&saved.labId===labId&&saved.token&&(!saved.exp||saved.exp>Date.now()))render(saved.token,saved.lab,saved.exp,saved.attempt||null);
 else gate();
 })();
 
