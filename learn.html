@@ -2267,6 +2267,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       return head + '<p class="lv-q" style="line-height:2.4">' + parts.join(inp) + "</p>" + (ans ? '<div class="lv-callout">' + (ans.ok ? tt("إجابة صحيحة.", "Correct.") : (rev ? tt("الإجابة الصحيحة: ", "Correct answer: ") + '<b dir="ltr">' + esc((s.ans || [""])[0]) + "</b>" : tt("إجابة غير صحيحة.", "Not correct."))) + " " + (rev && s.x ? esc(Lx(s.x)) : "") + "</div>" + retryBtn(s, P, i, ans) : '<button class="lv-btn pri" data-lv="check">' + tt("تحقق", "Check") + "</button>") + '<p class="lv-mut">' + triesHint(s, P, i) + "</p>";
     }
     if (s.type === "netlab") return head + '<div class="nl2-host"></div>';
+    if (s.type === "lab" && s.labId && typeof window.XLAB === "function") return head + window.XLAB(s);
     if (s.type === "lab"){
       var tk = labTicks(cid, l.id, i), tasks = Lx(s.tasks) || [];
       return head + (s.goal && Lx(s.goal) ? '<div class="lv-callout"><b>' + tt("الهدف", "Goal") + "</b><br>" + esc(Lx(s.goal)) + "</div>" : "") + '<p class="lv-mut" style="margin:10px 0 6px">' + tt("اضغط على كل خطوة لتعليمها كمنجزة.", "Tap each step to mark it done.") + '</p><div class="lv-opts">' + tasks.map(function(x, k){ return '<button class="lv-opt ' + (tk[k] ? "good" : "") + '" data-lv="tick" data-k="' + k + '">' + (tk[k] ? "✓" : "○") + " " + esc(x) + "</button>"; }).join("") + "</div>";
@@ -14482,7 +14483,156 @@ D.addEventListener('hashchange',function(){setTimeout(run,300)});
 D.addEventListener('click',function(){setTimeout(run,250);setTimeout(run,900)},true);
 window.__lqTsfState=function(){return {course:!!D.querySelector('#courseBody .tsf'),mini:!!D.getElementById('tsfMini')}};
 })()}catch(e){if(window.console)console.warn('learn-q43',e)}
-</script></body>
+</script><style id="learn-q49-css">
+/* q49: lab step launcher (appended block) */
+.xlab{max-width:640px;margin:6px 0 0}
+.xlab-btn{display:inline-flex;align-items:center;gap:8px;border:2px solid #2563EB;background:#2563EB;color:#fff;font:inherit;font-weight:700;padding:12px 20px;border-radius:12px;cursor:pointer}
+.xlab-btn[disabled]{opacity:.6;cursor:default}
+.xlab-out{margin-top:14px;border:2px solid #E3DCD0;border-radius:14px;padding:14px 16px;background:#fff}
+.xlab-code{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:ui-monospace,Menlo,monospace;font-size:22px;letter-spacing:.14em;color:#1F2937}
+.xlab-code bdi{font-weight:700}
+.xlab-cp{border:2px solid #E3DCD0;background:#FAF7F2;color:#1F2937;font:inherit;font-size:13px;padding:6px 12px;border-radius:10px;cursor:pointer;letter-spacing:0}
+.xlab-note{margin:10px 0 0;font-size:13px;color:#6B7280;line-height:1.7}
+.xlab-go{display:inline-block;margin-top:10px;font-weight:700;color:#2563EB}
+.xlab-msg{margin:12px 0 0;font-size:14px;line-height:1.8}
+.xlab-msg.warn{color:#B45309}
+html[data-theme="dark"] .xlab-out{background:#141821;border-color:#2A3242}
+html[data-theme="dark"] .xlab-code{color:#E5E7EB}
+html[data-theme="dark"] .xlab-cp{background:#1B2130;border-color:#2A3242;color:#E5E7EB}
+html[data-theme="dark"] .xlab-note{color:#9CA3AF}
+@media(max-width:420px){.xlab-code{font-size:19px;letter-spacing:.1em}.xlab-btn{width:100%;justify-content:center}}
+</style>
+
+<script id="learn-q49-js">
+/* q49: lab step launcher - appended, wraps the page's step renderer */
+(function(){
+  var API = "https://sarmad-bot.khaledahmedelbrbary80.workers.dev";
+  var YQ = "https://www.sarmad.qd.je/yaqez/?lab=";
+  function tt2(a, b){ return lang() === "ar" ? a : b; }
+  function es(s){ return (typeof window.esc === "function") ? window.esc(s) : String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" })[c]; }); }
+  function lx(v){ return (typeof window.Lx === "function") ? window.Lx(v) : v; }
+  function toast(m){ try { if (typeof window.lvToast === "function") window.lvToast(m); } catch(e){} }
+  function lang(){ var l = (document.documentElement.getAttribute("lang") || "ar").toLowerCase(); return l.indexOf("ar") === 0 ? "ar" : "en"; }
+  function pick(v){
+    if (v === null || v === undefined) return "";
+    if (typeof v === "object") {
+      var k = lang(), alt = k === "ar" ? "en" : "ar";
+      var a = v[k], b = v[alt];
+      if (a !== undefined && a !== null && String(a) !== "") return String(a);
+      if (b !== undefined && b !== null) return String(b);
+      return "";
+    }
+    return String(v);
+  }
+  function code4(c){ c = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); return c.length === 8 ? c.slice(0,4) + "-" + c.slice(4) : c; }
+
+  function html(s){
+    var app = String(s.app || "yaqez");
+    var h = "";
+    var goal = pick(s.goal);
+    if (goal) h += '<div class="lv-callout"><b>' + tt2("الهدف", "Goal") + "</b><br>" + es(goal) + "</div>";
+    if (app !== "yaqez"){
+      h += '<div class="xlab"><button type="button" class="xlab-btn" disabled>' + tt2("افتح المعمل", "Open lab") + '</button><p class="xlab-msg">' + tt2("قريبًا", "Coming soon") + "</p></div>";
+      return h;
+    }
+    h += '<div class="xlab"><button type="button" class="xlab-btn" data-xl="open" data-lab="' + es(String(s.labId || "")) + '">' + tt2("افتح المعمل", "Open lab") + "</button>"
+      + '<div class="xlab-out" hidden><div class="xlab-code" dir="ltr"><bdi data-xl="code"></bdi><button type="button" class="xlab-cp" data-xl="cp">' + tt2("نسخ", "Copy") + "</button></div>"
+      + '<p class="xlab-note">' + tt2("الكود صالح 15 دقيقة ويعمل مرة واحدة. افتح صفحة المعمل واستخدمه هناك.", "The code lasts 15 minutes and works once. Open the lab page and use it there.") + "</p>"
+      + '<a class="xlab-go" target="_blank" rel="noopener" hidden>' + tt2("افتح صفحة المعمل", "Open the lab page") + "</a></div>"
+      + '<p class="xlab-msg" hidden></p></div>';
+    return h;
+  }
+
+  function msg(box, text, warn){ var m = box.querySelector(".xlab-msg"); if (!m) return; m.hidden = false; m.textContent = text; m.className = "xlab-msg" + (warn ? " warn" : ""); }
+
+  async function open(btn){
+    var box = btn.closest(".xlab"); if (!box) return;
+    var labId = btn.getAttribute("data-lab") || "";
+    var out = box.querySelector(".xlab-out"), m = box.querySelector(".xlab-msg");
+    if (m) { m.hidden = true; }
+    var old = btn.textContent; btn.disabled = true; btn.textContent = tt2("جارٍ التحقق…", "Checking…");
+    try {
+      var app = (typeof firebase !== "undefined" && firebase.app) ? firebase.app("learn") : null;
+      var u = app && app.auth().currentUser;
+      if (!u) throw { code: "no_user" };
+      var idt = await u.getIdToken();
+      var r = await fetch(API + "/lab/issue", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + idt }, body: JSON.stringify({ labId: labId }) });
+      var j = null; try { j = await r.json(); } catch (e) {}
+      if (r.ok && j && j.ok && j.code){
+        var c = code4(j.code);
+        out.hidden = false;
+        out.querySelector('[data-xl="code"]').textContent = c;
+        out.setAttribute("data-code", c);
+        var go = out.querySelector(".xlab-go");
+        var url = YQ + encodeURIComponent(labId);
+        go.setAttribute("href", url);
+        var w = null; try { w = window.open(url, "_blank", "noopener"); } catch (e) {}
+        if (!w) go.hidden = false;
+        btn.textContent = old; btn.disabled = false;
+        return;
+      }
+      var err = (j && (j.error || j.why)) || ("http_" + r.status);
+      btn.textContent = old; btn.disabled = false;
+      if (err === "not_enrolled"){
+        msg(box, tt2("سجّل في الدورة أولًا.", "Enroll in the course first."), true);
+        if (!box.querySelector('[data-lv="enroll"]')){
+          var en = document.createElement("button");
+          en.type = "button"; en.className = "lv-btn pri"; en.setAttribute("data-lv", "enroll"); en.style.marginTop = "10px";
+          en.textContent = tt2("سجّلني في الكورس", "Enroll me");
+          box.querySelector(".xlab-msg").after(en);
+        }
+      } else if (err === "restricted"){
+        msg(box, tt2("حسابك مقيّد حاليًا، لا يمكن فتح المعمل.", "Your account is restricted right now, so the lab cannot open."), true);
+      } else if (err === "no_lab"){
+        msg(box, tt2("هذا المعمل غير متاح الآن.", "This lab is not available right now."), true);
+      } else {
+        msg(box, tt2("تعذّر فتح المعمل الآن. جرّب تاني بعد شوية.", "Could not open the lab now. Try again shortly."), true);
+      }
+    } catch (e) {
+      btn.textContent = old; btn.disabled = false;
+      if (e && e.code === "no_user") msg(box, tt2("سجّل الدخول الأول.", "Sign in first."), true);
+      else msg(box, tt2("تعذّر فتح المعمل الآن. جرّب تاني بعد شوية.", "Could not open the lab now. Try again shortly."), true);
+    }
+  }
+
+  function fallback(t, done){
+    try { var ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); done(); } catch (e) { toast(t); }
+  }
+  function copy(btn){
+    var box = btn.closest(".xlab"); if (!box) return;
+    var out = box.querySelector(".xlab-out"); var c = out && out.getAttribute("data-code");
+    if (!c) return;
+    var done = function(){ var o = btn.textContent; btn.textContent = tt2("تم النسخ", "Copied"); setTimeout(function(){ btn.textContent = o; }, 1600); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(c).then(done, function(){ fallback(c, done); }); }
+      else fallback(c, done);
+    } catch (e) { fallback(c, done); }
+  }
+
+  document.addEventListener("click", function(e){
+    var b = e.target && e.target.closest ? e.target.closest("[data-xl]") : null;
+    if (!b) return;
+    var act = b.getAttribute("data-xl");
+    if (act === "open"){ e.preventDefault(); open(b); }
+    else if (act === "cp"){ e.preventDefault(); copy(b); }
+  }, true);
+
+  window.XLAB = function(s){ try { return html(s); } catch (e) { return ""; } };
+  function wrap(){
+    if (typeof window.stepHtml !== "function" || window.__xlabWrapped) return;
+    var orig = window.stepHtml;
+    window.stepHtml = function(cid, l, s, i, P){
+      try { if (s && s.type === "lab" && s.labId) return html(s); } catch (e) {}
+      return orig.apply(this, arguments);
+    };
+    window.__xlabWrapped = true;
+  }
+  wrap();
+  if (!window.__xlabWrapped){ document.addEventListener("DOMContentLoaded", wrap); setTimeout(wrap, 1200); }
+})();
+</script>
+
+</body>
 </html>
 <!-- ============================================================
   Sarmad Learning -> Yaqez private labs button (append-only block)
