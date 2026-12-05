@@ -4182,7 +4182,7 @@ if(st.score>=st.level*100){st.level++;hudSet()}
 if(st.lives<=0){st.run=false;over();return}
 hudSet();requestAnimationFrame(step)}
 function over(){st.over=true;var o=document.createElement('div');o.id='gGuardOver';
-o.style.cssText='position:absolute;inset:0;background:rgba(247,243,234,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800';
+o.style.cssText='position:absolute;inset:0;background:#f7f3ea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:800';
 o.appendChild(E('p',S3('خلصت. نقطك: ','Game over. Score: ')+st.score,null,'font-size:20px'));
 var again=E('button',S3('العب تاني','Play again'),'btn');again.type='button';again.id='gGuardAgain';
 again.onclick=function(){o.remove();start()};o.appendChild(again);area.appendChild(o)}
@@ -4469,7 +4469,7 @@ GE.shell=function(cfg){
   var sh={b:b,hud:hud,area:area,cfg:cfg,level:1};
   sh.drawStrip=function(sel,onPick){
     strip.textContent='';
-    for(var i=1;i<=5;i++){
+    for(var i=1;i<=((cfg.levels&&cfg.levels.length)||5);i++){
       var st=GE.stars(cfg.id)[i-1]||0,un=GE.unlocked(cfg.id,i);
       var t=document.createElement('button');t.type='button';t.id=cfg.id+'-lv'+i;
       t.textContent=GE.S('مرحلة ','Level ')+i+'  '+(st?new Array(st+1).join('★'):(un?'☆☆☆':GE.S('مقفول','locked')));
@@ -4482,7 +4482,7 @@ GE.shell=function(cfg){
   sh.finish=function(score,stars,onNext){
     var lv=sh.level;GE.setStars(cfg.id,lv,stars);GE.saveBest(cfg.id,score);
     var ov=document.createElement('div');ov.id=cfg.id+'Over';
-    ov.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(247,243,234,.94);text-align:center;padding:18px';
+    ov.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#f7f3ea;text-align:center;padding:18px';
     ov.appendChild(E('h4',stars>0?GE.S('خلصت المرحلة','Level cleared'):GE.S('جرّب تاني','Try again')));
     var sEl=document.createElement('div');sEl.textContent=(stars?new Array(stars+1).join('★'):'')+(stars<3?new Array(3-stars+1).join('☆'):'');
     sEl.style.cssText='font-size:26px;color:#c8442b;letter-spacing:4px';ov.appendChild(sEl);
@@ -4490,7 +4490,7 @@ GE.shell=function(cfg){
     var row=document.createElement('div');row.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
     var again=document.createElement('button');again.type='button';again.id=cfg.id+'-again';again.textContent=GE.S('تاني','Again');
     again.className='btn';again.onclick=function(){ov.remove();onNext('again')};row.appendChild(again);
-    if(stars>0&&lv<5){var nx=document.createElement('button');nx.type='button';nx.id=cfg.id+'-next';nx.textContent=GE.S('المرحلة اللي بعدها','Next level');nx.className='btn';nx.onclick=function(){ov.remove();onNext('next')};row.appendChild(nx)}
+    if(stars>0&&lv<((cfg.levels&&cfg.levels.length)||5)){var nx=document.createElement('button');nx.type='button';nx.id=cfg.id+'-next';nx.textContent=GE.S('المرحلة اللي بعدها','Next level');nx.className='btn';nx.onclick=function(){ov.remove();onNext('next')};row.appendChild(nx)}
     ov.appendChild(row);sh.area.appendChild(ov);
     sh.drawStrip(lv,sh.start);
   };
@@ -4670,17 +4670,17 @@ function S(a,b){return G.S(a,b)}
 var KM={id:'kmatch',n:['آمن ولا مش آمن','Safe or not safe'],d:['حاجات جاية على الشاشة. المس الحاجة، وبعدين المس الصندوق الصح قبل ما الوقت يخلص.','Things appear on screen. Tap one, then tap the right box before the clock runs out.'],
  bins:[S('آمن','Safe'),S('مش آمن','Not safe')],
  items:[['كلمة سر طويلة',0],['لينك غريب',1],['صورة من ماما',0],['حد بيطلب صورتك',1],['لعبة من المتجر الرسمي',0],['رسالة كسبت فلوس',1],['فيديو من صاحبك',0],['رابط بيطلب كلمة السر',1],['تطبيق من موقعه الرسمي',0],['كود خصم من مجهول',1]],
- levels:[{every:2200,ms:12000,goal:50},{every:1900,ms:11000,goal:60},{every:1600,ms:9500,goal:70},{every:1300,ms:8500,goal:80},{every:1000,ms:7500,goal:90}]};
+ levels:[{every:2200,ms:12000,goal:50},{every:1900,ms:11000,goal:60},{every:1600,ms:9500,goal:70},{every:1300,ms:8500,goal:80},{every:1000,ms:7500,goal:90},{every:700,ms:6500,goal:100},{every:400,ms:5500,goal:110},{every:100,ms:4500,goal:120}]};
 var KP={id:'kpass',n:['ابني كلمة سر','Build a password'],d:['دوس على البلوكات لحد ما المتر يقول قوي. الوقت بيجري.','Tap the blocks until the meter says strong. The clock is running.'],
  blocks:[['abc','abc',5],['ABC','XYZ',6],['123','123',4],['!@#','!@#',6],['كلمة','كلمة',5]],
- levels:[{need:30,time:25},{need:45,time:22},{need:60,time:20},{need:75,time:18},{need:90,time:15}]};
+ levels:[{need:30,time:25},{need:45,time:22},{need:60,time:20},{need:75,time:18},{need:90,time:15},{need:105,time:12},{need:120,time:9},{need:135,time:6}]};
 var KS={id:'kscene',n:['مين الغريب','Who is the stranger'],d:['الناس اللي تعرفهم حواليك، وواحد متعرفوش. دوس على الغريب بسرعة.','People you know, and one you do not. Tap the stranger fast.'],
  familiar:[S('ماما','Mum'),S('بابا','Dad'),S('المدرس','Teacher'),S('صاحبك','Friend')],odd:S('حد غريب','A stranger'),color:'#f7edd2',
- levels:[{n:4,time:6,goal:36},{n:5,time:5,goal:48},{n:6,time:5,goal:60},{n:7,time:4,goal:72},{n:8,time:4,goal:84}]};
+ levels:[{n:4,time:6,goal:36},{n:5,time:5,goal:48},{n:6,time:5,goal:60},{n:7,time:4,goal:72},{n:8,time:4,goal:84},{n:9,time:4,goal:96},{n:9,time:4,goal:108},{n:9,time:4,goal:120}]};
 var KL={id:'klinks',n:['اقبض على الآمن','Catch the safe links'],d:['الروابط بتقع من فوق. حرّك السلة واقبض على الآمن، سيب الخطر يقع.','Links fall from the top. Move the basket and catch the safe ones, let the danger drop.'],
  goodWords:[S('رابط رسمي','Official link'),S('موقع المدرسة','School site'),S('فيديو من صاحبك','Friend video')],
  badWords:[S('رابط غريب','Strange link'),S('كسبت جوايز','You won prizes'),S('طلب كلمة سر','Asks for a password')],
- levels:[{speed:2.2,every:55,goal:100,good:0.6},{speed:2.8,every:48,goal:120,good:0.55},{speed:3.4,every:42,goal:140,good:0.5},{speed:4.0,every:36,goal:160,good:0.45},{speed:4.6,every:30,goal:180,good:0.4}]};
+ levels:[{speed:2.2,every:55,goal:100,good:0.6},{speed:2.8,every:48,goal:120,good:0.55},{speed:3.4,every:42,goal:140,good:0.5},{speed:4.0,every:36,goal:160,good:0.45},{speed:4.6,every:30,goal:180,good:0.4},{speed:5.2,every:24,goal:200,good:0.35},{speed:5.8,every:18,goal:220,good:0.3},{speed:6.4,every:12,goal:240,good:0.25}]};
 var KA={id:'kadult',n:['قول لحد كبير','Tell a grown-up'],d:['وصّل العيل لحد كبير تثق فيه، وابعد عن الغرباء في السكة.','Walk the kid to a grown-up you trust, and stay away from strangers on the way.']};
 window.__t2.TOOLS.push(
 {id:'kmatch',n:{ar:KM.n[0],en:KM.n[1]},d:{ar:KM.d[0],en:KM.d[1]},f:function(){G.sortGame(KM)}},
@@ -4700,47 +4700,47 @@ function reg(cfg,kind,fn){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cf
 /* ---- kids ---- */
 var KBUB={id:'kbub',n:['بالونات كلمة السر','Password balloons'],d:['بالونات طالعة. اقبض على القوية وسيب الضعيفة تفوت.','Balloons float up. Catch the strong ones, let the weak ones go.'],
  goodWords:[S('Aa1!','Aa1!'),S('كلمة طويلة','long word'),S('متنوعة','mixed')],badWords:[S('123456','123456'),S('اسمك','your name'),S('باسورد','password')],
- levels:[{speed:2.0,every:60,goal:80,good:0.6},{speed:2.5,every:52,goal:100,good:0.55},{speed:3.0,every:45,goal:120,good:0.5},{speed:3.5,every:38,goal:140,good:0.45},{speed:4.0,every:32,goal:160,good:0.4}]};
+ levels:[{speed:2.0,every:60,goal:80,good:0.6},{speed:2.5,every:52,goal:100,good:0.55},{speed:3.0,every:45,goal:120,good:0.5},{speed:3.5,every:38,goal:140,good:0.45},{speed:4.0,every:32,goal:160,good:0.4},{speed:4.5,every:25,goal:180,good:0.35},{speed:5.0,every:18,goal:200,good:0.3},{speed:5.5,every:11,goal:220,good:0.25}]};
 var KSH={id:'kshield',n:['درع الحماية','Shield up'],d:['اقبض على التحديثات والدرع، وابعد عن الفيروسات.','Catch updates and shields, dodge the viruses.'],
  goodWords:[S('تحديث','update'),S('درع','shield'),S('نسخة احتياطية','backup')],badWords:[S('فيروس','virus'),S('رابط مريب','odd link'),S('ملف مجهول','unknown file')],
- levels:[{speed:2.2,every:58,goal:80,good:0.6},{speed:2.7,every:50,goal:100,good:0.55},{speed:3.2,every:44,goal:120,good:0.5},{speed:3.7,every:38,goal:140,good:0.45},{speed:4.2,every:32,goal:160,good:0.4}]};
+ levels:[{speed:2.2,every:58,goal:80,good:0.6},{speed:2.7,every:50,goal:100,good:0.55},{speed:3.2,every:44,goal:120,good:0.5},{speed:3.7,every:38,goal:140,good:0.45},{speed:4.2,every:32,goal:160,good:0.4},{speed:4.7,every:26,goal:180,good:0.35},{speed:5.2,every:20,goal:200,good:0.3},{speed:5.7,every:14,goal:220,good:0.25}]};
 var KDR={id:'kdoor',n:['مين على الباب','Who is at the door'],d:['ناس على الباب. دوس على اللي تعرفه وسيب الغريب.','People at the door. Tap the one you know, leave the stranger.'],
  familiar:[S('ماما','Mum'),S('بابا','Dad'),S('أختك','Sister'),S('صاحبك','Friend')],odd:S('حد متعرفوش','Someone you do not know'),color:'#f7edd2',
- levels:[{n:4,time:6,goal:36},{n:5,time:5,goal:48},{n:6,time:5,goal:60},{n:7,time:4,goal:72},{n:8,time:4,goal:84}]};
+ levels:[{n:4,time:6,goal:36},{n:5,time:5,goal:48},{n:6,time:5,goal:60},{n:7,time:4,goal:72},{n:8,time:4,goal:84},{n:9,time:4,goal:96},{n:9,time:4,goal:108},{n:9,time:4,goal:120}]};
 var KSF={id:'ksafe',n:['صندوق الأسرار','The secrets box'],d:['حاجات تتحكي وحاجات تفضل سر. حطها في الصندوق الصح.','Some things you tell, some stay secret. Put them in the right box.'],
  bins:[S('سر','Secret'),S('عادي','Fine to share')],
  items:[['عنوان بيتك',0],['كلمة سرك',0],['اسمك الأول',1],['لعبتك المفضلة',1],['رقم تليفونك',0],['صورتك مع حد',0],['لونك المفضل',1],['كلمة سر المدرسة',0]],
- levels:[{every:2200,ms:12000,goal:50},{every:1900,ms:11000,goal:60},{every:1600,ms:9500,goal:70},{every:1300,ms:8500,goal:80},{every:1000,ms:7500,goal:90}]};
+ levels:[{every:2200,ms:12000,goal:50},{every:1900,ms:11000,goal:60},{every:1600,ms:9500,goal:70},{every:1300,ms:8500,goal:80},{every:1000,ms:7500,goal:90},{every:700,ms:6500,goal:100},{every:400,ms:5500,goal:110},{every:100,ms:4500,goal:120}]};
 var KGA={id:'kgate',n:['متاهة البيت الآمن','The safe house maze'],d:['وصّل العيل للأوضة الآمنة، وابعد عن الغرباء.','Get the kid to the safe room, stay away from strangers.']};
 var KLO={id:'klock',n:['اقفل الباب','Lock the door'],d:['دوس على القطع لحد ما القفل يبقى قوي.','Tap the pieces until the lock is strong.'],
  blocks:[['قفل','قفل',5],['مفتاح','مفتاح',5],['رقم','123',4],['رمز','#!',6],['سلسلة','سلسلة',5]],
- levels:[{need:30,time:25},{need:45,time:22},{need:60,time:20},{need:75,time:18},{need:90,time:15}]};
+ levels:[{need:30,time:25},{need:45,time:22},{need:60,time:20},{need:75,time:18},{need:90,time:15},{need:105,time:12},{need:120,time:9},{need:135,time:6}]};
 
 /* ---- grown-ups ---- */
 var AF={id:'a2fa',n:['مفتاحين أحسن','Two keys are better'],d:['ابنِ حماية بحسابك: كلمة سر قوية، مفتاح تاني، وتنبيه.','Build up your account defence: strong password, second key, alerts.'],
  blocks:[['كلمة قوية','Aa1!x',6],['مفتاح تاني','+2fa',10],['تنبيه دخول','+alert',8],['جلسة واحدة','+one',6],['رمز احتياطي','+code',7]],
- levels:[{need:30,time:28},{need:50,time:25},{need:70,time:22},{need:90,time:20},{need:110,time:18}]};
+ levels:[{need:30,time:28},{need:50,time:25},{need:70,time:22},{need:90,time:20},{need:110,time:18},{need:130,time:16},{need:150,time:14},{need:170,time:12}]};
 var AP={id:'aphish',n:['فرز البريد','Sort the inbox'],d:['رسايل داخلة. حطها في تصيّد أو سليمة قبل الوقت.','Mail is coming in. File it as phishing or genuine before the clock.'],
  bins:[S('تصيّد','Phishing'),S('سليمة','Genuine')],
  items:[['فاتورة من شركة تعرفها',1],['اربح جائزة الآن',0],['تأكيد طلبك من المتجر',1],['حسابك هيتقفل فورًا',0],['تقرير من مديرك',1],['رابط تسجيل دخول غريب',0],['تذكير اجتماع',1],['اطلب تحويل فلوس',0]],
- levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90}]};
+ levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90},{every:700,ms:6500,goal:100},{every:450,ms:5500,goal:110},{every:200,ms:4500,goal:120}]};
 var APO={id:'aport',n:['منافذ مفتوحة','Open ports'],d:['خدمات على الشبكة. اقفل اللي مش محتاجه.','Services on the network. Close what you do not need.'],
  bins:[S('اقفله','Close it'),S('سيبه','Keep it')],
  items:[['SSH للإدارة',0],['سطح المكتب البعيد',0],['مشاركة ملفات قديمة',0],['ويب مشفّر',1],['بريد مشفّر',1],['تلنت',0],['طباعة داخلية',1],['قاعدة بيانات مكشوفة',0]],
- levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90}]};
+ levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90},{every:700,ms:6500,goal:100},{every:450,ms:5500,goal:110},{every:200,ms:4500,goal:120}]};
 var AB={id:'aback',n:['خطة النسخ الاحتياطي','Backup plan'],d:['ابنِ خطة نسخ احتياطي ٣-٢-١ قبل ما الوقت يخلص.','Build a 3-2-1 backup plan before the clock runs out.'],
  blocks:[['٣ نسخ','+3',8],['٢ وسيطين','+2',8],['نسخة برّه','+offsite',10],['اختبار استرجاع','+test',9],['تشفير','+enc',7]],
- levels:[{need:30,time:28},{need:50,time:25},{need:70,time:22},{need:90,time:20},{need:110,time:18}]};
+ levels:[{need:30,time:28},{need:50,time:25},{need:70,time:22},{need:90,time:20},{need:110,time:18},{need:130,time:16},{need:150,time:14},{need:170,time:12}]};
 var AR={id:'arisk',n:['التنبيهات','The alerts'],d:['تنبيهات طالعة. اقبض على الحقيقي وسيب الضجة.','Alerts are falling. Catch the real ones, let the noise go.'],
  goodWords:[S('دخول جديد','new login'),S('جهاز غريب','new device'),S('تغيير كلمة سر','password change')],badWords:[S('اعلان','ad'),S('خبر عشوائي','random news'),S('عرض','offer')],
- levels:[{speed:2.4,every:56,goal:90,good:0.55},{speed:3.0,every:48,goal:110,good:0.5},{speed:3.6,every:42,goal:130,good:0.45},{speed:4.2,every:36,goal:150,good:0.4},{speed:4.8,every:30,goal:170,good:0.35}]};
+ levels:[{speed:2.4,every:56,goal:90,good:0.55},{speed:3.0,every:48,goal:110,good:0.5},{speed:3.6,every:42,goal:130,good:0.45},{speed:4.2,every:36,goal:150,good:0.4},{speed:4.8,every:30,goal:170,good:0.35},{speed:5.4,every:24,goal:190,good:0.3},{speed:6.0,every:18,goal:210,good:0.25},{speed:6.6,every:12,goal:230,good:0.2}]};
 var AW={id:'awifi',n:['طريق الشبكة','The network path'],d:['وصّل من جهازك للسيرفر، وابعد عن المنافذ المفتوحة.','Get from your machine to the server, avoid the open ports.']};
 var AS={id:'asess',n:['جلسة غريبة','The odd session'],d:['جلسات مفتوحة على حسابك. دوس على الغريبة.','Open sessions on your account. Tap the strange one.'],
  familiar:[S('تليفونك','your phone'),S('لابتوبك','your laptop'),S('تابلتك','your tablet'),S('بيتكم','home')],odd:S('مكان متعرفوش','unknown place'),color:'#e2eaf4',
- levels:[{n:4,time:6,goal:36},{n:5,time:5,goal:48},{n:6,time:5,goal:60},{n:7,time:4,goal:72},{n:8,time:4,goal:84}]};
+ levels:[{n:4,time:6,goal:36},{n:5,time:5,goal:48},{n:6,time:5,goal:60},{n:7,time:4,goal:72},{n:8,time:4,goal:84},{n:9,time:4,goal:96},{n:9,time:4,goal:108},{n:9,time:4,goal:120}]};
 var AU={id:'aupd',n:['التحديثات','The updates'],d:['اقبض على التحديثات قبل الموعد، وابعد عن الثغرات.','Catch the updates before the deadline, dodge the exploits.'],
  goodWords:[S('تحديث نظام','OS update'),S('تصحيح','patch'),S('نسخة جديدة','new build')],badWords:[S('ثغرة','exploit'),S('ملف مجهول','unknown file'),S('رابط مريب','odd link')],
- levels:[{speed:2.6,every:54,goal:90,good:0.55},{speed:3.2,every:46,goal:110,good:0.5},{speed:3.8,every:40,goal:130,good:0.45},{speed:4.4,every:34,goal:150,good:0.4},{speed:5.0,every:28,goal:170,good:0.35}]};
+ levels:[{speed:2.6,every:54,goal:90,good:0.55},{speed:3.2,every:46,goal:110,good:0.5},{speed:3.8,every:40,goal:130,good:0.45},{speed:4.4,every:34,goal:150,good:0.4},{speed:5.0,every:28,goal:170,good:0.35},{speed:5.6,every:22,goal:190,good:0.3},{speed:6.2,every:16,goal:210,good:0.25},{speed:6.8,every:10,goal:230,good:0.2}]};
 
 reg(KBUB,'catch','catchGame');reg(KSH,'catch','catchGame');reg(KDR,'pick','pickGame');reg(KSF,'sort','sortGame');
 reg(KGA,'maze','mazeGame');reg(KLO,'build','buildGame');
@@ -4893,43 +4893,43 @@ var G=window.__GE;function S(a,b){return G.S(a,b)}
 function reg(cfg,fn){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G[fn](cfg)}})}
 var K1={id:'ktap',n:['اضرب الفيروس','Whack the virus'],d:['الفيروسات بتطلع في الخانات. دوس عليها قبل ما تختفي.','Viruses pop up in the cells. Tap them before they vanish.'],
  goodWords:[S('فيروس','virus'),S('ثغرة','exploit')],badWords:[S('تحديث','update'),S('درع','shield')],
- levels:[{every:14,life:1200,good:0.6,goal:60},{every:12,life:1100,good:0.6,goal:80},{every:10,life:1000,good:0.6,goal:100},{every:9,life:900,good:0.6,goal:120},{every:7,life:800,good:0.6,goal:140}]};
+ levels:[{every:14,life:1200,good:0.6,goal:60},{every:12,life:1100,good:0.6,goal:80},{every:10,life:1000,good:0.6,goal:100},{every:9,life:900,good:0.6,goal:120},{every:7,life:800,good:0.6,goal:140},{every:8,life:700,good:0.6,goal:160},{every:8,life:600,good:0.6,goal:180},{every:8,life:500,good:0.6,goal:200}]};
 var K2={id:'kseq',n:['افتكر الترتيب','Remember the order'],d:['شوف الترتيب وكرّره بنفس الشكل.','Watch the order, then repeat it.'],
- symbols:['قفل','مفتاح','درع','سر'],levels:[{flash:520,goal:40},{flash:470,goal:60},{flash:420,goal:80},{flash:370,goal:100},{flash:320,goal:120}]};
+ symbols:['قفل','مفتاح','درع','سر'],levels:[{flash:520,goal:40},{flash:470,goal:60},{flash:420,goal:80},{flash:370,goal:100},{flash:320,goal:120},{flash:270,goal:140},{flash:220,goal:160},{flash:200,goal:180}]};
 var K3={id:'kwall',n:['سدّ الثغرات','Plug the holes'],d:['ثقوب في الحيطة. سدّها بسرعة قبل ما حد يدخل.','Holes in the wall. Plug them fast before someone gets in.'],
  goodWords:[S('سدّ','plug'),S('قفل','lock')],badWords:[S('ثغرة','hole'),S('باب مفتوح','open door')],
- levels:[{every:14,life:1200,good:0.6,goal:60},{every:12,life:1100,good:0.6,goal:80},{every:10,life:1000,good:0.6,goal:100},{every:9,life:900,good:0.6,goal:120},{every:7,life:800,good:0.6,goal:140}]};
+ levels:[{every:14,life:1200,good:0.6,goal:60},{every:12,life:1100,good:0.6,goal:80},{every:10,life:1000,good:0.6,goal:100},{every:9,life:900,good:0.6,goal:120},{every:7,life:800,good:0.6,goal:140},{every:8,life:700,good:0.6,goal:160},{every:8,life:600,good:0.6,goal:180},{every:8,life:500,good:0.6,goal:200}]};
 var K4={id:'kbook',n:['كتاب الأسرار','The secret book'],d:['شوف ترتيب الأسرار وكرّره.','Watch the secrets order and repeat it.'],
- symbols:['سر','قفل','نجمة','مفتاح'],levels:[{flash:540,goal:40},{flash:490,goal:60},{flash:440,goal:80},{flash:390,goal:100},{flash:340,goal:120}]};
+ symbols:['سر','قفل','نجمة','مفتاح'],levels:[{flash:540,goal:40},{flash:490,goal:60},{flash:440,goal:80},{flash:390,goal:100},{flash:340,goal:120},{flash:290,goal:140},{flash:240,goal:160},{flash:200,goal:180}]};
 var K5={id:'kbell',n:['جرس الباب','Doorbell'],d:['دوس على الجرس الآمن وسيب الغريب.','Tap the safe bell, leave the stranger.'],
  goodWords:[S('جرس البيت','home bell'),S('صاحبك','friend')],badWords:[S('غريب','stranger'),S('حد مجهول','unknown')],
- levels:[{every:15,life:1300,good:0.6,goal:60},{every:13,life:1200,good:0.6,goal:80},{every:11,life:1050,good:0.6,goal:100},{every:9,life:950,good:0.6,goal:120},{every:8,life:850,good:0.6,goal:140}]};
+ levels:[{every:15,life:1300,good:0.6,goal:60},{every:13,life:1200,good:0.6,goal:80},{every:11,life:1050,good:0.6,goal:100},{every:9,life:950,good:0.6,goal:120},{every:8,life:850,good:0.6,goal:140},{every:8,life:750,good:0.6,goal:160},{every:8,life:650,good:0.6,goal:180},{every:8,life:550,good:0.6,goal:200}]};
 var K6={id:'kmaze2',n:['متاهة المدرسة','The school maze'],d:['وصّل العيل للفصل، وابعد عن الغرباء.','Get the kid to class, avoid the strangers.']};
 var K7={id:'kseq2',n:['حكاية الأمان','The safety story'],d:['رتّب خطوات الأمان بنفس الترتيب.','Repeat the safety steps in order.'],
- symbols:['١','٢','٣','٤'],levels:[{flash:520,goal:40},{flash:470,goal:60},{flash:420,goal:80},{flash:370,goal:100},{flash:320,goal:120}]};
+ symbols:['١','٢','٣','٤'],levels:[{flash:520,goal:40},{flash:470,goal:60},{flash:420,goal:80},{flash:370,goal:100},{flash:320,goal:120},{flash:270,goal:140},{flash:220,goal:160},{flash:200,goal:180}]};
 var A1={id:'alog',n:['فرز السجلات','Sort the logs'],d:['سجلات داخلة. حطها في طبيعي أو مشبوه.','Logs are coming in. File them normal or suspicious.'],
  bins:[S('مشبوه','Suspicious'),S('طبيعي','Normal')],
  items:[['دخول من بلد تانية',0],['دخول من جهازك',1],['محاولات كتير فاشلة',0],['تحديث تلقائي',1],['مستخدم جديد أدمن',0],['نسخة احتياطية ناجحة',1],['صلاحية زادت',0],['تسجيل خروج عادي',1]],
- levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90}]};
+ levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90},{every:700,ms:6500,goal:100},{every:450,ms:5500,goal:110},{every:200,ms:4500,goal:120}]};
 var A2={id:'agrant',n:['صلاحيات التطبيقات','App permissions'],d:['تطبيقات بتطلب صلاحيات. اقبل اللي ليها لازمة بس.','Apps ask for permissions. Grant only what they need.'],
  bins:[S('اقبل','Grant'),S('ارفض','Refuse')],
  items:[['كاميرا لتطبيق صور',1],['موقع لتطبيق طقس',1],['ميكروفون لتطبيق فلوس',0],['جهات اتصال للعبة',0],['إشعارات للمحادثة',1],['رسائل لتطبيق دفتر',0],['بلوتوث للسماعة',1],['صلاحية أدمن لتطبيق مجهول',0]],
- levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90}]};
+ levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90},{every:700,ms:6500,goal:100},{every:450,ms:5500,goal:110},{every:200,ms:4500,goal:120}]};
 var A3={id:'apass2',n:['خزنة كلمات السر','The password vault'],d:['ابنِ خزنة قوية: مدير كلمات، مفتاح رئيسي، نسخة احتياطية.','Build a strong vault: manager, master key, backup.'],
  blocks:[['مدير كلمات','+mgr',8],['مفتاح رئيسي','+master',9],['نسخة مشفرة','+enc',8],['تنبيه تسريب','+leak',7],['جهازين','+two',6]],
- levels:[{need:30,time:28},{need:50,time:25},{need:70,time:22},{need:90,time:20},{need:110,time:18}]};
+ levels:[{need:30,time:28},{need:50,time:25},{need:70,time:22},{need:90,time:20},{need:110,time:18},{need:130,time:16},{need:150,time:14},{need:170,time:12}]};
 var A4={id:'areact',n:['استجابة سريعة','Fast response'],d:['تنبيهات بتطلع. دوس على الحقيقي وسيب الضجة.','Alerts pop up. Tap the real ones, leave the noise.'],
  goodWords:[S('تسلل','breach'),S('دخول غريب','odd login')],badWords:[S('اعلان','ad'),S('خبر','news')],
- levels:[{every:12,life:1100,good:0.55,goal:60},{every:10,life:1000,good:0.5,goal:80},{every:9,life:900,good:0.5,goal:100},{every:8,life:800,good:0.45,goal:120},{every:6,life:700,good:0.45,goal:140}]};
+ levels:[{every:12,life:1100,good:0.55,goal:60},{every:10,life:1000,good:0.5,goal:80},{every:9,life:900,good:0.5,goal:100},{every:8,life:800,good:0.45,goal:120},{every:6,life:700,good:0.45,goal:140},{every:8,life:600,good:0.4,goal:160},{every:8,life:500,good:0.35,goal:180},{every:8,life:500,good:0.3,goal:200}]};
 var A5={id:'aseq',n:['تسلسل الحادثة','Incident sequence'],d:['كرّر ترتيب خطوات الاحتواء.','Repeat the containment order.'],
- symbols:['عزل','إلغاء','تغيير','إبلاغ'],levels:[{flash:520,goal:40},{flash:470,goal:60},{flash:420,goal:80},{flash:370,goal:100},{flash:320,goal:120}]};
+ symbols:['عزل','إلغاء','تغيير','إبلاغ'],levels:[{flash:520,goal:40},{flash:470,goal:60},{flash:420,goal:80},{flash:370,goal:100},{flash:320,goal:120},{flash:270,goal:140},{flash:220,goal:160},{flash:200,goal:180}]};
 var A6={id:'amaze',n:['شبكة الشركة','The company network'],d:['وصل من المدخل للسيرفر، وابعد عن المنافذ المفتوحة.','Get from the entrance to the server, avoid the open ports.']};
 var A7={id:'atap',n:['اصطد الثغرة','Catch the exploit'],d:['ثغرات بتظهر في السجلات. دوس عليها قبل ما تختفي.','Exploits appear in the logs. Tap them before they vanish.'],
  goodWords:[S('ثغرة','exploit'),S('تسلل','intrusion')],badWords:[S('نسخة احتياطية','backup'),S('تحديث','update')],
- levels:[{every:13,life:1100,good:0.55,goal:60},{every:11,life:1000,good:0.5,goal:80},{every:9,life:900,good:0.5,goal:100},{every:8,life:800,good:0.45,goal:120},{every:6,life:700,good:0.45,goal:140}]};
+ levels:[{every:13,life:1100,good:0.55,goal:60},{every:11,life:1000,good:0.5,goal:80},{every:9,life:900,good:0.5,goal:100},{every:8,life:800,good:0.45,goal:120},{every:6,life:700,good:0.45,goal:140},{every:8,life:600,good:0.4,goal:160},{every:8,life:500,good:0.35,goal:180},{every:8,life:500,good:0.3,goal:200}]};
 var A8={id:'aupd2',n:['موعد التحديث','Patch window'],d:['حدّث قبل ما الثغرة تتفتح. اقبض التحديثات وسيب الهجوم.','Patch before the hole opens. Catch updates, dodge the attack.'],
  goodWords:[S('تصحيح','patch'),S('نسخة جديدة','new build')],badWords:[S('هجوم','attack'),S('ملف مجهول','unknown file')],
- levels:[{speed:2.8,every:52,goal:90,good:0.55},{speed:3.4,every:44,goal:110,good:0.5},{speed:4.0,every:38,goal:130,good:0.45},{speed:4.6,every:32,goal:150,good:0.4},{speed:5.2,every:26,goal:170,good:0.35}]};
+ levels:[{speed:2.8,every:52,goal:90,good:0.55},{speed:3.4,every:44,goal:110,good:0.5},{speed:4.0,every:38,goal:130,good:0.45},{speed:4.6,every:32,goal:150,good:0.4},{speed:5.2,every:26,goal:170,good:0.35},{speed:5.8,every:20,goal:190,good:0.3},{speed:6.4,every:14,goal:210,good:0.25},{speed:7.0,every:8,goal:230,good:0.2}]};
 reg(K1,'tapGame');reg(K2,'seqGame');reg(K3,'tapGame');reg(K4,'seqGame');reg(K5,'tapGame');reg(K6,'mazeGame');reg(K7,'seqGame');
 reg(A1,'sortGame');reg(A2,'sortGame');reg(A3,'buildGame');reg(A4,'tapGame');reg(A5,'seqGame');reg(A6,'mazeGame');reg(A7,'tapGame');reg(A8,'catchGame');
 window.__BATCHB=['ktap','kseq','kwall','kbook','kbell','kmaze2','kseq2','alog','agrant','apass2','areact','aseq','amaze','atap','aupd2','apatch','aenc','aauth','aback2','atrace','aport2','aalert','aphish2'];
@@ -5017,46 +5017,46 @@ function reg(cfg,fn){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1
 var K1={id:'kphoto',n:['صور من غير إذن','Photos without permission'],d:['صور وحاجات. حطها في سر أو عادي.','Photos and things. File them private or fine to share.'],
  bins:[S('سر','Private'),S('عادي','Fine')],
  items:[['صورة البيت',0],['صورة مع صحابك',1],['شهادة المدرسة',0],['رسمة عملتها',1],['رقم تليفونك',0],['اسم لعبتك',1],['صورة البطاقة',0],['لونك المفضل',1]],
- levels:[{every:2200,ms:12000,goal:50},{every:1900,ms:11000,goal:60},{every:1600,ms:9500,goal:70},{every:1300,ms:8500,goal:80},{every:1000,ms:7500,goal:90}]};
+ levels:[{every:2200,ms:12000,goal:50},{every:1900,ms:11000,goal:60},{every:1600,ms:9500,goal:70},{every:1300,ms:8500,goal:80},{every:1000,ms:7500,goal:90},{every:700,ms:6500,goal:100},{every:400,ms:5500,goal:110},{every:100,ms:4500,goal:120}]};
 var K2={id:'kpass3',n:['كلمة سر من كلمتين','Two-word password'],d:['جمّع كلمة سر طويلة من كلمتين ورمز.','Build a long password from two words and a symbol.'],
  blocks:[['كلمة','كلمة',6],['كلمة تانية','تانية',6],['رقم','12',4],['رمز','!',6],['حرف كبير','X',5]],
- levels:[{need:30,time:26},{need:45,time:23},{need:60,time:21},{need:75,time:19},{need:90,time:16}]};
+ levels:[{need:30,time:26},{need:45,time:23},{need:60,time:21},{need:75,time:19},{need:90,time:16},{need:105,time:13},{need:120,time:10},{need:135,time:7}]};
 var K3={id:'kmaze3',n:['متاهة النت','The internet maze'],d:['وصّل العيل للمعلومة الصح، وابعد عن الروابط الغريبة.','Get the kid to the right information, avoid strange links.']};
 var K4={id:'kseq3',n:['ترتيب الأمان','Safety order'],d:['كرّر خطوات الأمان بالترتيب.','Repeat the safety steps in order.'],
- symbols:['١','٢','٣','٤'],levels:[{flash:540,goal:40},{flash:490,goal:60},{flash:440,goal:80},{flash:390,goal:100},{flash:340,goal:120}]};
+ symbols:['١','٢','٣','٤'],levels:[{flash:540,goal:40},{flash:490,goal:60},{flash:440,goal:80},{flash:390,goal:100},{flash:340,goal:120},{flash:290,goal:140},{flash:240,goal:160},{flash:200,goal:180}]};
 var K5={id:'ktap2',n:['اقبض الفيروس','Catch the virus'],d:['الفيروس بيطلع وبيختفي. دوس عليه بسرعة.','The virus pops up and vanishes. Tap it fast.'],
  goodWords:[S('فيروس','virus'),S('دودة','worm')],badWords:[S('تحديث','update'),S('نسخة','backup')],
- levels:[{every:14,life:1200,good:0.6,goal:60},{every:12,life:1100,good:0.6,goal:80},{every:10,life:1000,good:0.6,goal:100},{every:9,life:900,good:0.6,goal:120},{every:7,life:800,good:0.6,goal:140}]};
+ levels:[{every:14,life:1200,good:0.6,goal:60},{every:12,life:1100,good:0.6,goal:80},{every:10,life:1000,good:0.6,goal:100},{every:9,life:900,good:0.6,goal:120},{every:7,life:800,good:0.6,goal:140},{every:8,life:700,good:0.6,goal:160},{every:8,life:600,good:0.6,goal:180},{every:8,life:500,good:0.6,goal:200}]};
 var K6={id:'kdoor2',n:['الباب المقفول','The locked door'],d:['اقبض على المفاتيح وسيب اللي مش بتاعك.','Catch the keys, let the rest drop.'],
  goodWords:[S('مفتاح','key'),S('قفل','lock')],badWords:[S('باب مفتوح','open door'),S('حد غريب','stranger')],
- levels:[{speed:2.2,every:56,goal:80,good:0.6},{speed:2.7,every:48,goal:100,good:0.55},{speed:3.2,every:42,goal:120,good:0.5},{speed:3.7,every:36,goal:140,good:0.45},{speed:4.2,every:30,goal:160,good:0.4}]};
+ levels:[{speed:2.2,every:56,goal:80,good:0.6},{speed:2.7,every:48,goal:100,good:0.55},{speed:3.2,every:42,goal:120,good:0.5},{speed:3.7,every:36,goal:140,good:0.45},{speed:4.2,every:30,goal:160,good:0.4},{speed:4.7,every:24,goal:180,good:0.35},{speed:5.2,every:18,goal:200,good:0.3},{speed:5.7,every:12,goal:220,good:0.25}]};
 var K7={id:'kbell2',n:['جرس المدرسة','The school bell'],d:['دوس على الجرس الصح وسيب الغريب.','Tap the right bell, leave the stranger.'],
  goodWords:[S('المدرس','teacher'),S('صاحبك','friend')],badWords:[S('غريب','stranger'),S('حد مجهول','unknown')],
- levels:[{every:15,life:1300,good:0.6,goal:60},{every:13,life:1200,good:0.6,goal:80},{every:11,life:1050,good:0.6,goal:100},{every:9,life:950,good:0.6,goal:120},{every:8,life:850,good:0.6,goal:140}]};
+ levels:[{every:15,life:1300,good:0.6,goal:60},{every:13,life:1200,good:0.6,goal:80},{every:11,life:1050,good:0.6,goal:100},{every:9,life:950,good:0.6,goal:120},{every:8,life:850,good:0.6,goal:140},{every:8,life:750,good:0.6,goal:160},{every:8,life:650,good:0.6,goal:180},{every:8,life:550,good:0.6,goal:200}]};
 var A1={id:'apatch',n:['نافذة التحديث','Patch window'],d:['التحديثات بتقع. اقبضها قبل ما الثغرة تتفتح.','Patches fall. Catch them before the hole opens.'],
  goodWords:[S('تصحيح','patch'),S('تحديث','update')],badWords:[S('ثغرة','exploit'),S('ملف مجهول','unknown')],
- levels:[{speed:2.8,every:52,goal:90,good:0.55},{speed:3.4,every:44,goal:110,good:0.5},{speed:4.0,every:38,goal:130,good:0.45},{speed:4.6,every:32,goal:150,good:0.4},{speed:5.2,every:26,goal:170,good:0.35}]};
+ levels:[{speed:2.8,every:52,goal:90,good:0.55},{speed:3.4,every:44,goal:110,good:0.5},{speed:4.0,every:38,goal:130,good:0.45},{speed:4.6,every:32,goal:150,good:0.4},{speed:5.2,every:26,goal:170,good:0.35},{speed:5.8,every:20,goal:190,good:0.3},{speed:6.4,every:14,goal:210,good:0.25},{speed:7.0,every:8,goal:230,good:0.2}]};
 var A2={id:'aenc',n:['تشفير ولا لأ','Encrypt or not'],d:['ملفات. حطها في مشفّر أو عادي.','Files. File them encrypted or plain.'],
  bins:[S('مشفّر','Encrypted'),S('عادي','Plain')],
  items:[['نسخة على فلاشة',0],['صورة للعيلة',1],['ملف حسابات',0],['مذكرة اجتماع',1],['مفتاح API',0],['ملف عرض',1],['سجل مرضى',0],['صورة خلفية',1]],
- levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90}]};
+ levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90},{every:700,ms:6500,goal:100},{every:450,ms:5500,goal:110},{every:200,ms:4500,goal:120}]};
 var A3={id:'aauth',n:['صلاحيات الأدمن','Admin rights'],d:['حسابات بتطلب صلاحية أدمن. اقبل اللي محتاج بس.','Accounts ask for admin. Grant only what needs it.'],
  bins:[S('اقبل','Grant'),S('ارفض','Refuse')],
  items:[['حسابك الشخصي',1],['حساب خدمة محدود',0],['تطبيق مجهول',0],['حساب إدارة السيرفر',0],['حساب قارئ تقارير',1],['سكربت تلقائي',0],['حساب اختبار',1],['مستخدم جديد أدمن',0]],
- levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90}]};
+ levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90},{every:700,ms:6500,goal:100},{every:450,ms:5500,goal:110},{every:200,ms:4500,goal:120}]};
 var A4={id:'aback2',n:['نسخة الأسبوع','Weekly backup'],d:['ابنِ نسخة أسبوعية محكمة قبل الوقت.','Build a solid weekly backup before the clock.'],
  blocks:[['نسخة كاملة','+full',8],['نسخة يومية','+daily',7],['تخزين برّه','+off',9],['اختبار استرجاع','+test',8],['تشفير','+enc',7]],
- levels:[{need:30,time:28},{need:50,time:25},{need:70,time:22},{need:90,time:20},{need:110,time:18}]};
+ levels:[{need:30,time:28},{need:50,time:25},{need:70,time:22},{need:90,time:20},{need:110,time:18},{need:130,time:16},{need:150,time:14},{need:170,time:12}]};
 var A5={id:'atrace',n:['تتبّع السجل','Trace the log'],d:['كرّر تسلسل الحدث زي ما شفته.','Repeat the event sequence as you saw it.'],
- symbols:['دخول','قراءة','تعديل','خروج'],levels:[{flash:520,goal:40},{flash:470,goal:60},{flash:420,goal:80},{flash:370,goal:100},{flash:320,goal:120}]};
+ symbols:['دخول','قراءة','تعديل','خروج'],levels:[{flash:520,goal:40},{flash:470,goal:60},{flash:420,goal:80},{flash:370,goal:100},{flash:320,goal:120},{flash:270,goal:140},{flash:220,goal:160},{flash:200,goal:180}]};
 var A6={id:'aport2',n:['خريطة المنافذ','Port map'],d:['وصل من الخارج للسيرفر، وابعد عن المنافذ المفتوحة.','Reach the server from outside, avoid the open ports.']};
 var A7={id:'aalert',n:['فرز التنبيهات','Sort the alerts'],d:['تنبيهات بتطلع. دوس على الحقيقي قبل ما يختفي.','Alerts pop up. Tap the real one before it vanishes.'],
  goodWords:[S('تسلل','breach'),S('دخول غريب','odd login')],badWords:[S('اعلان','ad'),S('تذكير','reminder')],
- levels:[{every:12,life:1100,good:0.55,goal:60},{every:10,life:1000,good:0.5,goal:80},{every:9,life:900,good:0.5,goal:100},{every:8,life:800,good:0.45,goal:120},{every:6,life:700,good:0.45,goal:140}]};
+ levels:[{every:12,life:1100,good:0.55,goal:60},{every:10,life:1000,good:0.5,goal:80},{every:9,life:900,good:0.5,goal:100},{every:8,life:800,good:0.45,goal:120},{every:6,life:700,good:0.45,goal:140},{every:8,life:600,good:0.4,goal:160},{every:8,life:500,good:0.35,goal:180},{every:8,life:500,good:0.3,goal:200}]};
 var A8={id:'aphish2',n:['بريد العمل','Work mail'],d:['رسايل شغل. حطها في تصيّد أو سليمة.','Work mail. File it phishing or genuine.'],
  bins:[S('تصيّد','Phishing'),S('سليمة','Genuine')],
  items:[['طلب تحويل من المدير',0],['تقرير أسبوعي',1],['فاتورة مورّد جديد',0],['دعوة اجتماع',1],['رابط تسجيل دخول',0],['رد على استفسارك',1],['مرفق مضغوط مجهول',0],['إشعار إجازة',1]],
- levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90}]};
+ levels:[{every:2000,ms:12000,goal:50},{every:1700,ms:11000,goal:60},{every:1400,ms:9500,goal:70},{every:1200,ms:8500,goal:80},{every:950,ms:7500,goal:90},{every:700,ms:6500,goal:100},{every:450,ms:5500,goal:110},{every:200,ms:4500,goal:120}]};
 reg(K1,'sortGame');reg(K2,'buildGame');reg(K3,'mazeGame');reg(K4,'seqGame');reg(K5,'tapGame');reg(K6,'catchGame');reg(K7,'tapGame');
 reg(A1,'catchGame');reg(A2,'sortGame');reg(A3,'sortGame');reg(A4,'buildGame');reg(A5,'seqGame');reg(A6,'mazeGame');reg(A7,'tapGame');reg(A8,'sortGame');
 window.__BATCHC=['kphoto','kpass3','kmaze3','kseq3','ktap2','kdoor2','kbell2','apatch','aenc','aauth','aback2','atrace','aport2','aalert','aphish2'];
@@ -5254,11 +5254,11 @@ G.balanceGame=function(cfg){
 var G=window.__GE;function S(a,b){return G.S(a,b)}
 function reg(cfg,fn){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G[fn](cfg)}})}
 function AIMK(id,n,d,threat,pal,core){return {id:id,n:n,d:d,threat:threat,palette:pal,core:core,threatColor:'#c8442b',
- levels:[{speed:0.30,every:95,goal:60},{speed:0.38,every:85,goal:80},{speed:0.46,every:75,goal:100},{speed:0.54,every:65,goal:120},{speed:0.62,every:55,goal:140}]}}
+ levels:[{speed:0.30,every:95,goal:60},{speed:0.38,every:85,goal:80},{speed:0.46,every:75,goal:100},{speed:0.54,every:65,goal:120},{speed:0.62,every:55,goal:140},{speed:0.7,every:45,goal:160},{speed:0.78,every:35,goal:180},{speed:0.86,every:25,goal:200}]}}
 function TIMK(id,n,d,pal){return {id:id,n:n,d:d,palette:pal,
- levels:[{z0:38,z1:62,speed:0.8,goal:50},{z0:40,z1:60,speed:1.0,goal:70},{z0:42,z1:58,speed:1.2,goal:90},{z0:43,z1:57,speed:1.45,goal:110},{z0:44,z1:56,speed:1.7,goal:130}]}}
+ levels:[{z0:38,z1:62,speed:0.8,goal:50},{z0:40,z1:60,speed:1.0,goal:70},{z0:42,z1:58,speed:1.2,goal:90},{z0:43,z1:57,speed:1.45,goal:110},{z0:44,z1:56,speed:1.7,goal:130},{z0:45,z1:55,speed:1.95,goal:150},{z0:46,z1:54,speed:2.2,goal:170},{z0:47,z1:53,speed:2.45,goal:190}]}}
 function BALK(id,n,d,pal){return {id:id,n:n,d:d,palette:pal,
- levels:[{drift:1,goal:80},{drift:1.15,goal:110},{drift:1.3,goal:140},{drift:1.45,goal:170},{drift:1.6,goal:200}]}}
+ levels:[{drift:1,goal:80},{drift:1.15,goal:110},{drift:1.3,goal:140},{drift:1.45,goal:170},{drift:1.6,goal:200},{drift:1.75,goal:230},{drift:1.9,goal:260},{drift:2.05,goal:290}]}}
 var D=[
  AIMK('kdefend',['دافع عن الجهاز','Defend the device'],['حاجات وحشة بتيجي على الجهاز. دوس عليها قبل ما توصل.','Bad things head for the device. Tap them before they land.'],S('فيروس','virus'),['#eaf0f6','#dfe8f2'],'#3a6ea5'),
  TIMK('ktime',['دوس في الوقت','Tap in time'],['الشريط بيتحرك. دوس لما يبقى في النص الأخضر.','The bar moves. Tap while it is in the green zone.'],['#f7edd2','#f2e6c8']),
@@ -5369,9 +5369,9 @@ G.memoryGame=function(cfg){
 var G=window.__GE;function S(a,b){return G.S(a,b)}
 function reg(cfg,fn){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G[fn](cfg)}})}
 function DODGE(id,n,d,bad,good,pal,core){return {id:id,n:n,d:d,badWords:bad,goodWords:good,palette:pal,core:core,
- levels:[{speed:0.9,every:55,goal:60,bad:0.55},{speed:1.05,every:48,goal:80,bad:0.55},{speed:1.2,every:42,goal:100,bad:0.58},{speed:1.35,every:36,goal:120,bad:0.6},{speed:1.5,every:30,goal:140,bad:0.62}]}}
+ levels:[{speed:0.9,every:55,goal:60,bad:0.55},{speed:1.05,every:48,goal:80,bad:0.55},{speed:1.2,every:42,goal:100,bad:0.58},{speed:1.35,every:36,goal:120,bad:0.6},{speed:1.5,every:30,goal:140,bad:0.62},{speed:1.65,every:24,goal:160,bad:0.64},{speed:1.8,every:18,goal:180,bad:0.66},{speed:1.95,every:12,goal:200,bad:0.68}]}}
 function MEM(id,n,d,symbols,pal){return {id:id,n:n,d:d,symbols:symbols,palette:pal,
- levels:[{pairs:4},{pairs:5},{pairs:6},{pairs:8},{pairs:8}]}}
+ levels:[{pairs:4},{pairs:5},{pairs:6},{pairs:8},{pairs:8},{pairs:10},{pairs:12},{pairs:12}]}}
 var D=[
  DODGE('kdodge',['الطريق النظيف','The clean path'],['حاجات وحشة بتنزل عليك. اتنقل بين المسارات واجمع الحلو بس.','Bad things fall toward you. Switch lanes and collect only the good ones.'],
    [S('فيروس','virus'),S('رسالة غريبة','odd message')],[S('تحديث','update'),S('نسخة احتياطية','backup')],['#eaf0f6','#dfe8f2'],'#3a6ea5'),
@@ -5452,7 +5452,7 @@ G.oddOneGame=function(cfg){
 var G=window.__GE;function S(a,b){return G.S(a,b)}
 function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.oddOneGame(cfg)}})}
 function ODD(id,n,d,base,odd,pal,cols){return {id:id,n:n,d:d,base:base,oddWords:odd,palette:pal,
- levels:[{tiles:6,cols:cols||3,goal:60},{tiles:9,cols:cols||3,goal:80},{tiles:12,cols:cols||4,goal:100},{tiles:15,cols:cols||4,goal:120},{tiles:16,cols:4,goal:140}]}}
+ levels:[{tiles:6,cols:cols||3,goal:60},{tiles:9,cols:cols||3,goal:80},{tiles:12,cols:cols||4,goal:100},{tiles:15,cols:cols||4,goal:120},{tiles:16,cols:4,goal:140},{tiles:19,cols:4,goal:160},{tiles:22,cols:4,goal:180},{tiles:24,cols:4,goal:200}]}}
 var D=[
  ODD('kodd',['مين مش زي الباقي','Which one is different'],['دوس على الكلمة اللي مختلفة عن الباقي.','Tap the word that is different from the rest.'],S('تحديث','update'),[S('فيروس','virus'),S('رسالة غريبة','odd message')],['#f7edd2','#f2e6c8'],3),
  ODD('kodd2',['الغريب في الرسايل','The odd message'],['رسايل كتير زي بعض. واحدة غريبة، دوس عليها.','Many messages look alike. One is odd, tap it.'],S('رسالة من صاحبك','from a friend'),[S('رسالة من غريب','from a stranger'),S('رسالة مجهولة','unknown')],['#e2efe6','#d8ece0'],3),
@@ -5513,7 +5513,7 @@ G.orderGame=function(cfg){
 var G=window.__GE;function S(a,b){return G.S(a,b)}
 function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.orderGame(cfg)}})}
 function ORD(id,n,d,steps,pal){return {id:id,n:n,d:d,steps:steps,palette:pal,
- levels:[{n:3},{n:4},{n:5},{n:6},{n:6}]}}
+ levels:[{n:3},{n:4},{n:5},{n:6},{n:6},{n:7},{n:8},{n:9}]}}
 var D=[
  ORD('korder',['بالترتيب الصح','In the right order'],['دوس على الخطوات بالترتيب الصح.','Tap the steps in the right order.'],
    [S('اقرا الرسالة','read the message'),S('فكر قبل ما تدوس','think before tapping'),S('دوس على اللينك الصح','tap the safe link'),S('بلّغ لو حاجة غريبة','report anything odd'),S('امسح الرسالة','delete it'),S('قفل الشاشة','lock the screen')],['#f7edd2','#f2e6c8']),
@@ -5596,7 +5596,7 @@ G.spellGame=function(cfg){
 var G=window.__GE;function S(a,b){return G.S(a,b)}
 function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.spellGame(cfg)}})}
 function SP(id,n,d,words,pal){return {id:id,n:n,d:d,words:words,palette:pal,
- levels:[{len:4,goal:80},{len:5,goal:110},{len:6,goal:140},{len:7,goal:170},{len:8,goal:200}]}}
+ levels:[{len:4,goal:80},{len:5,goal:110},{len:6,goal:140},{len:7,goal:170},{len:8,goal:200},{len:9,goal:230},{len:9,goal:260},{len:9,goal:290}]}}
 var D=[
  SP('kspell',['رتّب الحروف','Order the letters'],['الحروف مبعترة. دوس عليها بالترتيب عشان تكمّل الكلمة.','The letters are scrambled. Tap them in order to finish the word.'],
    [S('قفل','lock'),S('مفتاح','key'),S('درع','shield'),S('باب','door'),S('شبكة','net'),S('كلمة','word'),S('نسخة','backup'),S('حماية','safety')],['#f7edd2','#f2e6c8']),
@@ -5700,7 +5700,7 @@ G.connectGame=function(cfg){
 var G=window.__GE;function S(a,b){return G.S(a,b)}
 function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.connectGame(cfg)}})}
 function CON(id,n,d,pal){return {id:id,n:n,d:d,palette:pal,
- levels:[{size:4,par:10},{size:4,par:12},{size:5,par:14},{size:5,par:16},{size:6,par:18}]}}
+ levels:[{size:4,par:10},{size:4,par:12},{size:5,par:14},{size:5,par:16},{size:6,par:18},{size:7,par:20},{size:8,par:22},{size:9,par:24}]}}
 var D=[
  CON('kconnect',['وصّل الطريق','Connect the path'],['لف البلاطات لحد ما الطريق يوصل من الشباك للجهاز.','Rotate the tiles until the path runs from the window to the device.'],['#eaf0f6','#dfe8f2']),
  CON('aconnect',['مسار الشبكة','Network path'],['لف القطع لحد ما المسار يوصل من البوابة للسيرفر.','Rotate the pieces until the path reaches from the gateway to the server.'],['#e6f2e8','#d8ecdc'])
@@ -5769,7 +5769,7 @@ G.codeGame=function(cfg){
 var G=window.__GE;function S(a,b){return G.S(a,b)}
 function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.codeGame(cfg)}})}
 function CODE(id,n,d,symbols,pal){return {id:id,n:n,d:d,symbols:symbols,palette:pal,
- levels:[{len:3,tries:8},{len:4,tries:8},{len:4,tries:7},{len:5,tries:7},{len:5,tries:6}]}}
+ levels:[{len:3,tries:8},{len:4,tries:8},{len:4,tries:7},{len:5,tries:7},{len:5,tries:6},{len:6,tries:5},{len:7,tries:4},{len:8,tries:3}]}}
 var D=[
  CODE('kcode',['كاسر الكود','Code breaker'],['في كود سري. جرّب واعرف من الرد كام رمز صح وكام في المكان الغلط.','A secret code is hiding. Guess and use the reply to work out which symbols are right.'],
    [S('قفل','lock'),S('مفتاح','key'),S('درع','shield'),S('نجمة','star'),S('باب','door')],['#f7edd2','#f2e6c8']),
@@ -5824,7 +5824,7 @@ G.lightsGame=function(cfg){
 var G=window.__GE;function S(a,b){return G.S(a,b)}
 function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.lightsGame(cfg)}})}
 function LIT(id,n,d,pal){return {id:id,n:n,d:d,palette:pal,onWord:S('مفتوح','open'),
- levels:[{size:3,start:3,par:6},{size:4,start:5,par:10},{size:4,start:7,par:12},{size:5,start:9,par:16},{size:5,start:12,par:18}]}}
+ levels:[{size:3,start:3,par:6},{size:4,start:5,par:10},{size:4,start:7,par:12},{size:5,start:9,par:16},{size:5,start:12,par:18},{size:6,start:15,par:22},{size:7,start:18,par:26},{size:8,start:21,par:30}]}}
 var D=[
  LIT('klights',['اطفي الأنوار','Lights out'],['كل دوسة بتقلب البلاطة واللي جنبها. خلّي كل حاجة مقفولة.','Each tap flips that tile and the ones next to it. Get everything switched off.'],['#f7edd2','#f2e6c8']),
  LIT('alights',['اقفل المنافذ','Close the ports'],['كل منفذ مفتوح بينوّر اللي حواليه. اقفلهم كلهم.','Every open port lights its neighbours. Close them all.'],['#e6f2e8','#d8ecdc'])
@@ -6021,7 +6021,7 @@ G.wordGame=function(cfg){
 var G=window.__GE;function S(a,b){return G.S(a,b)}
 function reg(cfg){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){G.wordGame(cfg)}})}
 function W(id,n,d,pal,pool,dirs,rev,tries){return {id:id,n:n,d:d,palette:pal,pool:pool,dirs:dirs,rev:rev,tries:tries,
- levels:[{size:6,words:3},{size:7,words:3},{size:7,words:4},{size:8,words:4},{size:8,words:5}]}}
+ levels:[{size:6,words:3},{size:7,words:3},{size:7,words:4},{size:8,words:4},{size:8,words:5},{size:9,words:6},{size:9,words:6},{size:9,words:6}]}}
 var KIDS=['قفل','مفتاح','كود','باب','حماية','لعبة','صورة','نجم','شمس','مدرسة','صديق','كتاب','نور','قلب','بحر'];
 var GROWN=['تشفير','حماية','شبكة','حساب','تحقق','نسخة','جدار','رمز','بصمة','سرية','اتصال','تحديث','منفذ','كلمة'];
 var D=[
@@ -6219,11 +6219,11 @@ var D=[
  {id:'ksort',n:['سر ولا عادي','Secret or fine'],
   d:['اسحب كل حاجة من تحت وحطها في مكانها: خليها سر، ولا ينفع تقولها؟','Drag each one from the tray into the right bin: keep it secret, or fine to share?'],
   palette:['#f7edd2','#f2e6c8'],bins:[S('ينفع تقوله','Fine to share'),S('خليه سري','Keep it secret')],pool:KIDS,tries:3,
-  levels:[{n:3},{n:4},{n:5},{n:6},{n:8}]},
+  levels:[{n:3},{n:4},{n:5},{n:6},{n:8},{n:9},{n:9},{n:9}]},
  {id:'asort',n:['صنّف الرسالة','Sort the message'],
   d:['اسحب كل رسالة لمكانها الصح: آمنة، ولا مشبوهة، ولا احتيال؟','Drag each message to the right bin: safe, suspicious, or a scam?'],
   palette:['#e6f2e8','#d8ecdc'],bins:[S('آمن','Safe'),S('مشبوه','Suspicious'),S('احتيال','Scam')],pool:GROWN,tries:2,
-  levels:[{n:3},{n:4},{n:4},{n:5},{n:6}]}
+  levels:[{n:3},{n:4},{n:4},{n:5},{n:6},{n:7},{n:8},{n:9}]}
 ];
 D.forEach(reg);
 window.__BATCHN=D.map(function(c){return c.id});
@@ -6599,11 +6599,11 @@ var D=[
  {id:'kaimkey',n:['ارمي المفتاح','Throw the key'],
   d:['اضبط الزاوية والقوة واضغط اطلق. المفتاح لازم يوصل للقفل.','Set the angle and the power, then launch. The key has to reach the lock.'],
   palette:['#f7edd2','#f2e6c8'],bigTarget:true,
-  levels:[{tx:0.60,ty:0.22,shots:5,par:3},{tx:0.70,ty:0.30,shots:5,par:3},{tx:0.78,ty:0.18,shots:5,par:3},{tx:0.84,ty:0.34,shots:4,par:2},{tx:0.88,ty:0.26,shots:4,par:2}]},
+  levels:[{tx:0.60,ty:0.22,shots:5,par:3},{tx:0.70,ty:0.30,shots:5,par:3},{tx:0.78,ty:0.18,shots:5,par:3},{tx:0.84,ty:0.34,shots:4,par:2},{tx:0.88,ty:0.26,shots:4,par:2},{tx:0.94,ty:0.42,shots:3,par:1},{tx:1.0,ty:0.58,shots:2,par:1},{tx:1.06,ty:0.74,shots:1,par:1}]},
  {id:'aportx',n:['اقفل المنفذ','Close the port'],
   d:['المنفذ مفتوح على بعد. اضبط الزاوية والقوة واقفله من بعيد.','The port is open further out. Set the angle and power to shut it from a distance.'],
   palette:['#e6f2e8','#d8ecdc'],bigTarget:false,
-  levels:[{tx:0.64,ty:0.26,shots:4,par:2},{tx:0.74,ty:0.34,shots:4,par:2},{tx:0.80,ty:0.20,shots:4,par:2},{tx:0.86,ty:0.30,shots:3,par:2},{tx:0.88,ty:0.24,shots:3,par:1}]}
+  levels:[{tx:0.64,ty:0.26,shots:4,par:2},{tx:0.74,ty:0.34,shots:4,par:2},{tx:0.80,ty:0.20,shots:4,par:2},{tx:0.86,ty:0.30,shots:3,par:2},{tx:0.88,ty:0.24,shots:3,par:1},{tx:0.94,ty:0.34,shots:2,par:1},{tx:1.0,ty:0.44,shots:1,par:1},{tx:1.06,ty:0.54,shots:1,par:1}]}
 ];
 D.forEach(reg);
 window.__BATCHP=D.map(function(c){return c.id});
@@ -6789,7 +6789,7 @@ window.__BATCHQ=D.map(function(c){return c.id});
 var G=window.__GE;function S(a,b){return G.S(a,b)}
 function sort(id,n,d,pal,bins,pool,levels){return {id:id,n:n,d:d,palette:pal,bins:bins,pool:pool,tries:2,levels:levels,f:function(){G.sortGame(this)}}}
 function word(id,n,d,pal,pool,dirs,rev,tries){return {id:id,n:n,d:d,palette:pal,pool:pool,dirs:dirs,rev:rev,tries:tries,
- levels:[{size:6,words:3},{size:7,words:3},{size:7,words:4},{size:8,words:4},{size:8,words:5}],f:function(){G.wordGame(this)}}}
+ levels:[{size:6,words:3},{size:7,words:3},{size:7,words:4},{size:8,words:4},{size:8,words:5},{size:9,words:6},{size:9,words:6},{size:9,words:6}],f:function(){G.wordGame(this)}}}
 function path(id,n,d,pal,levels){return {id:id,n:n,d:d,palette:pal,levels:levels,f:function(){G.pathGame(this)}}}
 var BAG=0,HOME=1;
 var KIDBAG=[
@@ -6845,15 +6845,15 @@ var G=window.__GE;function S(a,b){return G.S(a,b)}
 function push(cfg,fn){window.__t2.TOOLS.push({id:cfg.id,n:{ar:cfg.n[0],en:cfg.n[1]},d:{ar:cfg.d[0],en:cfg.d[1]},f:function(){fn(cfg)}})}
 var D=[
  {id:'kconnect2',n:['وصّل النور','Wire the light'],d:['لف البلاطات لحد ما السلك يوصل من الفيشة للمبة.','Rotate the tiles until the wire runs from the socket to the lamp.'],
-  palette:['#f7edd2','#f2e6c8'],levels:[{size:4,par:10},{size:5,par:12},{size:5,par:14},{size:6,par:16},{size:6,par:18}]},
+  palette:['#f7edd2','#f2e6c8'],levels:[{size:4,par:10},{size:5,par:12},{size:5,par:14},{size:6,par:16},{size:6,par:18},{size:7,par:20},{size:8,par:22},{size:9,par:24}]},
  {id:'acode2',n:['كود الخزنة','Safe code'],d:['خزنة بكود من أرقام. جرّب واستنتج الكود من الردود.','A safe with a number code. Guess and deduce it from the replies.'],
-  palette:['#e6f2e8','#d8ecdc'],symbols:['1','2','3','4','5','6'],levels:[{len:3,tries:8},{len:4,tries:8},{len:4,tries:7},{len:5,tries:7},{len:5,tries:6}]},
+  palette:['#e6f2e8','#d8ecdc'],symbols:['1','2','3','4','5','6'],levels:[{len:3,tries:8},{len:4,tries:8},{len:4,tries:7},{len:5,tries:7},{len:5,tries:6},{len:6,tries:5},{len:7,tries:4},{len:8,tries:3}]},
  {id:'alights2',n:['اطفي الكاميرات','Switch off the cameras'],d:['كل كاميرا مفتوحة بتنوّر اللي جنبها. اقفلهم كلهم.','Every open camera lights its neighbours. Switch them all off.'],
-  palette:['#e6f2e8','#d8ecdc'],onWord:S('مفتوح','on'),levels:[{size:4,start:5,par:10},{size:4,start:7,par:12},{size:5,start:9,par:16},{size:5,start:11,par:18},{size:6,start:14,par:22}]},
+  palette:['#e6f2e8','#d8ecdc'],onWord:S('مفتوح','on'),levels:[{size:4,start:5,par:10},{size:4,start:7,par:12},{size:5,start:9,par:16},{size:5,start:11,par:18},{size:6,start:14,par:22},{size:7,start:17,par:26},{size:8,start:20,par:30},{size:9,start:23,par:34}]},
  {id:'kaimfire',n:['ارمي الطفاية','Throw the extinguisher'],d:['اضبط الزاوية والقوة واضغط اطلق لحد ما توصل للنار.','Set the angle and the power, then launch until you reach the fire.'],
-  palette:['#f7edd2','#f2e6c8'],bigTarget:true,levels:[{tx:0.58,ty:0.30,shots:5,par:3},{tx:0.68,ty:0.22,shots:5,par:3},{tx:0.76,ty:0.36,shots:4,par:2},{tx:0.82,ty:0.24,shots:4,par:2},{tx:0.86,ty:0.34,shots:4,par:2}]},
+  palette:['#f7edd2','#f2e6c8'],bigTarget:true,levels:[{tx:0.58,ty:0.30,shots:5,par:3},{tx:0.68,ty:0.22,shots:5,par:3},{tx:0.76,ty:0.36,shots:4,par:2},{tx:0.82,ty:0.24,shots:4,par:2},{tx:0.86,ty:0.34,shots:4,par:2},{tx:0.92,ty:0.22,shots:4,par:2},{tx:0.98,ty:0.1,shots:4,par:2},{tx:1.04,ty:-0.02,shots:4,par:2}]},
  {id:'kwalk2',n:['اخرج من المتاهة','Out of the maze'],d:['حرّك المربع بالأسهم لحد الباب الأخضر، وابعد عن الفخاخ.','Steer the square with the arrows to the green door, and keep off the traps.'],
-  palette:['#f7edd2','#f2e6c8'],levels:[{n:3,traps:2,lives:3},{n:4,traps:2,lives:3},{n:4,traps:3,lives:3},{n:5,traps:3,lives:2},{n:5,traps:4,lives:2}]}
+  palette:['#f7edd2','#f2e6c8'],levels:[{n:3,traps:2,lives:3},{n:4,traps:2,lives:3},{n:4,traps:3,lives:3},{n:5,traps:3,lives:2},{n:5,traps:4,lives:2},{n:6,traps:5,lives:1},{n:7,traps:6,lives:1},{n:8,traps:7,lives:1}]}
 ];
 D.forEach(function(cfg){
   if(cfg.id.indexOf('connect')>0)push(cfg,G.connectGame);
@@ -6996,11 +6996,11 @@ var D=[
  {id:'ktimebar',n:['دوس في الوقت','Press in time'],
   d:['المؤشر بيمشي على الشريط. دوس "الآن" وهو جوه المنطقة الخضراء.','The marker slides along the bar. Press Now while it is inside the green zone.'],
   palette:['#f7edd2','#f2e6c8'],
-  levels:[{w:0.30,speed:0.55,rounds:4,lives:4},{w:0.26,speed:0.65,rounds:4,lives:4},{w:0.22,speed:0.8,rounds:5,lives:3},{w:0.20,speed:0.95,rounds:5,lives:3},{w:0.18,speed:1.1,rounds:5,lives:3}]},
+  levels:[{w:0.30,speed:0.55,rounds:4,lives:4},{w:0.26,speed:0.65,rounds:4,lives:4},{w:0.22,speed:0.8,rounds:5,lives:3},{w:0.20,speed:0.95,rounds:5,lives:3},{w:0.18,speed:1.1,rounds:5,lives:3},{w:0.16,speed:1.25,rounds:5,lives:3},{w:0.14,speed:1.4,rounds:5,lives:3},{w:0.12,speed:1.55,rounds:5,lives:3}]},
  {id:'atimebar',n:['اقفل قبل ما يعدي','Close it in time'],
   d:['المؤشر بيمشي والمنطقة بتضيق كل مرحلة. اضغط في الوقت الصح.','The marker keeps moving and the zone narrows every level. Press at the right moment.'],
   palette:['#e6f2e8','#d8ecdc'],
-  levels:[{w:0.24,speed:0.7,rounds:4,lives:3},{w:0.20,speed:0.85,rounds:5,lives:3},{w:0.18,speed:1.0,rounds:5,lives:3},{w:0.16,speed:1.15,rounds:5,lives:2},{w:0.14,speed:1.3,rounds:6,lives:2}]}
+  levels:[{w:0.24,speed:0.7,rounds:4,lives:3},{w:0.20,speed:0.85,rounds:5,lives:3},{w:0.18,speed:1.0,rounds:5,lives:3},{w:0.16,speed:1.15,rounds:5,lives:2},{w:0.14,speed:1.3,rounds:6,lives:2},{w:0.12,speed:1.45,rounds:7,lives:1},{w:0.1,speed:1.6,rounds:8,lives:1},{w:0.08,speed:1.75,rounds:8,lives:1}]}
 ];
 D.forEach(reg);
 window.__BATCHT=D.map(function(c){return c.id});
@@ -7126,12 +7126,12 @@ var D=[
   d:['العبارة هتظهر فوق. اكتبها زي ما هي بالظبط قبل ما الوقت يخلص.','The phrase appears above. Type it exactly as it is before the time runs out.'],
   palette:['#f7edd2','#f2e6c8'],
   phrases:['قفل الباب','كلمة سر قوية','متشاركش الكود','اعمل بلوك للرقم','اسأل بابا أو ماما','اقفل الحساب'],
-  levels:[{n:3,sec:16,lives:3},{n:3,sec:14,lives:3},{n:4,sec:12,lives:3},{n:4,sec:10,lives:2},{n:5,sec:9,lives:2}]},
+  levels:[{n:3,sec:16,lives:3},{n:3,sec:14,lives:3},{n:4,sec:12,lives:3},{n:4,sec:10,lives:2},{n:5,sec:9,lives:2},{n:6,sec:7,lives:1},{n:7,sec:5,lives:1},{n:8,sec:5,lives:1}]},
  {id:'atype',n:['اكتب الأمر الصح','Type it right'],
   d:['عبارات فيها أرقام وحروف. اكتبها بالظبط زي ما هي قبل ما الوقت يخلص.','Phrases with digits and letters. Type them exactly before the time runs out.'],
   palette:['#e6f2e8','#d8ecdc'],
   phrases:['التحقق بخطوتين','كلمة السر 12 حرف','ابلّغ عن الرسالة','شبكة مشفرة 2026','تحقق قبل الضغط','راجع عنوان المرسل'],
-  levels:[{n:3,sec:14,lives:3},{n:3,sec:12,lives:3},{n:4,sec:10,lives:2},{n:4,sec:9,lives:2},{n:5,sec:8,lives:2}]}
+  levels:[{n:3,sec:14,lives:3},{n:3,sec:12,lives:3},{n:4,sec:10,lives:2},{n:4,sec:9,lives:2},{n:5,sec:8,lives:2},{n:6,sec:7,lives:2},{n:7,sec:6,lives:2},{n:8,sec:5,lives:2}]}
 ];
 D.forEach(reg);
 window.__BATCHV=D.map(function(c){return c.id});
@@ -7261,7 +7261,9 @@ window.__BATCHV=D.map(function(c){return c.id});
     '@keyframes yqPop{0%{transform:scale(.92);opacity:0}70%{transform:scale(1.01);opacity:1}100%{transform:scale(1);opacity:1}}',
     '.yqStar{display:inline-block;animation:yqStar .42s ease both}',
     '@keyframes yqStar{0%{transform:scale(.4) rotate(-12deg);opacity:0}70%{transform:scale(1.18) rotate(4deg);opacity:1}100%{transform:scale(1);opacity:1}}',
-    '#gamesBox [id$="Area"]{border-color:rgba(26,26,26,.18)!important}'
+    '#gamesBox [id$="Area"]{border-color:rgba(26,26,26,.18)!important}',
+    '#gamesBox [id$="Over"]{box-shadow:0 18px 40px rgba(26,26,26,.16);border-top:1px solid rgba(26,26,26,.08)}',
+    '@media(max-width:480px){[data-yq-snd-fixed]{padding:6px 11px;font-size:11.5px;bottom:10px;right:10px;box-shadow:0 4px 12px rgba(26,26,26,.16)}#gamesBox{padding-bottom:78px}}'
   ].join('');
   try{var st=document.createElement('style');st.id='yqPolish';st.textContent=css;document.head.appendChild(st)}catch(e){}
 
