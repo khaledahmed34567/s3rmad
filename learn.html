@@ -12006,7 +12006,7 @@ window.__lqSrsState=function(){return {pool:POOL?POOL.length:0,due:dueN(),queue:
 <script id="learn-q24-js">
 try{(function(){'use strict';var D=document;
 if(window.__lqExam)return;window.__lqExam=1;
-var CID='netintro',LID='l13',W='https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
+var EXAMS={netintro:{l:'l13',p:1},cyber987654129987:{l:'l7'}};var CID='netintro',LID='l13',PRAC=1,NCNT=0,W='https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
 var HIDE_STEPS=true; /* hides l13's old in-page quiz (no answer keys) while the exam card is shown; flip to false to keep both */
 var A=null,T=null,IV=null,BUSY=0,LAST=null,MSGD=null;
 function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
@@ -12016,7 +12016,7 @@ function AP(){try{return firebase.app('learn')}catch(e){}try{return firebase.app
 function USER(){if(window.__lqExamMock)return {uid:'test-mock',getIdToken:function(){return Promise.resolve('mock')}};try{var a=AP();return a?firebase.auth(a).currentUser:null}catch(e){return null}}
 function el(t,c,x){var e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function setTxt(node,txt){if(!node)return;node.textContent='';var b=D.createElement('bdi');b.setAttribute('dir','auto');b.textContent=txt==null?'':String(txt);node.appendChild(b)}
-function open(){var h='';try{h=location.hash||''}catch(e){}return h.indexOf('#learn-'+CID+'-'+LID)>-1}
+function open(){var h='';try{h=location.hash||''}catch(e){}var m=/#learn-([^-\/?&]+)-([^\/?&]+)/.exec(h);if(!m)return false;var ex=EXAMS[m[1]];if(!ex||ex.l!==m[2])return false;if(CID!==m[1]){CID=m[1];LID=ex.l;LAST=null;MSGD=null;A=null;PRAC=ex.p?1:0;NCNT=0;try{NCNT=+localStorage.getItem('lqx_n_'+CID)||0}catch(e){}}return true}
 function api(path,body,cb){
   if(window.__lqExamMock){window.__lqExamMock(path,body,cb);return}
   var u=USER();if(!u){cb({ok:false,why:'auth'});return}
@@ -12038,8 +12038,8 @@ function card(){
   }
   var signed=!!USER();
   setTxt(c.querySelector('.lq-e-h b'),T2('الامتحان النهائي','Final exam'));
-  setTxt(c.querySelector('p'),signed?T2('امتحان من '+ '15' +' سؤال، والنتيجة النهائية 80% امتحان + 20% معمل يقظ. الوقت بيبدأ أول ما تضغط.',
-      'A 15-question exam. Your final mark is 80% exam + 20% Yaqez lab. The clock starts when you press start.')
+  setTxt(c.querySelector('p'),signed?T2((NCNT?'امتحان من '+NCNT+' سؤال':'امتحان نهائي')+(PRAC?'، والنتيجة النهائية 80% امتحان + 20% معمل يقظ':'')+'. الوقت بيبدأ أول ما تضغط.',
+      (NCNT?'A '+NCNT+'-question exam':'A final exam')+(PRAC?'. Your final mark is 80% exam + 20% Yaqez lab':'')+'. The clock starts when you press start.')
     :T2('سجّل دخولك الأول عشان تقدر تبدأ الامتحان.','Sign in first to start the exam.'));
   var b=c.querySelector('.lq-e-b');
   setTxt(b,LAST?T2('اعرض نتيجتك','Show your result'):T2('ابدأ الامتحان النهائي','Start the final exam'));
@@ -12057,8 +12057,9 @@ function start(){
   api('/exam/start',{course:CID},function(j){
     BUSY=0;
     if(!j||j.ok===false){fail(j||{why:'net'});return}
+    if(j.practical!=null)PRAC=j.practical?1:0;
     A={attempt:j.attempt,exp:j.exp,n:j.n||(j.qs?j.qs.length:0),pass:j.pass,qs:j.qs||[],ans:[],i:0};
-    A.ans=new Array(A.qs.length).fill(-1);
+    A.ans=new Array(A.qs.length).fill(-1);NCNT=A.n||A.qs.length;try{localStorage.setItem('lqx_n_'+CID,String(NCNT))}catch(e){}
     overlay();render();tick();IV=setInterval(tick,1000);
   });
 }
@@ -12189,13 +12190,14 @@ function result(j){
   head.className=passed?'lq-x-ok':'lq-x-no';
   body.appendChild(head);
   body.appendChild(meter(T2('الامتحان','Exam'),j.exam));
-  body.appendChild(meter(T2('معمل يقظ','Yaqez lab'),j.lab));
+  if(j.practical!=null)PRAC=j.practical?1:0;else if(j.lab!=null)PRAC=1;
+  if(PRAC)body.appendChild(meter(T2('معمل يقظ','Yaqez lab'),j.lab));
   body.appendChild(meter(T2('الإجمالي','Total'),j.total));
   var n=el('div','lq-x-note','');
-  setTxt(n,T2('الإجمالي = 80% امتحان + 20% معمل يقظ. لو المعمل لسه مش متقيّم، درجته بتتحسب لما تخلّصه على يقظ.',
+  if(PRAC)setTxt(n,T2('الإجمالي = 80% امتحان + 20% معمل يقظ. لو المعمل لسه مش متقيّم، درجته بتتحسب لما تخلّصه على يقظ.',
               'Total = 80% exam + 20% Yaqez lab. If the lab is not graded yet, its mark is counted once you finish it on Yaqez.'));
   body.appendChild(n);
-  var a=el('a','lq-x-lnk',T2('افتح معامل يقظ','Open the Yaqez labs'));a.href='/yaqez/#labs';body.appendChild(a);
+  if(PRAC){var a=el('a','lq-x-lnk',T2('افتح معامل يقظ','Open the Yaqez labs'));a.href='/yaqez/#labs';body.appendChild(a)}
   if(passed){
     var cb=el('button','lq-x-lnk',T2('اطلب الشهادة','Request the certificate'));cb.type='button';
     cb.setAttribute('data-reqcert',CID);cb.style.border='0';cb.style.fontFamily='inherit';cb.style.cursor='pointer';
