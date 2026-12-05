@@ -1,4 +1,11 @@
 {
   "_doc": "One entry per issued certificate, keyed by the code printed on it. name = student name, course = course title, date = issue date (YYYY-MM-DD). Unknown codes show «كود غير صحيح».",
-  "certs": {}
+  "certs": {
+    "SMT-TSN-0000-0000": {
+      "name": "نموذج للشهادة",
+      "course": "الشبكات من داخل الحزم · TabShark",
+      "date": "2026-12-05",
+      "sample": true
+    }
+  }
 }
