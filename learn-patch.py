@@ -14,6 +14,7 @@ Patch set (2026-12-06):
   3. the first unfinished lesson drives «كمّل من هنا» and the resume card
   4. a subscribe action on every course card
   7. rename the course card row's local `tt` so patch 4's tt() call reaches the translator
+  8. a failed catalog read shows an error row with Retry, never the built-in course table
 """
 import io
 import sys
@@ -233,6 +234,24 @@ s = sub(
     '      var tbox = el("div","tt");\n      tbox.appendChild(el("b", null, esc(lang === "ar" ? c.ar : c.en)));\n      var chips = \'<span class="chip2\' + (c.level !== "beginner" ? " gold" : "") + \'">\' + esc(t(c.level !== "beginner" ? "inter" : "beginner")) + \'</span>\'\n        + \'<span class="chip2 grey">\' + c.hours + " " + esc(t("hoursU")) + \'</span>\'\n        + (function(){ var L2 = courseLessons(id).length; return L2 ? \'<span class="chip2 grey">\' + L2 + " " + esc(t("lessonsAll")) + \'</span>\' : \'\'; })()\n        + (c.status === "soon" ? \'<span class="chip2 grey">\' + esc(t("soon")) + \'</span>\' : \'\')\n        + (mine ? \'<span class="chip2">\' + esc(t("joinedB")) + (n ? " · " + n + " " + esc(t("lessonsDone")) : "") + \'</span>\' : \'\');\n      tbox.appendChild(el("span", null, chips));\n      tbox.appendChild(el("span", null, \'<b style="font-weight:500;color:\' + (c.price ? "var(--ink)" : "var(--green)") + \'">\' + esc(c.price ? (c.price + " " + (lang === "ar" ? "ج.م" : "EGP")) : t("free")) + \'</b>\'));\n      row.appendChild(tbox);',
     "course card text box rename",
     marker='var tbox = el("div","tt");\n      tbox.appendChild(el("b", null, esc(lang === "ar" ? c.ar : c.en)));',
+)
+
+# 8. a failed catalog read must not paint the built-in table. loadCatalog swallowed read errors into an
+#    empty result, so applyCatalog kept every built-in course and the promise pinned that for the page's
+#    life. Retry the reads, and on a final failure show nothing plus an error row with a Retry button.
+s = sub(
+    s,
+    '  function loadCatalog(){\n    if (CATALOG_P) return CATALOG_P;\n    var fs = firebase.firestore(learnApp);\n    CATALOG_P = Promise.all([\n      fs.collection("content_courses").get().catch(function(){ return null; }),\n      fs.collection("content_tracks").get().catch(function(){ return null; })\n    ]).then(function(r){\n      var rc = [], rt = [];\n      if (r[0]) r[0].forEach(function(d){ rc.push(Object.assign({ id: d.id }, d.data())); });\n      if (r[1]) r[1].forEach(function(d){ rt.push(Object.assign({ id: d.id }, d.data())); });\n      applyCatalog(rc, rt);\n    }).catch(function(){});\n    return CATALOG_P;\n',
+    '  var CATALOG_FAIL = false;\n  function readCatRetry(name, n){\n    return firebase.firestore(learnApp).collection(name).get().catch(function(e){\n      if (n >= 3) throw e;\n      return new Promise(function(ok){ setTimeout(ok, n * 800); }).then(function(){ return readCatRetry(name, n + 1); });\n    });\n  }\n  function loadCatalog(){\n    if (CATALOG_P) return CATALOG_P;\n    CATALOG_FAIL = false;\n    CATALOG_P = Promise.all([\n      readCatRetry("content_courses", 1),\n      readCatRetry("content_tracks", 1)\n    ]).then(function(r){\n      var rc = [], rt = [];\n      r[0].forEach(function(d){ rc.push(Object.assign({ id: d.id }, d.data())); });\n      r[1].forEach(function(d){ rt.push(Object.assign({ id: d.id }, d.data())); });\n      applyCatalog(rc, rt);\n    }).catch(function(){\n      /* never fall back to the built-in table: that would paint courses and prices nobody published */\n      CATALOG_FAIL = true; CATALOG_P = null;\n      COURSES = {}; CDET = {}; TRACKS = [];\n      try { applySubEnr(); } catch(e){}\n    });\n    return CATALOG_P;\n',
+    "catalog load: retry, no built-in fallback",
+    marker="function readCatRetry(name, n){",
+)
+s = sub(
+    s,
+    '    if (!cids.length){ cl2.appendChild(el("div","empty", esc(CATF === "fav" ? t("favNone") : t("catNone")))); }\n',
+    '    if (CATALOG_FAIL){\n      var cfr = el("div","empty", esc(lang === "ar" ? "تعذر تحميل الدورات. اتأكد من الاتصال وحاول تاني." : "Could not load the courses. Check your connection and try again.") + "<br>");\n      var cfb = el("button","fchip", esc(lang === "ar" ? "إعادة المحاولة" : "Retry")); cfb.type = "button";\n      cfb.addEventListener("click", function(){ cfb.disabled = true; CATALOG_P = null; loadCatalog().then(function(){ render(); }); });\n      cfr.appendChild(cfb); cl2.appendChild(cfr);\n    } else if (!cids.length){ cl2.appendChild(el("div","empty", esc(CATF === "fav" ? t("favNone") : t("catNone")))); }\n',
+    "catalog failure row with retry",
+    marker="var cfr = el(\"div\",\"empty\"",
 )
 
 io.open(path, "w", encoding="utf-8").write(s)
