@@ -1,28 +1,42 @@
 #!/usr/bin/env python3
 """Build-time patch for the staged public/learn.html.
 
-Applies exact, counted string replacements to the staged copy only. The repo's
+Applies exact, counted string replacements to a copy of learn.html. The repo's
 learn.html is never touched. Any pattern that does not appear exactly once
-aborts the build, so a shifted file fails loudly instead of shipping a half patch.
+aborts the build, so a shifted file fails loudly instead of shipping half a patch.
+
+The script is idempotent: running it twice over the same file is a no-op, which
+matters because the workflow calls it more than once in a run.
 
 Patch set (2026-12-06):
-  1. every lesson stays locked until the lesson before it is done (was: only
-     when the previous lesson had a quiz)
+  1. every lesson stays locked until the lesson before it is done
   2. progress keeps the per-lesson done map, not just a count
   3. the first unfinished lesson drives «كمّل من هنا» and the resume card
+  4. a subscribe action on every course card
 """
 import io
 import sys
 
-def sub(s, old, new, label):
-    if old not in s:
-        if new in s:
-            return s  # already applied: the patch is idempotent on purpose
-        raise SystemExit("learn-patch: %s matched 0 times and the patched form is not there either" % label)
+APPLIED = []
+
+
+def sub(s, old, new, label, marker=None):
+    """Replace one exact block.
+
+    Idempotent two ways: a marker that is already present means an additive
+    patch ran before, and a replaced block leaves the old text gone with the
+    new text in its place.
+    """
+    if marker is not None and marker in s:
+        return s
+    if old not in s and new in s:
+        return s
     n = s.count(old)
     if n != 1:
         raise SystemExit("learn-patch: %s matched %d times, expected exactly 1" % (label, n))
+    APPLIED.append(label)
     return s.replace(old, new)
+
 
 path = sys.argv[1] if len(sys.argv) > 1 else "public/learn.html"
 s = io.open(path, encoding="utf-8").read()
@@ -81,6 +95,22 @@ s = sub(
     "continue card next lesson",
 )
 
+# 4. a subscribe action on every course card: free courses open the course,
+#    paid courses go through the existing order and receipt flow
+s = sub(
+    s,
+    'var dt = el("button","btn done", esc(t("cmDetails"))); dt.type = "button";\n      dt.style.marginInlineEnd = "8px";\n      dt.addEventListener("click", function(){ openCourse(id); });\n      row.appendChild(dt);',
+    'var dt = el("button","btn done", esc(t("cmDetails"))); dt.type = "button";\n      dt.style.marginInlineEnd = "8px";\n      dt.addEventListener("click", function(){ openCourse(id); });\n      row.appendChild(dt);\n'
+    '      if (!mine && c.status !== "soon"){\n'
+    '        var sb = el("button", "btn done", esc(Number(c.price) > 0 ? tt("اشترك الآن", "Subscribe") : tt("سجّلني في الكورس", "Enroll"))); sb.type = "button";\n'
+    '        if (Number(c.price) > 0){ sb.setAttribute("data-pl", "course"); sb.setAttribute("data-c", id); }\n'
+    '        else { sb.addEventListener("click", function(){ openCourse(id); }); }\n'
+    '        row.appendChild(sb);\n'
+    '      }',
+    "course card subscribe",
+    marker='sb.setAttribute("data-pl", "course")',
+)
+
 io.open(path, "w", encoding="utf-8").write(s)
 after = len(s.encode("utf-8"))
-print("learn-patch: applied 7 replacements, %d -> %d bytes" % (before, after))
+print("learn-patch: applied %d replacements, %d -> %d bytes" % (len(APPLIED), before, after))
