@@ -20,6 +20,10 @@ Patch set (2026-12-06):
   11. a refused certificate says why, per reason, in Arabic and English (gate:exam,
       gate:project, gate:examsig, gate:projsig), survives a reload, repaints when the card
       re-renders, and the certificate view and the request toast stop claiming issuance
+  12. every other refusal code gets an honest sentence: quiz under the pass mark, a lesson or
+      step not finished, a name the certificate will not take, a course not issued
+      automatically, and the codes that are our fault; the eligibility card stops promising
+      automatic issuance
 """
 import io
 import sys
@@ -307,12 +311,14 @@ s = sub(
     "function msg(why){\n why=String(why||'');\n if(why==='gate:exam')return T2('لازم تنجح في الامتحان النهائي الأول، وبعدها اطلب الشهادة تاني.','You need to pass the final exam first. Then request your certificate again.');\n if(why==='gate:project')return T2('لازم تجتاز مراجعة المشروع الأول، وبعدها اطلب الشهادة تاني.','Your project needs a passing review first. Then request your certificate again.');\n if(why==='gate:examsig'||why==='gate:projsig')return T2('مقدرناش نتأكد من نتيجتك. لو نجحت جرّب تاني، ولو لسه لازم تنجح الأول.','We could not verify your result. If you have passed, try again; if not, pass it first.');\n return T2('مقدرناش نتأكد من نتيجتك دلوقتي. جرّب تاني بعد شوية.','We could not verify your result right now. Try again in a moment.')}",
     "function msg(why){\n why=String(why||'');\n if(why==='gate:exam')return T2('شهادتك محتاجة إنك تنجح في الامتحان النهائي للكورس. افتح الكورس وخلّص الامتحان، وبعدها ارجع هنا واضغط «جرّب تاني».','Your certificate needs a pass in the course final exam. Open the course, finish the exam, then come back here and tap \"Try again\".');\n if(why==='gate:project')return T2('شهادتك محتاجة إن المشروع بتاعك يتسلّم ويعدّي المراجعة. افتح الكورس وخلّص خطوة المشروع، وبعد ما يتقبل ارجع هنا واضغط «جرّب تاني».','Your certificate needs your project handed in and passed in review. Open the course, finish the project step, and once it is accepted come back here and tap \"Try again\".');\n if(why==='gate:examsig')return T2('نتيجة الامتحان اللي عندنا مش مطابقة، فمش بنقدر نصدر الشهادة عليها. دخّل الامتحان تاني، ولو حصل نفس الحاجة كلم الدعم من حسابك.','The exam result we have does not check out, so we cannot issue the certificate on it. Take the exam again, and if it happens again contact support from your account.');\n if(why==='gate:projsig')return T2('نتيجة المشروع اللي عندنا مش مطابقة، فمش بنقدر نصدر الشهادة عليها. سلّم المشروع تاني، ولو حصل نفس الحاجة كلم الدعم من حسابك.','The project result we have does not check out, so we cannot issue the certificate on it. Hand the project in again, and if it happens again contact support from your account.');\n return T2('مقدرناش نراجع نتيجتك دلوقتي، ودي مشكلة مؤقتة من عندنا. جرّب تاني بعد شوية، ولو فضلت كلم الدعم.','We could not check your result right now, and that is a temporary problem on our side. Try again in a little while, and if it keeps happening contact support.')}",
     "cert refusal messages",
+    marker="gate:examsig')return T2(",
 )
 s = sub(
     s,
     "function isGate(j){return !!(j&&j.auto===false&&typeof j.why==='string'&&j.why.indexOf('gate:')===0)}",
     "function isGate(j){return !!(j&&typeof j.why==='string'&&j.why.indexOf('gate:')===0&&j.status!=='approved')}",
     "cert gate reply check",
+    marker="function isRef(j)",
 )
 s = sub(
     s,
@@ -325,18 +331,21 @@ s = sub(
     "if(q&&q.kind==='cert'&&q.certId){p.then(function(r){try{r.clone().json().then(function(j){\n    if(isGate(j)){GATE[q.certId]=j.why;toast(msg(j.why));paint()}else if(j&&GATE[q.certId]){delete GATE[q.certId];paint()}}).catch(function(){})}catch(e){}}).catch(function(){})}}}",
     "if(q&&q.kind==='cert'&&q.certId){p.then(function(r){try{r.clone().json().then(function(j){\n    if(isGate(j)){GATE[q.certId]=j.why;remember(q.certId,j.why);toast(msg(j.why));paint()}\n    else if(j&&j.ok!==false&&!j.why){delete GATE[q.certId];forget(q.certId);paint()}}).catch(function(){})}catch(e){}}).catch(function(){})}}}",
     "cert gate reply persist",
+    marker="remember(q.certId,j.why)",
 )
 s = sub(
     s,
     "  if(isGate(j)){GATE[id]=j.why}else{delete GATE[id];toast(T2('بنجهّز شهادتك. حدّث الصفحة بعد لحظات.','Your certificate is being issued. Refresh in a moment.'))}",
     "  if(isGate(j)){GATE[id]=j.why;remember(id,j.why)}\n  else if(j&&j.ok!==false&&!j.why){delete GATE[id];forget(id);toast(T2('بنجهّز شهادتك. حدّث الصفحة بعد لحظات.','Your certificate is being issued. Refresh in a moment.'))}\n  else{toast(T2('مقدرناش نراجع نتيجتك دلوقتي. جرّب تاني بعد شوية.','We could not check your result right now. Try again in a little while.'))}",
     "cert gate retry reply",
+    marker="remember(id,j.why)",
 )
 s = sub(
     s,
     "   else if(GATE[d.id]&&v.status&&v.status!=='pending'){delete GATE[d.id];ch=1}});",
     "   else if(GATE[d.id]&&v.status&&v.status!=='pending'){delete GATE[d.id];forget(d.id);ch=1}});",
     "cert gate scan clear",
+    marker="forget(d.id)",
 )
 s = sub(
     s,
@@ -362,6 +371,49 @@ s = sub(
     "lvToast(data.auto ? tt(\"بنجهّز شهادتك، ثواني.\", \"Issuing your certificate, a few seconds.\") : tt(\"وصل طلب الشهادة، هيتراجع من الفريق\", \"Certificate request sent for review\"));",
     "lvToast(data.auto ? tt(\"بنراجع نتيجتك، لحظة.\", \"Checking your result, one moment.\") : tt(\"وصل طلب الشهادة، هيتراجع من الفريق\", \"Certificate request sent for review\"));",
     "cert request toast",
+)
+
+
+# 12. the rest of the worker's refusal codes, grouped by what the student can do about them:
+#     a quiz under the pass mark, a lesson or step not finished, a name the certificate will not
+#     take, a course that is not issued automatically, and the codes that are our own fault.
+#     "skip" (a manual request already waiting for review) and "bad" stay silent on purpose.
+s = sub(
+    s,
+    "function msg(why){\n why=String(why||'');\n if(why==='gate:exam')return T2('شهادتك محتاجة إنك تنجح في الامتحان النهائي للكورس. افتح الكورس وخلّص الامتحان، وبعدها ارجع هنا واضغط «جرّب تاني».','Your certificate needs a pass in the course final exam. Open the course, finish the exam, then come back here and tap \"Try again\".');\n if(why==='gate:project')return T2('شهادتك محتاجة إن المشروع بتاعك يتسلّم ويعدّي المراجعة. افتح الكورس وخلّص خطوة المشروع، وبعد ما يتقبل ارجع هنا واضغط «جرّب تاني».','Your certificate needs your project handed in and passed in review. Open the course, finish the project step, and once it is accepted come back here and tap \"Try again\".');\n if(why==='gate:examsig')return T2('نتيجة الامتحان اللي عندنا مش مطابقة، فمش بنقدر نصدر الشهادة عليها. دخّل الامتحان تاني، ولو حصل نفس الحاجة كلم الدعم من حسابك.','The exam result we have does not check out, so we cannot issue the certificate on it. Take the exam again, and if it happens again contact support from your account.');\n if(why==='gate:projsig')return T2('نتيجة المشروع اللي عندنا مش مطابقة، فمش بنقدر نصدر الشهادة عليها. سلّم المشروع تاني، ولو حصل نفس الحاجة كلم الدعم من حسابك.','The project result we have does not check out, so we cannot issue the certificate on it. Hand the project in again, and if it happens again contact support from your account.');\n return T2('مقدرناش نراجع نتيجتك دلوقتي، ودي مشكلة مؤقتة من عندنا. جرّب تاني بعد شوية، ولو فضلت كلم الدعم.','We could not check your result right now, and that is a temporary problem on our side. Try again in a little while, and if it keeps happening contact support.')}",
+    "function msg(why){\n why=String(why||'');\n if(why==='gate:exam')return T2('شهادتك محتاجة إنك تنجح في الامتحان النهائي للكورس. افتح الكورس وخلّص الامتحان، وبعدها ارجع هنا واضغط «جرّب تاني».','Your certificate needs a pass in the course final exam. Open the course, finish the exam, then come back here and tap \"Try again\".');\n if(why==='gate:project')return T2('شهادتك محتاجة إن المشروع بتاعك يتسلّم ويعدّي المراجعة. افتح الكورس وخلّص خطوة المشروع، وبعد ما يتقبل ارجع هنا واضغط «جرّب تاني».','Your certificate needs your project handed in and passed in review. Open the course, finish the project step, and once it is accepted come back here and tap \"Try again\".');\n if(why==='gate:examsig')return T2('نتيجة الامتحان اللي عندنا مش مطابقة، فمش بنقدر نصدر الشهادة عليها. دخّل الامتحان تاني، ولو حصل نفس الحاجة كلم الدعم من حسابك.','The exam result we have does not check out, so we cannot issue the certificate on it. Take the exam again, and if it happens again contact support from your account.');\n if(why==='gate:projsig')return T2('نتيجة المشروع اللي عندنا مش مطابقة، فمش بنقدر نصدر الشهادة عليها. سلّم المشروع تاني، ولو حصل نفس الحاجة كلم الدعم من حسابك.','The project result we have does not check out, so we cannot issue the certificate on it. Hand the project in again, and if it happens again contact support from your account.');\n if(why.indexOf('quiz:')===0)return T2('فيه درس في الكورس اختباره لسه أقل من درجة النجاح، والشهادة مش هتتصدر عليه. افتح الكورس، راجع الدرس وأعد الاختبار، وبعدها اضغط «جرّب تاني».','One of the course lessons has a quiz below the pass mark, so the certificate cannot be issued on it. Open the course, review that lesson and retake the quiz, then tap \"Try again\".');\n if(why.indexOf('notdone:')===0||why.indexOf('steps:')===0)return T2('فيه درس أو خطوة في الكورس لسه مش متسجلة إنها خلصت. افتح الكورس وكمّله للآخر، وبعدها اضغط «جرّب تاني».','A lesson or a step in the course is not marked as done yet. Open the course and finish it to the end, then tap \"Try again\".');\n if(why==='name')return T2('الاسم اللي طلبت بيه الشهادة مش مقبول: لازم يكون بحروف إنجليزية وكلمتين على الأقل. كلم الدعم من حسابك وهما يظبطوه، وبعدها جرّب تاني.','The name on your request is not accepted: it needs English letters and at least two words. Contact support from your account and they will fix it, then try again.');\n if(why==='off')return T2('الشهادة للكورس ده مش بتتصدر تلقائيًا. كلم الدعم من حسابك وهما يصدروها لك.','The certificate for this course is not issued automatically. Contact support from your account and they will issue it for you.');\n if(why==='nosig'||why==='busy'||why==='err'||why==='limit'||why==='nolessons'||why.indexOf('write:')===0)return T2('مقدرناش نصدر الشهادة دلوقتي، ودي مشكلة من عندنا مش منك. جرّب تاني بعد شوية، ولو فضلت كلم الدعم من حسابك.','We could not issue the certificate just now, and that is a problem on our side, not yours. Try again in a little while, and if it keeps happening contact support from your account.');\n return T2('مقدرناش نراجع نتيجتك دلوقتي، ودي مشكلة مؤقتة من عندنا. جرّب تاني بعد شوية، ولو فضلت كلم الدعم.','We could not check your result right now, and that is a temporary problem on our side. Try again in a little while, and if it keeps happening contact support.')}",
+    "cert refusal messages: other codes",
+    marker="why.indexOf('quiz:')===0",
+)
+s = sub(
+    s,
+    "function isGate(j){return !!(j&&typeof j.why==='string'&&j.why.indexOf('gate:')===0&&j.status!=='approved')}",
+    "/* A refusal is any reply that carries a why code and is not an approval. skip (a manual\n   request already waiting for review) and bad (a malformed id) need no message: the card\n   already says the request is under review. */\nfunction isRef(j){var w=(j&&typeof j.why==='string')?j.why:'';if(!w||w==='skip'||w==='bad')return false;if(j&&j.status==='approved')return false;return true}",
+    "cert refusal check: every code",
+)
+s = sub(
+    s,
+    "if(isGate(j)){GATE[q.certId]=j.why;remember(q.certId,j.why);toast",
+    "if(isRef(j)){GATE[q.certId]=j.why;remember(q.certId,j.why);toast",
+    "cert refusal call site: fetch",
+)
+s = sub(
+    s,
+    "if(isGate(j)){GATE[id]=j.why;remember(id,j.why)}",
+    "if(isRef(j)){GATE[id]=j.why;remember(id,j.why)}",
+    "cert refusal call site: retry",
+)
+s = sub(
+    s,
+    "&&isGate(v)){",
+    "&&isRef(v)){",
+    "cert refusal call site: scan",
+)
+s = sub(
+    s,
+    "esc(COURSES[id].autoCert ? tt(\"خلصت الكورس. شهادتك بتتصدر تلقائيًا.\", \"Course finished. Your certificate is issued automatically.\") : tt(\"خلصت الكورس. تقدر تطلب شهادتك.\", \"Course finished. You can request your certificate.\"))",
+    "esc(COURSES[id].autoCert ? tt(\"خلصت الكورس. الشهادة بتتصدر بعد ما نتأكد إن كل المطلوب في الكورس خلص.\", \"Course finished. The certificate is issued once we confirm everything the course requires is done.\") : tt(\"خلصت الكورس. تقدر تطلب شهادتك.\", \"Course finished. You can request your certificate.\"))",
+    "eligibility card promise",
 )
 
 io.open(path, "w", encoding="utf-8").write(s)
