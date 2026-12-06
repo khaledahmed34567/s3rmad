@@ -31,6 +31,8 @@ jobs:
       # Self-hosted OCR + face assets. Runs on the CI runner (has internet), verifies
       # every file against the sha256 manifest, then Firebase deploys them with the site.
       # Nothing is uploaded through a browser and the APK does not bundle these files.
+      
+      - run: python3 learn-patch.py learn.html
       - name: Fetch self-hosted OCR and face assets
         run: |
           set -euo pipefail
