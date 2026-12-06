@@ -13,6 +13,7 @@ Patch set (2026-12-06):
   2. progress keeps the per-lesson done map, not just a count
   3. the first unfinished lesson drives «كمّل من هنا» and the resume card
   4. a subscribe action on every course card
+  7. rename the course card row's local `tt` so patch 4's tt() call reaches the translator
 """
 import io
 import sys
@@ -213,6 +214,17 @@ s = sub(
 window.addEventListener("offline",function(){upd();});window.addEventListener("online",function(){window.__SL_NETFAIL=false;upd();});''',
     "offline bar watch",
     marker="__SL_NETFAIL_WATCH",
+)
+
+# 7. the course card row builder declares a local `var tt` (the text box div). Patch 4 calls the
+#    page translator tt(ar, en) inside that same callback, and the hoisted local shadows it, so the
+#    first card throws "tt is not a function" and the catalog renders nothing. Rename the local.
+s = sub(
+    s,
+    '      var tt = el("div","tt");\n      tt.appendChild(el("b", null, esc(lang === "ar" ? c.ar : c.en)));\n      var chips = \'<span class="chip2\' + (c.level !== "beginner" ? " gold" : "") + \'">\' + esc(t(c.level !== "beginner" ? "inter" : "beginner")) + \'</span>\'\n        + \'<span class="chip2 grey">\' + c.hours + " " + esc(t("hoursU")) + \'</span>\'\n        + (function(){ var L2 = courseLessons(id).length; return L2 ? \'<span class="chip2 grey">\' + L2 + " " + esc(t("lessonsAll")) + \'</span>\' : \'\'; })()\n        + (c.status === "soon" ? \'<span class="chip2 grey">\' + esc(t("soon")) + \'</span>\' : \'\')\n        + (mine ? \'<span class="chip2">\' + esc(t("joinedB")) + (n ? " · " + n + " " + esc(t("lessonsDone")) : "") + \'</span>\' : \'\');\n      tt.appendChild(el("span", null, chips));\n      tt.appendChild(el("span", null, \'<b style="font-weight:500;color:\' + (c.price ? "var(--ink)" : "var(--green)") + \'">\' + esc(c.price ? (c.price + " " + (lang === "ar" ? "ج.م" : "EGP")) : t("free")) + \'</b>\'));\n      row.appendChild(tt);',
+    '      var tbox = el("div","tt");\n      tbox.appendChild(el("b", null, esc(lang === "ar" ? c.ar : c.en)));\n      var chips = \'<span class="chip2\' + (c.level !== "beginner" ? " gold" : "") + \'">\' + esc(t(c.level !== "beginner" ? "inter" : "beginner")) + \'</span>\'\n        + \'<span class="chip2 grey">\' + c.hours + " " + esc(t("hoursU")) + \'</span>\'\n        + (function(){ var L2 = courseLessons(id).length; return L2 ? \'<span class="chip2 grey">\' + L2 + " " + esc(t("lessonsAll")) + \'</span>\' : \'\'; })()\n        + (c.status === "soon" ? \'<span class="chip2 grey">\' + esc(t("soon")) + \'</span>\' : \'\')\n        + (mine ? \'<span class="chip2">\' + esc(t("joinedB")) + (n ? " · " + n + " " + esc(t("lessonsDone")) : "") + \'</span>\' : \'\');\n      tbox.appendChild(el("span", null, chips));\n      tbox.appendChild(el("span", null, \'<b style="font-weight:500;color:\' + (c.price ? "var(--ink)" : "var(--green)") + \'">\' + esc(c.price ? (c.price + " " + (lang === "ar" ? "ج.م" : "EGP")) : t("free")) + \'</b>\'));\n      row.appendChild(tbox);',
+    "course card text box rename",
+    marker='var tbox = el("div","tt");\n      tbox.appendChild(el("b", null, esc(lang === "ar" ? c.ar : c.en)));',
 )
 
 io.open(path, "w", encoding="utf-8").write(s)
