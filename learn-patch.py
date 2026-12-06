@@ -17,6 +17,9 @@ Patch set (2026-12-06):
   8. a failed catalog read shows an error row with Retry, never the built-in course table
   9. the Student details overlay is rebuilt when the language changes
   10. a loading row in the catalog list while the courses read is pending
+  11. a refused certificate says why, per reason, in Arabic and English (gate:exam,
+      gate:project, gate:examsig, gate:projsig), survives a reload, repaints when the card
+      re-renders, and the certificate view and the request toast stop claiming issuance
 """
 import io
 import sys
@@ -291,6 +294,74 @@ s = sub(
     "    return loadCatalog().then(function(){ return loadInner(u); });\n",
     "catalog loading row",
     marker="Loading courses...",
+)
+
+
+# 11. a refused automatic certificate now says why. The worker answers /receipt kind "cert"
+#     with auto:false and why gate:exam, gate:project, gate:examsig or gate:projsig when it
+#     will not issue the certificate. The block that read that reply only recognised it when
+#     the reply also carried auto:false, and two of the four reasons shared one vague line.
+#     Each reason now gets its own plain sentence: what is missing, and what to do next.
+s = sub(
+    s,
+    "function msg(why){\n why=String(why||'');\n if(why==='gate:exam')return T2('لازم تنجح في الامتحان النهائي الأول، وبعدها اطلب الشهادة تاني.','You need to pass the final exam first. Then request your certificate again.');\n if(why==='gate:project')return T2('لازم تجتاز مراجعة المشروع الأول، وبعدها اطلب الشهادة تاني.','Your project needs a passing review first. Then request your certificate again.');\n if(why==='gate:examsig'||why==='gate:projsig')return T2('مقدرناش نتأكد من نتيجتك. لو نجحت جرّب تاني، ولو لسه لازم تنجح الأول.','We could not verify your result. If you have passed, try again; if not, pass it first.');\n return T2('مقدرناش نتأكد من نتيجتك دلوقتي. جرّب تاني بعد شوية.','We could not verify your result right now. Try again in a moment.')}",
+    "function msg(why){\n why=String(why||'');\n if(why==='gate:exam')return T2('شهادتك محتاجة إنك تنجح في الامتحان النهائي للكورس. افتح الكورس وخلّص الامتحان، وبعدها ارجع هنا واضغط «جرّب تاني».','Your certificate needs a pass in the course final exam. Open the course, finish the exam, then come back here and tap \"Try again\".');\n if(why==='gate:project')return T2('شهادتك محتاجة إن المشروع بتاعك يتسلّم ويعدّي المراجعة. افتح الكورس وخلّص خطوة المشروع، وبعد ما يتقبل ارجع هنا واضغط «جرّب تاني».','Your certificate needs your project handed in and passed in review. Open the course, finish the project step, and once it is accepted come back here and tap \"Try again\".');\n if(why==='gate:examsig')return T2('نتيجة الامتحان اللي عندنا مش مطابقة، فمش بنقدر نصدر الشهادة عليها. دخّل الامتحان تاني، ولو حصل نفس الحاجة كلم الدعم من حسابك.','The exam result we have does not check out, so we cannot issue the certificate on it. Take the exam again, and if it happens again contact support from your account.');\n if(why==='gate:projsig')return T2('نتيجة المشروع اللي عندنا مش مطابقة، فمش بنقدر نصدر الشهادة عليها. سلّم المشروع تاني، ولو حصل نفس الحاجة كلم الدعم من حسابك.','The project result we have does not check out, so we cannot issue the certificate on it. Hand the project in again, and if it happens again contact support from your account.');\n return T2('مقدرناش نراجع نتيجتك دلوقتي، ودي مشكلة مؤقتة من عندنا. جرّب تاني بعد شوية، ولو فضلت كلم الدعم.','We could not check your result right now, and that is a temporary problem on our side. Try again in a little while, and if it keeps happening contact support.')}",
+    "cert refusal messages",
+)
+s = sub(
+    s,
+    "function isGate(j){return !!(j&&j.auto===false&&typeof j.why==='string'&&j.why.indexOf('gate:')===0)}",
+    "function isGate(j){return !!(j&&typeof j.why==='string'&&j.why.indexOf('gate:')===0&&j.status!=='approved')}",
+    "cert gate reply check",
+)
+s = sub(
+    s,
+    "var GATE={},BUSY={};",
+    "var GATE={},BUSY={},KCG='sl_cgw_';\nfunction remember(id,w){try{localStorage.setItem(KCG+id,w)}catch(e){}}\nfunction forget(id){try{localStorage.removeItem(KCG+id)}catch(e){}}\nfunction restore(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(KCG)===0){var id=k.slice(KCG.length),w=localStorage.getItem(k);if(w&&GATE[id]!==w)GATE[id]=w}}}catch(e){}}",
+    "cert gate remember helpers",
+)
+s = sub(
+    s,
+    "if(q&&q.kind==='cert'&&q.certId){p.then(function(r){try{r.clone().json().then(function(j){\n    if(isGate(j)){GATE[q.certId]=j.why;toast(msg(j.why));paint()}else if(j&&GATE[q.certId]){delete GATE[q.certId];paint()}}).catch(function(){})}catch(e){}}).catch(function(){})}}}",
+    "if(q&&q.kind==='cert'&&q.certId){p.then(function(r){try{r.clone().json().then(function(j){\n    if(isGate(j)){GATE[q.certId]=j.why;remember(q.certId,j.why);toast(msg(j.why));paint()}\n    else if(j&&j.ok!==false&&!j.why){delete GATE[q.certId];forget(q.certId);paint()}}).catch(function(){})}catch(e){}}).catch(function(){})}}}",
+    "cert gate reply persist",
+)
+s = sub(
+    s,
+    "  if(isGate(j)){GATE[id]=j.why}else{delete GATE[id];toast(T2('بنجهّز شهادتك. حدّث الصفحة بعد لحظات.','Your certificate is being issued. Refresh in a moment.'))}",
+    "  if(isGate(j)){GATE[id]=j.why;remember(id,j.why)}\n  else if(j&&j.ok!==false&&!j.why){delete GATE[id];forget(id);toast(T2('بنجهّز شهادتك. حدّث الصفحة بعد لحظات.','Your certificate is being issued. Refresh in a moment.'))}\n  else{toast(T2('مقدرناش نراجع نتيجتك دلوقتي. جرّب تاني بعد شوية.','We could not check your result right now. Try again in a little while.'))}",
+    "cert gate retry reply",
+)
+s = sub(
+    s,
+    "   else if(GATE[d.id]&&v.status&&v.status!=='pending'){delete GATE[d.id];ch=1}});",
+    "   else if(GATE[d.id]&&v.status&&v.status!=='pending'){delete GATE[d.id];forget(d.id);ch=1}});",
+    "cert gate scan clear",
+)
+s = sub(
+    s,
+    "function run(){try{paint();scan()}catch(e){}}",
+    "function obs(){try{var cl=D.getElementById('certList');if(cl&&!window.__lqCgObs){window.__lqCgObs=1;new MutationObserver(function(){try{paint()}catch(e){}}).observe(cl,{childList:true})}}catch(e){}}\nfunction run(){try{restore();obs();paint();scan()}catch(e){}}",
+    "cert gate repaint on render",
+)
+s = sub(
+    s,
+    "window.__lqCgState=function(){return {g:GATE}};",
+    "window.__lqCgState=function(){return {g:GATE}};\nwindow.__lqCgWhy=function(id){return GATE[id]?msg(GATE[id]):''};",
+    "cert gate why accessor",
+    marker="window.__lqCgWhy=",
+)
+s = sub(
+    s,
+    ": (c.auto ? tt(\"بنجهّز شهادتك. حدّث الصفحة بعد لحظات.\", \"Your certificate is being issued. Refresh in a moment.\") : tt(\"طلبك قيد المراجعة. هتظهر شهادتك هنا بعد اعتماد الفريق.\", \"Your request is under review. Your certificate will appear here once the team approves it.\"));",
+    ": (c.auto ? ((window.__lqCgWhy && window.__lqCgWhy(c.id)) || tt(\"بنجهّز شهادتك. حدّث الصفحة بعد لحظات.\", \"Your certificate is being issued. Refresh in a moment.\")) : tt(\"طلبك قيد المراجعة. هتظهر شهادتك هنا بعد اعتماد الفريق.\", \"Your request is under review. Your certificate will appear here once the team approves it.\"));",
+    "cert view pending reason",
+)
+s = sub(
+    s,
+    "lvToast(data.auto ? tt(\"بنجهّز شهادتك، ثواني.\", \"Issuing your certificate, a few seconds.\") : tt(\"وصل طلب الشهادة، هيتراجع من الفريق\", \"Certificate request sent for review\"));",
+    "lvToast(data.auto ? tt(\"بنراجع نتيجتك، لحظة.\", \"Checking your result, one moment.\") : tt(\"وصل طلب الشهادة، هيتراجع من الفريق\", \"Certificate request sent for review\"));",
+    "cert request toast",
 )
 
 io.open(path, "w", encoding="utf-8").write(s)
