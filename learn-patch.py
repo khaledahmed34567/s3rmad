@@ -15,6 +15,8 @@ Patch set (2026-12-06):
   4. a subscribe action on every course card
   7. rename the course card row's local `tt` so patch 4's tt() call reaches the translator
   8. a failed catalog read shows an error row with Retry, never the built-in course table
+  9. the Student details overlay is rebuilt when the language changes
+  10. a loading row in the catalog list while the courses read is pending
 """
 import io
 import sys
@@ -252,6 +254,43 @@ s = sub(
     '    if (CATALOG_FAIL){\n      var cfr = el("div","empty", esc(lang === "ar" ? "تعذر تحميل الدورات. اتأكد من الاتصال وحاول تاني." : "Could not load the courses. Check your connection and try again.") + "<br>");\n      var cfb = el("button","fchip", esc(lang === "ar" ? "إعادة المحاولة" : "Retry")); cfb.type = "button";\n      cfb.addEventListener("click", function(){ cfb.disabled = true; CATALOG_P = null; loadCatalog().then(function(){ render(); }); });\n      cfr.appendChild(cfb); cl2.appendChild(cfr);\n    } else if (!cids.length){ cl2.appendChild(el("div","empty", esc(CATF === "fav" ? t("favNone") : t("catNone")))); }\n',
     "catalog failure row with retry",
     marker="var cfr = el(\"div\",\"empty\"",
+)
+
+# 9. the Student details overlay is built once, so a language switch left it in the old language.
+#    Remember the gate's arguments, and on applyLang rebuild it in the new language, keeping typed values.
+s = sub(
+    s,
+    "  function profileGate(u, d, existed){\n    if (!u) return;\n",
+    "  var STU_ARGS = null;\n"
+    "  function stuRebuild(){\n"
+    "    var old = $(\"stuGate\"); if (!old || !STU_ARGS) return;\n"
+    "    var f = old.querySelector(\"form\"), vals = {};\n"
+    "    if (f) Array.prototype.forEach.call(f.elements, function(x){ if (x.name) vals[x.name] = x.value; });\n"
+    "    old.remove();\n"
+    "    profileGate(STU_ARGS[0], STU_ARGS[1], STU_ARGS[2]);\n"
+    "    var nf = $(\"stuForm\"); if (!nf) return;\n"
+    "    Object.keys(vals).forEach(function(k){ var x = nf.elements[k]; if (x && vals[k]) x.value = vals[k]; });\n"
+    "  }\n"
+    "  function profileGate(u, d, existed){\n    if (!u) return;\n    STU_ARGS = [u, d, existed];\n",
+    "student form: remember args, add rebuild",
+    marker="function stuRebuild(){",
+)
+s = sub(
+    s,
+    '    if (DATA) render(); try { if (typeof renderLesson === "function"',
+    '    try { stuRebuild(); } catch(e){}\n    if (DATA) render(); try { if (typeof renderLesson === "function"',
+    "student form: rebuild on language change",
+    marker="try { stuRebuild(); } catch(e){}",
+)
+
+# 10. the catalog list is empty until the courses read settles. Say so instead of showing a blank list.
+s = sub(
+    s,
+    "    return loadCatalog().then(function(){ return loadInner(u); });\n",
+    "    try { var cl0 = $(\"catList\"); if (cl0 && !cl0.firstChild) cl0.appendChild(el(\"div\",\"empty\", esc(lang === \"ar\" ? \"جارٍ تحميل الدورات...\" : \"Loading courses...\"))); } catch(e){}\n"
+    "    return loadCatalog().then(function(){ return loadInner(u); });\n",
+    "catalog loading row",
+    marker="Loading courses...",
 )
 
 io.open(path, "w", encoding="utf-8").write(s)
