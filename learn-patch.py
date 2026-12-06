@@ -15,6 +15,10 @@ import io
 import sys
 
 def sub(s, old, new, label):
+    if old not in s:
+        if new in s:
+            return s  # already applied: the patch is idempotent on purpose
+        raise SystemExit("learn-patch: %s matched 0 times and the patched form is not there either" % label)
     n = s.count(old)
     if n != 1:
         raise SystemExit("learn-patch: %s matched %d times, expected exactly 1" % (label, n))
