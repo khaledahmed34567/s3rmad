@@ -110,8 +110,17 @@ jobs:
           python3 -c "import io;p='public/index.html';b=io.open('tsnet-course-block.html',encoding='utf-8').read();s=io.open(p,encoding='utf-8').read();i=s.rindex('</body>');s=s[:i]+b+s[i:];io.open(p,'w',encoding='utf-8').write(s);print('inserted',len(b),'bytes at',i)"
           test "$(grep -c 'id="tsx-course-js"' public/index.html)" = "1"
           test "$(grep -c 'id="tsx-course-css"' public/index.html)" = "1"
+      # Progression rules for /learn, applied to the staged copy only.
+      # learn-patch.py does exact counted replacements and fails the build if
+      # any pattern is not found exactly once.
+      - name: Apply the learn progression patch
+        run: |
+          set -euo pipefail
+          test -f learn-patch.py
+          python3 learn-patch.py public/learn.html
+          test "$(grep -c 'function firstOpen' public/learn.html)" = "1"
+          test "$(grep -c 'progDone:progDone' public/learn.html)" = "1"
       - name: Deploy Hosting only
         run: npx --yes firebase-tools@15.37.0 deploy --only hosting --project saemad-8a204 --non-interactive
-
 
 
