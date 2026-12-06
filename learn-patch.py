@@ -111,6 +111,23 @@ s = sub(
     marker='sb.setAttribute("data-pl", "course")',
 )
 
+
+# 5. a track-level subscribe button. A track is not purchasable on its own, so
+#    the button opens the Plans view and the tooltip says one plan covers the track.
+s = sub(
+    s,
+    '      var st2 = el("a", nxt ? "pact" : "pact done", esc(nxt ? t("trackStart") : t("trackReview")));\n      st2.href = lessonHref(nxt || tr.courses[0]);\n      acts.appendChild(st2);',
+    '      var st2 = el("a", nxt ? "pact" : "pact done", esc(nxt ? t("trackStart") : t("trackReview")));\n      st2.href = lessonHref(nxt || tr.courses[0]);\n      acts.appendChild(st2);\n'
+    '      if (joined < tr.courses.length){\n'
+    '        var tsub = el("button", "pact", esc(tt("اشترك في المسار", "Subscribe to this track"))); tsub.type = "button";\n'
+    '        tsub.setAttribute("data-v2", "plans");\n'
+    '        tsub.title = tt("الباقة الواحدة تفتح كل كورسات المسار", "One plan opens every course in this track");\n'
+    '        acts.appendChild(tsub);\n'
+    '      }',
+    "track subscribe",
+    marker='tsub.setAttribute("data-v2", "plans")',
+)
+
 io.open(path, "w", encoding="utf-8").write(s)
 after = len(s.encode("utf-8"))
 print("learn-patch: applied %d replacements, %d -> %d bytes" % (len(APPLIED), before, after))
