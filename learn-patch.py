@@ -128,6 +128,93 @@ s = sub(
     marker='tsub.setAttribute("data-v2", "plans")',
 )
 
+# 6. lab gate: the page's own «إتمام المهمة» is disabled until the pass lands, so when the gate
+#    inserts its enabled one the learner sees two side by side. Hide the page's own while the
+#    gate owns the step, and tag the gate's own button so a re-render never doubles it.
+s = sub(
+    s,
+    '''    var btn = step ? step.querySelector('button[data-lv="done"]') : null;
+    var tag = step ? step.querySelector(".lv-tag") : null;''',
+    '''    var pbtn = step ? step.querySelector('button[data-lv="done"]:not([data-lgs-own])') : null;
+    var own = step ? step.querySelector('button[data-lgs-own="1"]') : null;
+    var tag = step ? step.querySelector(".lv-tag") : null;''',
+    "labgate page button lookup",
+    marker="var pbtn = step ? step.querySelector",
+)
+s = sub(
+    s,
+    '''    if (!ok){
+      if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+      if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
+      var chk2 = box.querySelector('[data-lgs="check"]'); if (chk2) chk2.hidden = false;
+    } else if (since(labId)){
+      var chk3 = box.querySelector('[data-lgs="check"]'); if (chk3) chk3.hidden = true;
+    } else {
+      if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
+      if (!btn){
+        var nb = document.createElement("button");
+        nb.className = "lv-btn acc"; nb.setAttribute("data-lv", "done");
+        nb.textContent = "✓ " + T("إتمام المهمة", "Complete task");
+        nb.addEventListener("click", function(){ markSince(labId); }, true);
+        box.parentNode.insertBefore(nb, box.nextSibling);
+      }
+      var chk = box.querySelector('[data-lgs="check"]'); if (chk) chk.hidden = true;
+    }''',
+    '''    if (!ok){
+      if (pbtn && pbtn.parentNode) pbtn.parentNode.removeChild(pbtn);
+      if (own && own.parentNode) own.parentNode.removeChild(own);
+      if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
+      var chk2 = box.querySelector('[data-lgs="check"]'); if (chk2) chk2.hidden = false;
+    } else if (since(labId)){
+      if (own && own.parentNode) own.parentNode.removeChild(own);
+      var chk3 = box.querySelector('[data-lgs="check"]'); if (chk3) chk3.hidden = true;
+    } else {
+      if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
+      /* the page's own done button is disabled until the pass lands: hide it while the gate
+         owns the step so the learner does not see two «إتمام المهمة» buttons */
+      if (pbtn){ pbtn.hidden = true; pbtn.disabled = true; if (pbtn.style) pbtn.style.display = "none"; }
+      if (!own){
+        var nb = document.createElement("button");
+        nb.className = "lv-btn acc"; nb.setAttribute("data-lv", "done"); nb.setAttribute("data-lgs-own", "1");
+        nb.textContent = "✓ " + T("إتمام المهمة", "Complete task");
+        nb.addEventListener("click", function(){ markSince(labId); }, true);
+        box.parentNode.insertBefore(nb, box.nextSibling);
+      }
+      var chk = box.querySelector('[data-lgs="check"]'); if (chk) chk.hidden = true;
+    }''',
+    "labgate single done button",
+    marker='data-lgs-own", "1"',
+)
+
+# 7. offline bar: navigator.onLine is not a real signal (a fresh browser session can report it
+#    false while every write is going through). Show the bar only after a Firebase or Worker
+#    request actually fails, and clear it on the next successful one.
+s = sub(
+    s,
+    '    var off=navigator.onLine===false,ar=(document.documentElement.lang||"ar").indexOf("ar")==0;',
+    '    var off=window.__SL_NETFAIL===true,ar=(document.documentElement.lang||"ar").indexOf("ar")==0;',
+    "offline bar flag",
+    marker="var off=window.__SL_NETFAIL===true",
+)
+s = sub(
+    s,
+    'window.addEventListener("offline",upd);window.addEventListener("online",upd);',
+    '''if(!window.__SL_NETFAIL_WATCH){window.__SL_NETFAIL_WATCH=1;
+  try{ var of=window.fetch;
+    if(typeof of==="function"){ window.fetch=function(input,init){
+      var u=typeof input==="string"?input:String((input&&input.url)||"");
+      var p=of.apply(this,arguments);
+      if(!p||!p.then||!/googleapis\\.com|workers\\.dev|firebaseio\\.com/.test(u))return p;
+      return p.then(function(r){ if(window.__SL_NETFAIL===true){window.__SL_NETFAIL=false;upd();} return r; },
+                    function(e){ window.__SL_NETFAIL=true;upd();throw e; });
+    }; }
+  }catch(e){}
+}
+window.addEventListener("offline",function(){upd();});window.addEventListener("online",function(){window.__SL_NETFAIL=false;upd();});''',
+    "offline bar watch",
+    marker="__SL_NETFAIL_WATCH",
+)
+
 io.open(path, "w", encoding="utf-8").write(s)
 after = len(s.encode("utf-8"))
 print("learn-patch: applied %d replacements, %d -> %d bytes" % (len(APPLIED), before, after))
