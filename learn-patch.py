@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Build-time patch for the staged public/learn.html.
+
+Applies exact, counted string replacements to the staged copy only. The repo's
+learn.html is never touched. Any pattern that does not appear exactly once
+aborts the build, so a shifted file fails loudly instead of shipping a half patch.
+
+Patch set (2026-12-06):
+  1. every lesson stays locked until the lesson before it is done (was: only
+     when the previous lesson had a quiz)
+  2. progress keeps the per-lesson done map, not just a count
+  3. the first unfinished lesson drives «كمّل من هنا» and the resume card
+"""
+import io
+import sys
+
+def sub(s, old, new, label):
+    n = s.count(old)
+    if n != 1:
+        raise SystemExit("learn-patch: %s matched %d times, expected exactly 1" % (label, n))
+    return s.replace(old, new)
+
+path = sys.argv[1] if len(sys.argv) > 1 else "public/learn.html"
+s = io.open(path, encoding="utf-8").read()
+before = len(s.encode("utf-8"))
+
+# 1. lock rule: previous lesson done, no quiz exception
+s = sub(
+    s,
+    'function seqLocked(cid, l){ var ls = lvLessons(cid), i = ls.indexOf(l); if (i <= 0) return false; var pv = ls[i - 1]; return hasQuiz(pv) && !lp(cid, pv.id).done; }',
+    'function seqLocked(cid, l){ var ls = lvLessons(cid), i = ls.indexOf(l); if (i <= 0) return false; var pv = ls[i - 1]; return !lp(cid, pv.id).done; }',
+    "seqLocked",
+)
+
+# 2a. keep the done map alongside the count
+s = sub(
+    s,
+    'var enr = {}, prog = {}, orders = [], certs = [], labs = [], myLabs = {}, tasks = [], myTasks = {};',
+    'var enr = {}, prog = {}, progDone = {}, orders = [], certs = [], labs = [], myLabs = {}, tasks = [], myTasks = {};',
+    "progDone declaration",
+)
+s = sub(
+    s,
+    'if (r[2]) r[2].forEach(function(x){ var ls = (x.data().lessons)||{}; var n = 0; Object.keys(ls).forEach(function(k){ if (ls[k] && ls[k].done) n++; }); prog[x.id] = n; });',
+    'if (r[2]) r[2].forEach(function(x){ var ls = (x.data().lessons)||{}; var n = 0; Object.keys(ls).forEach(function(k){ if (ls[k] && ls[k].done) n++; }); prog[x.id] = n; progDone[x.id] = ls; });',
+    "progDone fill",
+)
+# 2b. expose it on DATA
+s = sub(
+    s,
+    'DATA = { d:d, enr:enr, prog:prog, orders:orders,',
+    'DATA = { d:d, enr:enr, prog:prog, progDone:progDone, orders:orders,',
+    "DATA.progDone",
+)
+
+# 3. first unfinished lesson, with the old count-based pick as the fallback for
+#    a finished course
+s = sub(
+    s,
+    'function lessonHref(cid){ var ls = courseLessons(cid), n = (DATA && DATA.prog && DATA.prog[cid]) || 0, l = ls[Math.min(n, ls.length - 1)] || ls[0]; return l ? "/learn#learn-" + cid + "-" + l.id : "/learn#course-" + cid; }',
+    'function firstOpen(cid){ var ls = courseLessons(cid), dn = (DATA && DATA.progDone && DATA.progDone[cid]) || {}; for (var i = 0; i < ls.length; i++){ if (!(dn[ls[i].id] && dn[ls[i].id].done)) return ls[i]; } return null; }\n'
+    '  function lessonHref(cid){ var ls = courseLessons(cid), dn = (DATA && DATA.progDone && DATA.progDone[cid]) || {}, l = null; for (var i = 0; i < ls.length; i++){ if (!(dn[ls[i].id] && dn[ls[i].id].done)){ l = ls[i]; break; } } if (!l) l = ls[Math.min((DATA && DATA.prog && DATA.prog[cid]) || 0, ls.length - 1)] || ls[0]; return l ? "/learn#learn-" + cid + "-" + l.id : "/learn#course-" + cid; }',
+    "lessonHref",
+)
+
+# 3b. the resume card and the «كمّل من هنا» card name the same lesson
+s = sub(
+    s,
+    'var ls0 = courseLessons(id), nx0 = ls0[D.prog[id] || 0];',
+    'var ls0 = courseLessons(id), nx0 = firstOpen(id) || ls0[D.prog[id] || 0];',
+    "resume card next lesson",
+)
+s = sub(
+    s,
+    'var ls = courseLessons(id), nx = ls[D.prog[id] || 0];',
+    'var ls = courseLessons(id), nx = firstOpen(id) || ls[D.prog[id] || 0];',
+    "continue card next lesson",
+)
+
+io.open(path, "w", encoding="utf-8").write(s)
+after = len(s.encode("utf-8"))
+print("learn-patch: applied 7 replacements, %d -> %d bytes" % (before, after))
