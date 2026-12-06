@@ -260,6 +260,7 @@ footer{text-align:center;color:var(--mut);font-size:12.5px;padding:26px 16px 8px
   <input class="inp" id="rq" placeholder="دوّر بالاسم أو رقم السجل" style="margin:10px 0">
   <div id="rfil" style="display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap"><button type="button" class="btn line" data-f="all" style="width:auto;padding:8px 14px;margin:0">الكل</button><button type="button" class="btn line" data-f="today" style="width:auto;padding:8px 14px;margin:0">النهاردة</button><button type="button" class="btn ghost" id="rcopy" style="width:auto;padding:8px 14px;margin:0">انسخ القائمة</button></div>
   <p class="small" id="rcount" style="margin:0 0 8px"></p>
+  <p class="small" id="freshrec" style="margin:0 0 8px"></p>
   <div id="rlist"></div>
 </section>
 
@@ -10409,7 +10410,10 @@ function api(path,opt){
   var h={'Content-Type':'application/json'};
   if(S.tok)h['Authorization']='Bearer '+S.tok;
   return fetch(API+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined})
-    .then(function(r){return r.json().then(function(j){return {s:r.status,j:j}}).catch(function(){return {s:r.status,j:{}}})})
+    .then(function(r){
+      if(r.status===401&&S.tok&&!/\/naj\/(signin|verify|register|check)/.test(path))sessionEnd();
+      return r.json().then(function(j){return {s:r.status,j:j}}).catch(function(){return {s:r.status,j:{}}})
+    })
     .catch(function(){return {s:0,j:{}}});
 }
 function nd(x){return String(x||'').replace(/[\u0660-\u0669]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[\u06F0-\u06F9]/g,function(d){return d.charCodeAt(0)-1776})}
@@ -10420,6 +10424,36 @@ function boot(){
   if(S.tok){refresh();show(S.h&&S.h.name?'home':'profile')}else{show('signin')}
 }
 function save(){try{localStorage.setItem('naj_tok',S.tok||'');localStorage.setItem('naj_h',JSON.stringify(S.h||null))}catch(e){}}
+/* b23 */
+var SESSION_ENDED=0,LASTOK=0,FRESHMODE='';
+try{LASTOK=+(localStorage.getItem('naj_fresh')||0)}catch(e){}
+function hhmm(ts){var d=new Date(ts||Date.now()),p=function(n){return (n<10?'0':'')+n};return p(d.getHours())+':'+p(d.getMinutes())}
+function freshBar(){
+  var b=$('freshbar');if(b)return b;
+  var hs=$('v_home');if(!hs)return null;
+  b=document.createElement('div');b.id='freshbar';
+  b.style.cssText='display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0 0;font-size:13px';
+  b.innerHTML='<span id="freshtxt" style="color:#6f6463"></span><button class="btn ghost" id="freshgo" type="button" style="width:auto;padding:6px 12px;margin:0;font-size:13px">حدّث</button>';
+  var st=hs.querySelector('.home-top');hs.insertBefore(b,st);
+  $('freshgo').onclick=function(){var t=$('freshtxt');if(t)t.textContent='بنحدّث…';refresh()};
+  return b;
+}
+function freshState(mode){
+  if(mode)FRESHMODE=mode;
+  freshBar();
+  var when=LASTOK?hhmm(LASTOK):'—';
+  var txt=FRESHMODE==='stale'?('مفيش اتصال بالسيرفر · البيانات من '+when):(LASTOK?('آخر تحديث '+when):'');
+  var col=FRESHMODE==='stale'?'#b00000':'#6f6463';
+  ['freshtxt','freshrec'].forEach(function(id){var e=$(id);if(!e)return;e.textContent=txt;e.style.color=col});
+}
+function sessionEnd(){
+  if(SESSION_ENDED)return;SESSION_ENDED=1;
+  S.tok=null;S.h=null;S.recs=null;save();
+  try{if(QS&&QS.on)scanStop()}catch(e){}
+  show('signin');
+  err('signerr','انتهت الجلسة. ادخل تاني بالكود.');
+  var e=$('email');if(e&&!e.value){try{e.value=localStorage.getItem('naj_em')||''}catch(x){}}
+}
 var coolT=null;
 function startCool(){var b=$('sendcode'),n=30;b.disabled=true;clearInterval(coolT);b.textContent='ابعت تاني بعد '+n+' ث';coolT=setInterval(function(){n--;if(n<=0){clearInterval(coolT);b.disabled=false;b.textContent='ابعت الكود تاني'}else b.textContent='ابعت تاني بعد '+n+' ث'},1000)}
 $('sendcode').onclick=function(){
@@ -10482,7 +10516,8 @@ $('doreg').onclick=function(){
   });
 };
 function refresh(){
-  api('/naj/me').then(function(o){
+  freshBar();
+  return api('/naj/me').then(function(o){
     if(o.s===200&&o.j){if(o.j.hospital)S.h=o.j.hospital;S.recs=o.j.records||[];save();
       $('st_today').textContent=(o.j.stats&&o.j.stats.today)||0;
       $('st_total').textContent=(o.j.stats&&o.j.stats.total)||0;
@@ -10490,7 +10525,9 @@ function refresh(){
       $('homesub').textContent=S.h&&S.h.name?('استلام بيانات مريض لصالح '+S.h.name):'استلم بيانات مريض بكود، أو راجع سجل المرضى.';
       renderRecs();
       if(S.h&&S.h.name)fillProfile();
-    }
+      LASTOK=Date.now();try{localStorage.setItem('naj_fresh',String(LASTOK))}catch(e){}
+      freshState('ok');
+    }else if(S.tok&&o.s!==401){freshState('stale')}
   });
 }
 function fillProfile(){
@@ -10851,6 +10888,7 @@ boot();
 /* b17 */
 function afterShow(v){
   idleTouch();
+  try{if(v==='home'||v==='records')freshState()}catch(e){}
   if(v==='home'){
     var h=S.h||{},miss=!(h.name&&h.phone&&h.address),b=$('profnudge');
     if(!b){b=document.createElement('div');b.id='profnudge';b.className='card soft';b.style.cssText='display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap';
