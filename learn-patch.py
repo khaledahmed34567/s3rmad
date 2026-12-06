@@ -97,7 +97,8 @@ s = sub(
 )
 
 # 4. a subscribe action on every course card: free courses open the course,
-#    paid courses go through the existing order and receipt flow
+#    paid courses go through the existing order and receipt flow. The free button writes
+#    users/{uid}/enroll/{id} (same doc the lesson player's Enroll writes), once, then re-renders.
 s = sub(
     s,
     'var dt = el("button","btn done", esc(t("cmDetails"))); dt.type = "button";\n      dt.style.marginInlineEnd = "8px";\n      dt.addEventListener("click", function(){ openCourse(id); });\n      row.appendChild(dt);',
@@ -105,7 +106,14 @@ s = sub(
     '      if (!mine && c.status !== "soon"){\n'
     '        var sb = el("button", "btn done", esc(Number(c.price) > 0 ? tt("اشترك الآن", "Subscribe") : tt("سجّلني في الكورس", "Enroll"))); sb.type = "button";\n'
     '        if (Number(c.price) > 0){ sb.setAttribute("data-pl", "course"); sb.setAttribute("data-c", id); }\n'
-    '        else { sb.addEventListener("click", function(){ openCourse(id); }); }\n'
+    '        else { sb.addEventListener("click", function(){\n'
+    '          if (DATA && DATA.enr && DATA.enr[id]){ openCourse(id); return; }\n'
+    '          sb.disabled = true;\n'
+    '          firebase.firestore(learnApp).collection("users").doc(uid).collection("enroll").doc(id).set({ at: firebase.firestore.FieldValue.serverTimestamp() }).then(function(){\n'
+    '            if (DATA){ DATA.enr[id] = 1; if (DATA.ids.indexOf(id) < 0) DATA.ids.push(id); }\n'
+    '            lvToast(tt("تم تسجيلك في الكورس", "You are enrolled")); render();\n'
+    '          }).catch(function(){ sb.disabled = false; lvToast(tt("تعذر التسجيل الآن", "Could not enroll now")); });\n'
+    '        }); }\n'
     '        row.appendChild(sb);\n'
     '      }',
     "course card subscribe",
