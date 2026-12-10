@@ -949,6 +949,9 @@ img.art{width:100%;height:100%;object-fit:cover;display:block}img.art.ov{positio
   },true);
 })();
 </script>
+<script>/* Payments: dormant until his Paymob account is approved. Set enabled:true then. */
+window.SARMAD_PAY={enabled:false,worker:"https://sarmad-bot.khaledahmedelbrbary80.workers.dev"};</script>
+<script src="payments-client.js" defer></script>
 </head>
 <body>
 <div id="announce"></div><div id="hdr"></div><main id="main"></main><footer id="ftr"></footer>
@@ -2958,6 +2961,7 @@ function openCheckout(o) {
   const b = openModal(`<div class="modal-h tam-h"><div class="row" style="gap:10px">${tamMark(26)}<b>${T('بوابة تم', 'Tam Checkout')}</b></div><button class="ib" data-act="closeModal" aria-label="close">${icon('x')}</button></div>
     <div class="modal-b tam-b" id="ck-body"><div class="sum"><div><span class="muted">${esc(title)}</span><span>${fmtMoney(amount)}</span></div><div><span class="muted">${T('رسوم الربط', 'Integration fee')}</span><span>${T('مجانًا', 'Free')}</span></div><div id="ck-disc" hidden><span class="muted">${T('الخصم', 'Discount')}</span><span></span></div><div class="tot"><span>${T('الإجمالي', 'Total')}</span><span id="ck-total">${fmtMoney(amount)}</span></div></div>
     ${o.kind === 'sadaqa' ? `<div class="card" style="padding:12px;margin-top:10px"><b>${T('لمين الهدية؟', 'Who is it for?')}</b><p class="muted sm" style="margin:6px 0">${T('الاشتراك مش هيتفعّل على حسابك. بيروح لاشتراكات «نساعد بعض». لو عايز تختار حد، اكتب إيميله (اختياري)، ولو سبته فاضي الفريق يختار المستحق.', 'The plan is never activated on your own account. It goes to the «We help each other» pool. To pick someone, type their email (optional); leave it empty and the team picks who needs it.')}</p><input class="inp" id="ck-giftto" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com" style="width:100%"></div>` : ''}<div class="row" style="gap:8px;margin-top:10px"><input class="inp" id="ck-coupon" placeholder="${T('كود الخصم (اختياري)', 'Discount code (optional)')}" dir="ltr" autocomplete="off" style="flex:1"><button class="btn sm" type="button" data-act="ckCoupon">${T('تطبيق', 'Apply')}</button></div><div class="xs" id="ck-cmsg" style="min-height:18px"></div>
+      ${(window.SARMAD_PAY&&window.SARMAD_PAY.enabled)?`<div class="card" id="ck-gw" style="padding:12px;margin:12px 0"><b>${T('ادفع أونلاين دلوقتي','Pay online now')}</b><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" type="button" data-act="ckGw" data-gw="paymob">${T('كارت أو محفظة (جنيه) · Paymob','Card or wallet (EGP) · Paymob')}</button></div><p class="muted sm" style="margin:8px 0 0">${T('أو حوّل على الحساب البنكي تحت — نفس الطريقة اللي شغالة دلوقتي.','Or transfer to the bank account below, the way that works today.')}</p></div>`:''}
       <h3 class="h3" style="font-size:1rem">${T('1) حوّل المبلغ عبر IPAN', '1) Transfer the amount via IPAN')}</h3>
       <div class="bk">${row(T('البنك', 'Bank'), esc(bk.bank || ''))}${row(T('اسم المستفيد', 'Beneficiary'), esc(bk.name || ''), true)}${row('IBAN', esc(bk.iban || ''), true)}</div>
       <h3 class="h3" style="font-size:1rem">${T('2) ارفع صورة إيصال التحويل', '2) Upload the transfer receipt')}</h3>
@@ -2965,6 +2969,16 @@ function openCheckout(o) {
       <div class="err" id="ck-err"></div>
       <button class="btn primary block" id="ck-pay" type="button" data-act="ckPay" disabled>${T('إرسال الإيصال وتأكيد الطلب', 'Send receipt and place order')}</button></div>`);
   b._o = o; b._o.title = title; fixDigits(b);
+}
+async function runPayGateway(el) {
+  const b = $('#modal-back'), o = b && b._o; if (!o) return;
+  const gw = el.dataset.gw;
+  const item = o.plan || o.courseId || o.giftPlan || o.giftCourse;
+  if (!item) { toast(T('العنصر غير معروف.', 'Unknown item.')); return; }
+  if (!(window.SarmadPay && window.SarmadPay.pay)) { toast(T('الدفع الأونلاين مش متاح دلوقتي.', 'Online payment is not available right now.')); return; }
+  el.disabled = true; const label = el.textContent; el.textContent = T('جارٍ التحويل…', 'Opening…');
+  try { await window.SarmadPay.pay({ item: item, gateway: gw }); }
+  catch (e) { el.disabled = false; el.textContent = label; toast(T('مش قادر أفتح صفحة الدفع دلوقتي. جرّب التحويل البنكي تحت.', 'Could not open the payment page. Use the bank transfer below.')); }
 }
 async function runPay() {
   const b = $('#modal-back'), o = b._o, body = $('#ck-body'), btn = $('#ck-pay'), f = $('#ck-file').files[0], err = $('#ck-err');
@@ -3227,6 +3241,7 @@ const A = {
   async buyPlan(el) { if (!S.user) return needAuth(); if (needStudy()) return; if (!(await needActive(T('لازم تفعّل حسابك قبل الاشتراك.', 'Activate your account before subscribing.'), () => A.buyPlan(el)))) return; const p = LEARN_PLANS.find(x => x.id === el.dataset.p); openCheckout({ title: p.name, amount: p.price, plan: p.id }); },
   async giftPlan(el) { if (!S.user) return needAuth(); if (!(await needActive(T('لازم تفعّل حسابك قبل ما تساعد غيرك.', 'Activate your account before gifting.'), () => A.giftPlan(el)))) return; const p = LEARN_PLANS.find(x => x.id === el.dataset.p); if (!p) return; openCheckout({ title: T('ساعد غيرك: ', 'Help someone: ') + L(p.name), amount: p.price, kind: 'sadaqa', giftPlan: p.id }); },
   async giftCourse(el) { if (!S.user) return needAuth(); if (!(await needActive(T('لازم تفعّل حسابك قبل ما تساعد غيرك.', 'Activate your account before gifting.'), () => A.giftCourse(el)))) return; const c = COURSES.find(x => x.id === el.dataset.c); if (!c || !(c.price > 0)) return; openCheckout({ title: T('ساعد غيرك: كورس ', 'Help someone: course ') + L(c.t), amount: c.price, kind: 'sadaqa', giftCourse: c.id }); },
+  ckGw: runPayGateway,
   ckPay: runPay,
   share(el) { doShare(el.dataset.r, el.dataset.t); },
   ordersTab() { S.tab = 'payments'; closeModal(); },
