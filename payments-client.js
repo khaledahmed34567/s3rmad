@@ -13,6 +13,9 @@
   var PENDING_KEY = 'sarmad.pay.pending';
 
   function authToken() {
+    // Pages that keep their own Firebase handle pass getToken in the config;
+    // otherwise use the global one. No token, no payment.
+    if (typeof cfg.getToken === 'function') return Promise.resolve(cfg.getToken());
     var u = window.fbAuth && window.fbAuth.currentUser;
     return u ? u.getIdToken() : Promise.resolve(null);
   }
