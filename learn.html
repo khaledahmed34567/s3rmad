@@ -433,6 +433,9 @@ body.dark .brand img{filter:brightness(0) invert(1)}
 #flashCards .fc-btn{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer}
 #flashCards .fc-btn:hover{border-color:#e8530e;color:#e8530e}
 </style>
+<script>/* Payments: dormant until his Paymob account is approved. Set enabled:true then. */
+window.SARMAD_PAY={enabled:false,worker:"https://sarmad-bot.khaledahmedelbrbary80.workers.dev",getToken:function(){return (window.auth&&window.auth.currentUser)?window.auth.currentUser.getIdToken():Promise.resolve(null);}};</script>
+<script src="payments-client.js" defer></script>
 </head>
 <body>
 
@@ -1108,12 +1111,23 @@ body.dark .brand img{filter:brightness(0) invert(1)}
       + '<div class="pl-sum"><span>' + esc(o.title) + "</span><b>" + o.amount + " " + cur + "</b></div>"
       + (o.coupon ? '<p style="margin:4px 0 8px;font-size:13px;color:var(--green)">' + tt("خصم الطالب 50% اتطبّق. السعر الأصلي ", "Student 50% discount applied. Original price ") + o.base + " " + cur + "</p>" : "")
       + (o.kind === "sadaqa" ? '<div class="gift-to" style="background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0"><b style="font-size:14px">' + tt("لمين الهدية؟", "Who is it for?") + '</b><p style="margin:6px 0;font-size:13px;color:var(--ink2);line-height:1.8">' + tt("الاشتراك مش هيتفعّل على حسابك. بيروح لاشتراكات «نساعد بعض». لو عايز تختار حد، اكتب إيميله (اختياري)، ولو سبته فاضي الفريق يختار المستحق.", "The plan is never activated on your own account. It goes to the «We help each other» pool. To pick someone, type their email (optional); leave it empty and the team picks who needs it.") + '</p><input id="plGiftTo" type="email" dir="ltr" autocomplete="off" placeholder="name@example.com" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg,#fff);color:var(--ink)"></div>' : "")
+      + ((o.kind !== "sadaqa" && window.SARMAD_PAY && window.SARMAD_PAY.enabled) ? '<div style="padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:14px"><b>' + tt("ادفع أونلاين دلوقتي", "Pay online now") + '</b><div style="margin-top:8px"><button class="lv-btn pri" data-pl="gw" data-gw="paymob" type="button">' + tt("كارت أو محفظة (جنيه) · Paymob", "Card or wallet (EGP) · Paymob") + '</button></div><p style="margin:8px 0 0;font-size:12px;color:var(--ink2)">' + tt("أو حوّل على الحساب البنكي تحت، نفس الطريقة اللي شغالة دلوقتي.", "Or transfer to the bank account below, the way that works today.") + '</p></div>' : "")
       + "<h4>" + tt("١) حوّل المبلغ", "1) Transfer the amount") + "</h4>" + row(tt("البنك", "Bank"), bk.bank) + row(tt("اسم المستفيد", "Beneficiary"), bk.name) + row("IBAN", bk.iban)
       + "<h4>" + tt("٢) ارفع صورة الإيصال", "2) Upload the receipt") + '</h4><label class="pl-drop" for="plFile"><span id="plFname">' + tt("اختر صورة الإيصال", "Choose the receipt image") + '</span></label><input id="plFile" type="file" accept="image/*" hidden>'
       + '<button class="lv-btn" id="plMail" type="button" style="width:100%;margin-top:10px">' + tt("ابعتلي تعليمات الدفع على الإيميل", "Email me the payment instructions") + '</button>'
       + '<div id="plErr" style="color:var(--red);font-size:13px;min-height:18px;margin-top:6px"></div><button class="lv-btn pri" id="plSend" type="button" disabled style="width:100%">' + tt("إرسال الإيصال وتأكيد الطلب", "Send receipt and place order") + "</button></div>";
     m._o = o; document.body.appendChild(m);
     $("plFile").addEventListener("change", function(){ var f = this.files[0]; $("plFname").textContent = f ? f.name : tt("اختر صورة الإيصال", "Choose the receipt image"); $("plSend").disabled = !f; });
+  }
+  function plGw(el){
+    var m = $("plModal"), o = m && m._o;
+    if (!o || !window.SarmadPay || !window.SarmadPay.pay) return;
+    var item = o.plan || o.courseId; if (!item) return;
+    var label = el.innerHTML; el.disabled = true; el.innerHTML = tt("جارٍ التحويل…", "Opening…");
+    window.SarmadPay.pay({ item: item, gateway: el.getAttribute("data-gw") }).catch(function(){
+      el.disabled = false; el.innerHTML = label;
+      var e = $("plErr"); if (e) e.textContent = tt("مش قادر أفتح صفحة الدفع دلوقتي. جرّب التحويل البنكي تحت.", "Could not open the payment page. Use the bank transfer below.");
+    });
   }
   function plSend(){
     var m = $("plModal"), o = m && m._o, f = $("plFile").files[0], err = $("plErr"), btn = $("plSend");
@@ -1135,6 +1149,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     var a = b.getAttribute("data-pl");
     if (a === "close"){ plClose(); return; }
     if (a === "send"){ plSend(); return; }
+    if (a === "gw"){ plGw(b); return; }
     if (a === "plan"){ var p = PLANS.filter(function(x){ return x.id === b.getAttribute("data-p"); })[0]; if (p) plCheckout({ title:tt(p.ar, p.en), amount:p.price, plan:p.id }); return; }
     if (a === "gift"){ var gp = PLANS.filter(function(x){ return x.id === b.getAttribute("data-p"); })[0]; if (gp) plCheckout({ title:tt("ساعد غيرك: باقة " + gp.en.replace(" plan",""), "Help someone: " + gp.en), amount:gp.price, kind:"sadaqa", giftPlan:gp.id }); return; }
     if (a === "giftc"){ var gid = b.getAttribute("data-c"), gc = COURSES[gid]; if (gc) plCheckout({ title:tt("ساعد غيرك: كورس " + gc.ar, "Help someone: course " + gc.en), amount:gc.price, kind:"sadaqa", giftCourse:gid }); return; }
