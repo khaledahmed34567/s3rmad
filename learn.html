@@ -434,7 +434,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
 #flashCards .fc-btn:hover{border-color:#e8530e;color:#e8530e}
 </style>
 <script>/* Payments: dormant until his Paymob account is approved. Set enabled:true then. */
-window.SARMAD_PAY={enabled:false,worker:"https://sarmad-bot.khaledahmedelbrbary80.workers.dev",getToken:function(){return (window.auth&&window.auth.currentUser)?window.auth.currentUser.getIdToken():Promise.resolve(null);}};</script>
+window.SARMAD_PAY={enabled:false,worker:"https://sarmad-pay.khaledahmedelbrbary80.workers.dev",getToken:function(){return (window.auth&&window.auth.currentUser)?window.auth.currentUser.getIdToken():Promise.resolve(null);}};window.SARMAD_CATALOG={at:0,courses:{}};</script>
 <script src="payments-client.js" defer></script>
 </head>
 <body>
@@ -906,13 +906,14 @@ window.SARMAD_PAY={enabled:false,worker:"https://sarmad-bot.khaledahmedelbrbary8
       if (x.hidden) return;
       var tt = x.t || {}, fb = BUILTIN_CDET[x.id] || null;
       out[x.id] = { ar: tt.ar || tt.en || x.id, en: tt.en || tt.ar || x.id, level: x.level || "beginner",
-                    hours: Number(x.hours) || 0, price: Number(x.price) || 0, status: x.status || "open", cover: x.cover || "", autoCert: x.autoCert === true };
+                    hours: Number(x.hours) || 0, price: Number(x.price) || 0, status: x.status || "open", cover: x.cover || "", autoCert: x.autoCert === true, paidFrom: x.paidFrom || null };
       det[x.id] = { d: x.d || (fb && fb.d) || null,
                     outcomes: x.outcomes || (fb && fb.outcomes) || { ar: [], en: [] },
                     modules: (x.modules && x.modules.length) ? mapModules(x.modules) : ((fb && fb.modules) || []) };
     });
     COURSES = out; CDET = det;
     try { applySubEnr(); } catch(e){}
+    try { payLoadCatalog(); } catch(e){}
     try { if ($("v-plans") && !$("v-plans").classList.contains("hidden")) renderPlans(); } catch(e){}
     var hidT = {}, remT = {};
     (rt || []).forEach(function(x){ if (x.hidden) hidT[x.id] = 1; remT[x.id] = x; });
@@ -1063,11 +1064,11 @@ window.SARMAD_PAY={enabled:false,worker:"https://sarmad-bot.khaledahmedelbrbary8
           : '<button class="lv-btn pri" data-pl="plan" data-p="' + p.id + '" type="button">' + tt("اشترك الآن", "Subscribe") + "</button>") + "</div>";
     });
     h += "</div>";
-    var paid = Object.keys(COURSES).filter(function(id){ return COURSES[id].price > 0 && COURSES[id].status !== "soon"; });
+    var paid = Object.keys(COURSES).filter(function(id){ return payPrice(id) > 0 && COURSES[id].status !== "soon"; });
     if (paid.length){
       h += '<h3 style="margin:26px 0 10px">' + tt("كورسات بالسعر", "Courses by price") + '</h3><div class="pl-list">' + paid.map(function(id){
         var c = COURSES[id], own = DATA && DATA.enr && DATA.enr[id];
-        return '<div class="pl-row"><span>' + esc(lang === "ar" ? c.ar : c.en) + "</span><b>" + c.price + " " + plCur() + "</b>" + (own ? '<span class="chip2">' + tt("مسجل", "Joined") + "</span>" : '<button class="lv-btn" data-pl="course" data-c="' + esc(id) + '" type="button">' + tt("اشترِ", "Buy") + "</button>") + "</div>";
+        return '<div class="pl-row"><span>' + esc(lang === "ar" ? c.ar : c.en) + "</span><b>" + payPrice(id) + " " + plCur() + "</b>" + (own ? '<span class="chip2">' + tt("مسجل", "Joined") + "</span>" : '<button class="lv-btn" data-pl="course" data-c="' + esc(id) + '" type="button">' + tt("اشترِ", "Buy") + "</button>") + "</div>";
       }).join("") + "</div>";
     }
     var ords = ((DATA && DATA.orders) || []).slice().sort(function(a, b){ var x = a.at && a.at.seconds ? a.at.seconds : 0, y = b.at && b.at.seconds ? b.at.seconds : 0; return y - x; });
@@ -1089,10 +1090,10 @@ window.SARMAD_PAY={enabled:false,worker:"https://sarmad-bot.khaledahmedelbrbary8
       h += '<div class="pl-card' + (i === 1 ? " hl" : "") + '"><span class="chip2' + (i === 1 ? "" : " grey") + '">' + esc(tt(p.ar, p.en)) + '</span><div class="pl-price">' + p.price + ' <small>' + plCur() + '</small></div><div style="color:var(--ink2);font-size:13px">' + esc(tt(p.per[0], p.per[1])) + '</div><ul class="pl-f">' + p.f.map(function(x){ return "<li>" + esc(tt(x[0], x[1])) + "</li>"; }).join("") + '</ul><button class="lv-btn pri" data-pl="gift" data-p="' + p.id + '" type="button">' + tt("ساعد بباقة " + p.en.replace(" plan",""), "Gift the " + p.en.replace(" plan","") + " plan") + "</button></div>";
     });
     h += "</div>";
-    var paid = Object.keys(COURSES).filter(function(id){ return COURSES[id].price > 0 && COURSES[id].status !== "soon"; });
+    var paid = Object.keys(COURSES).filter(function(id){ return payPrice(id) > 0 && COURSES[id].status !== "soon"; });
     if (paid.length){
       h += '<h3 style="margin:26px 0 10px">' + tt("أو ساعد بكورس", "Or gift a course") + '</h3><div class="pl-list">' + paid.map(function(id){
-        var c = COURSES[id]; return '<div class="pl-row"><span>' + esc(lang === "ar" ? c.ar : c.en) + "</span><b>" + c.price + " " + plCur() + '</b><button class="lv-btn" data-pl="giftc" data-c="' + esc(id) + '" type="button">' + tt("ساعد بالكورس", "Gift this course") + "</button></div>";
+        var c = COURSES[id]; return '<div class="pl-row"><span>' + esc(lang === "ar" ? c.ar : c.en) + "</span><b>" + payPrice(id) + " " + plCur() + '</b><button class="lv-btn" data-pl="giftc" data-c="' + esc(id) + '" type="button">' + tt("ساعد بالكورس", "Gift this course") + "</button></div>";
       }).join("") + "</div>";
     }
     h += '<p style="color:var(--ink2);font-size:13px;margin-top:22px;line-height:1.9">' + tt("بعد التحويل ورفع الإيصال، الفريق بيتأكد من الدفع وبيفتح الاشتراك للطالب، وبتوصلك رسالة تأكيد على إيميلك.", "After the transfer and receipt upload, the team confirms the payment and opens it for the student, and you get a confirmation email.") + "</p></div>";
@@ -1152,8 +1153,8 @@ window.SARMAD_PAY={enabled:false,worker:"https://sarmad-bot.khaledahmedelbrbary8
     if (a === "gw"){ plGw(b); return; }
     if (a === "plan"){ var p = PLANS.filter(function(x){ return x.id === b.getAttribute("data-p"); })[0]; if (p) plCheckout({ title:tt(p.ar, p.en), amount:p.price, plan:p.id }); return; }
     if (a === "gift"){ var gp = PLANS.filter(function(x){ return x.id === b.getAttribute("data-p"); })[0]; if (gp) plCheckout({ title:tt("ساعد غيرك: باقة " + gp.en.replace(" plan",""), "Help someone: " + gp.en), amount:gp.price, kind:"sadaqa", giftPlan:gp.id }); return; }
-    if (a === "giftc"){ var gid = b.getAttribute("data-c"), gc = COURSES[gid]; if (gc) plCheckout({ title:tt("ساعد غيرك: كورس " + gc.ar, "Help someone: course " + gc.en), amount:gc.price, kind:"sadaqa", giftCourse:gid }); return; }
-    if (a === "course"){ var cid = b.getAttribute("data-c"), c = COURSES[cid]; if (c) plCheckout({ title:(lang === "ar" ? c.ar : c.en), amount:c.price, courseId:cid }); return; }
+    if (a === "giftc"){ var gid = b.getAttribute("data-c"), gc = COURSES[gid]; if (gc) plCheckout({ title:tt("ساعد غيرك: كورس " + gc.ar, "Help someone: course " + gc.en), amount:payPrice(gid), kind:"sadaqa", giftCourse:gid }); return; }
+    if (a === "course"){ var cid = b.getAttribute("data-c"), c = COURSES[cid]; if (c) plCheckout({ title:(lang === "ar" ? c.ar : c.en), amount:payPrice(cid), courseId:cid }); return; }
   });
   document.addEventListener("click", function(e){ if (e.target && e.target.id === "plMail"){ var mo = $("plModal") && $("plModal")._o; if (mo){ var pb = e.target; pb.disabled = true; plNotify("sub_payment_request", null, { plan:mo.plan || mo.giftPlan || undefined, courseId:mo.courseId || mo.giftCourse || undefined, gift:(mo.giftPlan || mo.giftCourse) ? true : undefined }).then(function(r){ if (r && r.ok) lvToast(tt("بعتنا التعليمات على بريدك", "Sent to your email")); else { pb.disabled = false; lvToast(r && r.status === 429 ? tt("طلبت كتير. استنى شوية وجرّب تاني.", "Too many requests. Wait a bit and try again.") : tt("تعذر إرسال الإيميل. جرّب تاني بعد شوية.", "Could not send the email. Try again shortly.")); } }); } } if (e.target && e.target.id === "plSend") plSend(); var q = e.target.closest && e.target.closest("[data-v2]"); if (q) goTab(q.getAttribute("data-v2")); });
   document.addEventListener("click", function(e){ if (e.target && e.target.classList && e.target.classList.contains("pl-back")) plClose(); });
@@ -1191,7 +1192,7 @@ window.SARMAD_PAY={enabled:false,worker:"https://sarmad-bot.khaledahmedelbrbary8
     var v = $("v-aid"); if (!v) return;
     if (AIDSTATE && AIDSTATE.exists){ v.innerHTML = '<div class="lv-wrap" style="display:block;max-width:860px">' + aidStatusHtml(AIDSTATE) + "</div>"; return; }
     var gov = lang === "ar" ? GOV_AR : GOV_EN;
-    var want = Object.keys(COURSES).filter(function(id){ return COURSES[id].price > 0 && COURSES[id].status !== "soon"; }).map(function(id){ return [id, lang === "ar" ? COURSES[id].ar : COURSES[id].en]; }).concat(PLANS.map(function(p){ return [p.id, tt(p.ar, p.en)]; }));
+    var want = Object.keys(COURSES).filter(function(id){ return payPrice(id) > 0 && COURSES[id].status !== "soon"; }).map(function(id){ return [id, lang === "ar" ? COURSES[id].ar : COURSES[id].en]; }).concat(PLANS.map(function(p){ return [p.id, tt(p.ar, p.en)]; }));
     var stages = [["primary", tt("ابتدائي","Primary school")], ["prep", tt("إعدادي","Preparatory school")], ["secondary", tt("ثانوي","Secondary school")], ["university", tt("جامعي","University")], ["graduate", tt("خريج","Graduate")], ["other", tt("آخر","Other")]];
     var h = '<div class="lv-wrap" style="display:block;max-width:860px"><h2 style="margin:0 0 6px">' + tt("نساعد بعض", "We help each other") + '</h2><p style="color:var(--ink2);margin:0 0 16px;line-height:1.9">' + tt("لو ظروفك المادية لا تسمح بدفع رسوم الكورسات، قدّم طلب دعم ويراجعه فريق سرمد. بياناتك ومستنداتك سرّية، ورقمك القومي بيتخفي بعد التسجيل.", "If your finances do not allow paying course fees, send a support request and the Sarmad team reviews it. Your data and documents are kept confidential, and your national ID is masked after submission.") + '</p><form id="aidForm" novalidate autocomplete="off"><input name="website" tabindex="-1" autocomplete="off" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px" aria-hidden="true">';
     h += aidSec(1, tt("البيانات الشخصية","Personal details"), aidField("ad-name","name",tt("الاسم الرباعي","Full name (four parts)") + " *",'required') + '<div class="f2">' + aidField("ad-nid","nid",tt("الرقم القومي (14 رقمًا)","National ID (14 digits)") + " *",'required inputmode="numeric" maxlength="14" dir="ltr"') + aidField("ad-birth","birth",tt("تاريخ الميلاد (يتعبّى تلقائيًا)","Birth date (auto-filled)"),'readonly dir="ltr"') + '</div><div class="f2">' + aidField("ad-phone","phone",tt("رقم الهاتف","Phone number") + " *",'required inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"') + aidField("ad-wa","whatsapp",tt("واتساب (إن اختلف)","WhatsApp (if different)"),'inputmode="tel" dir="ltr"') + "</div>" + aidField("ad-mail","email",tt("البريد الإلكتروني (للرد وتفعيل الحساب)","Email (for the reply and account activation)") + " *",'required dir="ltr" value="' + esc((auth.currentUser && auth.currentUser.email) || "") + '"',"email") + '<div class="f2">' + aidSel("ad-city","city",tt("المحافظة","Governorate"),gov) + aidField("ad-addr","address",tt("العنوان","Address") + " *",'required') + "</div>");
@@ -1836,7 +1837,7 @@ window.SARMAD_PAY={enabled:false,worker:"https://sarmad-bot.khaledahmedelbrbary8
         + (c.status === "soon" ? '<span class="chip2 grey">' + esc(t("soon")) + '</span>' : '')
         + (mine ? '<span class="chip2">' + esc(t("joinedB")) + (n ? " · " + n + " " + esc(t("lessonsDone")) : "") + '</span>' : '');
       tt.appendChild(el("span", null, chips));
-      tt.appendChild(el("span", null, '<b style="font-weight:500;color:' + (c.price ? "var(--ink)" : "var(--green)") + '">' + esc(c.price ? (c.price + " " + (lang === "ar" ? "ج.م" : "EGP")) : t("free")) + '</b>'));
+      tt.appendChild(el("span", null, '<b style="font-weight:500;color:' + (payPrice(id) ? "var(--ink)" : "var(--green)") + '">' + esc(payPrice(id) ? (payPrice(id) + " " + (lang === "ar" ? "ج.م" : "EGP")) : t("free")) + '</b>'));
       row.appendChild(tt);
       var dt = el("button","btn done", esc(t("cmDetails"))); dt.type = "button";
       dt.style.marginInlineEnd = "8px";
@@ -2089,7 +2090,7 @@ window.SARMAD_PAY={enabled:false,worker:"https://sarmad-bot.khaledahmedelbrbary8
       + '<span class="chip2' + (c.level !== "beginner" ? " gold" : "") + '">' + esc(t(c.level !== "beginner" ? "inter" : "beginner")) + '</span>'
       + '<span class="chip2 grey">' + c.hours + ' ' + esc(t("hoursU")) + '</span>'
       + (c.status === "soon" ? '<span class="chip2 grey">' + esc(t("soon")) + '</span>'
-         : '<span class="chip2">' + esc(c.price ? (c.price + " " + (lang === "ar" ? "ج.م" : "EGP")) : t("free")) + '</span>')
+         : '<span class="chip2">' + esc(payPrice(cid) ? (payPrice(cid) + " " + (lang === "ar" ? "ج.م" : "EGP")) : t("free")) + '</span>')
       + '</div>';
     if (det && det.d) h += '<p class="cdesc">' + esc(L(det.d)) + '</p>';
     var np = ((DATA && DATA.prog) || {})[cid] || 0, tp = courseLessons(cid).length;
@@ -2183,7 +2184,57 @@ window.SARMAD_PAY={enabled:false,worker:"https://sarmad-bot.khaledahmedelbrbary8
   function lvLessons(cid){ return courseLessons(cid); }
   function seqLocked(cid, l){ var ls = lvLessons(cid), i = ls.indexOf(l); if (i <= 0) return false; var pv = ls[i - 1]; return hasQuiz(pv) && !lp(cid, pv.id).done; }
   function applySubEnr(){ if (!DATA || !DATA.sub || !(DATA.sub.until > Date.now())) return; Object.keys(COURSES).forEach(function(id){ if (COURSES[id].status !== "soon" && !DATA.enr[id]) DATA.enr[id] = 1; }); }
-  function canAcc(cid, l){ return !!(l.free || (DATA && DATA.enr && DATA.enr[cid])) && !seqLocked(cid, l); }
+  /* ===== paid courses (added with the payment layer) =====
+     Which courses cost money right now. The amount is never decided here: the
+     payments worker answers GET /v1/catalog with the price that applies and this
+     page only shows it. `paidFrom` is the day a course stops being free; before
+     that day the course behaves exactly as it does today.
+     Access is unchanged: enr[cid] or a free preview lesson. Anyone already
+     enrolled keeps the course, because enrolment is what the gate looks at. */
+  var PAY_DATES = { tsnet: "2027-01-24T00:00:00+02:00" }; /* fallback mirror of the worker's PAID_FROM */
+  var PAY_CAT = window.SARMAD_CATALOG || (window.SARMAD_CATALOG = { at: 0, courses: {} });
+  var PAY_CAT_ASKED = 0;
+  function payCat(cid){ return (PAY_CAT.courses && PAY_CAT.courses[cid]) || null; }
+  function payPaidFrom(cid){
+    var s = payCat(cid);
+    if (s && s.paidFrom) return Date.parse(s.paidFrom) || 0;
+    var c = COURSES[cid];
+    if (c && c.paidFrom) return Date.parse(c.paidFrom) || 0;
+    return Date.parse(PAY_DATES[cid] || "") || 0;
+  }
+  function payPrice(cid){
+    var s = payCat(cid), p;
+    if (s && typeof s.price === "number") p = s.price;
+    else { var c = COURSES[cid]; p = c ? Number(c.price) || 0 : 0; }
+    var f = payPaidFrom(cid);
+    if (f && Date.now() < f) return 0;
+    return p > 0 ? p : 0;
+  }
+  function payPreviewFree(cid, l){
+    if (!l || !l.free) return false;
+    var f = payPaidFrom(cid);
+    if (f && Date.now() >= f && payPrice(cid) > 0) return false;
+    return true;
+  }
+  function payRerender(){
+    try { if ($("v-plans") && !$("v-plans").classList.contains("hidden")) renderPlans(); } catch(e){}
+    try { if (LV && LV.cid) renderLesson(); } catch(e){}
+  }
+  function payLoadCatalog(){
+    if (PAY_CAT_ASKED) return;
+    PAY_CAT_ASKED = 1;
+    var w = (window.SARMAD_PAY && window.SARMAD_PAY.worker) || "";
+    var ids = Object.keys(COURSES || {});
+    if (!w || !ids.length || !window.fetch) return;
+    var ctl = null, to = 0;
+    try { ctl = new AbortController(); to = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, 3000); } catch(e){}
+    fetch(w + "/v1/catalog?ids=" + encodeURIComponent(ids.join(",")), { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if (j && j.courses){ PAY_CAT.courses = j.courses; PAY_CAT.at = Date.now(); payRerender(); } })
+      .catch(function(){})
+      .then(function(){ if (to) clearTimeout(to); });
+  }
+  function canAcc(cid, l){ return !!((payPreviewFree(cid, l)) || (DATA && DATA.enr && DATA.enr[cid])) && !seqLocked(cid, l); }
   function lvToast(m){ var d = $("lvToast"); if (!d){ d = el("div"); d.id = "lvToast"; document.body.appendChild(d); } d.textContent = m; d.className = "on"; clearTimeout(d._t); d._t = setTimeout(function(){ d.className = ""; }, 2200); }
   function loadPrg(cid){
     if (PRG[cid]) return Promise.resolve();
@@ -2389,7 +2440,7 @@ window.SARMAD_PAY={enabled:false,worker:"https://sarmad-bot.khaledahmedelbrbary8
     side += "</aside>";
     var main = "";
     if (!canAcc(cid, l)){
-      var free0 = !(Number(c.price) > 0), lockedSeq = seqLocked(cid, l);
+      var free0 = !(payPrice(cid) > 0), lockedSeq = seqLocked(cid, l);
       main = '<div class="lv-empty"><div style="font-size:30px">🔒</div><h2>' + (lockedSeq ? tt("هذه المحاضرة مقفلة", "This lecture is locked") : tt("هذه المحاضرة للمسجلين في الكورس", "This lecture is for enrolled learners")) + "</h2><p>" +
         (lockedSeq ? tt("حقّق النسبة المطلوبة في اختبار المحاضرة السابقة لفتحها.", "Reach the required score in the previous lecture quiz to unlock it.") : (free0 ? tt("الكورس مجاني. سجّل فيه وابدأ الآن.", "The course is free. Enroll and start now.") : tt("الكورس مدفوع. تقدر تشترك من صفحة الأسعار في الموقع الرئيسي.", "This course is paid. You can subscribe from the pricing page on the main site."))) + "</p>" +
         (!lockedSeq && free0 ? '<button class="lv-btn pri" data-lv="enroll">' + tt("سجّلني في الكورس", "Enroll me") + "</button>" : "") + (!lockedSeq && !free0 ? '<button class="lv-btn pri" data-pl="course" data-c="' + esc(cid) + '" type="button">' + tt("اشترِ الكورس", "Buy this course") + "</button> <button class=\"lv-btn\" data-v2=\"plans\" type=\"button\">" + tt("الباقات", "Plans") + "</button>" : "") + "</div>";
