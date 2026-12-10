@@ -12023,7 +12023,7 @@ window.__lqSrsState=function(){return {pool:POOL?POOL.length:0,due:dueN(),queue:
 <script id="learn-q24-js">
 try{(function(){'use strict';var D=document;
 if(window.__lqExam)return;window.__lqExam=1;
-var EXAMS={netintro:{l:'l13',p:1},cyber987654129987:{l:'l7'}};var CID='netintro',LID='l13',PRAC=1,NCNT=0,W='https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
+var EXAMS={netintro:{l:'l13',p:1},cyber987654129987:{l:'l7'},tsnet:{l:'m1l22'}};var CID='netintro',LID='l13',PRAC=1,NCNT=0,W='https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
 var HIDE_STEPS=true; /* hides l13's old in-page quiz (no answer keys) while the exam card is shown; flip to false to keep both */
 var A=null,T=null,IV=null,BUSY=0,LAST=null,MSGD=null;
 function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
@@ -12042,6 +12042,17 @@ function api(path,body,cb){
   }).then(function(r){return r.json()}).then(function(j){cb(j)}).catch(function(){cb({ok:false,why:'net'})});
 }
 function fmt(ms){if(ms<0)ms=0;var s=Math.floor(ms/1000),m=Math.floor(s/60);s=s%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s}
+var XT={}; /* exam header titles, read from the public course document */
+function XTITLE(elm){
+  function fill(){var t=XT[CID];if(!t)return;setTxt(elm,T2('\u0627\u0644\u0627\u0645\u062a\u062d\u0627\u0646 \u0627\u0644\u0646\u0647\u0627\u0626\u064a'+(t.ar?' \u00b7 '+t.ar:''),'Final exam'+(t.en?' \u00b7 '+t.en:'')))}
+  if(XT[CID]){fill();return}
+  try{
+    fetch('https://firestore.googleapis.com/v1/projects/saemad-8a204/databases/(default)/documents/content_courses/'+encodeURIComponent(CID)+'?key=AIzaSyDwo9ylUI7cq7DodekA0vM7iMw-6COp3BI')
+      .then(function(r){return r.json()})
+      .then(function(d){var f=d&&d.fields&&d.fields.t&&d.fields.t.mapValue&&d.fields.t.mapValue.fields;if(!f)return;var ar=f.ar&&f.ar.stringValue||'',en=f.en&&f.en.stringValue||'';if(ar||en){XT[CID]={ar:ar,en:en};fill()}})
+      .catch(function(){});
+  }catch(e){}
+}
 function card(){
   var host=D.getElementById('v-lesson');
   if(!host||!open()){var c0=D.getElementById('lqExamCard');if(c0&&c0.parentNode)c0.parentNode.removeChild(c0);if(host)host.classList.remove('lqx-hide');return}
@@ -12100,7 +12111,7 @@ function overlay(){
   o=el('div');o.id='lqExamOv';
   var d=el('div','lq-x-d');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','lqExamQ');
   var top=el('div','lq-x-top');
-  top.appendChild(el('div','lq-x-t',T2('الامتحان النهائي · مقدمة في الشبكات','Final exam · Introduction to Networking')));
+  var xt=el('div','lq-x-t',T2('الامتحان النهائي','Final exam'));top.appendChild(xt);XTITLE(xt);
   var tm=el('div','lq-x-time','');tm.id='lqExamTime';top.appendChild(tm);
   var x=el('button','lq-x-x','\u00d7');x.type='button';x.setAttribute('aria-label',T2('إغلاق','Close'));x.addEventListener('click',quit);top.appendChild(x);
   d.appendChild(top);
@@ -13967,7 +13978,7 @@ try{(function(){'use strict';var D=document;
 if(window.__lqGate)return;window.__lqGate=1;
 /* Backstop only: the real certificate gate is on the worker. Reads the student's OWN pass docs: examPass/<uid>__<cid> and projectPass/<uid>__<cid>, field pass===true. */
 var CFG={project:'saemad-8a204',examCol:'examPass',projCol:'projectPass'};
-var EXAMS={netintro:'l13',cyber987654129987:'l7'};
+var EXAMS={netintro:'l13',cyber987654129987:'l7',tsnet:'m1l22'};
 var FS='https://firestore.googleapis.com/v1/projects/'+CFG.project+'/databases/(default)/documents/';
 function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
  l=String(l).replace(/"/g,'').toLowerCase();return l.indexOf('en')===0?'en':'ar'}
