@@ -2174,6 +2174,44 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     if (PRG[cid]) return Promise.resolve();
     return firebase.firestore(learnApp).collection("users").doc(uid).collection("progress").doc(cid).get().then(function(d){ PRG[cid] = d.exists ? (d.data().lessons || {}) : {}; }).catch(function(){ PRG[cid] = {}; });
   }
+  function autoCertTry(cid){
+    try{
+      if(!cid||!COURSES||!COURSES[cid]||COURSES[cid].autoCert!==true) return;
+      var u=auth.currentUser; if(!u) return;
+      var D=DATA||{}; var tot=courseLessons(cid).length; if(!tot) return;
+      if(((D.prog&&D.prog[cid])||0)<tot) return;
+      var cs=D.certs||[]; for(var i=0;i<cs.length;i++){ if(cs[i]&&cs[i].courseId===cid) return; }
+      var key="lqx_ac_"+u.uid+"_"+cid;
+      try{ if(localStorage.getItem(key)) return; }catch(e){}
+      var nmEn=String((D.d&&D.d.nameEn)||"").trim(), nmAr=String((D.d&&D.d.name)||"").trim();
+      if(!/^[A-Za-z][A-Za-z '\-]{2,59}$/.test(nmEn)||nmEn.split(/\s+/).length<2||nmAr.length<2) return;
+      var hasExam=!!(window.__lqExams&&window.__lqExams[cid]);
+      var mint=function(){
+        try{ localStorage.setItem(key,"1"); }catch(e){}
+        var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", code="CRT-"+Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(10)),function(x){return A[x%32]}).join("");
+        var c=COURSES[cid];
+        var data={userId:u.uid,name:nmAr,nameAr:nmAr,nameEn:nmEn,sid:(D.d&&D.d.sid)||"",courseId:cid,
+          courseAr:courseTitle(cid),courseEn:(c.en||c.ar||courseTitle(cid)),hours:c.hours||0,
+          status:"pending",revoked:false,auto:true,at:firebase.firestore.FieldValue.serverTimestamp()};
+        firebase.firestore(learnApp).collection("certs").doc(code).set(data).then(function(){
+          try{ plNotify("cert",null,{certId:code}); }catch(e){}
+          try{ certPoll(code,0); }catch(e){}
+        }).catch(function(){ try{ localStorage.removeItem(key); }catch(e){} });
+      };
+      var checkExisting=function(){
+        firebase.firestore(learnApp).collection("certs").where("userId","==",u.uid).get().then(function(q){
+          var has=false; q.forEach(function(d){ var v=d.data()||{}; if(v.courseId===cid&&v.revoked!==true) has=true; });
+          if(!has) mint();
+        }).catch(function(){});
+      };
+      if(!hasExam){ checkExisting(); return; }
+      firebase.firestore(learnApp).collection("examPass").doc(u.uid+"__"+cid).get().then(function(d){
+        if(d.exists&&d.data()&&d.data().pass===true) checkExisting();
+      }).catch(function(){});
+    }catch(e){}
+  }
+  try{ window.__autoCertTry=autoCertTry; }catch(e){}
+  try{ window.addEventListener("load", function(){ setTimeout(function(){ try{ Object.keys(COURSES||{}).forEach(function(id){ autoCertTry(id); }); }catch(e){} }, 4000); }); }catch(e){}
   function writePrg(cid, lid, val){
     var ref = firebase.firestore(learnApp).collection("users").doc(uid).collection("progress").doc(cid);
     return ref.get().then(function(s){
@@ -2182,6 +2220,7 @@ body.dark .brand img{filter:brightness(0) invert(1)}
     }).then(function(){
       PRG[cid] = PRG[cid] || {}; PRG[cid][lid] = val;
       if (DATA){ var n = 0; Object.keys(PRG[cid]).forEach(function(k){ if (PRG[cid][k] && PRG[cid][k].done) n++; }); DATA.prog[cid] = n; var lsn = 0; Object.keys(DATA.prog).forEach(function(k){ lsn += DATA.prog[k] || 0; }); DATA.lessons = lsn; try { render(); } catch(e){} }
+      try { autoCertTry(cid); } catch(e){}
     });
   }
   function saveStep(cid, lid, mut){
@@ -12023,7 +12062,7 @@ window.__lqSrsState=function(){return {pool:POOL?POOL.length:0,due:dueN(),queue:
 <script id="learn-q24-js">
 try{(function(){'use strict';var D=document;
 if(window.__lqExam)return;window.__lqExam=1;
-var EXAMS={netintro:{l:'l13',p:1},cyber987654129987:{l:'l7'},tsnet:{l:'m1l22'}};var CID='netintro',LID='l13',PRAC=1,NCNT=0,W='https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
+var EXAMS={netintro:{l:'l13',p:1},cyber987654129987:{l:'l7'},tsnet:{l:'m1l22'}};try{window.__lqExams=EXAMS;}catch(e){}var CID='netintro',LID='l13',PRAC=1,NCNT=0,W='https://sarmad-bot.khaledahmedelbrbary80.workers.dev';
 var HIDE_STEPS=true; /* hides l13's old in-page quiz (no answer keys) while the exam card is shown; flip to false to keep both */
 var A=null,T=null,IV=null,BUSY=0,LAST=null,MSGD=null;
 function LANG(){var l='';try{l=D.documentElement.lang||''}catch(e){}if(!l){try{l=localStorage.getItem('sl_lang')||''}catch(e){}}
@@ -12193,6 +12232,7 @@ function submit(){
     BUSY=0;if(box.parentNode)box.parentNode.removeChild(box);
     if(!j||j.ok===false){A=null;fail(j||{why:'net'});return}
     LAST=j;result(j);
+    try{ if(j&&j.pass===true&&window.__autoCertTry) window.__autoCertTry(CID); }catch(e){}
   });
 }
 function meter(label,val){
