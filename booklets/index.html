@@ -1,14 +1,14 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fbf7ec"><title>كتيبات سرمد · Sarmad booklets</title><link rel="icon" type="image/png" href="/booklets/assets/favicon.png"><link rel="apple-touch-icon" href="/booklets/assets/apple-touch-icon.png"><link rel="stylesheet" href="/booklets/assets/bk.css"></head><body>
 <header class="hd"><div class="in"><a class="logo" href="/"><img src="/booklets/assets/sarmad-logo.png" alt="Sarmad"></a><nav><a href="/learn/" id="n1"></a><a href="/#tam" id="n2"></a><a href="/najdetak/" id="n3"></a><a href="/booklets/" class="on" id="n4"></a></nav><button class="lg" id="lg">English</button></div></header>
 <main><div class="eyebrow" id="e"></div><h1 id="t"></h1><p class="sub" id="s"></p><div class="grid" id="g"></div><p class="m" style="margin-top:22px"><a class="btn" href="verify/" id="v"></a></p></main>
-<footer><div class="in"><span>© 2026 Sarmad · contact@sarmad.qd.je</span><a href="/" id="fh"></a></div></footer>
+<footer><div class="in"><span>© 2026 Sarmad · contact@sarmad.qd.je</span><a href="/identity/" id="fi">الهوية البصرية</a><a href="/" id="fh"></a></div></footer>
 <script>
 var T={ar:{e:'المنصة',t:'كتيبات سرمد',s:'اقرأ الكتيب مباشرة أو حمّله. كل لغة في ملف منفصل، وعلى كل كتيب رمز QR للتحقق منه.',read:'اقرأ',dl:'تحميل',ar:'العربية',en:'English',v:'تحقق من كتيب',lg:'English'},
 en:{e:'PLATFORM',t:'Sarmad booklets',s:'Read a booklet online or download it. Each language is a separate file, and every booklet carries a QR code to verify it.',read:'Read',dl:'Download',ar:'Arabic',en:'English',v:'Verify a booklet',lg:'العربية'}};
 var N={ar:['سرمد ليرننج','تم','نجدتك','الكتيبات','الرئيسية'],en:['Sarmad Learning','Tamm','Najdetak','Booklets','Home']};
 var L=localStorage.getItem('bk_lang')||'ar',M=[];
 function r(){var x=T[L],n=N[L];document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';
-for(var i=0;i<4;i++)document.getElementById('n'+(i+1)).textContent=n[i];document.getElementById('fh').textContent=n[4];
+for(var i=0;i<4;i++)document.getElementById('n'+(i+1)).textContent=n[i];document.getElementById('fh').textContent=n[4];var _fi=document.getElementById('fi');if(_fi)_fi.textContent=(L==='ar'?'الهوية البصرية':'Brand guide');
 ['e','t','s','v'].forEach(function(k){document.getElementById(k).textContent=x[k]});document.getElementById('lg').textContent=x.lg;
 var g=document.getElementById('g');g.innerHTML='';M.forEach(function(b){var c=document.createElement('div');c.className='c';
 c.innerHTML='<div class="im"><img alt="" src="covers/'+b.files.ar.id+'.jpg"><img alt="" src="covers/'+b.files.en.id+'.jpg"></div><h2></h2>'+

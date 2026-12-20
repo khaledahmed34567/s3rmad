@@ -11,6 +11,24 @@
     ],
     "headers": [
       {
+        "source": "/identity/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/identity",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, max-age=0, must-revalidate"
+          }
+        ]
+      },
+      {
         "source": "/",
         "headers": [
           {
@@ -88,6 +106,10 @@
       }
     ],
     "rewrites": [
+      {
+        "source": "/identity",
+        "destination": "/identity/index.html"
+      },
       {
         "source": "/injedni",
         "destination": "/anqudni.html"
