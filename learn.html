@@ -12161,13 +12161,13 @@ function XTITLE(elm){
 function card(){
   var host=D.getElementById('v-lesson');
   if(!host||!open()){var c0=D.getElementById('lqExamCard');if(c0&&c0.parentNode)c0.parentNode.removeChild(c0);if(host)host.classList.remove('lqx-hide');return}
-  host.classList.add('lqx-hide');
+  host.classList.remove('lqx-hide');
   var c=D.getElementById('lqExamCard');
   if(!c){
     c=el('div');c.id='lqExamCard';
     c.innerHTML='<div class="lq-e-h"><b></b></div><p></p><button type="button" class="lq-e-b"></button><span class="lq-e-n"></span>';
     c.querySelector('.lq-e-b').addEventListener('click',start);
-    if(host.firstChild)host.insertBefore(c,host.firstChild);else host.appendChild(c);
+    host.appendChild(c);
   }
   var signed=!!USER();
   setTxt(c.querySelector('.lq-e-h b'),T2('الامتحان النهائي','Final exam'));
@@ -12178,7 +12178,7 @@ function card(){
   setTxt(b,LAST?T2('اعرض نتيجتك','Show your result'):T2('ابدأ الامتحان النهائي','Start the final exam'));
   b.disabled=!signed;
   var n=c.querySelector('.lq-e-n');setTxt(n,MSGD?msgFor(MSGD):'');
-  if(HIDE_STEPS){
+  if(false&&HIDE_STEPS){
     var steps=host.querySelectorAll('[data-lv-step],.lv-step,.lv-steps');
     for(var i=0;i<steps.length;i++)steps[i].style.display='none';
   }
@@ -15063,6 +15063,79 @@ body.dark .lv-prose a.xlnk,body.dark .lv-callout a.xlnk{color:#7FA8FF}
     setTimeout(function(){ watch(labId, open); }, 500);
   }, true);
 })();
+</script>
+<script id="feat-tsnet-videoload">/* feat-tsnet-videoload: a real loading state for the lecture video while the file is still arriving.
+   Shows a centred message with the percentage and a progress bar from the first moment the player appears,
+   keeps the play button inert until the file can actually play, and says so plainly if the file fails.
+   Reads only; writes nothing. */
+try{(function(){
+ var ID="lqvLoad";
+ function ar(){return (document.documentElement.lang||"ar").indexOf("ar")==0}
+ function t2(a,b){return ar()?a:b}
+ function css(){
+  if(document.getElementById(ID+"Css"))return;
+  var s=document.createElement("style"); s.id=ID+"Css";
+  s.textContent=
+   ".lv-media{position:relative}"+
+   ".lv-media .lqv-ov{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0c0c0c;color:#fff;border-radius:14px;text-align:center;padding:12px}"+
+   ".lv-media .lqv-ov[hidden]{display:none}"+
+   ".lv-media .lqv-t{font-size:13.5px;opacity:.92;line-height:1.5}"+
+   ".lv-media .lqv-p{font-size:24px;font-weight:600;letter-spacing:.5px}"+
+   ".lv-media .lqv-bar{width:min(320px,70%);height:6px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden}"+
+   ".lv-media .lqv-bar i{display:block;height:100%;width:0;background:#fff;transition:width .25s}"+
+   ".cp-play[data-lqv-wait]{opacity:.4;pointer-events:none}";
+  (document.head||document.documentElement).appendChild(s);
+ }
+ function attach(w){
+  try{
+   if(!w||w.getAttribute("data-lqv")==="1")return;
+   var v=w.querySelector("video,audio"); if(!v)return;
+   w.setAttribute("data-lqv","1"); css();
+   var ov=document.createElement("div"); ov.className="lqv-ov"; ov.setAttribute("role","status"); ov.setAttribute("aria-live","polite");
+   ov.innerHTML='<div class="lqv-t"></div><div class="lqv-p">0%</div><div class="lqv-bar"><i></i></div>';
+   w.appendChild(ov);
+   var tEl=ov.querySelector(".lqv-t"), pEl=ov.querySelector(".lqv-p"), bEl=ov.querySelector(".lqv-bar i");
+   var btn=w.querySelector(".cp-play");
+   tEl.textContent=t2("جارٍ تحميل الفيديو…","Loading the video…");
+   if(btn) btn.setAttribute("data-lqv-wait","1");
+   var done=false, iv=null;
+   function setPct(p){ pEl.textContent=p+"%"; bEl.style.width=p+"%"; }
+   function finish(){ if(done)return; done=true; ov.hidden=true; if(btn) btn.removeAttribute("data-lqv-wait"); if(iv) clearInterval(iv); }
+   function fail(){ if(done)return; done=true; tEl.textContent=t2("تعذر تحميل الفيديو. حدّث الصفحة وحاول تاني.","Could not load the video. Refresh the page and try again."); pEl.textContent=""; bEl.style.width="100%"; bEl.style.background="#e2534b"; if(iv) clearInterval(iv); }
+   if(v.src && v.readyState>=1){ finish(); return; }
+   iv=setInterval(function(){
+    if(done)return;
+    if(v.error){ fail(); return; }
+    var ps=w.querySelector(".lv-pct"), txt=ps?String(ps.textContent||""):"";
+    var m=/(\d+)\s*%/.exec(txt); if(m) setPct(Math.max(0,Math.min(100,parseInt(m[1],10))));
+    if(v.src && v.readyState>=1) finish();
+   },200);
+   v.addEventListener("error",fail);
+   v.addEventListener("loadeddata",finish);
+  }catch(e){}
+ }
+ function scan(root){ try{ Array.prototype.forEach.call((root||document).querySelectorAll(".lv-media"),attach); }catch(e){} }
+ var mo=null;
+ function run(){
+  scan(document);
+  if(mo) return;
+  try{
+   mo=new MutationObserver(function(list){
+    list.forEach(function(x){
+     Array.prototype.forEach.call(x.addedNodes||[],function(n){
+      if(n.nodeType!==1)return;
+      if(n.classList&&n.classList.contains("lv-media")) attach(n);
+      else if(n.querySelectorAll) scan(n);
+     });
+    });
+   });
+   mo.observe(document.body,{childList:true,subtree:true});
+  }catch(e){}
+ }
+ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else run();
+ setTimeout(run,1200); setTimeout(run,4000);
+ addEventListener("hashchange",function(){ setTimeout(run,300); setTimeout(run,1500); });
+})()}catch(e){ if(window.console) console.warn("lqvLoad",e) }
 </script>
 </body>
 </html>
